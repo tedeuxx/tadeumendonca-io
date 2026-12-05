@@ -900,8 +900,8 @@ LinkedIn and X*).
   ceiling), so Starter cannot buy usage past its allowance. Cheaper plans carry no cloning.
 - **Generation runs in the pipeline** (the owner,
   [2026-11-20](https://github.com/tedeuxx/tadeumendonca-io/issues/821#issuecomment-7050478559)):
-  `.github/workflows/video.yml`, whose only trigger is `workflow_dispatch` with one input, the article
-  key. It is never run on push or on a merge request. Its job declares the `narration` environment,
+  `.github/workflows/video.yml`, whose only trigger is `workflow_dispatch` with two inputs, the article
+  key and a `dry-run` boolean (default `false`). It is never run on push or on a merge request. Its job declares the `narration` environment,
   holds `contents: read` and nothing else, installs ffmpeg itself, and uploads the six renders and the
   two tracks as a run artifact kept 7 days. Nothing is committed, published or posted.
 - **The credential is an environment secret, `ELEVENLABS_API_TOKEN`, that the owner adds; the cloned
@@ -934,8 +934,12 @@ LinkedIn and X*).
   catalog's `article.aiVoice`, read from `src/i18n/messages.ts` itself (the owner,
   [2026-11-20](https://github.com/tedeuxx/tadeumendonca-io/issues/821#issuecomment-7050881690)). A
   narrated encode whose frames lack it throws, and a test asserts it.
-- **`--dry-run`** runs the same path locally with a silent stand-in track: no credential, no provider
-  call, no spend.
+- **`--dry-run`** runs the same path with a silent stand-in track: no credential, no provider call, no
+  spend. It runs locally, and in the workflow through the `dry-run` input. On a dry run, the credential
+  guard and the paid render step are skipped, and the dry-run step maps no secret and no voice variable;
+  a test asserts that. The owner dispatches a dry run on `main` after merge, before any paid run, so the
+  CI path (ffmpeg, Playwright, the render on ubuntu-latest) is proven before credits are spent
+  ([his decision, 2026-12-05](https://github.com/tedeuxx/tadeumendonca-io/issues/821#issuecomment-7440814905)).
 
 #### Rejected options that are still live
 
@@ -959,8 +963,11 @@ LinkedIn and X*).
 - **His voice sample is held by a third party, and a video speaks words he did not say aloud.** Both are
   risks the owner accepted in the requirements document; the on-screen label is the disclosure.
 - **No captions**: a feed watched with the sound off loses the narration. The intake named it advisory.
-- **The dry run is local only.** The tech lead's in-pipeline dry run was not built: the `narration`
-  environment is meant to be restricted to `main`, so a branch run could not use it either way.
+- ~~**The dry run is local only.** The tech lead's in-pipeline dry run was not built: the `narration`
+  environment is meant to be restricted to `main`, so a branch run could not use it either way.~~
+  *(Struck 2026-12-05, #821: the workflow has a `dry-run` input. Posting a run on the pull request was
+  waived by the owner's [decision](https://github.com/tedeuxx/tadeumendonca-io/issues/821#issuecomment-7440814905):
+  the first CI run of the narration path is his dry-run dispatch on `main`, after merge.)*
 
 ## Which video-derived articles are published
 

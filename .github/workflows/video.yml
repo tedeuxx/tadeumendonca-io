@@ -6,7 +6,7 @@ name: video
 # owner's voice*).
 #
 # NOT A MERGE-REQUEST WORKFLOW, so the "runs on every PR and filters inside the job" rule does not
-# apply. Every run SPENDS against a paid plan, so the ONLY trigger is a manual dispatch (owner ruling on
+# apply. Every run but a dry run SPENDS against a paid plan, so the ONLY trigger is a manual dispatch (owner ruling on
 # #821, 2026-11-20: never on push). Dispatching is the owner's act; the workstation deny floor refuses
 # `gh workflow run` to agents.
 #
@@ -21,6 +21,14 @@ on:
         description: "Article key: the file name before .pt.md / .en.md, e.g. what-my-agents-do"
         required: true
         type: string
+      # A DRY RUN proves the CI path (ffmpeg, Playwright, the render on ubuntu-latest) with a silent
+      # stand-in track: no credential is mapped, the provider is never called, nothing is spent. The owner
+      # dispatches one on `main` after merge, before any paid run (his decision on #821, 2026-12-05).
+      dry-run:
+        description: "Dry run: silent stand-in track, no credential, no provider call, no spend"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -47,9 +55,10 @@ jobs:
       run:
         working-directory: apps/fed
     steps:
-      # First, before installing anything: a run without the credential stops here, saying what is missing
+      # First, before installing anything: a paid run without the credential stops here, saying what is missing
       # and who adds it, instead of failing deep inside the render.
       - name: Refuse without the credential
+        if: ${{ !inputs.dry-run }}
         env:
           HAS_TOKEN: ${{ secrets.ELEVENLABS_API_TOKEN != '' }}
           HAS_VOICE: ${{ vars.ELEVENLABS_VOICE_ID != '' }}
@@ -105,14 +114,24 @@ jobs:
           ffmpeg -version | head -n 1
           ffprobe -version | head -n 1
 
-      # The ONLY step that sees the credential. The length guard, the spend guard and one synthesis per
-      # locale all run inside, before any frame is drawn; the budget lines go to the run summary.
+      # The ONLY step that sees the credential, and it never runs on a dry run. The length guard, the
+      # spend guard and one synthesis per locale all run inside, before any frame is drawn; the budget
+      # lines go to the run summary.
       - name: Render narrated videos
+        if: ${{ !inputs.dry-run }}
         env:
           ARTICLE_KEY: ${{ inputs.article-key }}
           ELEVENLABS_API_TOKEN: ${{ secrets.ELEVENLABS_API_TOKEN }}
           ELEVENLABS_VOICE_ID: ${{ vars.ELEVENLABS_VOICE_ID }}
         run: npm run gen-video -- "$ARTICLE_KEY" --narration --out "$RUNNER_TEMP/video"
+
+      # The dry run maps NO secret and NO voice variable: `--dry-run` swaps the provider for a silent
+      # track of each script's estimated length, so the token is not needed and is never read.
+      - name: Render narrated videos (dry run)
+        if: ${{ inputs.dry-run }}
+        env:
+          ARTICLE_KEY: ${{ inputs.article-key }}
+        run: npm run gen-video -- "$ARTICLE_KEY" --narration --dry-run --out "$RUNNER_TEMP/video"
 
       # Short retention: the files are the owner's to download and post; the run is not their archive.
       - name: Upload the videos

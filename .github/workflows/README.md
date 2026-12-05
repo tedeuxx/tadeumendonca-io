@@ -129,6 +129,13 @@ workstation deny floor refuses `gh workflow run` to agents.
   (`apps/fed/scripts/narration.mjs`, ADR-0005, *Narration in a clone of the owner's voice*), and the
   spend figures go to the run summary.
 - **It installs ffmpeg itself** from the distribution's package, rather than trusting the image.
+- **A `dry-run` input** (boolean, default `false`) renders with a silent stand-in track instead of the
+  cloned voice. On a dry run, the credential guard and the paid render step are skipped. The dry-run
+  step maps no secret and no voice variable, so the token is never read and nothing is spent;
+  `narration.test.mjs` asserts this. The owner dispatches a dry run on `main` after merge, before any
+  paid run ([his decision on #821](https://github.com/tedeuxx/tadeumendonca-io/issues/821#issuecomment-7440814905)).
+  A dispatch creates the `narration` environment if it does not exist, unprotected, so the environment
+  is set up first.
 - **It is not a merge-request workflow**, so the rule that every PR workflow runs and reports does not
   apply, and it is in no required check. What guards the file on a PR is `app`'s `vitest`, which reads it
   (`narration.test.mjs`; `.github/workflows/video.yml` is in `app`'s `test` filter for that reason), and

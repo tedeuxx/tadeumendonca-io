@@ -368,7 +368,8 @@ describe('the workflow — dispatch only, least privilege, the credential in one
 
   it('runs only on a manual dispatch, never on push or pull request', () => {
     expect(Object.keys(wf.on)).toEqual(['workflow_dispatch']);
-    expect(Object.keys(wf.on.workflow_dispatch.inputs)).toEqual(['article-key']);
+    expect(Object.keys(wf.on.workflow_dispatch.inputs)).toEqual(['article-key', 'dry-run']);
+    expect(wf.on.workflow_dispatch.inputs['dry-run']).toMatchObject({ type: 'boolean', default: false });
   });
 
   it('reads contents and nothing else, and never races a second run', () => {
@@ -384,6 +385,26 @@ describe('the workflow — dispatch only, least privilege, the credential in one
     // The refusal step sees only whether the secret is set, never its value.
     expect(withToken[0].env.HAS_TOKEN).toBe("${{ secrets.ELEVENLABS_API_TOKEN != '' }}");
     expect(withToken[1].run).toMatch(/gen-video -- "\$ARTICLE_KEY" --narration/);
+  });
+
+  it('the dry-run path never maps the token: every step that reads it is skipped on a dry run', () => {
+    const NOT_DRY = '${{ !inputs.dry-run }}';
+    const DRY = '${{ inputs.dry-run }}';
+    const reads = (s) => /secrets\.|ELEVENLABS_API_TOKEN|vars\.ELEVENLABS_VOICE_ID/.test(JSON.stringify(s.env ?? {}));
+    const steps = job.steps;
+    // Every step whose env touches the credential runs only when NOT a dry run.
+    const credentialed = steps.filter(reads);
+    expect(credentialed.length).toBeGreaterThan(0);
+    for (const s of credentialed) expect(s.if, s.name).toBe(NOT_DRY);
+    // The steps a dry run executes: no `if`, or the dry-run condition. None of them reads the credential.
+    const dryRunSteps = steps.filter((s) => s.if === undefined || s.if === DRY);
+    expect(dryRunSteps.filter(reads)).toEqual([]);
+    const render = steps.find((s) => s.if === DRY);
+    expect(render.name).toBe('Render narrated videos (dry run)');
+    expect(render.run).toMatch(/gen-video -- "\$ARTICLE_KEY" --narration --dry-run/);
+    expect(render.env).toEqual({ ARTICLE_KEY: '${{ inputs.article-key }}' });
+    // No `if` names any other condition, so the two sets above are the whole job.
+    for (const s of steps) expect([undefined, DRY, NOT_DRY], s.name).toContain(s.if);
   });
 
   it('refuses before installing anything when the credential is absent', () => {
