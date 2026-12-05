@@ -555,8 +555,8 @@ mirrors.
 - **The obligation is recorded here; the mechanics are private.** The copy and the per-surface checklists
   are private working material outside this repository, as ADR-0024 established for the CV sync.
 - **The draft generator is repository tooling; only its output is private (2026-07-27).**
-  `apps/fed/scripts/gen-distribution.mjs` scaffolds the LinkedIn and X sections for each article from the
-  frontmatter and writes them to the gitignored `.brand/distribution/<key>.md`. It posts nothing, holds no
+  `apps/fed/scripts/gen-distribution.mjs` scaffolds the LinkedIn and X sections (and, since #818, the
+  two YouTube descriptions) for each article from the frontmatter and writes them to the gitignored `.brand/distribution/<key>.md`. It posts nothing, holds no
   credential, adds no CI gate, and is not wired into `build`. It lives in the repository because it
   resolves the share URL by lookup in `scripts/routes.mjs`'s `localizedRoutes()`, the module the
   prerender and the sitemap consume, and **it refuses to emit any URL that is not a member of the
@@ -621,8 +621,11 @@ mirrors.
   FOOT of the whole post, one link serving both blocks. The signpost is the load-bearing half: leading in
   English without it drops the Portuguese reader silently, so the two are one rule. English leads because
   *«queremos manter uma audiência global por isso inglês primeiro antes da versão em português»*.
-  `gen-distribution.mjs` emits this shape, with the signpost and separator as exact strings, and refuses
-  rather than guesses when the English block's inputs are absent. It is a default, not a gate.
+  ~~`gen-distribution.mjs` emits this shape, with the signpost and separator as exact strings, and refuses
+  rather than guesses when the English block's inputs are absent.~~ *Struck 2026-12-05 (#818): the kit
+  now emits the amendment's shape, LinkedIn opening in Portuguese under an English signpost and X opening
+  in English under the Portuguese signpost above, with the separator as an exact string; it fills no
+  block from the frontmatter, so it no longer refuses on a missing excerpt.* It is a default, not a gate.
 - **X allows editing a published post.** Fixing the text of a live post is cheap on both networks; what
   is irreversible is the OG card, never the words.
 - **The `/architecture` launch pair went out on both surfaces on 2026-08-16 in exactly this shape; this is
@@ -757,9 +760,13 @@ record carries his rulings and adds nothing to them; both Issues stay open, and 
   shared links* gained `youtube` on 2026-11-21 (#817) for the URL in a Short's description; since that
   URL is not clickable, a near-empty `youtube` series is the expected reading, not a broken tag. The
   value is immutable once it collects, so it is not removed.
-- **The code lags the record.** `apps/fed/scripts/gen-distribution.mjs` still emits the English-first
+- **The code lags the record.** ~~`apps/fed/scripts/gen-distribution.mjs` still emits the English-first
   LinkedIn shape and no video. The distribution kit (#818) and the video generator (#820) implement this
-  amendment; until they merge, the generator's output is not the shape this record decides.
+  amendment; until they merge, the generator's output is not the shape this record decides.~~ *Narrowed
+  2026-12-05 (#818): the text half no longer lags. `gen-distribution.mjs` scaffolds the LinkedIn post
+  (Portuguese first), the X post (English first) and the two YouTube descriptions, each naming the render
+  it carries by language, with every link tagged through `utm.ts`; the prose is a marked slot.* The video
+  half still lags: no render exists until the video generator (#820) merges.
 - **Still manual, therefore still skippable**, now across three platforms instead of two: nothing
   observes that a piece reached all three.
 
@@ -945,8 +952,13 @@ two.
   LinkedIn or X profile, 2026-10-16, #749). `author-`, not `owner-`: `reader` is a role toward the content
   and its counterpart is the person who wrote it. **A value joins the immutable set the day it is first
   used.**
-- **`author-post` and `author-profile` are applied by hand, and there is no gate.** `AUTHOR_CAMPAIGN` is
-  exported and asserted and has no production caller; `gen-distribution.mjs` holds no UTM logic.
+- ~~**`author-post` and `author-profile` are applied by hand, and there is no gate.** `AUTHOR_CAMPAIGN` is
+  exported and asserted and has no production caller; `gen-distribution.mjs` holds no UTM logic.~~
+  *Corrected 2026-12-05 (#818, on the owner's ruling on #819, "Tag both"):* **`author-post` is composed
+  by the distribution kit, `author-profile` is applied by hand, and there is no gate on either.**
+  `gen-distribution.mjs` tags every link it scaffolds through `withShareUtm` and `AUTHOR_CAMPAIGN`:
+  `linkedin` and `x` on the neutral address, `youtube` on each Short's edition. What reaches the network
+  is still what the owner pastes, so nothing observes that a posted link kept its tags.
   `author-profile` is never emitted by the site, so its spelling is fixed here and in no module; check the
   two profile fields against it after posting them.
 - **The arrival URL is captured at module load.** GA4 reads `utm_*` from `page_location` on the first hit

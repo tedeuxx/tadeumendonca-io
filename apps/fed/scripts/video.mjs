@@ -17,10 +17,16 @@ import { join } from 'node:path';
 
 import { LOCALES } from './og-cards.mjs';
 import { titleFrom } from './story-cards.mjs';
-import { parseArticle, sectionHeadings } from './gen-distribution.mjs';
+import { parseArticle } from './gen-distribution.mjs';
 import { withShareUtm, AUTHOR_CAMPAIGN, YOUTUBE_SOURCE } from '../src/lib/utm.ts';
 
 export { LOCALES };
+
+/** The article's `##` section headings, in order: one scene each. Moved here from `gen-distribution.mjs`
+ *  when #818 stopped scaffolding headings into the drafts, which left the video its only consumer. */
+export function sectionHeadings(body) {
+  return [...body.matchAll(/^##\s+(.+?)\s*$/gm)].map((m) => m[1]);
+}
 
 /** The platforms a piece is rendered for, in output order (ADR-0005, the 2026-12-05 amendment). */
 export const VIDEO_PLATFORMS = ['linkedin', 'x', 'youtube'];

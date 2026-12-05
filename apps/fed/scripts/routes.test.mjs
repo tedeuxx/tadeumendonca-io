@@ -6,7 +6,9 @@ import {
   assertSlugIsUrlSafe,
   buildBlogEditions,
   canonicalFor,
+  localizedArticleRouteFor,
   localizedRoutes,
+  neutralArticleRouteFor,
   neutralArticleRoutes,
   slugPairIndexOf,
   LOCALES,
@@ -14,7 +16,7 @@ import {
   SLUG_SHAPE,
 } from './routes.mjs';
 import { getAllPosts, getEditions, SLUG_SHAPE as CONTENT_SLUG_SHAPE } from '../src/lib/content';
-import { HELD_SLUGS } from '../src/content/heldFixture';
+import { HELD_KEY, HELD_SLUGS } from '../src/content/heldFixture';
 
 // The set of URLs the build actually SNAPSHOTS: every localized route, every NEUTRAL share address
 // (#660), plus the bare origin (dist/index.html).
@@ -138,6 +140,32 @@ describe('neutralArticleRoutes — the unprefixed share address', () => {
     // Both editions' slugs, although only the English one could ever have appeared: asserting the pt one
     // too costs nothing and catches a future keying change that reached for the wrong edition.
     for (const slug of Object.values(HELD_SLUGS)) expect(neutralSlugs).not.toContain(slug);
+  });
+});
+
+// #818 — the per-language address a YouTube Short's description carries. The expectation comes from
+// content.ts, the app's own independent derivation of the slugs, never from a string built here.
+describe('localizedArticleRouteFor — one edition of one article, by key', () => {
+  it('resolves each locale to that edition\'s OWN slug, and it is a prerendered route', () => {
+    const prerendered = new Set(localizedRoutes().map((r) => r.url));
+    const editions = getEditions(neutralArticleRouteFor('the-problem-stopped-changing').replace('/blog/', ''), 'en');
+    expect(editions, 'the fixture article is not in content.ts').toBeDefined();
+    for (const locale of LOCALES) {
+      const route = localizedArticleRouteFor('the-problem-stopped-changing', locale);
+      expect(route).toBe(`/${locale}/blog/${editions[locale].slug}`);
+      expect(prerendered.has(route)).toBe(true);
+    }
+    // The two editions differ — the arm would be vacuous on an article whose slugs coincide.
+    expect(editions.pt.slug).not.toBe(editions.en.slug);
+  });
+
+  it('refuses a held key, so a held article gets no Short address', () => {
+    expect(() => localizedArticleRouteFor(HELD_KEY, 'pt')).toThrow(/unknown or held/);
+  });
+
+  it('refuses an unknown key and an unknown locale rather than returning undefined in a path', () => {
+    expect(() => localizedArticleRouteFor('never-published', 'en')).toThrow(/unknown or held/);
+    expect(() => localizedArticleRouteFor('the-problem-stopped-changing', 'es')).toThrow(/not one of the site's locales/);
   });
 });
 
