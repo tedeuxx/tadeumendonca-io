@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router';
 import { trackPageview } from '../lib/analytics';
 
 // GA4 pageviews for an SPA. `loadAnalytics`'s gtag('config') sends the first page_view, so this skips

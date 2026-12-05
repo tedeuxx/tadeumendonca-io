@@ -10,7 +10,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useRef } from 'react';
 import { act, render } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter } from 'react-router';
 import { LocaleProvider } from '../i18n';
 import { ConsentProvider, useConsent } from '../lib/consent';
 import { useContactReach } from './useContactReach';

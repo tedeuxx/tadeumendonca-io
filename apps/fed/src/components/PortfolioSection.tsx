@@ -5,7 +5,7 @@
 //
 // The card is reader-first: besides what the project IS, it states what you take away from studying
 // it ("o que você tira disso" — the optional `proof` field).
-import { Link as RouterLink } from 'react-router-dom';
+import { Link as RouterLink } from 'react-router';
 import { catalog, type CatalogProject } from '../data/catalog';
 import { useLocale, useLocalePath, useT } from '../i18n';
 import { PLUGIN_VERSION, SITE_VERSION, pluginReleaseUrl, releaseUrl } from '../lib/version';
