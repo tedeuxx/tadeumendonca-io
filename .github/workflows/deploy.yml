@@ -4,8 +4,9 @@ name: deploy
 # the release, the infrastructure apply, the site publish and the post-deploy smoke are ONE ordered run
 # instead of three racing ones.
 #
-#   release → gate → terraform-apply ┐
-#                  → deploy-app      ├→ e2e (vs the live apex) → report
+#   release → gate → terraform-apply ┐  ┌→ e2e × 3 shards (vs the live apex) ┐
+#                  → deploy-app      ├──┤                                    ├→ report
+#                                    ┘  └→ spike (#669, never the site's red) ┘
 #
 # WHY THEY ARE ONE WORKFLOW NOW
 #
@@ -840,11 +841,21 @@ jobs:
   # Post-deploy smoke against the real apex. NOT A GATE — it runs after the publish and cannot revert
   # anything. Its worth rests on what its RED means, so a red must mean the SITE is broken.
   #
-  # ONE STEP HERE IS NOT THAT SIGNAL, and it is a separate step precisely so the contract above stays
-  # true: the #669 spike's go/no-go (`e2e/edge-locale-hint.spec.ts`, tag `@spike-669`). On a NO-GO the site
-  # is intact, because nothing reads the locale_hint cookie yet, so its red must not land in the smoke's
-  # result. The smoke runs with `--grep-invert @spike-669`; the spike step runs `--grep @spike-669` with
-  # `continue-on-error`, exposes its outcome as the job output `spike`, and `report` prints it apart.
+  # ONE CHECK IS NOT THAT SIGNAL, and it is kept apart precisely so the contract above stays true: the
+  # #669 spike's go/no-go (`e2e/edge-locale-hint.spec.ts`, tag `@spike-669`). On a NO-GO the site is
+  # intact, because nothing reads the locale_hint cookie yet, so its red must not land in the smoke's
+  # result. The smoke runs with `--grep-invert @spike-669`; the spike runs `--grep @spike-669` in the
+  # `spike` job below, and `report` prints it apart.
+  #
+  # SHARDED THREE WAYS (#822), the same split app.yml's `playwright` job uses: each leg runs
+  # `--shard=i/3` of the smoke, and the three legs together run every smoke test exactly once
+  # (`fullyParallel: true`; the shard split is taken AFTER the grep filter). `needs.e2e.result` for a
+  # matrix is one aggregated result — failure if any leg failed — so `report` reads it unchanged.
+  # `fail-fast: false`: a red leg does not cancel the others, so one run names every failing spec.
+  # The spike left this job when it was sharded: a matrix job's `outputs:` take whichever leg wrote
+  # last, so a per-leg spike outcome could not be read reliably. Measured before (2026-12-05) over the
+  # last six deploys that published the app, this job was 4.2 to 8.6 min, 3.8 to 4.7 min of it the smoke
+  # step; see `.github/workflows/README.md` open decision 1 for the command.
   #
   # It runs after EITHER publishing job, which is the reachability #237/#299 lacked: an iac/-only merge
   # now gets a smoke. `e2e/edge-rewrite.spec.ts` is part of this suite and is the only check that proves
@@ -868,9 +879,10 @@ jobs:
     # No AWS. It drives the public apex like any reader, so it holds no credential at all.
     permissions:
       contents: read
-    outputs:
-      # `outcome`, not `conclusion`: under continue-on-error the conclusion of a red step is success.
-      spike: ${{ steps.spike.outcome }}
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ["1/3", "2/3", "3/3"]
     defaults:
       run:
         working-directory: apps/fed
@@ -903,29 +915,79 @@ jobs:
           echo "::error::the smoke could not START — Node/npm/browser setup failed. THE SITE WAS ALREADY PUBLISHED AND IS NOW UNVERIFIED. This is not evidence that the site is broken; re-run this job."
           exit 1
 
-      - name: Smoke (Playwright against the live apex)
+      - name: Smoke (Playwright against the live apex, one shard)
         env:
           E2E_ENV: production
+          SHARD: ${{ matrix.shard }}
         run: |
           sleep 10 # let the CloudFront invalidation propagate before driving the browser
-          npm run e2e -- --grep-invert @spike-669
+          npm run e2e -- --grep-invert @spike-669 --shard="$SHARD"
 
-      # The #669 spike, apart from the smoke: its red is a NO-GO verdict, not a broken site (see the job
-      # header). It runs whatever the smoke concluded, so both outcomes are always reported.
+  # ---------------------------------------------------------------------------------------------
+  # The #669 spike, apart from the smoke: its red is a NO-GO verdict, not a broken site (see the e2e
+  # job header). Its own job since #822 sharded the smoke, and it runs beside the smoke legs rather than
+  # after them, so both outcomes are always reported whatever the other concluded.
+  #
+  # NOTHING IN THIS JOB MAY TURN THE RUN RED. The step's `continue-on-error` keeps a NO-GO out of the
+  # job's result, as it did inside `e2e`; the job's own `continue-on-error` does the same for a setup
+  # failure, which inside `e2e` was already the smoke's red and here would otherwise be a red that says
+  # nothing about the site. A setup failure skips the spike step, its outcome reads `skipped`, and
+  # `report` prints no spike line, exactly as when the step never ran inside `e2e`.
+  # ---------------------------------------------------------------------------------------------
+  spike:
+    needs: [gate, terraform-apply, deploy-app]
+    if: >-
+      always() &&
+      needs.terraform-apply.result != 'failure' &&
+      needs.deploy-app.result != 'failure' &&
+      (needs.terraform-apply.result == 'success' || needs.deploy-app.result == 'success')
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    # No AWS, like `e2e`.
+    permissions:
+      contents: read
+    outputs:
+      # `outcome`, not `conclusion`: under continue-on-error the conclusion of a red step is success.
+      spike: ${{ steps.spike.outcome }}
+    defaults:
+      run:
+        working-directory: apps/fed
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.gate.outputs.sha }}
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: apps/fed/package-lock.json
+
+      - name: Install
+        run: npm ci --ignore-scripts
+
+      - name: Install Playwright browser
+        id: setup-browser
+        run: npx playwright install --with-deps chromium
+
       - name: "Spike go/no-go (#669): locale hint reaches the edge — red is NO-GO, not a broken site"
         id: spike
         if: ${{ !cancelled() && steps.setup-browser.outcome == 'success' }}
         continue-on-error: true
         env:
           E2E_ENV: production
-        run: npm run e2e -- --grep @spike-669
+        run: |
+          sleep 10 # the same propagation wait the smoke takes; inside `e2e` it ran after that wait
+          npm run e2e -- --grep @spike-669
 
   # ---------------------------------------------------------------------------------------------
   # The three-case notice, as a terminal job because there is no single step every path reaches.
   # A deploy that published nothing must not read like one that published and verified everything.
   # ---------------------------------------------------------------------------------------------
   report:
-    needs: [release, gate, terraform-apply, deploy-app, e2e]
+    needs: [release, gate, terraform-apply, deploy-app, e2e, spike]
     if: always() && needs.gate.result != 'skipped'
     runs-on: ubuntu-latest
     steps:
@@ -938,19 +1000,19 @@ jobs:
           R_TF: ${{ needs.terraform-apply.result }}
           R_APP: ${{ needs.deploy-app.result }}
           R_E2E: ${{ needs.e2e.result }}
-          R_SPIKE: ${{ needs.e2e.outputs.spike }}
+          R_SPIKE: ${{ needs.spike.outputs.spike }}
         run: |
           set -euo pipefail
-          # The #669 spike's verdict, printed apart from the site's (see the e2e job header). Empty when
-          # the e2e job did not run or never reached the step. A red spike is a NO-GO only while the site
-          # smoke ($R_E2E, which the spike's continue-on-error keeps out of) is green: the spike also
+          # The #669 spike's verdict, printed apart from the site's (see the e2e and spike job headers).
+          # Empty when the spike job did not run; `skipped` when it never reached the step. A red spike is
+          # a NO-GO only while the site smoke ($R_E2E, which the spike's own job keeps out of) is green: the spike also
           # requires a 200 text/html page, so on a broken site it goes red for the site's reason, and
           # calling that a NO-GO beside a red smoke would say "not a broken site" about a broken one.
           case "$R_SPIKE" in
             success) echo "::notice::spike go/no-go (#669): GO — the locale hint reached the edge" ;;
             failure)
               if [ "$R_E2E" = "success" ]; then
-                echo "::warning::spike go/no-go (#669): NO-GO — the locale hint did not reach the edge. This is NOT a broken site; read the e2e job's spike step."
+                echo "::warning::spike go/no-go (#669): NO-GO — the locale hint did not reach the edge. This is NOT a broken site; read the spike job."
               else
                 echo "::warning::spike go/no-go (#669): spike verdict unreadable: the site smoke is red too"
               fi
