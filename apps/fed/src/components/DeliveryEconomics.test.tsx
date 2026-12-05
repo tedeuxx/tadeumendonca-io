@@ -186,6 +186,135 @@ describe('the branches the first period does not reach', () => {
   });
 });
 
+// METHOD 1.1.0 (#823): the Issue table. Built from the committed period through the validator, so a variant the
+// contract refuses cannot reach here. Anthropic keeps October's attested amount; five runs, four native.
+const v11 = (below = false): Snapshot =>
+  variant((s) => {
+    s.method_version = '1.1.0';
+    s.coverage_threshold_bp = 8000;
+    s.issues = [
+      { ref: 'tedeuxx/mhw#1', type: 'product', sp: 5 },
+      { ref: 'tedeuxx/mhw#2', type: 'loop', sp: null },
+      { ref: 'tedeuxx/tadeumendonca-io#3', type: null, sp: 3 },
+    ];
+    const runs = below ? 6 : 5;
+    s.providers[0].consumption = {
+      ...s.providers[0].consumption,
+      coverage: 'partial',
+      runs,
+      native_runs: 4,
+      unavailable_runs: 0,
+      unrecorded_runs: runs - 4,
+      issues: 3,
+      metrics: { ...s.providers[0].consumption.metrics, tokens_input: { sum: 1000, runs: 4 }, tokens_output: { sum: 500, runs: 4 } },
+    };
+    const paid = s.providers[0].spend.amount_minor as number;
+    s.providers[0].allocation = {
+      state: below ? 'not-estimable' : 'estimable',
+      allocated_minor: below ? null : paid,
+      shared_unallocated_minor: below ? paid : 0,
+      rounding_minor: 0,
+      issues: [
+        { ref: 'tedeuxx/mhw#1', runs: 2, native_runs: 2, units: 900, share_bp: 6000, allocated_minor: below ? null : 40671 },
+        { ref: 'tedeuxx/mhw#2', runs: 2, native_runs: 2, units: 600, share_bp: 4000, allocated_minor: below ? null : 27114 },
+        { ref: 'tedeuxx/tadeumendonca-io#3', runs: runs - 4, native_runs: 0, units: null, share_bp: null, allocated_minor: null },
+      ],
+    };
+    s.providers[1].allocation.issues = [];
+    s.providers[2].allocation.issues = [];
+  });
+
+const row = (root: HTMLElement, ref: string) => root.querySelector(`[data-economics-issue="${ref}"]`) as HTMLElement;
+
+describe('the Issue table and the delivery mix (method 1.1.0)', () => {
+  it('above the threshold: each measured Issue carries its unit share and its allocated amount', () => {
+    const root = render('en', v11());
+    expect(root.querySelector('[data-economics-issue-table="anthropic"]')).not.toBeNull();
+    // Only a provider whose runs touched an Issue gets a table.
+    expect(root.querySelector('[data-economics-issue-table="openai"]')).toBeNull();
+    const first = row(root, 'tedeuxx/mhw#1');
+    expect(first.querySelector('[data-economics-share]')!.textContent).toBe('60%');
+    expect(first.querySelector('[data-economics-allocated]')!.textContent).toBe('R$406.71');
+    expect(first.textContent).toContain('product');
+    expect(first.textContent).toContain('900');
+    expect(row(root, 'tedeuxx/mhw#2').querySelector('[data-economics-allocated]')!.textContent).toBe('R$271.14');
+    // The card: the whole amount allocated, nothing shared, and the coverage beside the bar it cleared.
+    const card = provider(root, 'anthropic');
+    expect(card.textContent).toContain('Allocated subscription costR$677.85');
+    expect(card.querySelector('[data-economics-threshold]')!.textContent).toBe(
+      'Runs with native usage reported: 80% · threshold to allocate: 80%',
+    );
+  });
+
+  it('an Issue whose runs reported nothing reads as unknown in every cell, never as 0', () => {
+    const unmeasured = row(render('en', v11()), 'tedeuxx/tadeumendonca-io#3');
+    expect(unmeasured.querySelector('[data-economics-state="not-estimable"]')!.textContent).toBe('Not estimable');
+    expect(unmeasured.querySelectorAll('[data-economics-state="not-measured"]')).toHaveLength(2);
+    expect(unmeasured.querySelector('[data-economics-state="not-declared"]')!.textContent).toBe('Not declared');
+    expect(unmeasured.querySelector('[data-economics-allocated]')).toBeNull();
+    // "0 of 1" is a count of runs; strip it, and no other zero may remain.
+    expect(unmeasured.textContent!.replace(/0 of 1/, '')).not.toMatch(/\b0\b/);
+  });
+
+  it.each(['en', 'pt'] as const)('below the threshold every amount renders "not estimable", never 0, and the shares still render (%s)', (locale) => {
+    const root = render(locale, v11(true));
+    const table = root.querySelector('[data-economics-issue-table="anthropic"]') as HTMLElement;
+    const label = locale === 'en' ? 'Not estimable' : 'Não estimável';
+    const cells = [...table.querySelectorAll('[data-economics-state="not-estimable"]')].map((el) => el.textContent);
+    expect(cells).toEqual([label, label, label]);
+    expect(table.querySelector('[data-economics-allocated]')).toBeNull();
+    expect(table.textContent).not.toMatch(/R\$\s?0([.,]00)?\b/);
+    expect([...table.querySelectorAll('[data-economics-share]')].map((el) => el.textContent)).toEqual(['60%', '40%']);
+    const card = provider(root, 'anthropic');
+    expect(card.querySelector('[data-economics-threshold]')!.textContent).toBe(
+      locale === 'en'
+        ? 'Runs with native usage reported: 66.66% · threshold to allocate: 80%'
+        : 'Execuções com uso nativo informado: 66,66% · limiar para alocar: 80%',
+    );
+  });
+
+  it('shows the frozen points as a planned-scope weight, and an Issue without one says so', () => {
+    const root = render('en', v11());
+    const table = root.querySelector('[data-economics-issue-table="anthropic"]')!;
+    expect(table.querySelector('thead')!.textContent).toContain('Frozen story points (planned-scope weight)');
+    expect(row(root, 'tedeuxx/mhw#1').textContent).toContain('5');
+    expect(row(root, 'tedeuxx/mhw#2').querySelector('[data-economics-state="no-estimate"]')!.textContent).toBe('No frozen estimate');
+  });
+
+  it('the delivery mix counts Issues and frozen points per declared type, the undeclared ones by name', () => {
+    const mix = render('en', v11()).querySelector('[data-economics-mix]') as HTMLElement;
+    const rows = [...mix.querySelectorAll('[data-economics-mix-row]')].map((tr) =>
+      [...tr.querySelectorAll('td')].map((td) => td.textContent),
+    );
+    expect(rows).toEqual([
+      ['product', '1', '5', '0'],
+      ['loop', '1', '0', '1'],
+      ['Not declared', '1', '3', '0'],
+    ]);
+  });
+
+  it('a 1.1.0 period with no Issue says so instead of an empty table', () => {
+    const empty = variant((s) => {
+      s.method_version = '1.1.0';
+      s.coverage_threshold_bp = 8000;
+      s.issues = [];
+      for (const card of s.providers) card.allocation.issues = [];
+      s.providers[0].consumption = { ...s.providers[0].consumption, runs: 0, unrecorded_runs: 0, issues: 0 };
+    });
+    const section = render('en', empty).querySelector('[data-economics-issues]')!;
+    expect(section.textContent).toContain('No Issue recorded a worklog run in this period');
+    expect(section.querySelector('table')).toBeNull();
+  });
+
+  it.each(['en', 'pt'] as const)('the committed October period, method 1.0.0, says it has no Issue table (%s)', (locale) => {
+    const section = render(locale).querySelector('[data-economics-issues]')!;
+    expect(section.querySelector('table')).toBeNull();
+    expect(section.querySelector('[data-economics-state="not-yet-instrumented"]')).not.toBeNull();
+    expect(section.textContent).toContain(locale === 'en' ? 'published under method 1.0.0' : 'publicado pelo método 1.0.0');
+    expect(render(locale).querySelector('[data-economics-threshold]')).toBeNull();
+  });
+});
+
 // THE REJECTED READINGS STAY OUT OF BOTH EDITIONS (ADR-0055, options 6 and 7). Checked over every word the
 // section can show — the catalog group — and over the section's own prose in each markdown edition.
 describe('the vocabulary the method refuses', () => {

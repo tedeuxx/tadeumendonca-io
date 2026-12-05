@@ -4,13 +4,16 @@
 // Run, on the owner's machine, after a period has closed:
 //
 //   npm --prefix apps/fed run gen-economics -- --period 2026-10 \
-//     --export <worklog-export.json> --attestation <issue-691-capture.json> --refused <ref,ref,...>
+//     --export <worklog-export.json> --attestation <issue-691-capture.json> --refused <ref,ref,...> \
+//     --types <ref=type,ref=type,...>
 //
 //   --export       the stdout of `worklog.py export`, composed from `gh issue view <n> --repo <r> --json
 //                  url,comments` captures of every Issue in the allowlisted public repositories updated on or
 //                  after the period's first day;
 //   --attestation  the stdout of `gh issue view 691 --repo tedeuxx/tadeumendonca-io --json url,comments`;
-//   --refused      the Issues whose capture the export refused, comma-separated (empty when none).
+//   --refused      the Issues whose capture the export refused, comma-separated (empty when none);
+//   --types        each period Issue's routing label (product, loop or content), read off the tracker and declared
+//                  as `owner/repo#N=type`, comma-separated. An Issue left out publishes its type as not declared.
 //
 // Every input file is a saved capture in the workspace that holds the repositories (beside this checkout, never
 // inside a repository), and the producer refuses a path outside it before reading — the containment
@@ -36,12 +39,13 @@ const { values } = parseArgs({
     export: { type: 'string' },
     attestation: { type: 'string' },
     refused: { type: 'string', default: '' },
+    types: { type: 'string', default: '' },
   },
 });
 
 try {
   if (!values.period || !values.export || !values.attestation) {
-    throw new ProducerError('usage: gen-economics -- --period YYYY-MM --export <file> --attestation <file> [--refused <refs>]');
+    throw new ProducerError('usage: gen-economics -- --period YYYY-MM --export <file> --attestation <file> [--refused <refs>] [--types <ref=type,...>]');
   }
   const exportPath = confinedPath(values.export, WORKSPACE_ROOT, '--export');
   const attestationPath = confinedPath(values.attestation, WORKSPACE_ROOT, '--attestation');
@@ -52,6 +56,7 @@ try {
     exportText,
     attestationCapture: JSON.parse(readFileSync(attestationPath, 'utf8')),
     refused: values.refused.split(',').filter(Boolean),
+    types: values.types.split(',').filter(Boolean),
   });
   const out = confinedPath(`${snapshot.period.id}.json`, OUT_DIR, 'snapshot');
   if (existsSync(out) && isFinal(JSON.parse(readFileSync(out, 'utf8')))) {
