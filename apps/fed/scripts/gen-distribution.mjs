@@ -158,11 +158,15 @@ export const PT_SIGNPOST = '🇧🇷 Versão em português abaixo.';
  * under the old «Versão em português abaixo» line would tell the reader the opposite of what follows —
  * a false first line in a published post).
  *
- * The same soft pointer as `PT_SIGNPOST` ("below", never a position). It carries NO flag on purpose:
- * which flag marks English (🇬🇧 or 🇺🇸) is a question the owner left unanswered in 2026-09 because it
- * then had no object, and a scaffold is not where it gets answered. The slot is his to edit.
+ * THE FLAG IS 🇺🇸, BY RULING: the owner chose 🇺🇸 on 2026-09-19, against both 🇬🇧 and no flag
+ * (`published-voice` rule 19, point 4; confirmed in #562's thread). While English led, the pin was
+ * dormant, because no line pointed at English. It binds as soon as a block points at English, which is
+ * this post.
+ *
+ * The WORDING is the builder's mirror of the ruled Portuguese string, the same soft pointer ("below",
+ * never a position). The owner has not ruled on the English words themselves; the slot is his to edit.
  */
-export const EN_SIGNPOST = 'English version below.';
+export const EN_SIGNPOST = '🇺🇸 English version below.';
 
 /** The signpost for a post whose SECOND block is in `locale`, written in that language. */
 export const SIGNPOST_TO = { pt: PT_SIGNPOST, en: EN_SIGNPOST };

@@ -187,9 +187,17 @@ describe('linkedInPost — bilingual, Portuguese first, neutral link and hashtag
   // The product-lead's BLOCKING truth item: with Portuguese first, the old «Versão em português abaixo»
   // first line would tell the reader the opposite of what follows. The signpost points at ENGLISH, in English.
   it('opens with a signpost to the English block, and carries no stale Portuguese signpost', () => {
-    expect(post.split('\n')[0]).toBe('English version below.');
-    expect(EN_SIGNPOST).toBe('English version below.');
+    expect(post.split('\n')[0]).toBe('🇺🇸 English version below.');
+    expect(EN_SIGNPOST).toBe('🇺🇸 English version below.');
     expect(post).not.toContain('Versão em português');
+  });
+
+  // The owner ruled 🇺🇸 on 2026-09-19 (published-voice rule 19, point 4), against 🇬🇧 and against no
+  // flag. Exactly one flag renders, and it is that one.
+  it('renders exactly one flag, the ruled 🇺🇸', () => {
+    expect(post.match(/🇺🇸/g)).toHaveLength(1);
+    expect(post).not.toContain('🇬🇧');
+    expect(post).not.toContain('🇧🇷');
   });
 
   it('puts the link and the hashtags at the FOOT, below the English block', () => {
