@@ -313,7 +313,7 @@ the default — the MIT side wins only where `NOTICE` names something.
   (init + validate + plan), the only job holding an AWS token.
 - **`github`** (`.github/**`) — **`actionlint`** + shellcheck.
 - **`deploy`** (push to `main`) — `release` → `gate` → `terraform-apply` / `deploy-app` → `e2e` against
-  the live apex.
+  the live apex (three shards), beside the `spike` job for #669's go/no-go.
 
 Each PR workflow runs on **every** PR and applies its path filter inside the job, then reports whether it
 skipped, failed part-way, or ran in full — a check that matched nothing must not read like one that passed.
