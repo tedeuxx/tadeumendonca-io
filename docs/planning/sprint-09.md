@@ -85,16 +85,41 @@ Per the closing report, most of these change the method in tedeuxx/mhw, not this
 
 ## The activation log
 
-(appended after the owner's answer)
+Activation 1, on 2026-12-05, was a single picker with three options (the owner overlay fixes three).
+
+- **What was put:** "proposal = 2 loop items (#831, #833), 0 product; out: #834 (no ready), 52 content, and the 8 retrospective findings (none becomes an Issue by default)". It linked the closing report.
+- **Options:** Confirm · Change · Stop.
+- **The owner's answer:** «Confirmar».
+
+There was no second activation. With the default confirmed:
+- none of the 8 retrospective findings becomes an Issue;
+- none of the 5 sweep observations becomes an Issue;
+- funnel candidates: 0, so no `Ruled:` line is owed.
 
 ## The composition as confirmed
 
-(appended after the owner's answer)
+Milestone `sprint-09`, tedeuxx/tadeumendonca-io #7. It was created with
+`python3 <method>/scripts/milestone-create.py "sprint-09" --repo tedeuxx/tadeumendonca-io --description-file <path>`,
+and returned `"action": "created"`.
+
+1. #831 Record the social-post format code in the post registry (`sp:5`)
+2. #833 Align the brief's private-layer rule with the no-shipped-copy-record ruling (`sp:2`)
+
+The order within the `loop` class is a filing-order tiebreak, not a ranking. Each item was admitted with
+`gh issue edit <n> --milestone "sprint-09"`, and `gh issue view <n> --json milestone` reads `sprint-09` for both.
+The worklog snapshot is `docs/planning/sprint-09.worklog.json`.
 
 ## Estimation pendency this leaves
 
-#831 and #833 carry no `sp:N`. Their estimators are `agents-lead` and `quality-assurance`, each dispatched in
-isolation, with the median recorded.
+None. Both items were estimated on 2026-12-05 in isolated dispatches, by the two `loop` estimators, and the median
+was recorded on each Issue:
+
+| Issue | agents-lead | quality-assurance | median |
+|---|---|---|---|
+| #831 | 5 | 5 | **sp:5** |
+| #833 | 2 | 2 | **sp:2** |
+
+Both estimators note that #833 depends on tedeuxx/mhw#575 being released first.
 
 ## What could not be assembled
 
