@@ -70,7 +70,7 @@ export function ShareButton({
   title: string;
   url: string;
   /**
-   * The article's locale-independent KEY (ADR-0037), passed through to the modal for the Instagram Story
+   * The article's locale-independent KEY (ADR-0036, *Localized article slugs*), passed through to the modal for the Instagram Story
    * target (#789). Absent on the markdown pages, which are not articles and have no card to send.
    */
   articleKey?: string;

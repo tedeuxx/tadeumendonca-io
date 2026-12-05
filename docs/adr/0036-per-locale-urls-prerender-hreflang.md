@@ -194,8 +194,9 @@ The route module already guaranteed that for the `pt` and `en` alternates: they 
 `localizedRoutes()` enumeration the prerender consumes, so they cannot drift. **x-default was the one place
 the invariant did not hold**, and it broke.
 
-**What changed.** `hreflang="x-default"` points at the **prefixed English canonical** for the four static
-routes — `/en/me`, `/en/portfolio`, `/en/ramp-up`, `/en/architecture` — instead of the bare, unprefixed path.
+**What changed.** `hreflang="x-default"` points at the **prefixed English canonical** for the non-article
+routes — `/en/<route>` — instead of the bare, unprefixed path. The set is `STATIC_ROUTES` in
+`apps/fed/scripts/routes.mjs`, the route source of truth; this record keeps no list of it.
 **The root keeps its bare x-default** (`https://tadeumendonca.io/`), because the bare origin is the one
 unprefixed URL the prerender genuinely snapshots (`dist/index.html`, the bare-root English snapshot this
 document already decided). **An ARTICLE's x-default is the neutral, unprefixed `/blog/<en-slug>`**: that
@@ -222,7 +223,7 @@ just publishes the wrong page under five addresses.
 hazard for the article case, and made the draft generator refuse any URL absent from the prerendered list;
 this amendment fixes the source rather than the one consumer that guarded against it.
 
-**Option considered and rejected for the four static routes: prerender the bare URLs instead.** Emitting a
+**Option considered and rejected for the non-article routes: prerender the bare URLs instead.** Emitting a
 bare snapshot for every route would satisfy the invariant literally and keep the "clean" locale-neutral URL
 advertised. *Why not, as it was argued on 2026-07-27:* it fixed the scraper and **left the Portuguese reader
 in a dead end.** The bare-path redirect preserved the sub-path, and article slugs are **per-locale**
@@ -233,33 +234,28 @@ headings `["Blog"]` for pt-BR versus `["Blog", "My Commitment", …]` for en-US.
 **That reason was discharged for articles, and only for articles.** Issue #204 made the unprefixed redirect
 slug-aware (`articlePathForLocale`), so a bare article path resolves in **both** editions, and on 2026-09-20
 [*A neutral, self-canonical share URL per article*](#a-neutral-self-canonical-share-url-per-article) took the option for the article class only — one neutral URL per ARTICLE, keyed on the current English
-slug. **The four static routes still sit under the rejection**: they have no share convention pointing at
+slug. **The non-article routes still sit under the rejection**: they have no share convention pointing at
 them, no per-locale slug problem, and a working prefixed x-default. Their bare paths resolve for a human,
 are not prerendered, and must never be advertised in `hreflang` or the sitemap.
 
-**Trade-off (accepted), paid by the four static routes.** Their x-default names the English edition
+**Trade-off (accepted), paid by the non-article routes.** Their x-default names the English edition
 explicitly and advertises no locale-neutral entry point. That is standard hreflang practice and what
 [ADR-0024](./0024-profile-canonical-cv-cross-surface.md)'s English-canonical decision implies. An article
 does advertise a locale-neutral entry point, and it is the address every social post carries; the neutral
 article snapshot is served in English, so the English-canonical implication holds there too.
 
 **What this costs a reader, stated rather than glossed.** The redirect clause is untouched, so a bare path
-a reader *types or is sent* still auto-detects. But for `/me`, `/portfolio`, `/ramp-up` and `/architecture`
-the **advertised** address is the prefixed English one, and a pt-BR reader following `/en/me` gets English
+a reader *types or is sent* still auto-detects. But for every non-article route other than the
+root the **advertised** address is the prefixed English one, and a pt-BR reader following `/en/me` gets English
 and stays there, because an explicit locale prefix wins in `detectLocale`. That is a **downgrade for the
-pt-BR reader on those four routes**, traded for OG cards that are correct. The trade is defensible — a search
+pt-BR reader on those routes**, traded for OG cards that are correct. The trade is defensible — a search
 engine serves the `pt` alternate to a pt reader rather than x-default, and the front door (bare root) still
 auto-detects — but it is a real change in what a reader gets, and the owner ratified it as such.
-
-**Clarification to [*Localized article slugs*](#localized-article-slugs).** Its *"x-default = the English slug"* means the **unprefixed** English slug,
-`/blog/<en-slug>`, since 2026-09-20 (it meant the prefixed `/en/blog/<en-slug>` between 2026-07-27 and
-then). Nothing about per-locale article slugs changes — the neutral address is keyed on the current
-English slug, which is the same string that section governs.
 
 **How the invariant is now enforced, not just written down.**
 - `apps/fed/scripts/routes.test.mjs` (new) asserts it by **membership**: every advertised alternate — `pt`,
   `en` **and** `x-default`, on every route — must be a member of the prerendered set. Verified to **fail**
-  against the old behaviour, naming all **six** broken URLs: the four static routes plus **both** article
+  against the old behaviour, naming all **six** broken URLs: every non-article route then in the route table plus **both** article
   routes. (An earlier draft of this amendment said four — that repro had reverted only the non-article
   branch, so it missed the article case this very amendment calls the worse one. Corrected after review.)
 - `e2e/seo.spec.ts` gains a test asserting every advertised alternate serves **its own canonical**, not
@@ -988,8 +984,8 @@ URL.**
 - **Anything keyed to an article that must survive a slug correction is keyed by the article KEY**, never
   by a slug — the OG card file is
   ([ADR-0005, *Per-article OG cards*](./0005-og-coverage-every-public-url.md#per-article-og-cards)).
-- **Blog surface only.** `/me`, `/portfolio`, `/architecture`, `/ramp-up` and `/library` keep one slug
-  prefixed per locale (the anchor). This decision is scoped to `src/content/blog/**`.
+- **Blog surface only.** Every non-article route (the set is `STATIC_ROUTES` in
+  `apps/fed/scripts/routes.mjs`) keeps one slug prefixed per locale (the anchor). This decision is scoped to `src/content/blog/**`.
 - **The migration** moved the launched article to `my-commitment.{en,pt}.md` (EN slug `my-commitment`, PT
   slug `meu-compromisso`) with **no redirect** for the retired `/en/blog/meu-compromisso`, because that URL
   never circulated. The reasoning is kept because the same question about a slug that HAS circulated has
@@ -1073,7 +1069,7 @@ every other visitor's browser executes the page and is redirected into its own e
   resolving that against us drops the neutral URL, the one every future post carries. A recorded duplicate
   is better than a contradictory signal on the address the convention depends on.
 - **`x-default` moves for ARTICLES ONLY.** The `pt` and `en` alternates and their own canonicals do not
-  move. The four static routes keep the anchor's 2026-07-27 trade unchanged, and their bare paths are still
+  move. The non-article routes keep the anchor's 2026-07-27 trade unchanged, and their bare paths are still
   redirect-only and never advertised. The anchor's invariant — *a URL may be advertised only if the build
   prerenders it* — is **satisfied, not traded away**: the bare article URL may be advertised because the
   build snapshots it.
@@ -1114,7 +1110,7 @@ share URLs"* having written none. Named so the next reader of that log knows wha
   question, tracked as a `content` item in `tedeuxx/tadeumendonca-skills`.
 - **Whether the pinned link was costing readers** — a hypothesis on `#660`, with what would test it; this
   decision does not depend on it.
-- **Anything about the four static routes.** Their x-default is the anchor's.
+- **Anything about the non-article routes.** Their x-default is the anchor's.
 
 ### Rejected options that are still live
 
@@ -1129,7 +1125,7 @@ No in-repo test refuses these, so the reasoning stays.
 - **Leaving the convention inert and sharing `/en/` links** — the defect the owner reported, and a rule
   every post is written against that the site cannot honour.
 - **A neutral snapshot for EVERY route** — the anchor's own rejected option, whose reason was discharged
-  for articles only; the four static routes have no share convention, no per-locale slug problem and a
+  for articles only; the non-article routes have no share convention, no per-locale slug problem and a
   working prefixed x-default, so widening would spend the invariant's budget on routes nobody shares.
 - **Canonicalising the neutral URL at the prefixed English one** — the contradictory signal above.
 

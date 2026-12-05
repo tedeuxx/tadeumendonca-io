@@ -51,7 +51,7 @@ export function ShareLinks({
   path: string;
   labelKey?: MessageKey;
   /**
-   * The article's locale-independent KEY (ADR-0037), for the Instagram Story target (#789), which sends
+   * The article's locale-independent KEY (ADR-0036, *Localized article slugs*), for the Instagram Story target (#789), which sends
    * the article's card. Absent where the block is not on an article, and then that target is not offered.
    */
   articleKey?: string;
