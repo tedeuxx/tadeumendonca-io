@@ -450,13 +450,18 @@ verified* · *a step failed, so the rest never ran* · *the gate ran, here is th
    **7.7 min**, `playwright` job median **4.8 min** (2026-11-21, with the script below). ~~**After**: not
    measured at the time of writing; it needs runs of this file on pull requests, and the expected figure
    (about 2.5 min for the `playwright` span) is a premise until the same command is re-run over them.~~
-   **After**, measured 2026-12-05 with the same script over the 12 successful `app` pull-request runs
-   created after #826 merged (2026-11-21T12:15:30Z), every one running three `playwright` legs: run
-   median **3.9 min** (3.5 to 5.9), `playwright` span median **2.5 min** (2.2 to 4.3).
+   **After**, measured 2026-12-05 with the same script over a pinned set: the 12 successful `app`
+   pull-request runs from run 44903047820 to run 45882227466 (created 2026-11-21T12:16:08Z to
+   2026-11-26T19:15:07Z, the first after #826 merged to the last before 2026-11-27), every one
+   running three `playwright` legs. Run median **4.0 min** (3.5 to 5.9), `playwright` span median
+   **2.6 min** (2.3 to 4.4). The exact medians are 237 s and 153.5 s; every figure here is rounded
+   half up to one decimal minute.
 
-   **`deploy`, the same split on the post-deploy smoke (#822).** Before, the last six `deploy` runs that
-   published the app (2026-11-21 to 2026-11-23): run median **6.6 min** (5.9 to 10.8), the `e2e` job
-   4.2 to 8.6 min, its smoke step 3.8 to 4.7 min. The `e2e` job now runs as three shards and the #669
+   **`deploy`, the same split on the post-deploy smoke (#822).** Before, the six `deploy` runs that
+   published the app from run 44902995656 to run 45217376823 (2026-11-21 to 2026-11-23, every
+   `Merge pull request` run in that window): run median **6.6 min** (6.0 to 10.8), the `e2e` job
+   4.3 to 8.6 min, its smoke step 3.8 to 4.7 min. The exact run median is 395.5 s; figures are rounded
+   half up to one decimal minute. The `e2e` job now runs as three shards and the #669
    spike as its own job beside them. **After: not measured** — `deploy` runs only on `main`, so the first
    figure is the merge of this change. Measure with
    `gh run list -R tedeuxx/tadeumendonca-io --workflow deploy.yml --limit 20 --json databaseId,createdAt,updatedAt,conclusion,displayTitle`
