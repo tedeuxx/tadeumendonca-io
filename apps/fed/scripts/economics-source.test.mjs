@@ -16,6 +16,8 @@ import {
   allocationOf,
   coverageBp,
   declaredTypes,
+  deliveryOf,
+  flowHours,
   frozenPoints,
   issueUnits,
   largestRemainder,
@@ -530,6 +532,70 @@ describe('refusedIssues — the export’s refusals, declared and published', ()
   });
 });
 
+describe('deliveryOf — throughput, flow and quality inputs from the worklog outcome events (#824)', () => {
+  const REF = 'tedeuxx/mhw#5';
+  const start = (timestamp, over = {}) =>
+    event({ issue: REF, event_type: 'implementation_start', timestamp, frozen_estimate: { points: 3, provenance: 'p', commitment_points: 3 }, ...over });
+  const outcome = (kind, timestamp, over = {}) => event({ issue: REF, event_type: 'outcome', outcome: kind, timestamp, ...over });
+
+  it('an Issue accepted in the period is delivered, with its elapsed hours from the earliest start', () => {
+    const events = [start('2026-10-02T09:00:00Z'), start('2026-10-03T09:00:00Z'), outcome('accepted', '2026-10-03T15:00:00Z')];
+    expect(deliveryOf(events, REF, OCT)).toEqual({ ref: REF, outcome: 'accepted', flow_hours: 30, reopened: 0 });
+  });
+
+  it('rounds a part hour UP, so a measured flow never reads 0', () => {
+    expect(flowHours([start('2026-10-02T09:00:00Z')], outcome('accepted', '2026-10-02T09:00:01Z'))).toBe(1);
+    expect(flowHours([start('2026-10-02T09:00:00Z')], outcome('accepted', '2026-10-02T09:00:00Z'))).toBe(1);
+    expect(flowHours([start('2026-10-02T09:00:00Z')], outcome('accepted', '2026-10-02T11:30:00Z'))).toBe(3);
+  });
+
+  it('a start from an earlier month still counts; one after the acceptance does not, and none gives null', () => {
+    const accepted = outcome('accepted', '2026-10-01T12:00:00Z');
+    expect(flowHours([start('2026-09-30T12:00:00Z'), accepted], accepted)).toBe(24);
+    expect(flowHours([start('2026-10-05T12:00:00Z'), accepted], accepted)).toBeNull();
+    expect(deliveryOf([accepted], REF, OCT)).toEqual({ ref: REF, outcome: 'accepted', flow_hours: null, reopened: 0 });
+  });
+
+  it('the latest outcome in the period decides: accepted then reopened is not delivered, and the reopen is counted', () => {
+    const events = [start('2026-10-01T00:00:00Z'), outcome('accepted', '2026-10-02T00:00:00Z'), outcome('reopened', '2026-10-03T00:00:00Z')];
+    expect(deliveryOf(events, REF, OCT)).toEqual({ ref: REF, outcome: 'reopened', flow_hours: null, reopened: 1 });
+  });
+
+  it('reopened then accepted again is delivered, and still carries its reopen', () => {
+    const events = [
+      start('2026-10-01T00:00:00Z'),
+      outcome('accepted', '2026-10-04T00:00:00Z'),
+      outcome('reopened', '2026-10-02T00:00:00Z'),
+    ];
+    expect(deliveryOf(events, REF, OCT)).toEqual({ ref: REF, outcome: 'accepted', flow_hours: 72, reopened: 1 });
+  });
+
+  it('orders same-instant outcomes by event id, as the worklog does, not by position in the export', () => {
+    const t = '2026-10-04T00:00:00Z';
+    const a = outcome('accepted', t, { event_id: 'b' });
+    const r = outcome('reopened', t, { event_id: 'a' });
+    expect(deliveryOf([a, r], REF, OCT).outcome).toBe('accepted');
+    expect(deliveryOf([r, a], REF, OCT).outcome).toBe('accepted');
+  });
+
+  it('reads only outcomes inside the period: one in another month leaves no outcome here', () => {
+    const events = [outcome('accepted', '2026-09-30T23:59:59Z'), outcome('reopened', '2026-11-01T00:00:00Z')];
+    expect(deliveryOf(events, REF, OCT)).toEqual({ ref: REF, outcome: null, flow_hours: null, reopened: 0 });
+  });
+
+  it('reads only this Issue’s events', () => {
+    const other = event({ issue: 'tedeuxx/mhw#6', event_type: 'outcome', outcome: 'accepted' });
+    expect(deliveryOf([other], REF, OCT).outcome).toBeNull();
+  });
+
+  it('refuses an outcome outside the worklog vocabulary, and one a correction supersedes', () => {
+    expect(() => deliveryOf([outcome('merged', '2026-10-02T00:00:00Z')], REF, OCT)).toThrow(/not in the worklog vocabulary/);
+    const o = outcome('accepted', '2026-10-02T00:00:00Z', { event_id: 'o-1' });
+    const c = event({ issue: REF, event_type: 'correction', supersedes_event_id: 'o-1', timestamp: '2026-11-05T00:00:00Z' });
+    expect(() => deliveryOf([o, c], REF, OCT)).toThrow(/correction supersedes an outcome/);
+  });
+});
+
 describe('buildSnapshot — the whole output', () => {
   const EVENTS = [
     event({ run_id: 'a', usage: { usage_provenance: 'native', model: 'claude-opus-5-5', effort: 'high', tokens_input: 100, tokens_output: 40 } }),
@@ -629,6 +695,23 @@ describe('buildSnapshot — the whole output', () => {
       s.providers[0].spend.amount_minor,
     );
     expect(serialize(build(covered, ATTESTED, [], ['tedeuxx/mhw#10=product']))).toBe(serialize(s));
+  });
+
+  it('carries one delivery row per period Issue, in the Issue list’s order, from the outcome events', () => {
+    const events = [
+      event({ run_id: 'a', issue: 'tedeuxx/mhw#10', event_type: 'implementation_start', timestamp: '2026-10-01T00:00:00Z', frozen_estimate: { points: 5, provenance: 'p', commitment_points: 5 } }),
+      event({ run_id: 'a', issue: 'tedeuxx/mhw#10', event_type: 'outcome', outcome: 'accepted', timestamp: '2026-10-02T06:00:00Z' }),
+      event({ run_id: 'b', issue: 'tedeuxx/mhw#2', event_type: 'outcome', outcome: 'reopened' }),
+    ];
+    const s = build(events, ATTESTED);
+    expect(s.method_version).toBe('1.2.0');
+    expect(() => validateSnapshot(s)).not.toThrow();
+    expect(s.delivery).toEqual([
+      { ref: 'tedeuxx/mhw#2', outcome: 'reopened', flow_hours: null, reopened: 1 },
+      { ref: 'tedeuxx/mhw#10', outcome: 'accepted', flow_hours: 30, reopened: 0 },
+    ]);
+    // Only these four keys: no timestamp, run id or interval of any event reaches the artifact.
+    expect(serialize(s)).not.toMatch(/2026-10-02T06|run-a|"a"|"b"/);
   });
 
   it('below the threshold the same Issues carry unit shares and no amount', () => {

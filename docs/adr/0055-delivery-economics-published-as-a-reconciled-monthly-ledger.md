@@ -4,7 +4,9 @@
   [#691](https://github.com/tedeuxx/tadeumendonca-io/issues/691), 2026-11-20)
 - **Capability:** `delivery-economics`
 - **Date:** 2026-11-21 · **amended** 2026-12-05 by [#823](https://github.com/tedeuxx/tadeumendonca-io/issues/823)
-  (S2, method 1.1.0: allocation per Issue), see *Amendment 2026-12-05* below
+  (S2, method 1.1.0: allocation per Issue), see *Amendment 2026-12-05* below · **amended** 2026-12-05 by
+  [#824](https://github.com/tedeuxx/tadeumendonca-io/issues/824) (S3, method 1.2.0: throughput, flow time, quality
+  yield and rework, movement), see *Amendment 2026-12-05 (#824)* below
 - **Deciders:** **the owner** — *"Spend + coverage"* and *"#691 = S1, open S2 and S3"*, each a comment on
   #691, under his superseding framing *Human+AI Delivery Economics* on the same Issue. The mechanism is
   `tech-lead`'s intake on #691, and the placement within `/architecture` is `product-lead`'s; written by
@@ -157,14 +159,15 @@ default.
   snapshot (option 8): `measured`, `partial`, `not-measured`, `pending`, `not-estimable` or
   `not-yet-instrumented`. In method 1.0.0 throughput, labour intensity, the two intensities, flow time,
   quality yield and delivery mix are not yet instrumented; allocated cost is not estimable (#823; *amended
-  2026-12-05: under method 1.1.0 allocated cost and delivery mix are derived, see the amendment*); baseline
+  2026-12-05: under method 1.1.0 allocated cost and delivery mix are derived, see the amendment; and under method
+  1.2.0 throughput, flow time and quality yield are derived, see the #824 amendment*); baseline
   change and movement are not estimable, because **one period is a baseline**; consumption and regime follow
   the coverage; measurement coverage is always measured; shared/unallocated is pending until every provider
   is attested.
 - **Comparability.** No trend, chart or movement before three comparable complete periods; conflicting axes
   render `mixed` once movement exists. Story points stay planned-scope weights and never a value; a frozen
-  `planned_value` field is required before any claim of business value. Quality and reopen treatment is
-  #824's to amend in.
+  `planned_value` field is required before any claim of business value. ~~Quality and reopen treatment is
+  #824's to amend in.~~ *(Amended 2026-12-05, #824: done, see the #824 amendment.)*
 
 ## Amendment 2026-12-05 — allocation per Issue, method 1.1.0 (#823)
 
@@ -242,6 +245,78 @@ produced.
 - The threshold's value is a judgement, not a measurement. Changing it is a new method version and an amendment
   here.
 
+## Amendment 2026-12-05 (#824) — throughput, flow time, quality yield and rework, movement; method 1.2.0
+
+**Decided by the builder within the owner's split** (*"#691 = S1, open S2 and S3"*, #691) and #824's closed
+description. The values marked *builder's choice* below are **the builder's reversible choices**, not the owner's: no ruling on #691 or #824
+sets them, so each is recorded here as a choice he can change by amending this record. They are marked
+*builder's choice*.
+
+- **The method version moves to 1.2.0**, and the validator admits exactly three methods. 1.0.0 and 1.1.0 snapshots
+  keep their contracts; a 1.2.0 snapshot must carry the delivery rows below; any other method is refused.
+- **No new input.** Every figure comes from the worklog outcome and `implementation_start` events already in the
+  export, so the period still has one instrument (the decision driver *one instrument per period*). The allocation
+  per Issue (#823) is read, never changed.
+- **The delivery rows.** The snapshot carries `delivery`: one row per Issue of the period's `issues` list, in the same
+  order, with exactly four keys: `ref`; `outcome`, the Issue's **latest worklog outcome inside the period** (ordered
+  by timestamp, then event id, as the worklog report orders them), or `null`; `reopened`, how many `reopened`
+  outcomes were recorded on it inside the period; and `flow_hours`, set only when `outcome` is `accepted`.
+  An outcome a correction supersedes is refused, as the frozen estimate already is.
+- **Throughput** is the sum of the **frozen story points** of the Issues **delivered** in the period (latest outcome
+  inside it is `accepted`), still labelled a planned-scope weight, with the count of delivered Issues and how many
+  of them carry no frozen estimate, left out of the sum and named.
+- **Flow time, from public Issue timestamps** — read as the worklog event timestamps posted on each public Issue:
+  from the Issue's earliest `implementation_start` to the accepting outcome, **elapsed**, waiting included.
+  - *Builder's choice:* the start is the implementation start, not the Issue's creation. Creation would need the
+    tracker's own timestamps, a second instrument for the period, and it measures how long an item waited in the
+    owner's backlog rather than how long the delivery system took once it started.
+  - *Builder's choice:* **whole hours, rounded up, at least 1**, so a measured flow never prints as 0.
+  - *Builder's choice:* the page shows the **lower median** (an observed value, never an average of two) with the
+    minimum, the maximum and how many delivered Issues had a recorded start.
+- **Quality yield and rework.** Yield is the delivered Issues with **no reopen recorded inside the period**, out of
+  the delivered Issues; rework is the number of `reopened` outcomes recorded inside the period and how many Issues
+  carry one. *"Reopened Issues"* is read as **Issues whose worklog records a reopen**: the worklog's `reopened`
+  outcome is the record of a reopen, and the tracker's own reopen history would be a second instrument.
+  *Builder's choice:* both are counted inside the period only, so a later reopen never rewrites a published period.
+- **Unknown is still never zero.** Throughput and flow time read `not-measured` when nothing was delivered in the
+  period, because no accepted outcome cannot be told apart from no outcome recorded; `partial` when some delivered
+  Issues lack a frozen estimate or a start; `measured` when all carry them. Quality yield reads `measured` once any
+  outcome is recorded in the period, `not-measured` otherwise. A figure renders only beside `measured` or `partial`.
+- **Observed human labour intensity stays without an instrument.** It renders under the state the owner's
+  *"Spend + coverage"* ruling gives an axis with no instrument, *not yet instrumented*, in every method. No labour
+  interval enters the snapshot: no event timestamp is published, `flow_hours` is elapsed time between two public
+  timestamps, and no checkpoint, handoff or session interval is read.
+- **Movement is `not-estimable`** until **three comparable complete periods** exist: the committed periods up to
+  this one, under the same method, with no spend pending. The page says how many exist against the three needed.
+  At three it **fails the build** rather than render: which axis moving which way reads as *improved*, *mixed* or
+  *deteriorated* is not decided by any ruling, so that rule has to be added here first. *Builder's choice:* a loud
+  failure over a silent `not-estimable` that would hide that the rule is missing.
+- **Out of this amendment:** the two intensities and the baseline change keep their S1 states; `planned_value` and any
+  business-value claim stay out.
+
+**October 2026 stays at method 1.0.0, unchanged**, and it is final, so the producer refuses to rewrite it. It shows
+throughput, flow time and quality yield as *not yet instrumented* and movement as *not estimable* (one comparable
+period of three). The first 1.2.0 period is the next one produced.
+
+**Considered and rejected**
+
+1. **Flow time from the Issue's creation and closing dates.** *Rejected:* a second instrument for the period, and
+   creation-to-close measures backlog wait, which is the owner's ordering, not the delivery system's flow.
+2. **Publish each Issue's start and acceptance timestamps.** *Rejected:* two exact instants per Issue are one step
+   from a labour timeline; the elapsed hours are all the axis needs.
+3. **Read a period with no accepted outcome as a throughput of 0.** *Rejected:* it is the unknown-as-zero defect this
+   surface exists to prevent.
+4. **Render movement as `not-estimable` forever, or invent improved/deteriorated now.** *Rejected:* the first hides a
+   missing rule behind a state; the second decides it without a ruling.
+
+**Accepted costs**
+
+- The figures are as good as the outcome events the worklog carries; an Issue delivered without an outcome event is
+  invisible to throughput. The state says *not measured*, not *zero*, when nothing is recorded.
+- A reopen recorded only on the tracker, and not in the worklog, is not counted as rework.
+- The builder's choices above are judgements, not measurements; changing one is a new method version and an
+  amendment here.
+
 ## Consequences
 
 **Good**
@@ -272,8 +347,8 @@ produced.
 ## Links
 
 - Issue [#691](https://github.com/tedeuxx/tadeumendonca-io/issues/691) — the ask, the intake and the rulings ·
-  [#823](https://github.com/tedeuxx/tadeumendonca-io/issues/823) (S2, the amendment above) ·
-  [#824](https://github.com/tedeuxx/tadeumendonca-io/issues/824) (S3).
+  [#823](https://github.com/tedeuxx/tadeumendonca-io/issues/823) (S2, the 1.1.0 amendment above) ·
+  [#824](https://github.com/tedeuxx/tadeumendonca-io/issues/824) (S3, the 1.2.0 amendment above).
 - [tedeuxx/mhw#76](https://github.com/tedeuxx/mhw/issues/76) — the worklog `usage` object, the only
   consumption instrument.
 - [ADR-0002](./0002-fully-static-spa-no-backend.md) — the build reads only what is committed; not amended.

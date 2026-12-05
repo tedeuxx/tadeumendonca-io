@@ -315,6 +315,106 @@ describe('the Issue table and the delivery mix (method 1.1.0)', () => {
   });
 });
 
+// METHOD 1.2.0 (#824): the delivery axes. Built on the 1.1.0 variant's three Issues through the validator: #1
+// delivered in 5 h with no reopen (5 frozen points), #2 delivered in 30 h after one reopen (no frozen estimate),
+// #3 with no outcome in the period.
+const v12 = (rows?: Snapshot['delivery']): Snapshot =>
+  validateSnapshot({
+    ...structuredClone(v11()),
+    method_version: '1.2.0',
+    delivery: rows ?? [
+      { ref: 'tedeuxx/mhw#1', outcome: 'accepted', flow_hours: 5, reopened: 0 },
+      { ref: 'tedeuxx/mhw#2', outcome: 'accepted', flow_hours: 30, reopened: 1 },
+      { ref: 'tedeuxx/tadeumendonca-io#3', outcome: null, flow_hours: null, reopened: 0 },
+    ],
+  });
+
+const NOTHING_RECORDED: Snapshot['delivery'] = [
+  { ref: 'tedeuxx/mhw#1', outcome: null, flow_hours: null, reopened: 0 },
+  { ref: 'tedeuxx/mhw#2', outcome: null, flow_hours: null, reopened: 0 },
+  { ref: 'tedeuxx/tadeumendonca-io#3', outcome: null, flow_hours: null, reopened: 0 },
+];
+
+const axisRow = (root: HTMLElement, label: string) =>
+  [...root.querySelectorAll('[data-economics-scorecard] dt')].find((dt) => dt.textContent === label)!.parentElement as HTMLElement;
+const values = (root: HTMLElement, axis: string) =>
+  [...root.querySelectorAll(`[data-economics-axis-value="${axis}"]`)].map((el) => el.textContent);
+
+describe('the delivery axes (method 1.2.0)', () => {
+  it('throughput sums the frozen points of the Issues accepted in the period, and names the unestimated', () => {
+    const root = render('en', v12());
+    expect(axisRow(root, 'Human+AI delivery throughput').querySelector('[data-economics-state]')!.textContent).toBe('Partial');
+    expect(values(root, 'throughput')).toEqual([
+      'Frozen story points delivered (planned-scope weight): 5 · Issues accepted in the period: 2',
+      'Accepted without a frozen estimate, left out of the sum: 1',
+    ]);
+  });
+
+  it('flow time shows the lower median and the range, in elapsed hours, over the Issues with a start', () => {
+    expect(values(render('en', v12()), 'flowTime')).toEqual([
+      'Implementation start to acceptance, in elapsed hours: median 5 · minimum 5 · maximum 30 · Issues with a recorded start: 2 of 2',
+    ]);
+  });
+
+  it('quality yield and rework count first-pass acceptances and the reopens recorded', () => {
+    expect(values(render('en', v12()), 'qualityYield')).toEqual([
+      'Accepted with no reopen in the period: 1 of 2',
+      'Reopens recorded in the period: 1 · Issues reopened: 1',
+    ]);
+  });
+
+  it('renders the same figures in Portuguese, from the catalog', () => {
+    const root = render('pt', v12());
+    expect(values(root, 'throughput')[0]).toBe(
+      'Story points congelados entregues (peso de escopo planejado): 5 · issues aceitas no período: 2',
+    );
+    expect(values(root, 'qualityYield')[0]).toBe('Aceitas sem reabertura no período: 1 de 2');
+  });
+
+  it.each(['en', 'pt'] as const)('an axis without data renders its state label, never 0 (%s)', (locale) => {
+    const root = render(locale, v12(NOTHING_RECORDED));
+    const label = locale === 'en' ? 'Not measured' : 'Não medido';
+    const axes = locale === 'en'
+      ? ['Human+AI delivery throughput', 'Flow time', 'Quality yield and rework']
+      : ['Vazão de entrega Humano+IA', 'Tempo de fluxo', 'Rendimento de qualidade e retrabalho'];
+    for (const name of axes) {
+      const r = axisRow(root, name);
+      expect(r.querySelector('[data-economics-state]')!.textContent, name).toBe(label);
+      expect(r.querySelector('[data-economics-axis-value]'), name).toBeNull();
+      expect(r.textContent, name).not.toMatch(/\b0\b/);
+    }
+  });
+
+  it('nothing delivered but a reopen recorded: rework shows, yield has no denominator to show', () => {
+    const rows = structuredClone(NOTHING_RECORDED)!;
+    rows[0] = { ...rows[0], outcome: 'reopened', reopened: 2 };
+    const root = render('en', v12(rows));
+    expect(axisRow(root, 'Human+AI delivery throughput').querySelector('[data-economics-state]')!.textContent).toBe('Not measured');
+    expect(values(root, 'qualityYield')).toEqual(['Reopens recorded in the period: 2 · Issues reopened: 1']);
+  });
+
+  it('observed human labour intensity stays a state, with no figure, in every method', () => {
+    for (const snapshot of [undefined, v11(), v12()]) {
+      const r = axisRow(render('en', snapshot), 'Observed human labor intensity');
+      expect(r.querySelector('[data-economics-state]')!.getAttribute('data-economics-state')).toBe('not-yet-instrumented');
+      expect(r.querySelector('[data-economics-axis-value]')).toBeNull();
+    }
+  });
+
+  it('movement is not estimable and says how many comparable periods exist against the three it needs', () => {
+    const root = render('en');
+    expect(axisRow(root, 'System movement').querySelector('[data-economics-state]')!.textContent).toBe('Not estimable');
+    expect(values(root, 'movement')).toEqual([
+      'Movement needs comparable complete periods under the same method: 1 of 3',
+    ]);
+  });
+
+  it.each(['en', 'pt'] as const)('the committed October period, method 1.0.0, shows no delivery figure (%s)', (locale) => {
+    const root = render(locale);
+    for (const axis of ['throughput', 'flowTime', 'qualityYield']) expect(values(root, axis)).toEqual([]);
+  });
+});
+
 // THE REJECTED READINGS STAY OUT OF BOTH EDITIONS (ADR-0055, options 6 and 7). Checked over every word the
 // section can show — the catalog group — and over the section's own prose in each markdown edition.
 describe('the vocabulary the method refuses', () => {
