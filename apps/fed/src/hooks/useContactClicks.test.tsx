@@ -10,7 +10,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { LocaleProvider } from '../i18n';
 import { useContactClicks } from './useContactClicks';
 import { CONTACT_CHANNELS } from '../components/contactChannels';
-import { SHARE_TARGETS, shareHref } from '../components/shareTargets';
+import { SHARE_TARGETS, isLinkTarget, shareHref } from '../components/shareTargets';
 import { loadAnalytics, resetAnalyticsForTest, storeConsent } from '../lib/analytics';
 
 const ID = 'G-TEST12345';
@@ -72,7 +72,7 @@ describe('useContactClicks', () => {
   );
 
   // THE COLLISION. Every share deeplink, built exactly as the modal and the footer build them.
-  it.each(SHARE_TARGETS.map((target) => [target.label, shareHref(target, '/pt/blog/x', 'Title')]))(
+  it.each(SHARE_TARGETS.filter(isLinkTarget).map((target) => [target.label, shareHref(target, '/pt/blog/x', 'Title')]))(
     'does NOT report a share to %s as a contact click',
     (label, href) => {
       const { pushed, view } = mount([{ href, label }]);

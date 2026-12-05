@@ -68,9 +68,11 @@ export type ShareSource = 'whatsapp' | 'x' | 'linkedin' | 'share-sheet' | 'copy-
  * constant so the build-time generator, which cannot type-check its own literal, takes the spelling
  * from here rather than retyping it.
  *
- * #789 (the reader's share-to-Story) is the first EMITTER of this value as a `share_complete` target;
- * #662 only prints it into the QR, so the GA dimension's documented values and the registration in
- * ADR-0005's *The GA4 event schema is immutable once it collects* are #789's.
+ * #789 (the reader's share-to-Story) is the first EMITTER of this value as a `share_complete` target:
+ * the key of the file-share target in `shareTargets.ts` IS this constant. #662 only prints it into the
+ * QR. What the event means on this target (the OS sheet resolved, not a posted Story) and the GA
+ * dimension's registration are recorded in ADR-0005's *The GA4 event schema is immutable once it
+ * collects*, as amended by #789.
  */
 export const STORY_SOURCE: ShareSource = 'instagram';
 

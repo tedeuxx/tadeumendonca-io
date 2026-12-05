@@ -23,7 +23,7 @@
 // channel and every share target, and `useOutboundClicks.test.tsx`, which mounts both listeners together
 // and asserts exactly one event comes out.
 import { CONTACT_CHANNELS } from '../components/contactChannels';
-import { SHARE_TARGETS } from '../components/shareTargets';
+import { SHARE_TARGETS, isLinkTarget } from '../components/shareTargets';
 import { SITE_URL } from './site';
 
 /**
@@ -53,11 +53,13 @@ function parse(href: string, base: string): URL | null {
  *
  * Derived rather than restated for the reason `contactChannels` gives about its own map: a fourth share
  * destination added to `SHARE_TARGETS` is excluded here automatically, and the alternative is a second
- * list that is correct on the day it is written.
+ * list that is correct on the day it is written. Only the `href` targets have an endpoint: a file-share
+ * target (#789) hands a file to the OS sheet and leaves no link on the page to classify.
  */
 const PROBE = 'https://probe.invalid/probe';
 const SHARE_ENDPOINTS: ReadonlySet<string> = new Set(
-  SHARE_TARGETS.map((target) => parse(target.href(PROBE, 'probe'), PROBE))
+  SHARE_TARGETS.filter(isLinkTarget)
+    .map((target) => parse(target.href(PROBE, 'probe'), PROBE))
     .filter((url): url is URL => url !== null)
     .map(boundedHref),
 );

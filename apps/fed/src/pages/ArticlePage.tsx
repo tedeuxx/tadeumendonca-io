@@ -198,6 +198,9 @@ export function ArticlePage({ neutral = false }: ArticlePageProps = {}) {
                 slug={article.slug}
                 body={article.body}
                 size="sm"
+                // The locale-independent KEY, for the Instagram Story card (#789); read off `eds`, the
+                // same source the progress hook's `articleKey` uses below.
+                articleKey={eds?.en.slug}
               />
             </div>
             {/* Same heading shape, same fix, same reasoning as `MarkdownPage.tsx` (#392) — read the long
@@ -250,7 +253,7 @@ export function ArticlePage({ neutral = false }: ArticlePageProps = {}) {
               asks them to recommend what they have not read. The header's ShareButton stays — it is the
               phone affordance, and a phone reader shares mid-scroll. */}
           <div className="mt-[clamp(2rem,4vw,3rem)] flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border pt-5">
-            <ShareLinks title={article.title} path={lp(`/blog/${article.slug}`)} />
+            <ShareLinks title={article.title} path={lp(`/blog/${article.slug}`)} articleKey={eds?.en.slug} />
             {/* #409, owner decision (A): the SAME ELEMENT as the header, not the same capability. The
                 footer carries the modal trigger beside the deeplink block, so the reader who has just
                 finished reaches copy-as-markdown (#387) without scrolling back up. The redundancy is real
@@ -276,6 +279,7 @@ export function ArticlePage({ neutral = false }: ArticlePageProps = {}) {
               size="sm"
               labelKey="share.moreOptions"
               labelNameKey="share.moreOptionsLabel"
+              articleKey={eds?.en.slug}
             />
           </div>
 

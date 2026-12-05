@@ -14,7 +14,7 @@ import { LocaleProvider } from '../i18n';
 import { useContactClicks } from './useContactClicks';
 import { useOutboundClicks } from './useOutboundClicks';
 import { CONTACT_CHANNELS } from '../components/contactChannels';
-import { SHARE_TARGETS, shareHref } from '../components/shareTargets';
+import { SHARE_TARGETS, isLinkTarget, shareHref } from '../components/shareTargets';
 import { loadAnalytics, resetAnalyticsForTest, storeConsent } from '../lib/analytics';
 
 const ID = 'G-TEST12345';
@@ -91,7 +91,7 @@ describe('useOutboundClicks — one click, one event', () => {
   // A share deeplink is `share_complete`'s (emitted by the components' own onClick, absent from this
   // harness), so the two delegated listeners must emit nothing at all for one. That is a negative, and
   // its positive twin is the block below: the SAME harness, a link on the same hostnames, does emit.
-  it.each(SHARE_TARGETS.map((target) => [target.label, shareHref(target, '/pt/blog/x', 'Title')]))(
+  it.each(SHARE_TARGETS.filter(isLinkTarget).map((target) => [target.label, shareHref(target, '/pt/blog/x', 'Title')]))(
     'emits nothing from either listener for a share to %s',
     (label, href) => {
       const { pushed, view } = mount([{ href, label }]);
