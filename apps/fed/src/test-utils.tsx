@@ -5,7 +5,7 @@
 // wiring its own; `initialPath` overrides the seed for tests that assert on a specific sub-route.
 import { render, type RenderOptions } from '@testing-library/react';
 import { type ReactElement, type ReactNode } from 'react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter } from 'react-router';
 import { LocaleProvider, localePath, type Locale } from './i18n';
 
 export function renderWithLocale(
