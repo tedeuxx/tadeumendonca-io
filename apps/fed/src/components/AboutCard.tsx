@@ -3,7 +3,7 @@
 // /me is the person. The one personal token here is the avatar next to the "quem escreve" link:
 // a face, not a byline. It is the site's one round element (`.avatar-round`) — a portrait reads as a
 // portrait, while every actual surface stays radius 0. See ADR-0008's amendment.
-import { Link as RouterLink } from 'react-router-dom';
+import { Link as RouterLink } from 'react-router';
 import avatar from '../assets/avatar.jpg';
 import { useLocalePath, useT } from '../i18n';
 

@@ -13,7 +13,7 @@
 // that is only `![alt](/photos/x.jpg "caption")` becomes a <PhotoFigure> with the committed file's
 // intrinsic size. Opt-in by src (data/photos.ts); an unregistered image target stays a plain <img>.
 import { Children, isValidElement, type AnchorHTMLAttributes, type ReactNode, type RefObject } from 'react';
-import { Link as RouterLink } from 'react-router-dom';
+import { Link as RouterLink } from 'react-router';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeHighlight from 'rehype-highlight';
