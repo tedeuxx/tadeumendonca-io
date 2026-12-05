@@ -309,8 +309,10 @@ const escapeHtml = (s) => s.replaceAll(/[&<>"']/g, (c) => `&#${c.codePointAt(0)}
  * - `figure` — an optional `{ src, caption }`: a landscape image drawn in the `FIGURE` band under the
  *   wordmark, cropped to 16:9, with its caption on one line below it (#820's first frame: the cover and
  *   its AI-generated mark). The title box starts below the band when one is drawn.
+ * - `voiceLabel` — optional text set on one line at the right of the wordmark row, as `#v` (#821: the
+ *   AI-voice label every frame of a narrated video carries). No other box moves when it is drawn.
  */
-export function storyFrameHtml({ title, locale, qrPayload = null, background = null, fonts, figure = null }) {
+export function storyFrameHtml({ title, locale, qrPayload = null, background = null, fonts, figure = null, voiceLabel = null }) {
   if (!LOCALES.includes(locale)) throw new Error(`story frame: unknown locale "${locale}"`);
   let geometry = null;
   let svg = '';
@@ -334,6 +336,14 @@ export function storyFrameHtml({ title, locale, qrPayload = null, background = n
     height:${box.caption.height}px; font-family:'JetBrains Mono',monospace; font-weight:500; font-size:24px;
     line-height:${box.caption.height}px; white-space:nowrap; overflow:hidden; }`
     : '';
+  // The label shares the wordmark row, right-aligned, in the caption's face and size; the caller measures
+  // `#v` and refuses a frame where it overflows (it never wraps into the title).
+  const voiceCss = voiceLabel
+    ? `\n  .voice { position:absolute; right:${LAYOUT.side}px; top:${LAYOUT.wordmarkTop}px; height:${LAYOUT.wordmarkHeight}px;
+    max-width:${STORY_WIDTH / 2 - LAYOUT.side}px; font-family:'JetBrains Mono',monospace; font-weight:500; font-size:24px;
+    line-height:${LAYOUT.wordmarkHeight}px; white-space:nowrap; overflow:hidden; }`
+    : '';
+  const voiceDiv = voiceLabel ? `\n  <div class="voice" id="v">${escapeHtml(voiceLabel)}</div>` : '';
   const figDiv = figure
     ? `\n  <img class="fig" src="${escapeHtml(figure.src)}" alt="">\n  <div class="cap" id="c">${escapeHtml(figure.caption)}</div>`
     : '';
@@ -355,9 +365,9 @@ export function storyFrameHtml({ title, locale, qrPayload = null, background = n
     height:${box.title.height}px; overflow:hidden; display:flex; flex-direction:column; justify-content:flex-end; }
   .title { font-family:'Space Grotesk',sans-serif; font-weight:700; line-height:1.06;
     letter-spacing:-0.035em; text-transform:uppercase; overflow:hidden; }
-  .rule { position:absolute; left:${box.rule.left}px; top:${box.rule.top}px; width:${box.rule.width}px; height:${box.rule.height}px; background:${ACCENT}; }${qrCss}${figCss}
+  .rule { position:absolute; left:${box.rule.left}px; top:${box.rule.top}px; width:${box.rule.width}px; height:${box.rule.height}px; background:${ACCENT}; }${qrCss}${figCss}${voiceCss}
 </style></head><body>
-  <div class="wm"><span class="badge">${BRAND_MARK_SVG}</span>tadeumendonca<span class="io">.io</span></div>${figDiv}
+  <div class="wm"><span class="badge">${BRAND_MARK_SVG}</span>tadeumendonca<span class="io">.io</span></div>${voiceDiv}${figDiv}
   <div class="tbox"><div class="title" id="t">${escapeHtml(title)}</div></div>
   <div class="rule"></div>${qrDiv}
 </body></html>`;

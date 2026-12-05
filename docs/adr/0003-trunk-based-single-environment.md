@@ -449,8 +449,11 @@ at this branch, each checked in the file rather than assumed:
 - **`iac.yml` has no dispatch path at all**: it triggers on `pull_request` only, and it plans rather than
   applies.
 
-So there is no second route from a `workflow_dispatch` to a `terraform apply` anywhere in this repo, and
-`deploy.yml` is the only workflow carrying a `workflow_dispatch` in the first place. **The removed
+So there is no second route from a `workflow_dispatch` to a `terraform apply` anywhere in this repo~~, and
+`deploy.yml` is the only workflow carrying a `workflow_dispatch` in the first place~~. *(Struck 2026-12-05,
+#821: `video.yml` carries a second `workflow_dispatch`, its only trigger. The property above still holds:
+that job runs no `terraform`, assumes no AWS role and reads no `iac/` output; it renders narrated videos
+into a run artifact. A third dispatch path would have to be checked the same way.)* **The removed
 capability is the class, not an instance of it.** The counting is the load-bearing part: had `iac` had a
 third writer, or `terraform apply` a second site, both refusals could hold and the property still fail.
 

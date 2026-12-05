@@ -67,6 +67,10 @@ export default defineConfig({
         // allowlist for the reason the entries above spell out. gen-video.mjs is deliberately NOT here: it
         // drives a browser and ffmpeg and has no unit-testable surface left once the decisions moved out.
         'scripts/video.mjs',
+        // #821. The narration half of the same generator: the script per locale, the length and spend
+        // guards against the USD 10/month ceiling, the provider client and one synthesis per locale. On
+        // the allowlist for the reason the entries above spell out; it is tested with the service stubbed.
+        'scripts/narration.mjs',
         // #318 / ADR-0043. The decision half of the harness inventory — what a component IS, which
         // enforcement class it may claim, and whether the committed manifest still matches the plugin
         // tree. Added here for the reason the `docs/adr/**` note two entries up spells out: this list is

@@ -12,13 +12,15 @@
 // - the closing frame carries a QR per platform, tagged with that platform's source and the
 //   `author-post` campaign (owner ruling, 2026-11-20): the neutral address for LinkedIn and X, the
 //   per-language address for YouTube. Built through `utm.ts`, never retyped;
-// - no audio track at all (narration is #821), and nothing is posted.
+// - no audio track unless narration is on (#821, `narration.mjs`); a narrated render carries the
+//   catalog's AI-voice label on every frame, and nothing is posted.
 import { join } from 'node:path';
 
 import { LOCALES } from './og-cards.mjs';
 import { titleFrom } from './story-cards.mjs';
 import { parseArticle } from './gen-distribution.mjs';
 import { withShareUtm, AUTHOR_CAMPAIGN, YOUTUBE_SOURCE } from '../src/lib/utm.ts';
+import { strings } from '../src/i18n/messages.ts';
 
 export { LOCALES };
 
@@ -97,9 +99,13 @@ export function videoTexts(key, readFile) {
  * no headings, its opening and closing), a long one compresses its beats. A beat that would fall under
  * MIN_BEAT_FRAMES throws instead of flashing past unread.
  */
-export function timeline({ title, headings }) {
-  const minFrames = MIN_SECONDS * FPS;
+export function timeline({ title, headings }, { atLeastSeconds = 0 } = {}) {
   const maxFrames = MAX_SECONDS * FPS;
+  // A narrated video lasts at least as long as its voice (#821): the floor rises to the track's length.
+  const minFrames = Math.max(MIN_SECONDS * FPS, Math.ceil(atLeastSeconds * FPS));
+  if (minFrames > maxFrames) {
+    throw new Error(`video: ${atLeastSeconds}s of narration does not fit the ${MAX_SECONDS}s ceiling — "${title}"`);
+  }
   let opening = OPENING_FRAMES;
   let closing = CLOSING_FRAMES;
   let beats = headings.map(() => BEAT_FRAMES);
@@ -203,20 +209,50 @@ export function concatList(stills) {
 }
 
 /**
- * The ffmpeg arguments that turn the list into the delivered file: H.264, yuv420p (the pixel format the
- * networks accept), constant FPS, `+faststart` for streaming, and `-an` — NO audio stream, not a silent
- * one. The exact frame count is pinned with `-frames:v` so the duration is the timeline's, not the
- * demuxer's rounding.
+ * The AI-voice label of a narrated video, per locale (#821): the catalog's `article.aiVoice`, read from
+ * `src/i18n/messages.ts` itself rather than copied, so the frame and the catalog cannot drift.
  */
-export function ffmpegArgs({ listFile, outFile, frames }) {
+export const voiceLabel = (locale) => strings.article.aiVoice[locale];
+
+/**
+ * Refuses a narrated render whose frames do not ALL carry the locale's AI-voice label (the owner's
+ * ruling on #821: every narrated video says the voice is AI-generated). `frames` are the frame specs the
+ * stills are drawn from, `{ voiceLabel }` among their fields.
+ */
+export function assertVoiceLabelled(frames, locale) {
+  const label = voiceLabel(locale);
+  if (!label) throw new Error(`video: no AI-voice label in the catalog for "${locale}"`);
+  if (frames.length === 0 || frames.some((f) => f.voiceLabel !== label)) {
+    throw new Error(`video: a narrated ${locale} render must carry the AI-voice label "${label}" on every frame`);
+  }
+  return label;
+}
+
+/**
+ * The ffmpeg arguments that turn the list into the delivered file: H.264, yuv420p (the pixel format the
+ * networks accept), constant FPS, `+faststart` for streaming. The exact frame count is pinned with
+ * `-frames:v` so the duration is the timeline's, not the demuxer's rounding.
+ *
+ * Without `narration`: `-an` — NO audio stream, not a silent one. With `narration` (`{ audioFile,
+ * frames, locale }`, #821): the locale's track is mapped in as AAC, and only after `assertVoiceLabelled`
+ * has checked every frame the stills were drawn from — no argument list for a voiced file exists without
+ * the label.
+ */
+export function ffmpegArgs({ listFile, outFile, frames, narration = null }) {
+  let audio = [];
+  if (narration) {
+    assertVoiceLabelled(narration.frames, narration.locale);
+    audio = ['-i', narration.audioFile, '-map', '0:v:0', '-map', '1:a:0'];
+  }
   return [
     '-hide_banner', '-loglevel', 'error', '-y',
     '-f', 'concat', '-safe', '0', '-i', listFile,
+    ...audio,
     '-vf', `fps=${FPS},format=yuv420p`,
     '-frames:v', String(frames),
     '-c:v', 'libx264', '-preset', 'medium', '-crf', '20',
+    ...(narration ? ['-c:a', 'aac', '-b:a', '128k'] : ['-an']),
     '-movflags', '+faststart',
-    '-an',
     outFile,
   ];
 }
@@ -237,14 +273,24 @@ export function requireFfmpeg(run, bin = 'ffmpeg') {
   return String(r.stdout).split('\n')[0];
 }
 
-/** The CLI's arguments: `<article-key> [--out <dir>]`. */
+/**
+ * The CLI's arguments: `<article-key> [--out <dir>] [--narration] [--dry-run]`. `--dry-run` implies
+ * `--narration` with the provider stubbed by a silent track: no credential, no network, no spend.
+ */
 export function parseArgs(argv) {
   const args = [...argv];
   let out = null;
+  let narration = false;
+  let dryRun = false;
   const keys = [];
   while (args.length > 0) {
     const a = args.shift();
-    if (a === '--out') {
+    if (a === '--narration') {
+      narration = true;
+    } else if (a === '--dry-run') {
+      narration = true;
+      dryRun = true;
+    } else if (a === '--out') {
       out = args.shift();
       if (!out) throw new Error('gen-video: --out needs a directory');
     } else if (a.startsWith('--out=')) {
@@ -257,7 +303,7 @@ export function parseArgs(argv) {
     }
   }
   if (keys.length !== 1) {
-    throw new Error('usage: npm --prefix apps/fed run gen-video -- <article-key> [--out <dir>]');
+    throw new Error('usage: npm --prefix apps/fed run gen-video -- <article-key> [--out <dir>] [--narration] [--dry-run]');
   }
-  return { key: keys[0], out };
+  return { key: keys[0], out, narration, dryRun };
 }

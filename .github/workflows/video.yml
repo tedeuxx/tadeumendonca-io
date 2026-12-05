@@ -1,0 +1,143 @@
+name: video
+
+# Renders one piece's six short videos WITH NARRATION in a clone of the owner's voice (#821), and
+# uploads them as a run artifact. Nothing is committed, published or posted: the owner downloads the
+# files and posts by hand (ADR-0005, *The short-video generator* and *Narration in a clone of the
+# owner's voice*).
+#
+# NOT A MERGE-REQUEST WORKFLOW, so the "runs on every PR and filters inside the job" rule does not
+# apply. Every run but a dry run SPENDS against a paid plan, so the ONLY trigger is a manual dispatch (owner ruling on
+# #821, 2026-11-20: never on push). Dispatching is the owner's act; the workstation deny floor refuses
+# `gh workflow run` to agents.
+#
+# THE CEILING (USD 10/month) is enforced by the job, inside `gen-video --narration`, before any paid
+# call: the plan must be the one priced under the ceiling, usage-based billing must be off, no overage
+# may be billed, and the run's credits must fit what is left of the month. Unreadable usage refuses.
+# See apps/fed/scripts/narration.mjs `assessBudget`, unit-tested with the provider stubbed.
+on:
+  workflow_dispatch:
+    inputs:
+      article-key:
+        description: "Article key: the file name before .pt.md / .en.md, e.g. what-my-agents-do"
+        required: true
+        type: string
+      # A DRY RUN proves the CI path (ffmpeg, Playwright, the render on ubuntu-latest) with a silent
+      # stand-in track: no credential is mapped, the provider is never called, nothing is spent. The owner
+      # dispatches one on `main` after merge, before any paid run (his decision on #821, 2026-12-05).
+      dry-run:
+        description: "Dry run: silent stand-in track, no credential, no provider call, no spend"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# Two dispatches never race the budget check: the second waits for the first.
+concurrency:
+  group: narration
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: "22"
+
+jobs:
+  gen-video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # The `narration` environment holds the credential. It does not exist until the owner creates it. The
+    # intended configuration, which he sets up BEFORE adding the secret, is deployment branches `main`
+    # only, so a branch's copy of this file cannot read the key, plus a required reviewer if he wants each
+    # spend approved (the tech-lead intake's proposal on #821, not an owner ruling). Until the secret is
+    # added, the first step below refuses every run.
+    environment: narration
+    defaults:
+      run:
+        working-directory: apps/fed
+    steps:
+      # First, before installing anything: a paid run without the credential stops here, saying what is missing
+      # and who adds it, instead of failing deep inside the render.
+      - name: Refuse without the credential
+        if: ${{ !inputs.dry-run }}
+        env:
+          HAS_TOKEN: ${{ secrets.ELEVENLABS_API_TOKEN != '' }}
+          HAS_VOICE: ${{ vars.ELEVENLABS_VOICE_ID != '' }}
+        working-directory: .
+        run: |
+          set -euo pipefail
+          if [ "$HAS_TOKEN" != "true" ] || [ "$HAS_VOICE" != "true" ]; then
+            echo "::error::Narration needs the ELEVENLABS_API_TOKEN secret and the ELEVENLABS_VOICE_ID variable in the 'narration' environment. The owner adds both; no agent writes a secret. Nothing was synthesised and nothing was spent."
+            exit 1
+          fi
+
+      # The input reaches the shell through env, never interpolated into the script, and must be a plain
+      # article key: it becomes a file path.
+      - name: Validate the article key
+        env:
+          ARTICLE_KEY: ${{ inputs.article-key }}
+        working-directory: .
+        run: |
+          set -euo pipefail
+          if ! printf '%s' "$ARTICLE_KEY" | grep -Eq '^[a-z0-9]+(-[a-z0-9]+)*$'; then
+            # The rejected value is NOT echoed: a crafted input could carry a workflow command.
+            echo "::error::The article-key input is not an article key (lowercase letters, digits and hyphens)."
+            exit 1
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: apps/fed/package-lock.json
+
+      - name: Install
+        run: npm ci --ignore-scripts
+
+      # The stills are drawn in the Playwright Chromium the build uses.
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      # Installed here because whether ubuntu-latest ships ffmpeg is not verified (ADR-0005, *The
+      # short-video generator*), and an image change must not turn a paid run into a failed one after
+      # the spend. The Debian package carries ffprobe, which measures the synthesised tracks.
+      - name: Install ffmpeg
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends ffmpeg
+          ffmpeg -version | head -n 1
+          ffprobe -version | head -n 1
+
+      # The ONLY step that sees the credential, and it never runs on a dry run. The length guard, the
+      # spend guard and one synthesis per locale all run inside, before any frame is drawn; the budget
+      # lines go to the run summary.
+      - name: Render narrated videos
+        if: ${{ !inputs.dry-run }}
+        env:
+          ARTICLE_KEY: ${{ inputs.article-key }}
+          ELEVENLABS_API_TOKEN: ${{ secrets.ELEVENLABS_API_TOKEN }}
+          ELEVENLABS_VOICE_ID: ${{ vars.ELEVENLABS_VOICE_ID }}
+        run: npm run gen-video -- "$ARTICLE_KEY" --narration --out "$RUNNER_TEMP/video"
+
+      # The dry run maps NO secret and NO voice variable: `--dry-run` swaps the provider for a silent
+      # track of each script's estimated length, so the token is not needed and is never read.
+      - name: Render narrated videos (dry run)
+        if: ${{ inputs.dry-run }}
+        env:
+          ARTICLE_KEY: ${{ inputs.article-key }}
+        run: npm run gen-video -- "$ARTICLE_KEY" --narration --dry-run --out "$RUNNER_TEMP/video"
+
+      # Short retention: the files are the owner's to download and post; the run is not their archive.
+      - name: Upload the videos
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: video-${{ inputs.article-key }}
+          path: ${{ runner.temp }}/video/${{ inputs.article-key }}/
+          if-no-files-found: error
+          retention-days: 7

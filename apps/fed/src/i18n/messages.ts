@@ -746,6 +746,11 @@ const strings = {
     // The same words are printed on the card itself (scripts/og-copy.mjs `COVER_MARK`, joined to this
     // entry by og-copy.test.mjs): the sighted reader and the screen-reader user learn the same fact.
     aiCover: { pt: 'Ilustração de capa gerada por IA', en: 'AI-generated cover illustration' },
+    // #821. The on-screen label of a NARRATED short video: the voice is a clone of the author's, made
+    // by a synthesis service, and every frame of a narrated render says so (owner ruling on #821,
+    // 2026-11-20: "On-screen label", in the pattern of `aiCover`). Read straight from this catalog by
+    // scripts/video.mjs, so the video cannot word it differently from the catalog.
+    aiVoice: { pt: 'Voz gerada por IA', en: 'AI-generated voice' },
   },
   share: {
     share: { pt: 'Compartilhar', en: 'Share' },

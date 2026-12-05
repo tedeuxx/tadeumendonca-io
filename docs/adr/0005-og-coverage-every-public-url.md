@@ -17,7 +17,10 @@
   the article link, LinkedIn opens in Portuguese, and the cadence is one piece per sprint; YouTube serves
   audience only, #816) · **amended 2026-12-05** (*Distribution to LinkedIn and X* gains *The short-video
   generator*: ffmpeg as a system tool, gitignored output, six renders per piece, 30 to 45 s on the Story
-  card template, and section headings as scenes, #820)
+  card template, and section headings as scenes, #820) · **amended 2026-12-05** (*Distribution to
+  LinkedIn and X* gains *Narration in a clone of the owner's voice*: ElevenLabs Starter under a USD 10
+  monthly ceiling the job enforces, a dispatch-only workflow, the script committed per locale, one
+  synthesis per locale and an on-screen AI-voice label, #821)
 - **Capability:** `publication-and-distribution`
 - **Date:** 2026-07-22
 - **Deciders:** the owner
@@ -728,7 +731,8 @@ clauses above that this amendment reverses are struck in place and point here.
 - **Not decided here.** The voice service and its spending ceiling, where the video generator runs, and
   the video's length and template are the requirements document's open decisions 1 to 3, owned by the
   video items (#820, #821). *(2026-12-05: length and template are decided by #820, in* The short-video
-  generator *below; the voice service, its ceiling and where narration runs stay #821's.)*
+  generator *below; the voice service, its ceiling and where narration runs stay #821's.)* *(2026-12-05:
+  #821 decides those three, in* Narration in a clone of the owner's voice *below.)*
 
 #### The two conflicts this amendment meets
 
@@ -774,7 +778,9 @@ record carries his rulings and adds nothing to them; both Issues stay open, and 
   it carries by language, with every link tagged through `utm.ts`; the prose is a marked slot.* ~~The video
   half still lags: no render exists until the video generator (#820) merges.~~ *Struck 2026-12-05 (#820):
   the video half no longer lags either. `gen-video` renders the six files* The short-video generator
-  *below decides. What still lags is narration (#821): the renders carry no audio stream.*
+  *below decides.* ~~What still lags is narration (#821): the renders carry no audio stream.~~ *Struck
+  2026-12-05 (#821): narration no longer lags in code.* Narration in a clone of the owner's voice *below
+  adds the track; the first narrated run waits on the owner's account, voice and secret.*
 - **Still manual, therefore still skippable**, now across three platforms instead of two: nothing
   observes that a piece reached all three.
 
@@ -796,7 +802,9 @@ is `npm ci --ignore-scripts`.
 
 - **`npm --prefix apps/fed run gen-video -- <article-key>` renders the videos of one piece.** The CLI is
   `apps/fed/scripts/gen-video.mjs`; every decision sits in its pure half, `apps/fed/scripts/video.mjs`,
-  and is unit-tested there. It is wired into no build script and no workflow, and adds no gate.
+  and is unit-tested there. It is wired into no build script ~~and no workflow~~, and adds no gate.
+  *(Struck 2026-12-05, #821: one workflow runs it, the dispatch-only `video.yml`, for narration; see*
+  Narration in a clone of the owner's voice *below. It is still in no merge-request gate.)*
 - **ffmpeg is a required system tool, not an npm dependency.** The CLI draws one PNG still per scene
   through the Story card's `storyFrameHtml` and asks the system `ffmpeg` to assemble them into H.264,
   yuv420p, 1080×1920 at 30 fps, with no audio stream. It checks `ffmpeg -version` first and refuses to
@@ -851,18 +859,115 @@ is `npm ci --ignore-scripts`.
 
 #### Consequences still being paid
 
-- **Every machine that renders needs ffmpeg installed by hand**, and the CI image is not checked here:
-  whether `ubuntu-latest` ships it is #821's premise to verify when narration runs in the pipeline.
+- **Every machine that renders needs ffmpeg installed by hand**, ~~and the CI image is not checked here:
+  whether `ubuntu-latest` ships it is #821's premise to verify when narration runs in the pipeline.~~
+  *(Struck 2026-12-05, #821: the premise was not verified; the narration workflow installs ffmpeg from
+  the distribution's package itself, so the image's contents no longer matter.)*
 - **Six renders per piece instead of two**: three times the files to review and upload on a
   weekends-only cadence, and it departs from the requirements document's "one render per language".
 - **The MP4 bytes are not reproducible across machines**, because encoder versions differ; no gate
   compares them.
-- **The renders are silent** until #821 adds narration, and nothing posts them: upload stays manual and
-  ask-first.
+- ~~**The renders are silent** until #821 adds narration~~, and nothing posts them: upload stays manual
+  and ask-first. *(Struck 2026-12-05, #821: `--narration` adds the voice; a render without it is still
+  silent.)*
 - **The scenes rest on a decision the owner did not take.** If he rules title-only, the scene list goes
   and the length rule has to find another way to fill 30 seconds.
 - **One template couples the Story card and the video frames** (*Per-article OG cards*), so a change to
   the card changes every future render.
+
+### Narration in a clone of the owner's voice (2026-12-05, #821)
+
+**Amended 2026-12-05** (Issue [#821](https://github.com/tedeuxx/tadeumendonca-io/issues/821), the
+[product-lead and tech-lead intake](https://github.com/tedeuxx/tadeumendonca-io/issues/821#issuecomment-7050734036)
+of 2026-11-20 and the owner's rulings on that Issue). It adds the voice to *The short-video generator*
+above and decides the requirements document's open decisions 1 and 2: the voice service with its
+spending ceiling, and where generation runs.
+
+#### Context
+
+The channel amendment makes every video speak in a clone of the owner's voice, one track per language.
+A clone is a paid service, and the repository is public: whatever the job reads, and every input it is
+given, is visible from the moment it runs, while the drafts of a post are private (*Distribution to
+LinkedIn and X*).
+
+#### The decision, as it binds
+
+- **The ceiling is USD 10 a month**, the owner's
+  ([2026-11-20](https://github.com/tedeuxx/tadeumendonca-io/issues/821#issuecomment-7050467340)). **The
+  provider is ElevenLabs on its Starter plan**: USD 6 a month billed monthly, Instant Voice Cloning
+  included, 30,000 credits a month, read from [its pricing page](https://elevenlabs.io/pricing) on
+  2026-12-05. The page lists *Additional Credits* only from the next plan up (Creator, USD 22, above the
+  ceiling), so Starter cannot buy usage past its allowance. Cheaper plans carry no cloning.
+- **Generation runs in the pipeline** (the owner,
+  [2026-11-20](https://github.com/tedeuxx/tadeumendonca-io/issues/821#issuecomment-7050478559)):
+  `.github/workflows/video.yml`, whose only trigger is `workflow_dispatch` with two inputs, the article
+  key and a `dry-run` boolean (default `false`). It is never run on push or on a merge request. Its job declares the `narration` environment,
+  holds `contents: read` and nothing else, installs ffmpeg itself, and uploads the six renders and the
+  two tracks as a run artifact kept 7 days. Nothing is committed, published or posted.
+- **The credential is an environment secret, `ELEVENLABS_API_TOKEN`, that the owner adds; the cloned
+  voice's id is the `ELEVENLABS_VOICE_ID` variable of the same environment.** The environment rather
+  than the repository is the owner's ruling; the reason is the
+  [tech-lead intake's](https://github.com/tedeuxx/tadeumendonca-io/issues/821#issuecomment-7050734036),
+  not his: an environment can be restricted to `main`, so a branch's copy of the workflow cannot read the
+  key, and can require a reviewer, so every spend is approved. **The environment does not exist yet.**
+  Its intended configuration (deployment branches `main` only, plus a required reviewer if the owner
+  wants one) is his to set up before he adds the secret; until then the job refuses every run. The name follows the secrets standard's tool-named tokens. The job refuses, before
+  installing anything, when either is missing, and the key reaches one step only: the render.
+- **The ceiling is enforced by the job, before any paid call, and fails closed.**
+  `apps/fed/scripts/narration.mjs` reads the account's subscription and refuses when the tier is not the
+  one priced under the ceiling, when usage-based billing is not disabled, when any overage is already
+  billed, when the run's credits exceed what is left of the month, or when the usage cannot be read.
+  With all five clear, the month's spend is the plan's fixed USD 6 whatever the run does; the job prints
+  that figure, the credits spent and the credits left to the run summary.
+- **The script is the committed `## Narration` section of `docs/social/<key>.md`**, one `### pt` and one
+  `### en` subsection, written and reviewed in the content merge request that publishes the piece (the
+  owner, [2026-11-20](https://github.com/tedeuxx/tadeumendonca-io/issues/821#issuecomment-7050869046)).
+  The job never reads the private directory and takes no script as an input. Each locale's track is
+  synthesised from that locale's subsection alone.
+- **A length guard runs before the spend**: a script whose estimate, at 14 characters a second, would
+  not fit the 45 s video with a second to spare is refused. After synthesis the real track is measured
+  with ffprobe, and the video stretches its scenes to outlast it, up to the 45 s ceiling.
+- **Synthesis runs once per locale per piece**, and that locale's three platform renders reuse the one
+  track ([2026-11-20](https://github.com/tedeuxx/tadeumendonca-io/issues/821#issuecomment-7050861874)).
+  A test asserts one provider call per locale.
+- **Every frame of a narrated render carries an on-screen AI-voice label** in that video's language, the
+  catalog's `article.aiVoice`, read from `src/i18n/messages.ts` itself (the owner,
+  [2026-11-20](https://github.com/tedeuxx/tadeumendonca-io/issues/821#issuecomment-7050881690)). A
+  narrated encode whose frames lack it throws, and a test asserts it.
+- **`--dry-run`** runs the same path with a silent stand-in track: no credential, no provider call, no
+  spend. It runs locally, and in the workflow through the `dry-run` input. On a dry run, the credential
+  guard and the paid render step are skipped, and the dry-run step maps no secret and no voice variable;
+  a test asserts that. The owner dispatches a dry run on `main` after merge, before any paid run, so the
+  CI path (ffmpeg, Playwright, the render on ubuntu-latest) is proven before credits are spent
+  ([his decision, 2026-12-05](https://github.com/tedeuxx/tadeumendonca-io/issues/821#issuecomment-7440814905)).
+
+#### Rejected options that are still live
+
+- **Generating on the workstation**: ruled out by the owner in favour of the pipeline.
+- **A repository secret**: readable by a workflow on any pushed branch.
+- **The script as a dispatch input**, or derived from the article alone: an input is public on the run's
+  page with no review and no record; the article's prose was not written to be heard. The owner chose
+  the committed script.
+- **A pay-as-you-go plan, or Creator and up**: no vendor-side bound on the spend, or a price above the
+  ceiling.
+
+#### Consequences still being paid
+
+- **The owner's acts come first**: the Starter subscription, the voice clone, an API key, disabling
+  usage-based billing if the account offers it, the `narration` environment with its `main`-only branch
+  rule (and a reviewer, if he wants one), and the secret and variable. No narrated video exists until he has done them.
+- **Three premises are unmeasured until the first real run**: that the subscription endpoint names the
+  plan `starter`, that a character costs one credit, and that narration runs at about 14 characters a
+  second. A wrong tier name refuses the run, which is the safe direction; the other two cost at most a
+  refused run or a track measured too long.
+- **His voice sample is held by a third party, and a video speaks words he did not say aloud.** Both are
+  risks the owner accepted in the requirements document; the on-screen label is the disclosure.
+- **No captions**: a feed watched with the sound off loses the narration. The intake named it advisory.
+- ~~**The dry run is local only.** The tech lead's in-pipeline dry run was not built: the `narration`
+  environment is meant to be restricted to `main`, so a branch run could not use it either way.~~
+  *(Struck 2026-12-05, #821: the workflow has a `dry-run` input. Posting a run on the pull request was
+  waived by the owner's [decision](https://github.com/tedeuxx/tadeumendonca-io/issues/821#issuecomment-7440814905):
+  the first CI run of the narration path is his dry-run dispatch on `main`, after merge.)*
 
 ## Which video-derived articles are published
 
