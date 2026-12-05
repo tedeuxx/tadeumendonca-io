@@ -357,16 +357,28 @@ function validateAllocation(value: unknown, card: Obj, method: MethodVersion, is
   const rounding = nullableCount(a.rounding_minor, `${where}.rounding_minor`);
   if (state === 'not-estimable' && allocated !== null) fail(`${where}.allocated_minor`, 'must be null while not estimable');
   if (state === 'estimable' && allocated === null) fail(`${where}.allocated_minor`, 'must be a number when estimable');
+  reconcile(spend, state, allocated, shared, rounding, where);
+  if (method !== '1.0.0') validateIssueAllocations(a.issues, card, state, allocated, issueRefs, `${where}.issues`);
+}
+
+/** The money half of an allocation: nothing without an attested spend, and an exact sum with one. */
+function reconcile(
+  spend: Spend,
+  state: 'estimable' | 'not-estimable',
+  allocated: number | null,
+  shared: number | null,
+  rounding: number | null,
+  where: string,
+): void {
   if (spend.state !== 'owner-attested') {
     if (state === 'estimable') fail(`${where}.state`, 'cannot be estimable without an attested amount');
     if (shared !== null || rounding !== null) fail(where, 'carries amounts without an attested spend');
-  } else {
-    if (shared === null || rounding === null) fail(where, 'must carry shared/unallocated and rounding for an attested spend');
-    if ((allocated ?? 0) + (shared as number) + (rounding as number) !== spend.amount_minor) {
-      fail(where, 'does not reconcile with the attested amount');
-    }
+    return;
   }
-  if (method !== '1.0.0') validateIssueAllocations(a.issues, card, state, allocated, issueRefs, `${where}.issues`);
+  if (shared === null || rounding === null) fail(where, 'must carry shared/unallocated and rounding for an attested spend');
+  if ((allocated ?? 0) + (shared as number) + (rounding as number) !== spend.amount_minor) {
+    fail(where, 'does not reconcile with the attested amount');
+  }
 }
 
 /** floor(a × b / c) exactly, for counts that may exceed a float's exact range once multiplied. */
@@ -376,6 +388,63 @@ const floorDiv = (a: number, b: number, c: number): number => Number((BigInt(a) 
 function withinRemainder(part: number, total: number, units: number, sum: number, where: string): void {
   const floor = floorDiv(total, units, sum);
   if (part !== floor && part !== floor + 1) fail(where, 'is not the largest-remainder share of its units');
+}
+
+interface IssueRow {
+  at: string;
+  ref: string;
+  runs: number;
+  native: number;
+  units: number | null;
+  share: number | null;
+  amount: number | null;
+}
+
+/** One row of a provider's Issue table, checked on its own. */
+function issueRow(item: unknown, issueRefs: Set<string>, at: string): IssueRow {
+  const row = object(item, ['ref', 'runs', 'native_runs', 'units', 'share_bp', 'allocated_minor'], at);
+  const ref = str(row.ref, ISSUE_REF, `${at}.ref`);
+  if (!issueRefs.has(ref)) fail(`${at}.ref`, 'is not in the period’s Issue list');
+  const runs = count(row.runs, `${at}.runs`);
+  const native = count(row.native_runs, `${at}.native_runs`);
+  if (runs === 0) fail(`${at}.runs`, 'must be positive');
+  if (native > runs) fail(`${at}.native_runs`, 'cannot exceed runs');
+  const units = nullableCount(row.units, `${at}.units`);
+  if ((units === null) !== (native === 0)) fail(`${at}.units`, 'must be null exactly when no run reported native usage');
+  return {
+    at,
+    ref,
+    runs,
+    native,
+    units,
+    share: nullableCount(row.share_bp, `${at}.share_bp`),
+    amount: nullableCount(row.allocated_minor, `${at}.allocated_minor`),
+  };
+}
+
+/**
+ * One largest-remainder column of the table (the unit shares or the amounts). Where `applies` is false, or the
+ * Issue reported nothing, the cell must be null; elsewhere it must be the floor of its proportion or one more.
+ */
+function validateParts(
+  rows: IssueRow[],
+  field: 'share' | 'amount',
+  column: string,
+  whole: number,
+  total: number,
+  applies: boolean,
+  messages: { mustBeNull: string; mustBeNumber: string },
+): void {
+  for (const row of rows) {
+    const part = row[field];
+    if (!applies || row.units === null) {
+      if (part !== null) fail(`${row.at}.${column}`, messages.mustBeNull);
+    } else if (part === null) {
+      fail(`${row.at}.${column}`, messages.mustBeNumber);
+    } else {
+      withinRemainder(part, whole, row.units, total, `${row.at}.${column}`);
+    }
+  }
 }
 
 /**
@@ -395,31 +464,11 @@ function validateIssueAllocations(
   const provider = card.provider as Provider;
   const consumption = card.consumption as Consumption;
   const spend = card.spend as Spend;
-  const rows = (value as unknown[]).map((item, index) => {
-    const at = `${where}[${index}]`;
-    const row = object(item, ['ref', 'runs', 'native_runs', 'units', 'share_bp', 'allocated_minor'], at);
-    const ref = str(row.ref, ISSUE_REF, `${at}.ref`);
-    if (!issueRefs.has(ref)) fail(`${at}.ref`, 'is not in the period’s Issue list');
-    const runs = count(row.runs, `${at}.runs`);
-    const native = count(row.native_runs, `${at}.native_runs`);
-    if (runs === 0) fail(`${at}.runs`, 'must be positive');
-    if (native > runs) fail(`${at}.native_runs`, 'cannot exceed runs');
-    const units = nullableCount(row.units, `${at}.units`);
-    if ((units === null) !== (native === 0)) fail(`${at}.units`, 'must be null exactly when no run reported native usage');
-    return {
-      at,
-      ref,
-      runs,
-      native,
-      units,
-      share: nullableCount(row.share_bp, `${at}.share_bp`),
-      amount: nullableCount(row.allocated_minor, `${at}.allocated_minor`),
-    };
-  });
+  const rows = (value as unknown[]).map((item, index) => issueRow(item, issueRefs, `${where}[${index}]`));
   rows.forEach((row, index) => {
     if (index > 0 && compareRefs(rows[index - 1].ref, row.ref) >= 0) fail(row.at, 'must follow the previous Issue in order');
   });
-  const sum = (pick: (row: (typeof rows)[number]) => number) => rows.reduce((n, row) => n + pick(row), 0);
+  const sum = (pick: (row: IssueRow) => number) => rows.reduce((n, row) => n + pick(row), 0);
   if (sum((r) => r.runs) !== consumption.runs) fail(where, 'runs do not add up to the provider’s runs');
   if (sum((r) => r.native) !== consumption.native_runs) fail(where, 'native runs do not add up to the provider’s');
   if (rows.length !== consumption.issues) fail(where, 'must list every Issue the provider’s runs touched');
@@ -428,15 +477,10 @@ function validateIssueAllocations(
   if (total !== reported) fail(where, 'units do not add up to the provider’s reported consumption');
 
   // Unit shares: what was measured, so they render whatever the coverage.
-  for (const row of rows) {
-    if (row.units === null || total === 0) {
-      if (row.share !== null) fail(`${row.at}.share_bp`, 'must be null when nothing was reported');
-    } else if (row.share === null) {
-      fail(`${row.at}.share_bp`, 'must be a number when units were reported');
-    } else {
-      withinRemainder(row.share, 10000, row.units, total, `${row.at}.share_bp`);
-    }
-  }
+  validateParts(rows, 'share', 'share_bp', 10000, total, total > 0, {
+    mustBeNull: 'must be null when nothing was reported',
+    mustBeNumber: 'must be a number when units were reported',
+  });
   if (total > 0 && sum((r) => r.share ?? 0) !== 10000) fail(where, 'unit shares must sum to 10000');
 
   // The threshold decides whether an amount exists at all; nothing else may.
@@ -444,17 +488,12 @@ function validateIssueAllocations(
   const estimable =
     spend.state === 'owner-attested' && coverage !== null && coverage >= COVERAGE_THRESHOLD_BP && total > 0;
   if ((state === 'estimable') !== estimable) {
-    fail(`${where}`, estimable ? 'reaches the coverage threshold, so it must be estimable' : 'is below the coverage threshold, so it cannot be estimable');
+    fail(where, estimable ? 'reaches the coverage threshold, so it must be estimable' : 'is below the coverage threshold, so it cannot be estimable');
   }
-  for (const row of rows) {
-    if (!estimable || row.units === null) {
-      if (row.amount !== null) fail(`${row.at}.allocated_minor`, 'must be null when no amount is estimable for it');
-    } else if (row.amount === null) {
-      fail(`${row.at}.allocated_minor`, 'must be a number when the allocation is estimable');
-    } else {
-      withinRemainder(row.amount, spend.amount_minor as number, row.units, total, `${row.at}.allocated_minor`);
-    }
-  }
+  validateParts(rows, 'amount', 'allocated_minor', spend.amount_minor ?? 0, total, estimable, {
+    mustBeNull: 'must be null when no amount is estimable for it',
+    mustBeNumber: 'must be a number when the allocation is estimable',
+  });
   if (estimable && sum((r) => r.amount ?? 0) !== allocated) fail(where, 'Issue amounts do not add up to the allocated amount');
 }
 

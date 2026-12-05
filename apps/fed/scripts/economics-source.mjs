@@ -440,8 +440,9 @@ export function frozenPoints(events, ref) {
 export function declaredTypes(list, refs) {
   const types = new Map();
   for (const item of list ?? []) {
-    const [ref, type, extra] = String(item).split('=');
-    if (extra !== undefined || !ISSUE_TYPES.includes(type)) fail(`types ${item}: owner/repo#N=${ISSUE_TYPES.join('|')}`);
+    const parts = String(item).split('=');
+    const [ref, type] = parts;
+    if (parts.length !== 2 || !ISSUE_TYPES.includes(type)) fail(`types ${item}: owner/repo#N=${ISSUE_TYPES.join('|')}`);
     if (!refs.includes(ref)) fail(`types ${ref}: not an Issue with a run in this period`);
     if (types.has(ref)) fail(`types ${ref}: declared twice`);
     types.set(ref, type);
