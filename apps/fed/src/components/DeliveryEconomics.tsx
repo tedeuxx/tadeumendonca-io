@@ -24,7 +24,10 @@ import { latestSnapshot } from '../data/economics';
 import {
   CURRENCY_MINOR_DIGITS,
   PROVIDER_METRICS,
+  deriveDeliveryMix,
   deriveScorecard,
+  type IssueAllocation,
+  type IssueEntry,
   type Axis,
   type AxisState,
   type Consumption,
@@ -85,6 +88,8 @@ function useFormat() {
       new Date(`${iso}T00:00:00Z`).toLocaleDateString(tag, { timeZone: 'UTC', year: 'numeric', month: 'short', day: 'numeric' }),
     month: (iso: string) =>
       new Date(`${iso}T00:00:00Z`).toLocaleDateString(tag, { timeZone: 'UTC', year: 'numeric', month: 'long' }),
+    /** Basis points as a percentage in the route's locale: 8000 → "80%", 3333 → "33.33%". */
+    pct: (bp: number) => new Intl.NumberFormat(tag, { style: 'percent', maximumFractionDigits: 2 }).format(bp / 10000),
     money: (minor: number, currency: keyof typeof CURRENCY_MINOR_DIGITS) =>
       new Intl.NumberFormat(tag, { style: 'currency', currency }).format(minor / 10 ** CURRENCY_MINOR_DIGITS[currency]),
   };
@@ -191,7 +196,24 @@ function SharedValue({ card, f }: Readonly<{ card: ProviderCard; f: Format }>) {
   );
 }
 
-function ProviderSection({ card, f }: Readonly<{ card: ProviderCard; f: Format }>) {
+/** The coverage the allocation was decided on, beside the bar it had to clear (method 1.1.0). */
+function ThresholdLine({ card, threshold, f }: Readonly<{ card: ProviderCard; threshold: number; f: Format }>) {
+  const { runs, native_runs: native } = card.consumption;
+  const text =
+    runs === 0
+      ? fill(f.t('economics.thresholdNoRuns'), { threshold: f.pct(threshold) })
+      : fill(f.t('economics.thresholdLine'), {
+          coverage: f.pct(Math.floor((native * 10000) / runs)),
+          threshold: f.pct(threshold),
+        });
+  return (
+    <p data-economics-threshold className="mt-1 text-sm text-muted-foreground">
+      {text}
+    </p>
+  );
+}
+
+function ProviderSection({ card, threshold, f }: Readonly<{ card: ProviderCard; threshold?: number; f: Format }>) {
   const { spend, allocation } = card;
   return (
     <section data-economics-provider={card.provider} className="border border-border">
@@ -212,6 +234,7 @@ function ProviderSection({ card, f }: Readonly<{ card: ProviderCard; f: Format }
           ) : (
             <span className="font-mono">{f.money(allocation.allocated_minor, spend.currency)}</span>
           )}
+          {threshold !== undefined && <ThresholdLine card={card} threshold={threshold} f={f} />}
         </Row>
         <Row label={f.t('economics.sharedLabel')}>
           <SharedValue card={card} f={f} />
@@ -261,6 +284,153 @@ function CoverageSection({ snapshot, f }: Readonly<{ snapshot: Snapshot; f: Form
   );
 }
 
+const TH = 'border-b border-border p-2 text-left font-mono text-xs uppercase tracking-wider';
+const TD = 'border-b border-border p-2 align-top';
+
+/** One provider's Issue table: type and frozen points from the period's list, units and amounts from the provider. */
+function IssueTable({ card, issues, f }: Readonly<{ card: ProviderCard; issues: IssueEntry[]; f: Format }>) {
+  const rows = card.allocation.issues as IssueAllocation[];
+  const currency = card.spend.currency;
+  const basis = card.provider === 'kiro' ? 'economics.basisCredits' : 'economics.basisTokens';
+  return (
+    <div data-economics-issue-table={card.provider} className="border-b border-border p-3 last:border-b-0">
+      <h4 className="font-mono text-sm uppercase tracking-wider">{f.t(PROVIDER_KEY[card.provider])}</h4>
+      <p className="mt-1 text-sm text-muted-foreground">{f.t(basis)}</p>
+      <div className="mt-2 overflow-x-auto">
+        <table className="w-full border-collapse text-sm">
+          <thead>
+            <tr>
+              <th className={TH}>{f.t('economics.colIssue')}</th>
+              <th className={TH}>{f.t('economics.colType')}</th>
+              <th className={TH}>{f.t('economics.colPoints')}</th>
+              <th className={TH}>{f.t('economics.colRuns')}</th>
+              <th className={TH}>{f.t('economics.colUnits')}</th>
+              <th className={TH}>{f.t('economics.colShare')}</th>
+              <th className={TH}>{f.t('economics.allocatedLabel')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => {
+              const entry = issues.find((issue) => issue.ref === row.ref);
+              return (
+                <tr key={row.ref} data-economics-issue={row.ref}>
+                  <td className={TD}>
+                    <code>{row.ref}</code>
+                  </td>
+                  <td className={TD}>
+                    {entry?.type ? <code>{entry.type}</code> : <State state="not-declared">{f.t('economics.typeUndeclared')}</State>}
+                  </td>
+                  <td className={TD}>
+                    {entry?.sp == null ? (
+                      <State state="no-estimate">{f.t('economics.pointsNone')}</State>
+                    ) : (
+                      <span className="font-mono">{f.int(entry.sp)}</span>
+                    )}
+                  </td>
+                  <td className={TD}>
+                    {fill(f.t('economics.runsCell'), { native: f.int(row.native_runs), runs: f.int(row.runs) })}
+                  </td>
+                  <td className={TD}>
+                    {row.units === null ? (
+                      <State state="not-measured">{f.t('economics.stateNotMeasured')}</State>
+                    ) : (
+                      <span className="font-mono">{f.int(row.units)}</span>
+                    )}
+                  </td>
+                  <td className={TD}>
+                    {row.share_bp === null ? (
+                      <State state="not-measured">{f.t('economics.stateNotMeasured')}</State>
+                    ) : (
+                      <span data-economics-share className="font-mono">
+                        {f.pct(row.share_bp)}
+                      </span>
+                    )}
+                  </td>
+                  <td className={TD}>
+                    {row.allocated_minor === null || currency === null ? (
+                      <State state="not-estimable">{f.t('economics.stateNotEstimable')}</State>
+                    ) : (
+                      <span data-economics-allocated className="font-mono">
+                        {f.money(row.allocated_minor, currency)}
+                      </span>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+/** The delivery mix: the period's Issues by declared type, with their frozen points. Derived, never stored. */
+function MixTable({ snapshot, f }: Readonly<{ snapshot: Snapshot; f: Format }>) {
+  const mix = deriveDeliveryMix(snapshot) ?? [];
+  return (
+    <div data-economics-mix className="border-t border-border p-3">
+      <h4 className="font-mono text-sm uppercase tracking-wider">{f.t('economics.mixHeading')}</h4>
+      <div className="mt-2 overflow-x-auto">
+        <table className="w-full border-collapse text-sm">
+          <thead>
+            <tr>
+              <th className={TH}>{f.t('economics.colType')}</th>
+              <th className={TH}>{f.t('economics.mixIssues')}</th>
+              <th className={TH}>{f.t('economics.mixPoints')}</th>
+              <th className={TH}>{f.t('economics.mixUnestimated')}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {mix.map((row) => (
+              <tr key={row.type ?? 'undeclared'} data-economics-mix-row={row.type ?? 'not-declared'}>
+                <td className={TD}>
+                  {row.type ? <code>{row.type}</code> : <State state="not-declared">{f.t('economics.typeUndeclared')}</State>}
+                </td>
+                <td className={`${TD} font-mono`}>{f.int(row.issues)}</td>
+                <td className={`${TD} font-mono`}>{f.int(row.points)}</td>
+                <td className={`${TD} font-mono`}>{f.int(row.unestimated)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
+
+function IssuesSection({ snapshot, f }: Readonly<{ snapshot: Snapshot; f: Format }>) {
+  const issues = snapshot.issues;
+  let body: ReactNode;
+  if (!issues) {
+    body = (
+      <p className="p-3 text-sm">
+        <State state="not-yet-instrumented">{f.t('economics.stateNotYetInstrumented')}</State>{' '}
+        {fill(f.t('economics.issuesLegacy'), { method: snapshot.method_version })}
+      </p>
+    );
+  } else if (issues.length === 0) {
+    body = <p className="p-3 text-sm">{f.t('economics.issuesNone')}</p>;
+  } else {
+    body = (
+      <>
+        {snapshot.providers
+          .filter((card) => (card.allocation.issues ?? []).length > 0)
+          .map((card) => (
+            <IssueTable key={card.provider} card={card} issues={issues} f={f} />
+          ))}
+        <MixTable snapshot={snapshot} f={f} />
+      </>
+    );
+  }
+  return (
+    <section data-economics-issues className="border border-border">
+      <h3 className="border-b border-border p-3 font-mono text-sm uppercase tracking-wider">{f.t('economics.issuesHeading')}</h3>
+      {body}
+    </section>
+  );
+}
+
 export function DeliveryEconomics({ snapshot = latestSnapshot() }: Readonly<{ snapshot?: Snapshot }>) {
   const f = useFormat();
   return (
@@ -271,9 +441,10 @@ export function DeliveryEconomics({ snapshot = latestSnapshot() }: Readonly<{ sn
       <CoverageSection snapshot={snapshot} f={f} />
       <div className="grid gap-6 md:grid-cols-3">
         {snapshot.providers.map((card) => (
-          <ProviderSection key={card.provider} card={card} f={f} />
+          <ProviderSection key={card.provider} card={card} threshold={snapshot.coverage_threshold_bp} f={f} />
         ))}
       </div>
+      <IssuesSection snapshot={snapshot} f={f} />
       <section data-economics-scorecard className="border border-border">
         <h3 className="border-b border-border p-3 font-mono text-sm uppercase tracking-wider">{f.t('economics.scorecardHeading')}</h3>
         <dl>

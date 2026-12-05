@@ -20,7 +20,26 @@
 //     defect this whole surface exists to prevent.
 
 export const SCHEMA_VERSION = 1;
-export const METHOD_VERSION = '1.0.0';
+/** The method the producer writes today. */
+export const METHOD_VERSION = '1.1.0';
+/**
+ * Every method a committed snapshot may carry. A published period is immutable, so a snapshot written under an
+ * earlier method stays valid under the contract it was written to: 1.0.0 has no Issue table (October 2026);
+ * 1.1.0 adds the Issue table, the per-Issue allocation and the coverage threshold (#823).
+ */
+export const METHOD_VERSIONS = ['1.0.0', '1.1.0'] as const;
+export type MethodVersion = (typeof METHOD_VERSIONS)[number];
+
+/**
+ * The coverage a provider's runs must reach before its spend is allocated to Issues, in basis points of runs that
+ * reported native usage. The builder's reversible choice (ADR-0055, #823); the snapshot carries it and this pins it
+ * to the method, so a snapshot cannot claim a lower bar than the method it names.
+ */
+export const COVERAGE_THRESHOLD_BP = 8000;
+
+/** The tracker's routing labels, the only values an Issue's declared type may take. */
+export const ISSUE_TYPES = ['product', 'loop', 'content'] as const;
+export type IssueType = (typeof ISSUE_TYPES)[number];
 
 /** The public repositories whose Issues may be counted. Anything else is refused, never filtered. */
 export const ALLOWED_REPOSITORIES = ['tedeuxx/mhw', 'tedeuxx/tadeumendonca-io'] as const;
@@ -113,11 +132,30 @@ export interface RegimeEntry {
   runs: number;
 }
 
+/** One Issue's share of one provider's period (method 1.1.0). `null` is unknown, never zero. */
+export interface IssueAllocation {
+  ref: string;
+  runs: number;
+  native_runs: number;
+  units: number | null;
+  share_bp: number | null;
+  allocated_minor: number | null;
+}
+
 export interface Allocation {
   state: 'estimable' | 'not-estimable';
   allocated_minor: number | null;
   shared_unallocated_minor: number | null;
   rounding_minor: number | null;
+  /** Method 1.1.0 only. */
+  issues?: IssueAllocation[];
+}
+
+/** One Issue the period's runs touched: its declared type and its frozen story points (method 1.1.0). */
+export interface IssueEntry {
+  ref: string;
+  type: IssueType | null;
+  sp: number | null;
 }
 
 export interface ProviderCard {
@@ -150,6 +188,10 @@ export interface Snapshot {
   period: { id: string; start: string; end: string };
   as_of: string;
   coverage_source: CoverageSource;
+  /** Method 1.1.0 only. */
+  coverage_threshold_bp?: number;
+  /** Method 1.1.0 only. */
+  issues?: IssueEntry[];
   providers: ProviderCard[];
 }
 
@@ -305,14 +347,29 @@ function validateRegime(value: unknown, where: string): void {
  * The reconciliation, in integer minor units: allocated + shared/unallocated + rounding == paid, per provider.
  * While allocation is not estimable nothing is allocated, so the whole attested amount is shared/unallocated.
  */
-function validateAllocation(value: unknown, spend: Spend, where: string): void {
-  const a = object(value, ['state', 'allocated_minor', 'shared_unallocated_minor', 'rounding_minor'], where);
+function validateAllocation(value: unknown, card: Obj, method: MethodVersion, issueRefs: Set<string>, where: string): void {
+  const spend = card.spend as Spend;
+  const keys = ['state', 'allocated_minor', 'shared_unallocated_minor', 'rounding_minor'];
+  const a = object(value, method === '1.0.0' ? keys : [...keys, 'issues'], where);
   const state = member(a.state, ['estimable', 'not-estimable'] as const, `${where}.state`);
   const allocated = nullableCount(a.allocated_minor, `${where}.allocated_minor`);
   const shared = nullableCount(a.shared_unallocated_minor, `${where}.shared_unallocated_minor`);
   const rounding = nullableCount(a.rounding_minor, `${where}.rounding_minor`);
   if (state === 'not-estimable' && allocated !== null) fail(`${where}.allocated_minor`, 'must be null while not estimable');
   if (state === 'estimable' && allocated === null) fail(`${where}.allocated_minor`, 'must be a number when estimable');
+  reconcile(spend, state, allocated, shared, rounding, where);
+  if (method !== '1.0.0') validateIssueAllocations(a.issues, card, state, allocated, issueRefs, `${where}.issues`);
+}
+
+/** The money half of an allocation: nothing without an attested spend, and an exact sum with one. */
+function reconcile(
+  spend: Spend,
+  state: 'estimable' | 'not-estimable',
+  allocated: number | null,
+  shared: number | null,
+  rounding: number | null,
+  where: string,
+): void {
   if (spend.state !== 'owner-attested') {
     if (state === 'estimable') fail(`${where}.state`, 'cannot be estimable without an attested amount');
     if (shared !== null || rounding !== null) fail(where, 'carries amounts without an attested spend');
@@ -322,6 +379,143 @@ function validateAllocation(value: unknown, spend: Spend, where: string): void {
   if ((allocated ?? 0) + (shared as number) + (rounding as number) !== spend.amount_minor) {
     fail(where, 'does not reconcile with the attested amount');
   }
+}
+
+/** floor(a × b / c) exactly, for counts that may exceed a float's exact range once multiplied. */
+const floorDiv = (a: number, b: number, c: number): number => Number((BigInt(a) * BigInt(b)) / BigInt(c));
+
+/** A largest-remainder part is the floor of its exact proportion or one more, and never anything else. */
+function withinRemainder(part: number, total: number, units: number, sum: number, where: string): void {
+  const floor = floorDiv(total, units, sum);
+  if (part !== floor && part !== floor + 1) fail(where, 'is not the largest-remainder share of its units');
+}
+
+interface IssueRow {
+  at: string;
+  ref: string;
+  runs: number;
+  native: number;
+  units: number | null;
+  share: number | null;
+  amount: number | null;
+}
+
+/** One row of a provider's Issue table, checked on its own. */
+function issueRow(item: unknown, issueRefs: Set<string>, at: string): IssueRow {
+  const row = object(item, ['ref', 'runs', 'native_runs', 'units', 'share_bp', 'allocated_minor'], at);
+  const ref = str(row.ref, ISSUE_REF, `${at}.ref`);
+  if (!issueRefs.has(ref)) fail(`${at}.ref`, 'is not in the period’s Issue list');
+  const runs = count(row.runs, `${at}.runs`);
+  const native = count(row.native_runs, `${at}.native_runs`);
+  if (runs === 0) fail(`${at}.runs`, 'must be positive');
+  if (native > runs) fail(`${at}.native_runs`, 'cannot exceed runs');
+  const units = nullableCount(row.units, `${at}.units`);
+  if ((units === null) !== (native === 0)) fail(`${at}.units`, 'must be null exactly when no run reported native usage');
+  return {
+    at,
+    ref,
+    runs,
+    native,
+    units,
+    share: nullableCount(row.share_bp, `${at}.share_bp`),
+    amount: nullableCount(row.allocated_minor, `${at}.allocated_minor`),
+  };
+}
+
+/**
+ * One largest-remainder column of the table (the unit shares or the amounts). Where `applies` is false, or the
+ * Issue reported nothing, the cell must be null; elsewhere it must be the floor of its proportion or one more.
+ */
+function validateParts(
+  rows: IssueRow[],
+  field: 'share' | 'amount',
+  column: string,
+  whole: number,
+  total: number,
+  applies: boolean,
+  messages: { mustBeNull: string; mustBeNumber: string },
+): void {
+  for (const row of rows) {
+    const part = row[field];
+    if (!applies || row.units === null) {
+      if (part !== null) fail(`${row.at}.${column}`, messages.mustBeNull);
+    } else if (part === null) {
+      fail(`${row.at}.${column}`, messages.mustBeNumber);
+    } else {
+      withinRemainder(part, whole, row.units, total, `${row.at}.${column}`);
+    }
+  }
+}
+
+/**
+ * The Issue table of one provider (method 1.1.0). Every count agrees with the provider's consumption, the unit
+ * shares sum to 10000 exactly when anything was reported, and an allocation exists exactly when the coverage
+ * reaches the threshold: a snapshot cannot claim an allocation its own counts do not support.
+ */
+function validateIssueAllocations(
+  value: unknown,
+  card: Obj,
+  state: 'estimable' | 'not-estimable',
+  allocated: number | null,
+  issueRefs: Set<string>,
+  where: string,
+): void {
+  if (!Array.isArray(value)) fail(where, 'must be an array');
+  const provider = card.provider as Provider;
+  const consumption = card.consumption as Consumption;
+  const spend = card.spend as Spend;
+  const rows = (value as unknown[]).map((item, index) => issueRow(item, issueRefs, `${where}[${index}]`));
+  rows.forEach((row, index) => {
+    if (index > 0 && compareRefs(rows[index - 1].ref, row.ref) >= 0) fail(row.at, 'must follow the previous Issue in order');
+  });
+  const sum = (pick: (row: IssueRow) => number) => rows.reduce((n, row) => n + pick(row), 0);
+  if (sum((r) => r.runs) !== consumption.runs) fail(where, 'runs do not add up to the provider’s runs');
+  if (sum((r) => r.native) !== consumption.native_runs) fail(where, 'native runs do not add up to the provider’s');
+  if (rows.length !== consumption.issues) fail(where, 'must list every Issue the provider’s runs touched');
+  const total = sum((r) => r.units ?? 0);
+  const reported = PROVIDER_METRICS[provider].reduce((n, metric) => n + (consumption.metrics[metric].sum ?? 0), 0);
+  if (total !== reported) fail(where, 'units do not add up to the provider’s reported consumption');
+
+  // Unit shares: what was measured, so they render whatever the coverage.
+  validateParts(rows, 'share', 'share_bp', 10000, total, total > 0, {
+    mustBeNull: 'must be null when nothing was reported',
+    mustBeNumber: 'must be a number when units were reported',
+  });
+  if (total > 0 && sum((r) => r.share ?? 0) !== 10000) fail(where, 'unit shares must sum to 10000');
+
+  // The threshold decides whether an amount exists at all; nothing else may.
+  const coverage = consumption.runs === 0 ? null : Math.floor((consumption.native_runs * 10000) / consumption.runs);
+  const estimable =
+    spend.state === 'owner-attested' && coverage !== null && coverage >= COVERAGE_THRESHOLD_BP && total > 0;
+  if ((state === 'estimable') !== estimable) {
+    fail(where, estimable ? 'reaches the coverage threshold, so it must be estimable' : 'is below the coverage threshold, so it cannot be estimable');
+  }
+  validateParts(rows, 'amount', 'allocated_minor', spend.amount_minor ?? 0, total, estimable, {
+    mustBeNull: 'must be null when no amount is estimable for it',
+    mustBeNumber: 'must be a number when the allocation is estimable',
+  });
+  if (estimable && sum((r) => r.amount ?? 0) !== allocated) fail(where, 'Issue amounts do not add up to the allocated amount');
+}
+
+const compareRefs = (a: string, b: string): number => a.localeCompare(b, 'en', { numeric: true });
+
+/** The period's Issues (method 1.1.0): allowlisted, in order, each with a declared type or null and frozen points. */
+function validateIssues(value: unknown, where: string): Set<string> {
+  if (!Array.isArray(value)) fail(where, 'must be an array');
+  const refs = new Set<string>();
+  let previous: string | null = null;
+  (value as unknown[]).forEach((item, index) => {
+    const at = `${where}[${index}]`;
+    const entry = object(item, ['ref', 'type', 'sp'], at);
+    const ref = str(entry.ref, ISSUE_REF, `${at}.ref`);
+    member(ref.split('#')[0], ALLOWED_REPOSITORIES, `${at}.ref.repository`);
+    if (previous !== null && compareRefs(previous, ref) >= 0) fail(at, 'must follow the previous Issue in order');
+    previous = ref;
+    if (entry.type !== null) member(entry.type, ISSUE_TYPES, `${at}.type`);
+    if (entry.sp !== null && count(entry.sp, `${at}.sp`) === 0) fail(`${at}.sp`, 'must be positive');
+    refs.add(ref);
+  });
+  return refs;
 }
 
 function validateCoverageSource(value: unknown, where: string): void {
@@ -354,15 +548,22 @@ function validateCoverageSource(value: unknown, where: string): void {
 
 /** Validates a snapshot and returns it typed, or throws a `SnapshotError` naming the first violation. */
 export function validateSnapshot(value: unknown, where = 'snapshot'): Snapshot {
-  const s = object(value, ['schema_version', 'method_version', 'period', 'as_of', 'coverage_source', 'providers'], where);
+  const raw = typeof value === 'object' && value !== null ? (value as Obj).method_version : undefined;
+  const method = member(raw, METHOD_VERSIONS, `${where}.method_version`);
+  const top = ['schema_version', 'method_version', 'period', 'as_of', 'coverage_source', 'providers'];
+  const s = object(value, method === '1.0.0' ? top : [...top, 'coverage_threshold_bp', 'issues'], where);
   if (s.schema_version !== SCHEMA_VERSION) fail(`${where}.schema_version`, `must be ${SCHEMA_VERSION}`);
-  str(s.method_version, /^\d+\.\d+\.\d+$/, `${where}.method_version`);
   const period = object(s.period, ['id', 'start', 'end'], `${where}.period`);
   const bounds = periodBounds(str(period.id, PERIOD_ID, `${where}.period.id`));
   if (period.start !== bounds.start || period.end !== bounds.end) fail(`${where}.period`, 'start and end must bound its month');
   const asOf = str(s.as_of, DATE, `${where}.as_of`);
   if (asOf <= bounds.end) fail(`${where}.as_of`, 'must fall after the period ends');
   validateCoverageSource(s.coverage_source, `${where}.coverage_source`);
+  let issueRefs = new Set<string>();
+  if (method !== '1.0.0') {
+    if (s.coverage_threshold_bp !== COVERAGE_THRESHOLD_BP) fail(`${where}.coverage_threshold_bp`, `must be ${COVERAGE_THRESHOLD_BP} under method ${method}`);
+    issueRefs = validateIssues(s.issues, `${where}.issues`);
+  }
   if (!Array.isArray(s.providers) || s.providers.length !== PROVIDERS.length) fail(`${where}.providers`, 'must list every provider');
   (s.providers as unknown[]).forEach((item, index) => {
     const at = `${where}.providers[${index}]`;
@@ -371,7 +572,7 @@ export function validateSnapshot(value: unknown, where = 'snapshot'): Snapshot {
     validateSpend(card.spend, `${at}.spend`);
     validateConsumption(card.consumption, PROVIDERS[index], `${at}.consumption`);
     validateRegime(card.regime, `${at}.regime`);
-    validateAllocation(card.allocation, card.spend as Spend, `${at}.allocation`);
+    validateAllocation(card.allocation, card, method, issueRefs, `${at}.allocation`);
   });
   noPrivateStrings(value, where);
   return value as Snapshot;
@@ -382,8 +583,9 @@ export function validateSnapshot(value: unknown, where = 'snapshot'): Snapshot {
  *
  * DERIVED, NOT STORED. A stored state is a second statement of something the snapshot already says, and the
  * two could disagree; deriving it means a snapshot cannot claim `measured` for an axis its own numbers do not
- * support. What method 1.0.0 cannot measure is fixed here and nowhere else: when an axis gains an instrument
- * (#823, #824) this function changes in the same merge request as the method version.
+ * support. What a method cannot measure is fixed here and nowhere else: when an axis gains an instrument
+ * (#823, #824) this function changes in the same merge request as the method version. Method 1.1.0 (#823) gave
+ * delivery mix an instrument, the declared Issue types, and only a snapshot that carries them reads it.
  */
 export function deriveScorecard(snapshot: Snapshot): ScorecardEntry[] {
   const cards = snapshot.providers;
@@ -393,7 +595,11 @@ export function deriveScorecard(snapshot: Snapshot): ScorecardEntry[] {
   let regime: AxisState = 'not-measured';
   if (cards.some((c) => c.regime.length > 0)) regime = native === runs ? 'measured' : 'partial';
   const pending = cards.some((c) => c.spend.state === 'pending-attestation');
-  const allocated: AxisState = cards.every((c) => c.allocation.state === 'not-estimable') ? 'not-estimable' : 'measured';
+  // Allocated cost is about the attested subscriptions only: a provider with none has nothing to allocate.
+  const attested = cards.filter((c) => c.spend.state === 'owner-attested');
+  const estimable = attested.filter((c) => c.allocation.state === 'estimable').length;
+  let allocated: AxisState = 'not-estimable';
+  if (estimable > 0) allocated = estimable === attested.length ? 'measured' : 'partial';
   const state: Record<Axis, AxisState> = {
     throughput: 'not-yet-instrumented',
     laborIntensity: 'not-yet-instrumented',
@@ -405,11 +611,50 @@ export function deriveScorecard(snapshot: Snapshot): ScorecardEntry[] {
     qualityYield: 'not-yet-instrumented',
     // One period is a baseline: there is nothing yet to change from or move against.
     baselineChange: 'not-estimable',
-    deliveryMix: 'not-yet-instrumented',
+    deliveryMix: deliveryMixState(snapshot),
     regime,
     coverage: 'measured',
     sharedUnallocated: pending ? 'pending' : 'measured',
     movement: 'not-estimable',
   };
   return AXES.map((axis) => ({ axis, state: state[axis] }));
+}
+
+/** Delivery mix is an instrument from method 1.1.0: measured when every Issue's type is declared. */
+function deliveryMixState(snapshot: Snapshot): AxisState {
+  if (!snapshot.issues) return 'not-yet-instrumented';
+  const declared = snapshot.issues.filter((issue) => issue.type !== null).length;
+  if (declared === 0) return 'not-measured';
+  return declared === snapshot.issues.length ? 'measured' : 'partial';
+}
+
+export interface MixRow {
+  /** `null` gathers the Issues whose type was not declared. */
+  type: IssueType | null;
+  issues: number;
+  /** The sum of frozen story points over the Issues that carry one: planned-scope weight, never value. */
+  points: number;
+  /** How many of them carry no frozen estimate, so the sum is never read as complete when it is not. */
+  unestimated: number;
+}
+
+/**
+ * The delivery mix of a period: its Issues by declared type, with their frozen story points. DERIVED from the
+ * Issue list, never stored (ADR-0055, option 8). Counted over Issues, never over a provider's units, because units
+ * do not add across providers. `null` for a method-1.0.0 snapshot, which has no Issue list.
+ */
+export function deriveDeliveryMix(snapshot: Snapshot): MixRow[] | null {
+  if (!snapshot.issues) return null;
+  const order: (IssueType | null)[] = [...ISSUE_TYPES, null];
+  return order
+    .map((type) => {
+      const issues = snapshot.issues!.filter((issue) => issue.type === type);
+      return {
+        type,
+        issues: issues.length,
+        points: issues.reduce((n, issue) => n + (issue.sp ?? 0), 0),
+        unestimated: issues.filter((issue) => issue.sp === null).length,
+      };
+    })
+    .filter((row) => row.issues > 0);
 }

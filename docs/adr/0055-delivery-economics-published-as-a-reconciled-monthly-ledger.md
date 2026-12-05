@@ -3,7 +3,8 @@
 - **Status:** proposed (awaiting the owner's ratification; the scope it records is his rulings on Issue
   [#691](https://github.com/tedeuxx/tadeumendonca-io/issues/691), 2026-11-20)
 - **Capability:** `delivery-economics`
-- **Date:** 2026-11-21
+- **Date:** 2026-11-21 · **amended** 2026-12-05 by [#823](https://github.com/tedeuxx/tadeumendonca-io/issues/823)
+  (S2, method 1.1.0: allocation per Issue), see *Amendment 2026-12-05* below
 - **Deciders:** **the owner** — *"Spend + coverage"* and *"#691 = S1, open S2 and S3"*, each a comment on
   #691, under his superseding framing *Human+AI Delivery Economics* on the same Issue. The mechanism is
   `tech-lead`'s intake on #691, and the placement within `/architecture` is `product-lead`'s; written by
@@ -104,7 +105,9 @@ default.
   native unit; and money that does not reconcile.
 - **The reconciliation**, per provider, in integer minor units: `allocated + shared/unallocated + rounding ==
   paid`. Method 1.0.0 allocates nothing to features (that is #823), so allocation is `not-estimable`,
-  `allocated` is `null`, and the whole attested amount is shared/unallocated with zero rounding. No field sums
+  `allocated` is `null`, and the whole attested amount is shared/unallocated with zero rounding. *(Amended
+  2026-12-05, #823: method 1.1.0 allocates per Issue above a coverage threshold; a 1.0.0 snapshot keeps this rule,
+  see the amendment.)* No field sums
   native units across providers and no field combines currencies; there is no FX policy in version 1.
 - **Spend has three states**: `owner-attested` (amount, currency, plan, billing period and the comment URL),
   `pending-attestation` (everything `null`), and `no-subscription` (no amount, the comment URL kept). It
@@ -153,7 +156,8 @@ default.
 - **The fourteen axes** of the owner's framing are listed in his order, each with a state **derived** from the
   snapshot (option 8): `measured`, `partial`, `not-measured`, `pending`, `not-estimable` or
   `not-yet-instrumented`. In method 1.0.0 throughput, labour intensity, the two intensities, flow time,
-  quality yield and delivery mix are not yet instrumented; allocated cost is not estimable (#823); baseline
+  quality yield and delivery mix are not yet instrumented; allocated cost is not estimable (#823; *amended
+  2026-12-05: under method 1.1.0 allocated cost and delivery mix are derived, see the amendment*); baseline
   change and movement are not estimable, because **one period is a baseline**; consumption and regime follow
   the coverage; measurement coverage is always measured; shared/unallocated is pending until every provider
   is attested.
@@ -161,6 +165,82 @@ default.
   render `mixed` once movement exists. Story points stay planned-scope weights and never a value; a frozen
   `planned_value` field is required before any claim of business value. Quality and reopen treatment is
   #824's to amend in.
+
+## Amendment 2026-12-05 — allocation per Issue, method 1.1.0 (#823)
+
+**Decided by the builder within the owner's split** (*"#691 = S1, open S2 and S3"*, #691) and #823's closed
+description. The coverage threshold's **value** is the builder's reversible choice, not the owner's: no ruling on
+#691 or #823 sets one, so it is recorded here as a choice he can change by amending this record.
+
+- **The method version moves to 1.1.0**, and the validator admits exactly two methods. A 1.0.0 snapshot keeps the
+  1.0.0 contract (no Issue table, nothing allocated); a 1.1.0 snapshot must carry the additions below; any other
+  method is refused. That is what keeps a published period valid after the method moves on.
+- **The Issue list.** The snapshot carries `issues`: every Issue with a run in the period, in reference order,
+  each with its **declared type** (`product`, `loop` or `content`, or `null`) and its **frozen story points**
+  (`sp`, or `null`).
+  - The points are the `frozen_estimate.points` of the Issue's worklog `implementation_start` events, frozen when
+    implementation began, never the label the Issue wears today. Two different frozen values, or a correction
+    superseding one, are refused rather than chosen between, as the worklog report refuses them.
+  - The type is **declared, not inferred**, with `--types owner/repo#N=type`, the same footing as `--refused`.
+    The worklog export carries comments and no labels, and this slice adds no input source, so the person running
+    the producer reads each label off the tracker. A declaration naming an Issue without a run in the period is
+    refused; an Issue left out publishes `null` and renders *not declared*.
+- **The allocation per provider.** `allocation.issues` lists each Issue the provider's runs touched: runs, native
+  runs, reported units, unit share in basis points, and allocated amount.
+  - **Basis:** the provider's own native units each run reported: input plus output tokens for Anthropic and
+    OpenAI, credits for Kiro. Units never add across providers.
+  - **Coverage** is the share of the provider's runs that reported native usage, in basis points, rounded down.
+  - **The threshold is 8000 basis points (80%).** Allocation is **estimable** only when the spend is attested,
+    coverage is at or above the threshold, and at least one unit was reported. Then the whole paid amount is split
+    over the reported units by **largest remainder** in integer minor units: each Issue gets the floor of its exact
+    proportion, the units left over go one each to the largest remainders, ties to the earlier Issue reference.
+    So `allocated + shared/unallocated + rounding == paid` holds exactly, with shared and rounding both 0.
+  - **Below the threshold** `allocated` is `null` for the provider and for every Issue, the whole amount stays
+    shared/unallocated, and the page renders *not estimable*, never 0. The **unit shares still render**, because
+    they are measured; an amount would be an estimate.
+  - An Issue whose runs reported nothing has `units`, `share_bp` and `allocated_minor` all `null`, even when the
+    provider is estimable: its consumption is unknown, not zero.
+- **The validator re-derives the decision instead of trusting it.** It refuses a snapshot whose estimable state
+  disagrees with its own counts and the threshold, a threshold other than the method's, a part that is not the
+  floor or floor + 1 of its exact proportion, shares that do not sum to 10000, Issue counts, runs or units that do
+  not add up to the provider's consumption, and an Issue row outside the period's list.
+- **Delivery mix is derived, never stored** (option 8): the period's Issues by declared type, with their count,
+  the sum of their frozen points, and how many carry no estimate. It reads *measured* when every Issue's type is
+  declared, *partial* when some are, *not measured* when none are. Allocated cost reads *measured* when every
+  attested provider is estimable, *partial* when some are.
+- **The section** adds *Allocation per Issue*: per provider, an Issue table (type, frozen points labelled as a
+  planned-scope weight, runs with native usage, reported units, share of units, allocated cost), the coverage
+  beside the threshold on each provider card, and the delivery mix. A 1.0.0 period says it was published under a
+  method with no Issue table.
+
+**October 2026 stays at method 1.0.0, unchanged.** It is final, and the producer refuses to rewrite it: re-running
+the command PR #828 documents, with the same captures, exits with *"2026-10 is final; a published period is not
+rewritten"* and leaves the file untouched. A dry run of method 1.1.0 over the same inputs, in memory, reproduces the
+committed spend and consumption exactly and derives three Issues (`tedeuxx/mhw#191`, `#196`, `#198`), four runs, no
+native usage, nothing estimable and no declared type or frozen estimate, so rewriting October would have added an
+Issue table of unknowns and broken the immutability rule above to do it. The first 1.1.0 period is the next one
+produced.
+
+**Considered and rejected**
+
+1. **Allocate only `paid × coverage` and leave the rest shared.** *Rejected:* it multiplies a share of **runs** by a
+   share of **units**, two different measures, so the allocated part would mean neither.
+2. **Rewrite October under 1.1.0 by relaxing the final-period refusal for derived fields.** *Rejected:* the refusal
+   is what protects the attested amounts, and October has nothing to allocate.
+3. **Read types from the tracker inside the producer, or from a new capture.** *Rejected:* a new input source, which
+   #823 rules out, and a network or credential path the producer has never had.
+4. **A threshold of 100%** (allocate only a fully covered period) or **50%**. *Rejected:* 100% makes one unrecorded
+   run void a month; at 50% up to half the runs' consumption is attributed to the measured Issues. At 80%, at most
+   one run in five is unmeasured, and the coverage is printed beside every allocated amount.
+
+**Accepted costs**
+
+- Above the threshold, the consumption of the unmeasured runs (up to one in five) is attributed in proportion to the
+  measured Issues. The coverage figure beside the amount is how a reader sizes that.
+- The type is as good as the declaration; nothing checks it against the Issue's labels.
+- Nothing on the live page shows an Issue table until a 1.1.0 period is published.
+- The threshold's value is a judgement, not a measurement. Changing it is a new method version and an amendment
+  here.
 
 ## Consequences
 
@@ -192,7 +272,7 @@ default.
 ## Links
 
 - Issue [#691](https://github.com/tedeuxx/tadeumendonca-io/issues/691) — the ask, the intake and the rulings ·
-  [#823](https://github.com/tedeuxx/tadeumendonca-io/issues/823) (S2) ·
+  [#823](https://github.com/tedeuxx/tadeumendonca-io/issues/823) (S2, the amendment above) ·
   [#824](https://github.com/tedeuxx/tadeumendonca-io/issues/824) (S3).
 - [tedeuxx/mhw#76](https://github.com/tedeuxx/mhw/issues/76) — the worklog `usage` object, the only
   consumption instrument.

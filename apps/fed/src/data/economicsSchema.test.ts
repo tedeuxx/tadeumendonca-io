@@ -5,7 +5,9 @@
 import { describe, it, expect } from 'vitest';
 import {
   AXES,
+  COVERAGE_THRESHOLD_BP,
   SnapshotError,
+  deriveDeliveryMix,
   deriveScorecard,
   periodBounds,
   validateSnapshot,
@@ -280,5 +282,162 @@ describe('deriveScorecard — each of the fourteen axes in its state, in the own
     const s = attest(base());
     s.providers[0].allocation = { state: 'estimable', allocated_minor: 10000, shared_unallocated_minor: 0, rounding_minor: 0 };
     expect(states(validateSnapshot(s)).allocatedCost).toBe('measured');
+  });
+});
+
+// METHOD 1.1.0 (#823): the Issue table, the per-Issue allocation and the coverage threshold. The fixture sits
+// EXACTLY on the threshold — five runs, four of them native, 8000 bp — so every refusal below that moves one run
+// is measured against the boundary itself, not against a comfortable margin.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const v11 = (): any => {
+  const s = attest(base());
+  s.method_version = '1.1.0';
+  s.coverage_threshold_bp = 8000;
+  s.issues = [
+    { ref: 'tedeuxx/mhw#1', type: 'product', sp: 3 },
+    { ref: 'tedeuxx/mhw#2', type: 'loop', sp: null },
+    { ref: 'tedeuxx/mhw#3', type: null, sp: 5 },
+    { ref: 'tedeuxx/tadeumendonca-io#4', type: 'content', sp: 1 },
+  ];
+  Object.assign(s.providers[0].consumption, { coverage: 'partial', runs: 5, native_runs: 4, unrecorded_runs: 1, issues: 4 });
+  s.providers[0].consumption.metrics.tokens_input = { sum: 3, runs: 4 };
+  s.providers[0].allocation = {
+    state: 'estimable',
+    allocated_minor: 10000,
+    shared_unallocated_minor: 0,
+    rounding_minor: 0,
+    issues: [
+      { ref: 'tedeuxx/mhw#1', runs: 1, native_runs: 1, units: 1, share_bp: 3334, allocated_minor: 3334 },
+      { ref: 'tedeuxx/mhw#2', runs: 1, native_runs: 1, units: 1, share_bp: 3333, allocated_minor: 3333 },
+      { ref: 'tedeuxx/mhw#3', runs: 2, native_runs: 2, units: 1, share_bp: 3333, allocated_minor: 3333 },
+      { ref: 'tedeuxx/tadeumendonca-io#4', runs: 1, native_runs: 0, units: null, share_bp: null, allocated_minor: null },
+    ],
+  };
+  for (const i of [1, 2]) s.providers[i].allocation.issues = [];
+  return s;
+};
+
+/** The fixture one run below the threshold: 4 of 6 runs native, so nothing may be allocated. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const belowThreshold = (): any => {
+  const s = v11();
+  Object.assign(s.providers[0].consumption, { runs: 6, unrecorded_runs: 2 });
+  s.providers[0].allocation.issues[3].runs = 2;
+  Object.assign(s.providers[0].allocation, { state: 'not-estimable', allocated_minor: null, shared_unallocated_minor: 10000 });
+  for (const row of s.providers[0].allocation.issues) row.allocated_minor = null;
+  return s;
+};
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const refuses11 = (mutate: (s: any) => void, why: RegExp, make = v11) => {
+  const s = make();
+  mutate(s);
+  expect(() => validateSnapshot(s)).toThrow(why);
+};
+
+describe('method 1.1.0 — the Issue table and the coverage threshold', () => {
+  it('the fixture at the threshold passes, and so does the one just below it', () => {
+    expect(COVERAGE_THRESHOLD_BP).toBe(8000);
+    expect(validateSnapshot(v11()).providers[0].allocation.state).toBe('estimable');
+    expect(validateSnapshot(belowThreshold()).providers[0].allocation.state).toBe('not-estimable');
+  });
+
+  it('keeps the two contracts apart: 1.0.0 carries no Issue table, 1.1.0 must, and no other method exists', () => {
+    refuses((s) => (s.issues = []), /unknown key issues/);
+    refuses11((s) => delete s.issues, /missing issues/);
+    refuses11((s) => delete s.providers[0].allocation.issues, /missing issues/);
+    refuses11((s) => (s.method_version = '1.2.0'), /method_version: must be one of 1\.0\.0, 1\.1\.0/);
+  });
+
+  it('pins the threshold to the method, so a snapshot cannot claim a lower bar', () =>
+    refuses11((s) => (s.coverage_threshold_bp = 5000), /coverage_threshold_bp: must be 8000/));
+
+  it('refuses an allocation below the threshold, and its absence at it', () => {
+    // Every earlier guard is cleared — a number when estimable, and a reconciliation that holds — so only the
+    // threshold can refuse it.
+    refuses11(
+      (s) => Object.assign(s.providers[0].allocation, { state: 'estimable', allocated_minor: 10000, shared_unallocated_minor: 0 }),
+      /below the coverage threshold/,
+      belowThreshold,
+    );
+    refuses11((s) => {
+      Object.assign(s.providers[0].allocation, { state: 'not-estimable', allocated_minor: null, shared_unallocated_minor: 10000 });
+      for (const row of s.providers[0].allocation.issues) row.allocated_minor = null;
+    }, /reaches the coverage threshold/);
+  });
+
+  it('below the threshold an amount is null for every Issue, never 0', () =>
+    refuses11((s) => (s.providers[0].allocation.issues[0].allocated_minor = 0), /allocated_minor: must be null/, belowThreshold));
+
+  it('refuses an amount for an Issue whose runs reported nothing', () =>
+    refuses11((s) => (s.providers[0].allocation.issues[3].allocated_minor = 0), /\[3\]\.allocated_minor: must be null/));
+
+  it('refuses a split that is not the largest remainder, even when it sums', () =>
+    refuses11((s) => {
+      // 3332 + 3334 + 3334 still sums to 10000; the first part is below the floor of its proportion (3333).
+      s.providers[0].allocation.issues[0].allocated_minor = 3332;
+      s.providers[0].allocation.issues[2].allocated_minor = 3334;
+    }, /\[0\]\.allocated_minor: is not the largest-remainder share/));
+
+  it('refuses Issue amounts that do not add up to the allocated amount', () =>
+    refuses11((s) => (s.providers[0].allocation.issues[2].allocated_minor = 3334), /do not add up to the allocated amount/));
+
+  it('refuses unit shares that do not sum to 10000, or a share with nothing reported', () => {
+    refuses11((s) => (s.providers[0].allocation.issues[2].share_bp = 3334), /unit shares must sum to 10000/);
+    refuses11((s) => (s.providers[0].allocation.issues[3].share_bp = 0), /share_bp: must be null when nothing was reported/);
+    refuses11((s) => (s.providers[0].allocation.issues[0].share_bp = null), /share_bp: must be a number/);
+  });
+
+  it('ties the table to the provider’s counts: runs, native runs, Issues and reported units', () => {
+    refuses11((s) => (s.providers[0].allocation.issues[0].runs = 2), /runs do not add up/);
+    refuses11((s) => (s.providers[0].allocation.issues[0].units = 2), /units do not add up/);
+    // The provider claims five Issues over its five runs; the table holds four whose runs and native runs still add up.
+    refuses11((s) => (s.providers[0].consumption.issues = 5), /must list every Issue/);
+    refuses11((s) => (s.providers[0].allocation.issues[3].units = 0), /units: must be null exactly when/);
+    refuses11((s) => (s.providers[0].allocation.issues[0].native_runs = 2), /native_runs: cannot exceed runs/);
+  });
+
+  it('refuses an Issue row outside the period’s list, out of order, or carrying a field nobody decided to publish', () => {
+    refuses11((s) => (s.providers[0].allocation.issues[0].ref = 'tedeuxx/mhw#99'), /not in the period’s Issue list/);
+    refuses11((s) => s.providers[0].allocation.issues.reverse(), /must follow the previous Issue/);
+    refuses11((s) => (s.providers[0].allocation.issues[0].run_id = 'r'), /unknown key run_id/);
+  });
+
+  it('refuses a period Issue outside the allowlist, a type outside the routing labels, zero points, and disorder', () => {
+    refuses11((s) => (s.issues[0].ref = 'someone/private#1'), /repository: must be one of/);
+    refuses11((s) => (s.issues[0].type = 'feature'), /type: must be one of product, loop, content/);
+    refuses11((s) => (s.issues[0].sp = 0), /sp: must be positive/);
+    refuses11((s) => s.issues.reverse(), /must follow the previous Issue/);
+  });
+
+  it('delivery mix is derived from the declared types; allocated cost from which attested providers allocate', () => {
+    const states = (x: Snapshot) => Object.fromEntries(deriveScorecard(x).map((e) => [e.axis, e.state]));
+    expect(states(validateSnapshot(base())).deliveryMix).toBe('not-yet-instrumented');
+    expect(states(validateSnapshot(v11()))).toMatchObject({ deliveryMix: 'partial', allocatedCost: 'measured' });
+    const all = v11();
+    all.issues[2].type = 'loop';
+    expect(states(validateSnapshot(all)).deliveryMix).toBe('measured');
+    const none = v11();
+    for (const issue of none.issues) issue.type = null;
+    expect(states(validateSnapshot(none)).deliveryMix).toBe('not-measured');
+    expect(states(validateSnapshot(belowThreshold())).allocatedCost).toBe('not-estimable');
+  });
+
+  it('allocated cost is partial when only some attested providers allocate', () => {
+    const s = v11();
+    s.providers[1].spend = { ...s.providers[0].spend };
+    s.providers[1].allocation = { state: 'not-estimable', allocated_minor: null, shared_unallocated_minor: 10000, rounding_minor: 0, issues: [] };
+    const states = Object.fromEntries(deriveScorecard(validateSnapshot(s)).map((e) => [e.axis, e.state]));
+    expect(states.allocatedCost).toBe('partial');
+  });
+
+  it('deriveDeliveryMix counts Issues and frozen points per type, the undeclared last, and nothing for 1.0.0', () => {
+    expect(deriveDeliveryMix(validateSnapshot(v11()))).toEqual([
+      { type: 'product', issues: 1, points: 3, unestimated: 0 },
+      { type: 'loop', issues: 1, points: 0, unestimated: 1 },
+      { type: 'content', issues: 1, points: 1, unestimated: 0 },
+      { type: null, issues: 1, points: 5, unestimated: 0 },
+    ]);
+    expect(deriveDeliveryMix(validateSnapshot(base()))).toBeNull();
   });
 });

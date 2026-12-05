@@ -493,6 +493,49 @@ const strings = {
     statePending: { pt: 'Atestação pendente', en: 'Pending attestation' },
     stateNotEstimable: { pt: 'Não estimável', en: 'Not estimable' },
     stateNotYetInstrumented: { pt: 'Ainda sem instrumento', en: 'Not yet instrumented' },
+    // The Issue table and the delivery mix (#823, method 1.1.0). Story points are labelled as a planned-scope
+    // weight wherever they appear, so a column of them never reads as a measure of value.
+    thresholdLine: {
+      pt: 'Execuções com uso nativo informado: {coverage} · limiar para alocar: {threshold}',
+      en: 'Runs with native usage reported: {coverage} · threshold to allocate: {threshold}',
+    },
+    thresholdNoRuns: {
+      pt: 'Sem execuções, nada a alocar · limiar para alocar: {threshold}',
+      en: 'No runs, nothing to allocate · threshold to allocate: {threshold}',
+    },
+    issuesHeading: { pt: 'Alocação por issue', en: 'Allocation per Issue' },
+    issuesLegacy: {
+      pt: 'Este período foi publicado pelo método {method}, que não registra tabela de issues. A alocação por issue começa no método 1.1.0.',
+      en: 'This period was published under method {method}, which records no Issue table. Allocation per Issue starts with method 1.1.0.',
+    },
+    issuesNone: {
+      pt: 'Nenhuma issue registrou execução no worklog neste período',
+      en: 'No Issue recorded a worklog run in this period',
+    },
+    basisTokens: {
+      pt: 'Base de alocação: tokens de entrada + saída informados',
+      en: 'Allocation basis: reported input + output tokens',
+    },
+    basisCredits: { pt: 'Base de alocação: créditos informados', en: 'Allocation basis: reported credits' },
+    colIssue: { pt: 'Issue', en: 'Issue' },
+    colType: { pt: 'Tipo', en: 'Type' },
+    colPoints: {
+      pt: 'Story points congelados (peso de escopo planejado)',
+      en: 'Frozen story points (planned-scope weight)',
+    },
+    colRuns: { pt: 'Execuções com uso nativo', en: 'Runs with native usage' },
+    colUnits: { pt: 'Unidades informadas', en: 'Reported units' },
+    colShare: { pt: 'Parcela das unidades', en: 'Share of units' },
+    runsCell: { pt: '{native} de {runs}', en: '{native} of {runs}' },
+    typeUndeclared: { pt: 'Não declarado', en: 'Not declared' },
+    pointsNone: { pt: 'Sem estimativa congelada', en: 'No frozen estimate' },
+    mixHeading: { pt: 'Composição da entrega', en: 'Delivery mix' },
+    mixIssues: { pt: 'Issues', en: 'Issues' },
+    mixPoints: {
+      pt: 'Story points congelados (peso de escopo planejado)',
+      en: 'Frozen story points (planned-scope weight)',
+    },
+    mixUnestimated: { pt: 'Sem estimativa congelada', en: 'Without a frozen estimate' },
     // Stands in for the ```delivery-economics fence in the copy-as-markdown payload, where the fence is empty
     // in source and would paste as three backticks. Same shape as `share.adrIndexLink`.
     snapshotLink: {

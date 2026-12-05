@@ -11,8 +11,14 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validateSnapshot } from '../src/data/economicsSchema.ts';
 import {
+  COVERAGE_THRESHOLD_BP,
   ProducerError,
   allocationOf,
+  coverageBp,
+  declaredTypes,
+  frozenPoints,
+  issueUnits,
+  largestRemainder,
   attestationFor,
   buildSnapshot,
   commandFor,
@@ -86,10 +92,10 @@ const PAID = {
 const captureOf = (...comments) => ({ url: ISSUE_URL, comments });
 const NO_ATTESTATION = captureOf();
 
-const build = (events, attestation = NO_ATTESTATION, refused = []) => {
+const build = (events, attestation = NO_ATTESTATION, refused = [], types = []) => {
   const data = exportOf(events);
   const text = JSON.stringify(data);
-  return buildSnapshot({ periodId: '2026-10', exportData: data, exportText: text, attestationCapture: attestation, refused });
+  return buildSnapshot({ periodId: '2026-10', exportData: data, exportText: text, attestationCapture: attestation, refused, types });
 };
 
 describe('the period', () => {
@@ -351,18 +357,165 @@ describe('minorUnits — exact decimal conversion, no floating point', () => {
   });
 });
 
-describe('allocation — method 1.0.0 allocates nothing to features', () => {
-  it('an attested amount is wholly shared/unallocated, and reconciles', () => {
+describe('largestRemainder — integer parts that sum to the total exactly', () => {
+  it('splits by proportion, the leftover units to the largest remainders', () => {
+    // 100 over 1:1:1 → floors 33,33,33 and one unit left, which goes to the first of three equal remainders.
+    expect(largestRemainder(100, [1, 1, 1])).toEqual([34, 33, 33]);
+    // 10 over 2:3:5 is exact, so nothing is left over.
+    expect(largestRemainder(10, [2, 3, 5])).toEqual([2, 3, 5]);
+    // 7 over 1:2 → 2.33 and 4.67: floors 2 and 4, the left-over unit to the larger remainder (the second).
+    expect(largestRemainder(7, [1, 2])).toEqual([2, 5]);
+  });
+  it('a zero weight takes nothing and the total still holds', () => {
+    expect(largestRemainder(5, [0, 3, 1])).toEqual([0, 4, 1]);
+  });
+  it('sums exactly for large amounts and token counts, where a float would round', () => {
+    const weights = [9007199254, 7, 123456789012, 3];
+    const parts = largestRemainder(99990, weights);
+    expect(parts.reduce((a, b) => a + b, 0)).toBe(99990);
+    const sum = weights.reduce((a, b) => a + b, 0);
+    parts.forEach((part, i) => {
+      const floor = Math.floor((99990 * weights[i]) / sum);
+      expect(part === floor || part === floor + 1).toBe(true);
+    });
+  });
+  it('refuses weights that sum to zero, rather than dividing by it', () => {
+    expect(() => largestRemainder(10, [0, 0])).toThrow(/sum to zero/);
+  });
+});
+
+describe('the coverage the threshold reads', () => {
+  it('is the share of runs that reported native usage, rounded down, and null with no run', () => {
+    expect(coverageBp(4, 5)).toBe(8000);
+    expect(coverageBp(2, 3)).toBe(6666);
+    expect(coverageBp(0, 0)).toBeNull();
+    expect(COVERAGE_THRESHOLD_BP).toBe(8000);
+  });
+});
+
+const run = (issue, usage) => ({ issue, harness: 'Claude Code', provider: 'anthropic', usage });
+const native = (tokens_input, tokens_output = null) => ({ usage_provenance: 'native', tokens_input, tokens_output });
+const ATTESTED_SPEND = { state: 'owner-attested', amount_minor: 10000 };
+
+describe('issueUnits — one provider’s runs, per Issue', () => {
+  it('sums the provider’s native units per Issue, in reference order, and keeps unmeasured Issues as null', () => {
+    const rows = issueUnits('anthropic', [
+      run('tedeuxx/mhw#10', native(5, 1)),
+      run('tedeuxx/mhw#9', native(2)),
+      run('tedeuxx/mhw#10', native(4)),
+      run('tedeuxx/mhw#11', null),
+      run('tedeuxx/mhw#9', { usage_provenance: 'unavailable' }),
+    ]);
+    expect(rows).toEqual([
+      { ref: 'tedeuxx/mhw#9', runs: 2, native_runs: 1, units: 2 },
+      { ref: 'tedeuxx/mhw#10', runs: 2, native_runs: 2, units: 10 },
+      { ref: 'tedeuxx/mhw#11', runs: 1, native_runs: 0, units: null },
+    ]);
+  });
+  it('uses credits for Kiro and never a token field', () => {
+    const rows = issueUnits('kiro', [{ issue: 'tedeuxx/mhw#1', usage: { usage_provenance: 'native', credits: 7, tokens_input: 999 } }]);
+    expect(rows[0].units).toBe(7);
+  });
+});
+
+describe('allocationOf — largest remainder above the coverage threshold, nothing below it', () => {
+  // Five runs, four native: coverage 8000 bp, exactly the threshold.
+  const AT_THRESHOLD = [
+    run('tedeuxx/mhw#1', native(1)),
+    run('tedeuxx/mhw#2', native(1)),
+    run('tedeuxx/mhw#3', native(1)),
+    run('tedeuxx/mhw#3', native(0)),
+    run('tedeuxx/mhw#4', null),
+  ];
+
+  it('at the threshold: the paid amount is allocated over units, exactly, and an unmeasured Issue gets null', () => {
+    const a = allocationOf(ATTESTED_SPEND, 'anthropic', AT_THRESHOLD);
+    expect(a.state).toBe('estimable');
+    expect(a.issues.map((i) => i.allocated_minor)).toEqual([3334, 3333, 3333, null]);
+    expect(a.issues.map((i) => i.share_bp)).toEqual([3334, 3333, 3333, null]);
+    expect(a).toMatchObject({ allocated_minor: 10000, shared_unallocated_minor: 0, rounding_minor: 0 });
+    // The reconciliation, recomputed from the parts rather than read off the totals.
+    const parts = a.issues.reduce((n, i) => n + (i.allocated_minor ?? 0), 0);
+    expect(parts + a.shared_unallocated_minor + a.rounding_minor).toBe(ATTESTED_SPEND.amount_minor);
+  });
+
+  it('one run below the threshold: allocated is null everywhere, the whole amount shared, the shares still there', () => {
+    const below = [...AT_THRESHOLD, run('tedeuxx/mhw#5', null)]; // 4 of 6 = 6666 bp
+    const a = allocationOf(ATTESTED_SPEND, 'anthropic', below);
+    expect(a.state).toBe('not-estimable');
+    expect(a.allocated_minor).toBeNull();
+    expect(a.issues.every((i) => i.allocated_minor === null)).toBe(true);
+    expect(a).toMatchObject({ shared_unallocated_minor: 10000, rounding_minor: 0 });
+    expect(a.issues.map((i) => i.share_bp)).toEqual([3334, 3333, 3333, null, null]);
+  });
+
+  it('full coverage with nothing reported is not estimable: there are no units to divide by', () => {
+    const a = allocationOf(ATTESTED_SPEND, 'anthropic', [run('tedeuxx/mhw#1', native(0))]);
+    expect(a.state).toBe('not-estimable');
+    expect(a.issues[0]).toMatchObject({ units: 0, share_bp: null, allocated_minor: null });
+  });
+
+  it('a pending or absent spend carries no amount at all, whatever the coverage', () => {
+    const runs = [run('tedeuxx/mhw#1', native(5))];
+    expect(allocationOf({ state: 'pending-attestation', amount_minor: null }, 'anthropic', runs)).toMatchObject({
+      state: 'not-estimable',
+      allocated_minor: null,
+      shared_unallocated_minor: null,
+      rounding_minor: null,
+    });
+    expect(allocationOf({ state: 'no-subscription', amount_minor: null }).shared_unallocated_minor).toBeNull();
+  });
+
+  it('with no run at all, the attested amount is wholly shared/unallocated and the table is empty', () => {
     expect(allocationOf({ state: 'owner-attested', amount_minor: 12345 })).toEqual({
       state: 'not-estimable',
       allocated_minor: null,
       shared_unallocated_minor: 12345,
       rounding_minor: 0,
+      issues: [],
     });
   });
-  it('a pending or absent spend carries no amount at all', () => {
-    expect(allocationOf({ state: 'pending-attestation', amount_minor: null })).toMatchObject({ shared_unallocated_minor: null, rounding_minor: null });
-    expect(allocationOf({ state: 'no-subscription', amount_minor: null }).shared_unallocated_minor).toBeNull();
+
+  it('breaks a remainder tie by Issue reference, so the same runs in another order give the same split', () => {
+    const forward = allocationOf(ATTESTED_SPEND, 'anthropic', AT_THRESHOLD);
+    const reversed = allocationOf(ATTESTED_SPEND, 'anthropic', [...AT_THRESHOLD].reverse());
+    expect(reversed).toEqual(forward);
+  });
+});
+
+describe('frozenPoints — the estimate frozen when implementation began', () => {
+  const start = (issue, points, over = {}) => event({ issue, event_type: 'implementation_start', frozen_estimate: { points, provenance: 'p', commitment_points: points }, ...over });
+  it('reads the frozen points, and null when there is none', () => {
+    const events = [start('tedeuxx/mhw#1', 5), event({ issue: 'tedeuxx/mhw#2' })];
+    expect(frozenPoints(events, 'tedeuxx/mhw#1')).toBe(5);
+    expect(frozenPoints(events, 'tedeuxx/mhw#2')).toBeNull();
+  });
+  it('a retried start with the same estimate is one estimate', () => {
+    expect(frozenPoints([start('tedeuxx/mhw#1', 3), start('tedeuxx/mhw#1', 3)], 'tedeuxx/mhw#1')).toBe(3);
+  });
+  it('refuses two different estimates, or one a correction supersedes, rather than choosing', () => {
+    expect(() => frozenPoints([start('tedeuxx/mhw#1', 3), start('tedeuxx/mhw#1', 5)], 'tedeuxx/mhw#1')).toThrow(/more than one/);
+    const s = start('tedeuxx/mhw#1', 3, { event_id: 'frozen-1' });
+    const c = event({ event_type: 'correction', supersedes_event_id: 'frozen-1' });
+    expect(() => frozenPoints([s, c], 'tedeuxx/mhw#1')).toThrow(/correction supersedes/);
+  });
+});
+
+describe('declaredTypes — declared, like the refusals, and only for this period’s Issues', () => {
+  const REFS = ['tedeuxx/mhw#1', 'tedeuxx/tadeumendonca-io#823'];
+  it('maps each declared Issue to its routing label', () => {
+    const types = declaredTypes(['tedeuxx/mhw#1=loop', 'tedeuxx/tadeumendonca-io#823=product'], REFS);
+    expect([...types]).toEqual([
+      ['tedeuxx/mhw#1', 'loop'],
+      ['tedeuxx/tadeumendonca-io#823', 'product'],
+    ]);
+    expect(declaredTypes(undefined, REFS).size).toBe(0);
+  });
+  it('refuses an unknown type, a malformed pair, an Issue outside the period and a second declaration', () => {
+    expect(() => declaredTypes(['tedeuxx/mhw#1=feature'], REFS)).toThrow(/product\|loop\|content/);
+    expect(() => declaredTypes(['tedeuxx/mhw#1=loop=x'], REFS)).toThrow(/product\|loop\|content/);
+    expect(() => declaredTypes(['tedeuxx/mhw#2=loop'], REFS)).toThrow(/not an Issue with a run/);
+    expect(() => declaredTypes(['tedeuxx/mhw#1=loop', 'tedeuxx/mhw#1=product'], REFS)).toThrow(/declared twice/);
   });
 });
 
@@ -444,6 +597,49 @@ describe('buildSnapshot — the whole output', () => {
   it('is deterministic: the same inputs give byte-identical output', () => {
     expect(serialize(build(EVENTS, ATTESTED))).toBe(serialize(build(EVENTS, ATTESTED)));
     expect(serialize(build(EVENTS))).toMatch(/\n$/);
+  });
+
+  it('lists the period’s Issues with their declared type and frozen points, and allocates above the threshold', () => {
+    const covered = [
+      event({ run_id: 'a', issue: 'tedeuxx/mhw#2', usage: { usage_provenance: 'native', tokens_input: 300, tokens_output: 0 } }),
+      event({ run_id: 'b', issue: 'tedeuxx/mhw#10', usage: { usage_provenance: 'native', tokens_input: 100, tokens_output: 100 } }),
+      event({
+        run_id: 'c',
+        issue: 'tedeuxx/mhw#10',
+        event_type: 'implementation_start',
+        timestamp: '2026-09-28T10:00:00Z',
+        frozen_estimate: { points: 5, provenance: 'median', commitment_points: 5 },
+      }),
+    ];
+    const s = build(covered, ATTESTED, [], ['tedeuxx/mhw#10=product']);
+    expect(() => validateSnapshot(s)).not.toThrow();
+    expect(s.coverage_threshold_bp).toBe(8000);
+    expect(s.issues).toEqual([
+      { ref: 'tedeuxx/mhw#2', type: null, sp: null },
+      { ref: 'tedeuxx/mhw#10', type: 'product', sp: 5 },
+    ]);
+    const a = s.providers[0].allocation;
+    expect(a.state).toBe('estimable');
+    expect(a.issues.map((i) => [i.ref, i.units, i.share_bp, i.allocated_minor])).toEqual([
+      ['tedeuxx/mhw#2', 300, 6000, 6000],
+      ['tedeuxx/mhw#10', 200, 4000, 4000],
+    ]);
+    // Paid, reconciled from the parts: 6000 + 4000 + shared 0 + rounding 0 == 10000.
+    expect(a.issues.reduce((n, i) => n + i.allocated_minor, 0) + a.shared_unallocated_minor + a.rounding_minor).toBe(
+      s.providers[0].spend.amount_minor,
+    );
+    expect(serialize(build(covered, ATTESTED, [], ['tedeuxx/mhw#10=product']))).toBe(serialize(s));
+  });
+
+  it('below the threshold the same Issues carry unit shares and no amount', () => {
+    const s = build(EVENTS, ATTESTED);
+    const a = s.providers[0].allocation;
+    expect(a.state).toBe('not-estimable');
+    expect(a.issues.map((i) => [i.ref, i.share_bp, i.allocated_minor])).toEqual([
+      ['tedeuxx/mhw#1', 10000, null],
+      ['tedeuxx/tadeumendonca-io#691', null, null],
+    ]);
+    expect(a.shared_unallocated_minor).toBe(10000);
   });
 
   it('refuses a period that has not closed, a bad cutoff, and an export with no or a foreign repository', () => {

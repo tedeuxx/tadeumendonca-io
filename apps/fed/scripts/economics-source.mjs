@@ -23,7 +23,16 @@ import { existsSync, realpathSync } from 'node:fs';
 import { resolve, sep } from 'node:path';
 
 export const SCHEMA_VERSION = 1;
-export const METHOD_VERSION = '1.0.0';
+export const METHOD_VERSION = '1.1.0';
+/**
+ * The coverage a provider's period must reach before its spend is allocated to Issues (#823, ADR-0055), in basis
+ * points of the provider's recorded runs that carried a native usage report. THE BUILDER'S REVERSIBLE CHOICE, not
+ * the owner's: no ruling on #691 or #823 sets a value. Below it, `allocated` is null and the page says "not
+ * estimable"; the unit shares still render, because they are a measurement and the amounts would be an estimate.
+ */
+export const COVERAGE_THRESHOLD_BP = 8000;
+/** The tracker's routing labels, the only values an Issue's declared type may take. */
+export const ISSUE_TYPES = ['product', 'loop', 'content'];
 export const OWNER_LOGIN = 'tedeuxx';
 export const ATTESTATION_ISSUE_URL = 'https://github.com/tedeuxx/tadeumendonca-io/issues/691';
 export const ALLOWED_REPOSITORIES = ['tedeuxx/mhw', 'tedeuxx/tadeumendonca-io'];
@@ -301,20 +310,150 @@ export function attestationFor(capture, period) {
 
 const PENDING = { state: 'pending-attestation', plan: null, basis: null, billing_period: null, amount_minor: null, currency: null, evidence_ref: null };
 
-/** Method 1.0.0 allocates nothing to features (#823), so the whole attested amount is shared/unallocated. */
-export function allocationOf(spend) {
+const compareRefs = (a, b) => a.localeCompare(b, 'en', { numeric: true });
+
+/**
+ * Largest remainder: `total` split over `weights` in proportion, as integers that sum to `total` EXACTLY.
+ *
+ * Each part starts at floor(total × weight / Σweights); the units the floors leave over go one each to the largest
+ * remainders, ties to the earlier index (callers pass weights ordered by Issue reference, so a tie is broken by a
+ * fact of the input and never by iteration order). BigInt throughout, so no product rounds through a float.
+ */
+export function largestRemainder(total, weights) {
+  const sum = weights.reduce((acc, w) => acc + BigInt(w), 0n);
+  if (sum <= 0n) fail('largest remainder: the weights sum to zero');
+  const whole = BigInt(total);
+  const parts = weights.map((w, index) => {
+    const product = whole * BigInt(w);
+    return { index, floor: product / sum, remainder: product % sum };
+  });
+  let left = whole - parts.reduce((acc, p) => acc + p.floor, 0n);
+  const order = parts.toSorted((a, b) => {
+    if (a.remainder === b.remainder) return a.index - b.index;
+    return a.remainder > b.remainder ? -1 : 1;
+  });
+  for (const part of order) {
+    if (left === 0n) break;
+    part.floor += 1n;
+    left -= 1n;
+  }
+  return parts.map((p) => Number(p.floor));
+}
+
+/** The share of a provider's runs that reported native usage, in basis points rounded down; null with no run. */
+export const coverageBp = (nativeRuns, runs) => (runs === 0 ? null : Math.floor((nativeRuns * 10000) / runs));
+
+/**
+ * The allocation basis of one run: the provider's own native units it reported (input plus output tokens for
+ * Anthropic and OpenAI, credits for Kiro), or null when the run reported no native usage. Never a sum across
+ * providers, and nothing a run did not report is estimated.
+ */
+function unitsOfRun(provider, run) {
+  if (run.usage?.usage_provenance !== 'native') return null;
+  return PROVIDER_METRICS[provider].reduce((acc, metric) => acc + (run.usage[metric] ?? 0), 0);
+}
+
+/** One provider's runs grouped per Issue: runs, native runs and reported units (null when none was native). */
+export function issueUnits(provider, runs) {
+  const byIssue = new Map();
+  for (const run of runs) {
+    const entry = byIssue.get(run.issue) ?? { ref: run.issue, runs: 0, native_runs: 0, units: null };
+    entry.runs += 1;
+    const units = unitsOfRun(provider, run);
+    if (units !== null) {
+      entry.native_runs += 1;
+      entry.units = (entry.units ?? 0) + units;
+    }
+    byIssue.set(run.issue, entry);
+  }
+  return [...byIssue.values()].sort((a, b) => compareRefs(a.ref, b.ref));
+}
+
+/**
+ * The allocation of one provider's attested spend across its Issues (method 1.1.0, #823).
+ *
+ * ESTIMABLE only when the spend is attested, the provider's run coverage reaches COVERAGE_THRESHOLD_BP and the
+ * native runs reported at least one unit. Then the whole paid amount is split over the reported units by largest
+ * remainder, so allocated + shared/unallocated + rounding == paid exactly, with shared and rounding both 0. An
+ * Issue whose runs reported nothing keeps `allocated_minor: null`, never 0: its consumption is unknown, not none.
+ * Below the threshold nothing is allocated and the whole amount stays shared/unallocated; the unit SHARES still
+ * render, because they are what was measured.
+ */
+export function allocationOf(spend, provider = 'anthropic', runs = []) {
+  const rows = issueUnits(provider, runs);
+  const measured = rows.filter((row) => row.units !== null);
+  const total = measured.reduce((acc, row) => acc + row.units, 0);
+  const shares = total > 0 ? largestRemainder(10000, measured.map((row) => row.units)) : null;
+  const native = rows.reduce((acc, row) => acc + row.native_runs, 0);
+  const all = rows.reduce((acc, row) => acc + row.runs, 0);
+  const coverage = coverageBp(native, all);
   const attested = spend.state === 'owner-attested';
+  const estimable = attested && coverage !== null && coverage >= COVERAGE_THRESHOLD_BP && total > 0;
+  const amounts = estimable ? largestRemainder(spend.amount_minor, measured.map((row) => row.units)) : null;
+  const issues = rows.map((row) => {
+    const at = measured.indexOf(row);
+    return {
+      ref: row.ref,
+      runs: row.runs,
+      native_runs: row.native_runs,
+      units: row.units,
+      share_bp: shares && at >= 0 ? shares[at] : null,
+      allocated_minor: amounts && at >= 0 ? amounts[at] : null,
+    };
+  });
+  let shared = null;
+  if (attested) shared = estimable ? 0 : spend.amount_minor;
   return {
-    state: 'not-estimable',
-    allocated_minor: null,
-    shared_unallocated_minor: attested ? spend.amount_minor : null,
+    state: estimable ? 'estimable' : 'not-estimable',
+    allocated_minor: estimable ? spend.amount_minor : null,
+    shared_unallocated_minor: shared,
     rounding_minor: attested ? 0 : null,
+    issues,
   };
+}
+
+/**
+ * The frozen story points of an Issue: the `frozen_estimate.points` its `implementation_start` events carry, frozen
+ * when implementation began and never the label it wears today. Null when it has none. Two different frozen values,
+ * or a correction that supersedes one, are refused rather than chosen between, as the worklog report refuses them.
+ */
+export function frozenPoints(events, ref) {
+  const starts = events.filter((e) => e.event_type === 'implementation_start' && e.issue === ref);
+  const corrected = new Set(events.filter((e) => e.event_type === 'correction').map((e) => e.supersedes_event_id));
+  if (starts.some((e) => corrected.has(e.event_id))) fail(`${ref}: a correction supersedes its frozen estimate`);
+  const values = new Set(starts.map((e) => e.frozen_estimate?.points));
+  if (values.size === 0) return null;
+  if (values.size > 1) fail(`${ref}: more than one frozen estimate`);
+  const [points] = values;
+  if (!Number.isSafeInteger(points) || points <= 0) fail(`${ref}: a frozen estimate must be a positive integer`);
+  return points;
+}
+
+/**
+ * The declared type of each Issue, from `--types owner/repo#N=product,...`.
+ *
+ * DECLARED, NOT INFERRED, like `--refused`: the worklog export carries comments and no labels, so the type is read
+ * off the tracker by the person running the producer and published beside the reference, where any reader can
+ * check it against the Issue. A declaration naming an Issue outside this period's table is refused, so a type
+ * cannot ride along for work the period did not hold. An Issue left out stays `null` and renders "not declared".
+ */
+export function declaredTypes(list, refs) {
+  const types = new Map();
+  for (const item of list ?? []) {
+    const parts = String(item).split('=');
+    const [ref, type] = parts;
+    if (parts.length !== 2 || !ISSUE_TYPES.includes(type)) fail(`types ${item}: owner/repo#N=${ISSUE_TYPES.join('|')}`);
+    if (!refs.includes(ref)) fail(`types ${ref}: not an Issue with a run in this period`);
+    if (types.has(ref)) fail(`types ${ref}: declared twice`);
+    types.set(ref, type);
+  }
+  return types;
 }
 
 export const commandFor = (periodId) =>
   `npm --prefix apps/fed run gen-economics -- --period ${periodId} --export <worklog-export.json> ` +
-  '--attestation <issue-691-capture.json> --refused <Issues the worklog export refused>';
+  '--attestation <issue-691-capture.json> --refused <Issues the worklog export refused> ' +
+  '--types <owner/repo#N=product|loop|content, read off the tracker>';
 
 const ISSUE_REF = /^([^/\s]+\/[^/#\s]+)#([1-9]\d*)$/;
 
@@ -336,7 +475,7 @@ export function refusedIssues(list) {
 }
 
 /** The whole snapshot, from parsed inputs plus the export's exact text (hashed, so a reader can match it). */
-export function buildSnapshot({ periodId, exportData, exportText, attestationCapture, refused = [] }) {
+export function buildSnapshot({ periodId, exportData, exportText, attestationCapture, refused = [], types = [] }) {
   const period = periodOf(periodId);
   const cutoff = String(exportData?.cutoff ?? '');
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(cutoff)) fail('export.cutoff: a UTC timestamp');
@@ -347,12 +486,22 @@ export function buildSnapshot({ periodId, exportData, exportText, attestationCap
     return { repository: repo.repository, pagination_complete: repo.pagination_complete === true };
   });
   if (repositories.length === 0) fail('export: declares no repository');
-  const runs = periodRuns(extractEvents(exportData), period);
+  const events = extractEvents(exportData);
+  const runs = periodRuns(events, period);
   const attestation = attestationFor(attestationCapture, period);
+  const refs = [...new Set(runs.map((run) => run.issue))].sort(compareRefs);
+  const typeOf = declaredTypes(types, refs);
+  const issues = refs.map((ref) => ({ ref, type: typeOf.get(ref) ?? null, sp: frozenPoints(events, ref) }));
   const providers = PROVIDERS.map((provider) => {
     const own = runs.filter((run) => run.provider === provider);
     const spend = attestation?.entries[provider] ?? PENDING;
-    return { provider, spend, consumption: consumptionOf(provider, own), regime: regimeOf(own), allocation: allocationOf(spend) };
+    return {
+      provider,
+      spend,
+      consumption: consumptionOf(provider, own),
+      regime: regimeOf(own),
+      allocation: allocationOf(spend, provider, own),
+    };
   });
   return {
     schema_version: SCHEMA_VERSION,
@@ -369,6 +518,8 @@ export function buildSnapshot({ periodId, exportData, exportText, attestationCap
       issues_refused: refusedIssues(refused),
       unattributed_runs: runs.filter((run) => run.provider === null).length,
     },
+    coverage_threshold_bp: COVERAGE_THRESHOLD_BP,
+    issues,
     providers,
   };
 }
