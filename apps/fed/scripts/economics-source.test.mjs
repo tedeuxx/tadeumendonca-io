@@ -6,6 +6,9 @@
 // is `gh issue view 691 --json url,comments` with author and edit fields.
 import { describe, it, expect } from 'vitest';
 import { createHash } from 'node:crypto';
+import { realpathSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { validateSnapshot } from '../src/data/economicsSchema.ts';
 import {
   ProducerError,
@@ -13,6 +16,7 @@ import {
   attestationFor,
   buildSnapshot,
   commandFor,
+  confinedPath,
   consumptionOf,
   extractEvents,
   harnessKey,
@@ -451,5 +455,30 @@ describe('buildSnapshot — the whole output', () => {
     expect(run({ cutoff: 'soon' })).toThrow(/UTC timestamp/);
     expect(run({ repositories: [] })).toThrow(/declares no repository/);
     expect(run({ repositories: [{ repository: 'someone/private', pagination_complete: true }] })).toThrow(/not an allowlisted/);
+  });
+});
+
+describe('confinedPath — the producer reads and writes only under its root', () => {
+  const ROOT = realpathSync(dirname(fileURLToPath(import.meta.url)));
+
+  it('returns the canonical path of a file under the root, relative or absolute', () => {
+    expect(confinedPath('economics-source.mjs', ROOT, '--export')).toBe(join(ROOT, 'economics-source.mjs'));
+    expect(confinedPath(join(ROOT, 'economics-source.mjs'), ROOT, '--export')).toBe(join(ROOT, 'economics-source.mjs'));
+  });
+
+  it('accepts a path under the root that does not exist yet, as the snapshot it is about to write', () => {
+    expect(confinedPath('2099-01.json', ROOT, 'snapshot')).toBe(join(ROOT, '2099-01.json'));
+  });
+
+  it('refuses a path that climbs out of the root, an absolute path elsewhere, the root itself and an empty value', () => {
+    expect(() => confinedPath('../package.json', ROOT, '--export')).toThrow(ProducerError);
+    expect(() => confinedPath('../package.json', ROOT, '--export')).toThrow(/--export: ".*package\.json" is not under/);
+    expect(() => confinedPath('/etc/hosts', ROOT, '--attestation')).toThrow(ProducerError);
+    expect(() => confinedPath('.', ROOT, 'snapshot')).toThrow(ProducerError);
+    expect(() => confinedPath(undefined, ROOT, '--export')).toThrow(ProducerError);
+  });
+
+  it('refuses a sibling whose name only starts with the root', () => {
+    expect(() => confinedPath(`${ROOT}-evil/x.json`, ROOT, '--export')).toThrow(ProducerError);
   });
 });

@@ -155,9 +155,18 @@ export interface Snapshot {
 
 /** The same family of machine-local spellings the worklog producer refuses, applied to every public string. */
 export const PRIVATE_PATTERN =
-  /\/tmp\/|~\/|\/var\/folders\/|\/home\/|\/Users\/|\/private\/|file:\/\/|\.brand(?![A-Za-z0-9_-])|\b[A-Za-z]:\\/i;
+  /\/tmp\/|~\/|\/var\/folders\/|\/home\/|\/Users\/|\/private\/|file:\/\/|\.brand(?![a-z0-9_-])|\b[a-z]:\\/i;
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** How many of a set of runs carried a native usage report: none, all, or some of them. */
+type NativeShare = 'none' | 'all' | 'some';
+function nativeShare(native: number, runs: number): NativeShare {
+  if (native === 0) return 'none';
+  return native === runs ? 'all' : 'some';
+}
+const COVERAGE_BY_SHARE: Record<NativeShare, CoverageState> = { none: 'none', all: 'complete', some: 'partial' };
+const CONSUMPTION_BY_SHARE: Record<NativeShare, AxisState> = { none: 'not-measured', all: 'measured', some: 'partial' };
 const PERIOD_ID = /^(\d{4})-(0[1-9]|1[0-2])$/;
 const SHA256 = /^[0-9a-f]{64}$/;
 const ISSUE_REF = /^[^/\s]+\/[^/#\s]+#[1-9]\d*$/;
@@ -181,7 +190,7 @@ function object(value: unknown, keys: readonly string[], where: string): Obj {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) fail(where, 'must be an object');
   const obj = value as Obj;
   const extra = Object.keys(obj).filter((k) => !keys.includes(k));
-  if (extra.length) fail(where, `unknown key ${extra.sort().join(', ')}`);
+  if (extra.length) fail(where, `unknown key ${[...extra].sort((a, b) => a.localeCompare(b)).join(', ')}`);
   const missing = keys.filter((k) => !(k in obj));
   if (missing.length) fail(where, `missing ${missing.join(', ')}`);
   return obj;
@@ -261,7 +270,7 @@ function validateConsumption(value: unknown, provider: Provider, where: string):
   if (native + unavailable + unrecorded !== runs) fail(where, 'run counts do not add up to runs');
   if (issues > runs) fail(`${where}.issues`, 'cannot exceed runs');
   if ((runs === 0) !== (issues === 0)) fail(`${where}.issues`, 'runs and issues must be zero together');
-  const expected: CoverageState = native === 0 ? 'none' : native === runs ? 'complete' : 'partial';
+  const expected: CoverageState = COVERAGE_BY_SHARE[nativeShare(native, runs)];
   if (coverage !== expected) fail(`${where}.coverage`, `must be ${expected} for these counts`);
   const metrics = object(c.metrics, METRICS, `${where}.metrics`);
   for (const metric of METRICS) {
@@ -380,8 +389,9 @@ export function deriveScorecard(snapshot: Snapshot): ScorecardEntry[] {
   const cards = snapshot.providers;
   const native = cards.reduce((n, c) => n + c.consumption.native_runs, 0);
   const runs = cards.reduce((n, c) => n + c.consumption.runs, 0);
-  const consumption: AxisState = native === 0 ? 'not-measured' : native === runs ? 'measured' : 'partial';
-  const regime: AxisState = cards.some((c) => c.regime.length > 0) ? (native === runs ? 'measured' : 'partial') : 'not-measured';
+  const consumption: AxisState = CONSUMPTION_BY_SHARE[nativeShare(native, runs)];
+  let regime: AxisState = 'not-measured';
+  if (cards.some((c) => c.regime.length > 0)) regime = native === runs ? 'measured' : 'partial';
   const pending = cards.some((c) => c.spend.state === 'pending-attestation');
   const allocated: AxisState = cards.every((c) => c.allocation.state === 'not-estimable') ? 'not-estimable' : 'measured';
   const state: Record<Axis, AxisState> = {

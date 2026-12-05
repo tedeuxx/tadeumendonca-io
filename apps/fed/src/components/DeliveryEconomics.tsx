@@ -93,7 +93,7 @@ function useFormat() {
 type Format = ReturnType<typeof useFormat>;
 
 /** A value cell that is a STATE, not a number — tagged so the tests can tell the two apart. */
-function State({ children, state }: { children: string; state: string }) {
+function State({ children, state }: Readonly<{ children: string; state: string }>) {
   return (
     <span data-economics-state={state} className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
       {children}
@@ -101,7 +101,7 @@ function State({ children, state }: { children: string; state: string }) {
   );
 }
 
-function Row({ label, children }: { label: string; children: ReactNode }) {
+function Row({ label, children }: Readonly<{ label: string; children: ReactNode }>) {
   return (
     <div className="border-b border-border p-3 last:border-b-0">
       <dt className="font-mono text-xs uppercase tracking-wider">{label}</dt>
@@ -110,7 +110,7 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-function SpendValue({ spend, f }: { spend: Spend; f: Format }) {
+function SpendValue({ spend, f }: Readonly<{ spend: Spend; f: Format }>) {
   if (spend.state === 'pending-attestation') return <State state="pending">{f.t('economics.spendPending')}</State>;
   if (spend.state === 'no-subscription') {
     return (
@@ -137,7 +137,7 @@ function SpendValue({ spend, f }: { spend: Spend; f: Format }) {
   );
 }
 
-function ConsumptionValue({ card, f }: { card: ProviderCard; f: Format }) {
+function ConsumptionValue({ card, f }: Readonly<{ card: ProviderCard; f: Format }>) {
   const c: Consumption = card.consumption;
   const reported = PROVIDER_METRICS[card.provider].filter((metric) => c.metrics[metric].sum !== null);
   const coverage =
@@ -165,7 +165,7 @@ function ConsumptionValue({ card, f }: { card: ProviderCard; f: Format }) {
   );
 }
 
-function RegimeValue({ card, f }: { card: ProviderCard; f: Format }) {
+function RegimeValue({ card, f }: Readonly<{ card: ProviderCard; f: Format }>) {
   if (card.regime.length === 0) return <State state="not-measured">{f.t('economics.stateNotMeasured')}</State>;
   return (
     <ul>
@@ -180,7 +180,7 @@ function RegimeValue({ card, f }: { card: ProviderCard; f: Format }) {
 }
 
 /** While nothing is allocated to features, the whole attested amount is shared/unallocated (ADR-0055). */
-function SharedValue({ card, f }: { card: ProviderCard; f: Format }) {
+function SharedValue({ card, f }: Readonly<{ card: ProviderCard; f: Format }>) {
   const { spend, allocation } = card;
   if (spend.state === 'pending-attestation') return <State state="pending">{f.t('economics.statePending')}</State>;
   if (spend.state === 'no-subscription') return <State state="no-subscription">{f.t('economics.spendNone')}</State>;
@@ -191,7 +191,7 @@ function SharedValue({ card, f }: { card: ProviderCard; f: Format }) {
   );
 }
 
-function ProviderSection({ card, f }: { card: ProviderCard; f: Format }) {
+function ProviderSection({ card, f }: Readonly<{ card: ProviderCard; f: Format }>) {
   const { spend, allocation } = card;
   return (
     <section data-economics-provider={card.provider} className="border border-border">
@@ -224,7 +224,7 @@ function ProviderSection({ card, f }: { card: ProviderCard; f: Format }) {
   );
 }
 
-function CoverageSection({ snapshot, f }: { snapshot: Snapshot; f: Format }) {
+function CoverageSection({ snapshot, f }: Readonly<{ snapshot: Snapshot; f: Format }>) {
   const source = snapshot.coverage_source;
   return (
     <section data-economics-coverage className="border border-border">
@@ -261,7 +261,7 @@ function CoverageSection({ snapshot, f }: { snapshot: Snapshot; f: Format }) {
   );
 }
 
-export function DeliveryEconomics({ snapshot = latestSnapshot() }: { snapshot?: Snapshot }) {
+export function DeliveryEconomics({ snapshot = latestSnapshot() }: Readonly<{ snapshot?: Snapshot }>) {
   const f = useFormat();
   return (
     <div data-economics className="my-8 space-y-6">
