@@ -29,6 +29,7 @@ import {
   storyCardPath,
   storyFrameHtml,
   storyLayout,
+  FIGURE,
   storyPayload,
   titleFrom,
 } from './story-cards.mjs';
@@ -375,6 +376,21 @@ describe('storyFrameHtml — the one frame template, QR optional', () => {
     expect(storyFrameHtml({ title: 'x', locale: 'en', fonts: FONTS })).not.toContain('background-image');
   });
 
+  it('draws the figure band and its caption only when a figure is given (#820), and escapes the caption', () => {
+    const figure = { src: 'data:image/jpeg;base64,DDDD', caption: 'AI & <cover>' };
+    const html = storyFrameHtml({ title: 'x', locale: 'en', fonts: FONTS, figure });
+    expect(html).toContain('<img class="fig" src="data:image/jpeg;base64,DDDD" alt="">');
+    expect(html).toContain('<div class="cap" id="c">AI &#38; &#60;cover&#62;</div>');
+    expect(html).toContain(`.fig { position:absolute; left:${LAYOUT.side}px; top:${FIGURE.top}px;`);
+    const plain = storyFrameHtml({ title: 'x', locale: 'en', fonts: FONTS });
+    expect(plain).not.toContain('class="fig"');
+    expect(plain).not.toContain('.cap {');
+    // The title box moves below the band: its top in the HTML is the layout's, not the plain frame's.
+    const top = (h) => Number(/\.tbox \{ position:absolute; left:\d+px; top:(\d+)px;/.exec(h)[1]);
+    expect(top(html)).toBe(storyLayout(null, { figure: true }).title.top);
+    expect(top(plain)).toBe(storyLayout(null).title.top);
+  });
+
   it('uses the fonts it is given and escapes the title', () => {
     const html = storyFrameHtml({ title: 'Tom & "Jerry" <b>', locale: 'en', fonts: FONTS });
     expect(html).toContain(`src:url('${FONTS.display}')`);
@@ -415,6 +431,22 @@ describe('the safe zones are shared constants, and every box sits inside them', 
       expect(layout.rule.top + layout.rule.height).toBeLessThan(layout.qr.top);
     });
   }
+
+  it('with a figure (#820), the figure, caption and title stack without overlap inside the safe zone', () => {
+    const l = storyLayout(null, { figure: true });
+    inside(l.figure, 'figure');
+    inside(l.caption, 'caption');
+    inside(l.title, 'title');
+    expect(l.figure.top).toBeGreaterThan(LAYOUT.wordmarkTop + LAYOUT.wordmarkHeight);
+    expect(l.figure.top + l.figure.height).toBeLessThan(l.caption.top);
+    expect(l.caption.top + l.caption.height).toBeLessThan(l.title.top);
+    expect(l.title.top + l.title.height).toBeLessThan(l.rule.top);
+    expect(l.figure.width / l.figure.height).toBeCloseTo(16 / 9, 2);
+    // A figure beside a full-size QR leaves no title box, so the pair is refused rather than drawn.
+    expect(() => storyLayout(qrGeometry(53), { figure: true })).toThrow(/a figure and a QR cannot share one frame/);
+    expect(storyLayout(null).figure).toBeNull();
+    expect(storyLayout(null).caption).toBeNull();
+  });
 
   it('without a QR, the title box grows into the space and still sits inside the safe zone', () => {
     const none = storyLayout(null);

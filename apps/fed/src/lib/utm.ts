@@ -17,7 +17,9 @@ export const SHARE_MEDIUM = 'social';
  *  that separation is the whole measurement. `author-post` is the site author's own distribution kit
  *  (ADR-0005, *Distribution to LinkedIn and X*): since #818 `scripts/gen-distribution.mjs` tags every
  *  link it scaffolds with it (LinkedIn, X and both YouTube Shorts, the owner's ruling on #819), so the
- *  separation now holds by construction rather than by the drafts happening to emit a clean URL.
+ *  separation now holds by construction rather than by the drafts happening to emit a clean URL. Since
+ *  #820 the short video's closing QR (`scripts/video.mjs`) carries it too, with the platform's own source
+ *  (LinkedIn, X or YouTube), never `reader-share`.
  *
  *  `author-`, not `owner-`: `reader` is a role toward the CONTENT, and its matched counterpart is the
  *  person who wrote it. `owner` is a role toward the PROPERTY, and a recipient glancing at the URL under
