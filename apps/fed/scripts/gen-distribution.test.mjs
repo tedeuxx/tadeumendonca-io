@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { URL } from 'node:url';
 import {
+  authorLink,
   buildDrafts,
+  editionUrlFor,
+  EN_SIGNPOST,
   formatResults,
   hashtagsFor,
   LANGUAGE_SEPARATOR,
@@ -8,19 +12,35 @@ import {
   parseArticle,
   PT_SIGNPOST,
   renderDraft,
-  sectionHeadings,
   shareUrlFor,
   writeDrafts,
+  xPost,
+  youTubeDescription,
 } from './gen-distribution.mjs';
-import { neutralArticleRoutes, SITE_URL } from './routes.mjs';
+import { localizedArticleRouteFor, localizedRoutes, neutralArticleRoutes, SITE_URL } from './routes.mjs';
 
 // A stand-in for `neutralArticleRoutes()` output (#660): one UNPREFIXED route per article, keyed on the
 // CURRENT ENGLISH slug. The Portuguese slug appears nowhere in it, which is what makes the "refuses a PT
-// slug" arm below still mean something after the set changed.
+// slug" arm below still mean something.
 const ROUTES = [
   { route: '/blog/my-commitment', url: '/blog/my-commitment' },
   { route: '/blog/what-my-agents-do', url: '/blog/what-my-agents-do' },
 ];
+
+// A stand-in for the per-language lookup (#818): `localizedRoutes()` output and
+// `localizedArticleRouteFor(key, locale)`. The two editions carry DIFFERENT slugs on purpose, so an arm
+// that confused the locales could not pass by accident.
+const EDITION_PATHS = {
+  'my-commitment': { pt: '/pt/blog/meu-compromisso', en: '/en/blog/my-commitment' },
+  'what-my-agents-do': { pt: '/pt/blog/o-que-meus-agentes-fazem', en: '/en/blog/what-my-agents-do' },
+};
+const EDITIONS = {
+  localized: Object.values(EDITION_PATHS).flatMap((p) => [
+    { locale: 'pt', route: p.pt.slice(3), url: p.pt },
+    { locale: 'en', route: p.en.slice(3), url: p.en },
+  ]),
+  routeFor: (key, locale) => EDITION_PATHS[key][locale],
+};
 
 const ARTICLE = `---
 title: "My Commitment"
@@ -35,11 +55,28 @@ Intro paragraph.
 ## What I'm not going to do
 
 Body.
-
-## The commitment
-
-More body.
 `;
+
+// Language markers read from the OUTPUT, spelled here rather than imported, so a mutation of the
+// generator's constants cannot be mirrored into the expectation.
+const PT_BLOCK = 'teaser em português';
+const EN_BLOCK = 'English teaser';
+
+/** One `## ` section of a rendered kit, from its heading to the next one. */
+function section(content, heading) {
+  const start = content.indexOf(`## ${heading}`);
+  expect(start, `no section "${heading}"`).toBeGreaterThan(-1);
+  const next = content.indexOf('\n## ', start + 3);
+  return content.slice(start, next === -1 ? undefined : next);
+}
+
+/** The site links in a piece of text, parsed. */
+function linksIn(text) {
+  return text
+    .split('\n')
+    .filter((line) => line.startsWith(SITE_URL))
+    .map((line) => new URL(line));
+}
 
 describe('parseArticle', () => {
   it('splits frontmatter from body', () => {
@@ -54,45 +91,17 @@ describe('parseArticle', () => {
   });
 });
 
-describe('sectionHeadings', () => {
-  it('collects the h2 beats in order', () => {
-    expect(sectionHeadings(parseArticle(ARTICLE).body)).toEqual([
-      "What I'm not going to do",
-      'The commitment',
-    ]);
-  });
-
-  it('ignores h1 and h3', () => {
-    expect(sectionHeadings('# one\n### three\n## two\n')).toEqual(['two']);
-  });
-});
-
-// The criterion the whole slice exists for: only `localizedRoutes()` targets plus the bare ROOT are
-// prerendered, and CloudFront maps 404 → /index.html with response code 200 (iac/frontend.tf) — so any
-// un-snapshotted URL answers 200 carrying the HOME page's OG card, which a scraper pins permanently
-// (ADR-0005, the least reversible thing in this repo).
-//
-// (`alternatesFor()` used to advertise a bare x-default article URL with exactly that problem; #200
-// fixed it at the source. This guard never depended on that — it constrains what THIS generator emits.)
-//
-// Precisely what lookup buys, since the distinction matters: string-equality against a canonicalFor()
-// call WOULD also reject a bare URL (they differ by the `/en` prefix). What construction cannot catch,
-// and membership can, is a slug with NO prerendered route at all — unpublished, renamed, or typo'd.
-// That case is the third test below, and it is the one that would otherwise emit a share URL for a page
-// that does not exist.
-describe('shareUrlFor — the URL must be one the prerender actually snapshotted', () => {
+// Only `localizedRoutes()` targets, the neutral article routes and the bare ROOT are prerendered, and
+// CloudFront maps 404 → /index.html with response code 200 — so any un-snapshotted URL answers 200
+// carrying the HOME page's OG card, which a scraper pins permanently (ADR-0005). What lookup buys over
+// construction is a slug with NO prerendered route at all — unpublished, renamed, or typo'd.
+describe('shareUrlFor — the neutral URL must be one the prerender actually snapshotted', () => {
   it('resolves the NEUTRAL prerendered route for a slug', () => {
     expect(shareUrlFor(ROUTES, 'my-commitment')).toBe(`${SITE_URL}/blog/my-commitment`);
   });
 
-  // ~~'never emits the bare, unprerendered x-default article URL'~~ — INVERTED by #660, and inverted
-  // rather than deleted because the property it protected is unchanged: emit only what the build
-  // snapshots. The bare URL is what the build snapshots now, and the LOCALE-PINNED one is what must not
-  // be emitted — it is what `published-voice` rule 21 took out of circulation, and the owner's word for
-  // a reader landing on it was «erro».
-  it('never emits a LOCALE-PINNED article URL — that is the address this slice retired', () => {
+  it('never emits a LOCALE-PINNED article URL for a text post', () => {
     const url = shareUrlFor(ROUTES, 'my-commitment');
-    expect(url).not.toBe(`${SITE_URL}/en/blog/my-commitment`);
     expect(url).not.toContain('/en/');
     expect(url).not.toContain('/pt/');
   });
@@ -101,20 +110,42 @@ describe('shareUrlFor — the URL must be one the prerender actually snapshotted
     expect(() => shareUrlFor(ROUTES, 'never-published')).toThrow(/no prerendered neutral route/);
   });
 
-  // Still refused, and the reason survives the set change intact: the neutral set is keyed on the
-  // CURRENT ENGLISH slug, so a Portuguese slug is simply not a member of it. This is the arm that would
-  // have gone quietly green on a lookup loosened to "any route whose path ends in the slug".
   it('refuses a PT slug — the neutral address is keyed on the English slug', () => {
     expect(() => shareUrlFor(ROUTES, 'meu-compromisso')).toThrow(/no prerendered neutral route/);
   });
+});
 
-  it('every emitted URL is a member of the REAL neutralArticleRoutes() output', () => {
-    const routes = neutralArticleRoutes();
-    const prerendered = new Set(routes.map((r) => `${SITE_URL}${r.url}`));
-    const files = ['my-commitment.en.md'];
-    const drafts = buildDrafts(files, routes, () => ARTICLE);
-    expect(drafts).toHaveLength(1);
-    expect(prerendered.has(drafts[0].url)).toBe(true);
+describe('editionUrlFor — a Short\'s per-language URL must be prerendered in THAT locale', () => {
+  it('resolves a member of the locale\'s prerendered routes', () => {
+    expect(editionUrlFor(EDITIONS.localized, 'pt', '/pt/blog/meu-compromisso')).toBe(
+      `${SITE_URL}/pt/blog/meu-compromisso`,
+    );
+  });
+
+  it('refuses a path with no prerendered route', () => {
+    expect(() => editionUrlFor(EDITIONS.localized, 'pt', '/pt/blog/nunca-publicado')).toThrow(/no prerendered pt route/);
+  });
+
+  // The locale is part of the lookup, not decoration: the English path asked for as Portuguese is refused.
+  it('refuses another locale\'s path', () => {
+    expect(() => editionUrlFor(EDITIONS.localized, 'pt', '/en/blog/my-commitment')).toThrow(/no prerendered pt route/);
+  });
+});
+
+// The values are spelled here, from the record (#817, the owner's ruling on #819), and NOT read from
+// utm.ts: an arm built from the module's own constants would stay green on a renamed constant.
+describe('authorLink — the author-post campaign tags', () => {
+  it.each([
+    ['linkedin'],
+    ['x'],
+    ['youtube'],
+  ])('tags %s as <source> / social / author-post, exactly three parameters', (source) => {
+    const url = new URL(authorLink(`${SITE_URL}/blog/my-commitment`, source));
+    expect(url.searchParams.get('utm_source')).toBe(source);
+    expect(url.searchParams.get('utm_medium')).toBe('social');
+    expect(url.searchParams.get('utm_campaign')).toBe('author-post');
+    expect([...url.searchParams.keys()]).toHaveLength(3);
+    expect(url.pathname).toBe('/blog/my-commitment');
   });
 });
 
@@ -129,180 +160,252 @@ describe('hashtagsFor', () => {
     expect(hashtagsFor({})).toBe('#AIEngineering #BuildInPublic #AgenticDevelopment');
   });
 
-  // `track` is an internal pt-BR taxonomy (e.g. `engenharia`) and both surfaces post in English
-  // (ADR-0024). Emitting it produced `#engenharia` under English copy — machine-generated-looking,
-  // which is what ADR-0005 (*Distribution to LinkedIn and X*) says to avoid. Guarded so a future "use every frontmatter field" tidy-up
-  // cannot quietly reintroduce it.
+  // `track` is an internal pt-BR taxonomy (e.g. `engenharia`). Guarded so a future "use every
+  // frontmatter field" tidy-up cannot quietly reintroduce it.
   it('never derives a hashtag from the internal pt-BR track field', () => {
     expect(hashtagsFor({ tag: 'manifesto', track: 'engenharia' })).not.toContain('#engenharia');
   });
 });
 
-// #562 — the LinkedIn skeleton is BILINGUAL, and the language ORDER is the thing being pinned.
-//
-// The defect these arms exist for is not a wrong generator: until this slice the skeleton was
-// MONOLINGUAL, so every bilingual post was assembled by hand and the order was re-decided from memory —
-// and decided wrongly at least twice. An arm that only asserted "both blocks are present" would stay
-// green on the exact defect (pt-first is also both blocks), which is why the ordering arm compares
-// INDICES rather than counting occurrences.
-describe('linkedInPost — the bilingual shape, English first', () => {
+// #818 — LinkedIn opens in PORTUGUESE (ADR-0005's 2026-12-05 amendment; owner ruling on #816). The
+// order is pinned by INDICES, never by presence: both blocks are present in either order, so a presence
+// arm would stay green on the exact reversal this item exists for.
+describe('linkedInPost — bilingual, Portuguese first, neutral link and hashtags at the foot', () => {
   const frontmatter = parseArticle(ARTICLE).frontmatter;
-  const url = `${SITE_URL}/blog/my-commitment`;
+  const url = authorLink(`${SITE_URL}/blog/my-commitment`, 'linkedin');
   const post = linkedInPost({ frontmatter, url });
 
-  it('opens with the Portuguese signpost as the FIRST line', () => {
-    expect(post.split('\n')[0]).toBe('🇧🇷 Versão em português abaixo.');
-    expect(PT_SIGNPOST).toBe('🇧🇷 Versão em português abaixo.');
+  it('orders the Portuguese block BEFORE the separator and the English block', () => {
+    const portuguese = post.indexOf(PT_BLOCK);
+    const separator = post.indexOf(LANGUAGE_SEPARATOR);
+    const english = post.indexOf(EN_BLOCK);
+    expect(portuguese).toBeGreaterThan(-1);
+    expect(portuguese).toBeLessThan(separator);
+    expect(separator).toBeLessThan(english);
   });
 
-  // The owner read the line that shipped and ruled it bad: «o padrao deveria ser algo mais soft e
-  // elegante do que metade». The standard is the SOFT pointer — `abaixo` — never a mechanical position.
-  it('points softly and never by mechanical position', () => {
-    expect(post).toContain('abaixo');
-    expect(post).not.toContain('metade');
-    expect(post).not.toContain('segunda metade');
+  // The product-lead's BLOCKING truth item: with Portuguese first, the old «Versão em português abaixo»
+  // first line would tell the reader the opposite of what follows. The signpost points at ENGLISH, in English.
+  it('opens with a signpost to the English block, and carries no stale Portuguese signpost', () => {
+    expect(post.split('\n')[0]).toBe('English version below.');
+    expect(EN_SIGNPOST).toBe('English version below.');
+    expect(post).not.toContain('Versão em português');
   });
 
-  // He kept «Versão» when a proposal to drop it was put to him. The word is ruled in, not incidental.
-  it('keeps «Versão» — he rejected dropping it by keeping it', () => {
-    expect(PT_SIGNPOST).toContain('Versão');
+  it('puts the link and the hashtags at the FOOT, below the English block', () => {
+    const english = post.indexOf(EN_BLOCK);
+    const link = post.indexOf(url);
+    const tags = post.indexOf(hashtagsFor(frontmatter));
+    expect(english).toBeLessThan(link);
+    expect(link).toBeLessThan(tags);
+    expect(post.trimEnd().endsWith(hashtagsFor(frontmatter))).toBe(true);
   });
+
+  it('leaves no link and no hashtags inside the Portuguese block', () => {
+    const portuguese = post.slice(0, post.indexOf(LANGUAGE_SEPARATOR));
+    expect(portuguese).not.toContain(SITE_URL);
+    expect(portuguese).not.toContain('#');
+  });
+
+  // The kit scaffolds slots, not words (owner ruling on #818). Nothing from the article's prose is
+  // copied into a post, and the two blocks warn against translating each other.
+  it('leaves both blocks as marked slots, never the article\'s prose', () => {
+    expect(post).not.toContain('The first post.');
+    expect(post).not.toContain('what this space is.');
+    expect(post).toContain('NÃO traduza');
+    expect(post).toContain('Do NOT translate');
+  });
+});
+
+// X opens in ENGLISH (the same amendment). Swapping the order in the source turns this red.
+describe('xPost — bilingual, English first, neutral link at the foot, no hashtags', () => {
+  const url = authorLink(`${SITE_URL}/blog/my-commitment`, 'x');
+  const post = xPost({ url });
 
   it('orders the English block BEFORE the separator and the Portuguese block', () => {
-    const signpost = post.indexOf(PT_SIGNPOST);
-    const english = post.indexOf('The first post.');
+    const english = post.indexOf(EN_BLOCK);
     const separator = post.indexOf(LANGUAGE_SEPARATOR);
-    const portuguese = post.indexOf('excerpt em português');
-    expect(signpost).toBe(0);
-    expect(signpost).toBeLessThan(english);
+    const portuguese = post.indexOf(PT_BLOCK);
+    expect(english).toBeGreaterThan(-1);
     expect(english).toBeLessThan(separator);
     expect(separator).toBeLessThan(portuguese);
   });
 
-  // Only ONE flag renders, which is the consequence the owner named himself: with English always
-  // leading, the language hint only ever points AT Portuguese, so the 🇬🇧/🇺🇸 pin loses its object.
-  it('renders exactly one flag, and it is the Brazilian one', () => {
-    expect(post.match(/🇧🇷/g)).toHaveLength(1);
-    expect(post).not.toContain('🇺🇸');
-    expect(post).not.toContain('🇬🇧');
+  // The ruled string (2026-09-21), now on the post that opens in English.
+  it('opens with the ruled Portuguese signpost', () => {
+    expect(post.split('\n')[0]).toBe('🇧🇷 Versão em português abaixo.');
+    expect(PT_SIGNPOST).toBe('🇧🇷 Versão em português abaixo.');
+    expect(post).not.toContain('metade');
   });
 
-  // Owner ruling, 2026-09-21: the link and the tags go at the FOOT of the whole post — «o que os seus
-  // posts publicados fazem, incluindo os que você editou à mão». It reverses #562's body, which put
-  // them at the end of the English block on the fold argument; the live artifacts won.
-  //
-  // INDICES, not presence. "the post contains the link" stays green under BOTH shapes, which is the
-  // same defect the ordering arm above exists to avoid — and this arm asserted the opposite shape one
-  // commit ago, so a presence check here would have gone quietly green on the reversal.
-  it('puts the link and the hashtags at the FOOT, below the Portuguese block', () => {
-    const portuguese = post.indexOf('excerpt em português');
-    const link = post.indexOf(url);
-    const tags = post.indexOf(hashtagsFor(frontmatter));
-    expect(post.indexOf(LANGUAGE_SEPARATOR)).toBeLessThan(portuguese);
-    expect(portuguese).toBeLessThan(link);
-    expect(link).toBeLessThan(tags);
-    // the tags are the last thing in the post — nothing trails them
-    expect(post.trimEnd().endsWith(hashtagsFor(frontmatter))).toBe(true);
-  });
-
-  // The English block carries NO link and NO tags of its own: they serve both languages from the foot.
-  it('leaves no link and no hashtags inside the English block', () => {
-    const english = post.slice(0, post.indexOf(LANGUAGE_SEPARATOR));
-    expect(english).not.toContain(url);
-    expect(english).not.toContain('#');
-  });
-
-  // The generator scaffolds; it does not write his voice. Machine-translating the excerpt would put
-  // words in his mouth at the one point where the output looks authoritative.
-  it('leaves the Portuguese block a marked placeholder, never a translation', () => {
-    expect(post).toContain('[excerpt em português');
-    expect(post).toContain('NÃO traduza');
-    // the English excerpt appears exactly once — it was not reused as the Portuguese block's text
-    expect(post.match(/The first post\./g)).toHaveLength(1);
-  });
-
-  // The file's own refusal discipline: `shareUrlFor()` throws rather than emitting a URL the prerender
-  // never snapshotted. An empty English block under a signpost PROMISING it is the same class.
-  it('refuses to scaffold when the English block has no excerpt', () => {
-    expect(() => linkedInPost({ frontmatter: { takeaway: 'x' }, url })).toThrow(/no "excerpt"/);
-  });
-
-  it('refuses to scaffold when the English block has no takeaway', () => {
-    expect(() => linkedInPost({ frontmatter: { excerpt: 'x' }, url })).toThrow(/no "takeaway"/);
+  it('ends with the link and carries no hashtag', () => {
+    expect(post.trimEnd().endsWith(url)).toBe(true);
+    expect(post).not.toMatch(/(^|\s)#[A-Za-z]/);
   });
 });
 
-describe('renderDraft', () => {
-  const draft = renderDraft({
-    key: 'my-commitment',
-    frontmatter: parseArticle(ARTICLE).frontmatter,
-    headings: sectionHeadings(parseArticle(ARTICLE).body),
-    url: `${SITE_URL}/en/blog/my-commitment`,
+describe('youTubeDescription — one language, its own edition, no promise to click', () => {
+  it('writes the slot in the Short\'s language and ends with the URL', () => {
+    const pt = youTubeDescription({ locale: 'pt', url: 'U-PT' });
+    const en = youTubeDescription({ locale: 'en', url: 'U-EN' });
+    expect(pt).toContain('em português');
+    expect(pt).not.toContain('English');
+    expect(en).toContain('in English');
+    expect(en).not.toContain('português');
+    expect(pt.trimEnd().endsWith('U-PT')).toBe(true);
+    expect(en.trimEnd().endsWith('U-EN')).toBe(true);
   });
 
-  it('carries both surfaces, each with the canonical URL', () => {
-    expect(draft).toContain('## LinkedIn — long form');
-    expect(draft).toContain('## X — thread');
-    expect(draft).toContain(`${SITE_URL}/en/blog/my-commitment`);
+  // ADR-0005, 2026-12-05: YouTube serves audience only; the URL in a description is not clickable from
+  // the mobile app, so the scaffold must not promise a click (#818 intake, product-lead item 3).
+  it('carries no "link below" or click promise', () => {
+    for (const locale of ['pt', 'en']) {
+      expect(youTubeDescription({ locale, url: 'U' })).not.toMatch(/link (below|abaixo|na descri)|clique|click/i);
+    }
+  });
+});
+
+describe('renderDraft and buildDrafts — the four posts of one fixture article', () => {
+  const [draft] = buildDrafts(['my-commitment.en.md'], ROUTES, () => ARTICLE, EDITIONS);
+  const content = draft.content;
+
+  it('emits the four sections in order: LinkedIn, X, YouTube PT, YouTube EN', () => {
+    const order = ['## LinkedIn —', '## X —', '## YouTube — Portuguese Short', '## YouTube — English Short'].map((h) =>
+      content.indexOf(h),
+    );
+    expect(order.every((i) => i > -1)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
   });
 
-  it('builds the thread beats from the article headings, plus a hook and a close', () => {
-    expect(draft).toContain("2/ What I'm not going to do");
-    expect(draft).toContain('3/ The commitment');
-    expect(draft).toContain('4/ the link, and the ask');
+  // Guards the WIRING: each section carries its own platform's order, not only the pure functions.
+  it('wires LinkedIn Portuguese first and X English first into the kit', () => {
+    const li = section(content, 'LinkedIn —');
+    const x = section(content, 'X —');
+    expect(li.indexOf(PT_BLOCK)).toBeLessThan(li.indexOf(EN_BLOCK));
+    expect(x.indexOf(EN_BLOCK)).toBeLessThan(x.indexOf(PT_BLOCK));
+    expect(li).toContain('Portuguese first, English below');
+    expect(x).toContain('English first, Portuguese below');
   });
 
-  // Guards the wiring, not the shape: `linkedInPost` can be perfect and unreferenced.
-  it('wires the bilingual LinkedIn body into the draft, English block first', () => {
-    expect(draft).toContain(PT_SIGNPOST);
-    expect(draft).toContain(LANGUAGE_SEPARATOR);
-    expect(draft.indexOf('## LinkedIn')).toBeLessThan(draft.indexOf(PT_SIGNPOST));
-    expect(draft.indexOf(LANGUAGE_SEPARATOR)).toBeLessThan(draft.indexOf('## X — thread'));
+  // Each post names the render it carries, by language only (#818 intake, product-lead item 2).
+  it('names the video each post carries, in the post\'s opening language', () => {
+    expect(section(content, 'LinkedIn —')).toContain('Video: the Portuguese render.');
+    expect(section(content, 'X —')).toContain('Video: the English render.');
+    expect(section(content, 'YouTube — Portuguese Short')).toContain('Video: the Portuguese Short.');
+    expect(section(content, 'YouTube — English Short')).toContain('Video: the English Short.');
   });
 
-  it('marks itself as a scaffold to be voiced, not copy to post', () => {
-    expect(draft).toMatch(/Voice both sections before posting/);
+  it('carries the NEUTRAL address on LinkedIn and X, tagged with each platform', () => {
+    for (const [heading, source] of [
+      ['LinkedIn —', 'linkedin'],
+      ['X —', 'x'],
+    ]) {
+      const links = linksIn(section(content, heading));
+      expect(links, heading).toHaveLength(1);
+      expect(links[0].pathname).toBe('/blog/my-commitment');
+      expect(links[0].searchParams.get('utm_source')).toBe(source);
+      expect(links[0].searchParams.get('utm_medium')).toBe('social');
+      expect(links[0].searchParams.get('utm_campaign')).toBe('author-post');
+    }
+  });
+
+  it('carries each Short\'s OWN edition, tagged youtube / social / author-post', () => {
+    for (const [heading, path] of [
+      ['YouTube — Portuguese Short', '/pt/blog/meu-compromisso'],
+      ['YouTube — English Short', '/en/blog/my-commitment'],
+    ]) {
+      const links = linksIn(section(content, heading));
+      expect(links, heading).toHaveLength(1);
+      expect(links[0].pathname).toBe(path);
+      expect(links[0].searchParams.get('utm_source')).toBe('youtube');
+      expect(links[0].searchParams.get('utm_medium')).toBe('social');
+      expect(links[0].searchParams.get('utm_campaign')).toBe('author-post');
+    }
+  });
+
+  it('marks itself as a scaffold to be voiced, and says nothing is posted', () => {
+    expect(content).toMatch(/Voice every slot before posting/);
+    expect(content).toContain('Nothing\nhere is posted.');
+  });
+
+  it('reports the untagged neutral URL as the draft\'s address', () => {
+    expect(draft.url).toBe(`${SITE_URL}/blog/my-commitment`);
+  });
+
+  it('renders the same kit when called directly with the tagged URLs', () => {
+    expect(renderDraft({ key: 'my-commitment', frontmatter: parseArticle(ARTICLE).frontmatter, urls: draft.urls })).toBe(
+      content,
+    );
+  });
+
+  it('falls back to the key as the title', () => {
+    expect(renderDraft({ key: 'k', frontmatter: {}, urls: draft.urls })).toContain('# Distribution kit — k');
+  });
+});
+
+// Against the REAL route lists, not the stand-ins: the text posts' address is a member of
+// `neutralArticleRoutes()`, and each Short's address equals what `localizedArticleRouteFor()` returns
+// for that article and locale — read from routes.mjs, never a string built in this test.
+describe('every emitted address is a real prerendered route', () => {
+  const [draft] = buildDrafts(['my-commitment.en.md'], neutralArticleRoutes(), () => ARTICLE, {
+    localized: localizedRoutes(),
+    routeFor: localizedArticleRouteFor,
+  });
+
+  it('LinkedIn and X carry a member of neutralArticleRoutes()', () => {
+    const neutral = new Set(neutralArticleRoutes().map((r) => r.url));
+    for (const url of [draft.urls.linkedin, draft.urls.x]) expect(neutral.has(new URL(url).pathname)).toBe(true);
+  });
+
+  it('each Short carries localizedArticleRouteFor(key, locale), a member of localizedRoutes()', () => {
+    const prerendered = new Set(localizedRoutes().map((r) => r.url));
+    for (const locale of ['pt', 'en']) {
+      const path = new URL(draft.urls.youtube[locale]).pathname;
+      expect(path).toBe(localizedArticleRouteFor('my-commitment', locale));
+      expect(path.startsWith(`/${locale}/`)).toBe(true);
+      expect(prerendered.has(path)).toBe(true);
+    }
+    expect(draft.urls.youtube.pt).not.toBe(draft.urls.youtube.en);
   });
 });
 
 describe('buildDrafts', () => {
-  it('reads only the English edition — English is canonical (ADR-0024)', () => {
+  it('reads only the English edition — the Portuguese address comes from routes.mjs', () => {
     const read = (f) => {
       if (f.endsWith('.pt.md')) throw new Error('should not read the pt edition');
       return ARTICLE;
     };
-    const drafts = buildDrafts(['my-commitment.en.md', 'my-commitment.pt.md'], ROUTES, read);
+    const drafts = buildDrafts(['my-commitment.en.md', 'my-commitment.pt.md'], ROUTES, read, EDITIONS);
     expect(drafts.map((d) => d.key)).toEqual(['my-commitment']);
   });
 
   it('ignores files that are not per-locale articles', () => {
-    expect(buildDrafts(['README.md', 'notes.txt'], ROUTES, () => ARTICLE)).toEqual([]);
+    expect(buildDrafts(['README.md', 'notes.txt'], ROUTES, () => ARTICLE, EDITIONS)).toEqual([]);
   });
 
-  // #510 — a HELD article does not enter the distribution drafts.
-  //
-  // Two failures ride on this one line, and the second is why the skip is inside `buildDrafts` rather
-  // than in the caller. The first is intent: a distribution draft is LinkedIn and X copy, and scaffolding
-  // a post for an article deliberately out of the index is the opposite of holding it. The second is
-  // mechanical: `shareUrlFor` REFUSES a slug with no prerendered English route, and a held article has
-  // none by construction — so without the skip the generator THROWS on every held draft and the whole
-  // script stops working the day the feature is used.
+  // #510 — a HELD article does not enter the kit. Without the skip, `shareUrlFor` would THROW on every
+  // held draft (it has no prerendered route by construction) and the whole script would stop working.
   it('skips a held article rather than throwing on its missing route', () => {
     const heldArticle = ARTICLE.replace('---\n', '---\ndraft: true\n');
-    expect(buildDrafts(['my-commitment.en.md'], ROUTES, () => heldArticle)).toEqual([]);
+    expect(buildDrafts(['my-commitment.en.md'], ROUTES, () => heldArticle, EDITIONS)).toEqual([]);
   });
 
   // Guards the skip from becoming a blanket: "return nothing" passes the assertion above.
   it('still drafts the published articles beside a held one', () => {
     const heldArticle = ARTICLE.replace('---\n', '---\ndraft: true\n');
     const read = (f) => (f.startsWith('held') ? heldArticle : ARTICLE);
-    const drafts = buildDrafts(['held.en.md', 'my-commitment.en.md'], ROUTES, read);
+    const drafts = buildDrafts(['held.en.md', 'my-commitment.en.md'], ROUTES, read, EDITIONS);
     expect(drafts.map((d) => d.key)).toEqual(['my-commitment']);
+  });
+
+  it('refuses an article whose edition has no prerendered route', () => {
+    const editions = { ...EDITIONS, routeFor: () => '/pt/blog/nunca-publicado' };
+    expect(() => buildDrafts(['my-commitment.en.md'], ROUTES, () => ARTICLE, editions)).toThrow(/no prerendered pt route/);
   });
 });
 
 // The "we will not clobber your writing" promise. A draft is hand-voiced after generation, so an
-// overwrite would destroy the only part a human made. Asserted rather than asserted-in-prose.
+// overwrite would destroy the only part a human made.
 describe('writeDrafts', () => {
   const fakeFs = (existing = []) => {
     const written = new Map();
@@ -343,24 +446,21 @@ describe('writeDrafts', () => {
   });
 });
 
-// The run report (#228). Extracted from main() because it carries the generator's one safety property —
-// an existing draft is NEVER overwritten, and "kept" is the only place the reader is told so. A
-// generator that silently clobbered a draft the owner had already edited would look identical to a
-// working one, so the wording of that line is the guard.
+// The run report (#228). "kept" is the only place the reader is told an existing draft was not
+// overwritten, so the wording of that line is the guard.
 describe('formatResults', () => {
   it('names a kept draft as not overwritten, and excludes it from the new-draft count', () => {
     const lines = formatResults(
       [
         { key: 'my-commitment', status: 'kept' },
-        { key: 'second-piece', status: 'written', url: 'https://tadeumendonca.io/en/blog/second-piece' },
+        { key: 'second-piece', status: 'written', url: 'https://tadeumendonca.io/blog/second-piece' },
       ],
       '.brand/distribution',
     );
     expect(lines[0]).toContain('kept');
     expect(lines[0]).toContain('not overwritten');
     expect(lines[1]).toContain('drafted');
-    expect(lines[1]).toContain('https://tadeumendonca.io/en/blog/second-piece');
-    // ONE new draft, not two — a kept draft must never be counted as produced.
+    expect(lines[1]).toContain('https://tadeumendonca.io/blog/second-piece');
     expect(lines.at(-1)).toContain('1 new draft(s)');
   });
 
@@ -368,8 +468,6 @@ describe('formatResults', () => {
     const lines = formatResults([{ key: 'only', status: 'kept' }], '.brand/distribution');
     expect(lines.at(-1)).toContain('0 new draft(s)');
     expect(lines.at(-1)).toContain('.brand/distribution');
-    // "nothing is published" is part of the line, not a comment: it is the reassurance that the drafts
-    // stayed on the machine, and ADR-0005 (*Distribution to LinkedIn and X*) makes that the generator's whole privacy claim.
     expect(lines.at(-1)).toContain('nothing is published');
   });
 

@@ -14,10 +14,10 @@
 export const SHARE_MEDIUM = 'social';
 
 /** The campaign is the ONLY slot that separates a link a READER sent from a link the AUTHOR posted, and
- *  that separation is the whole measurement. `author-post` is reserved for the site author's own
- *  distribution drafts (ADR-0005, *Distribution to LinkedIn and X*) should they ever be tagged; today they emit a clean URL, so the
- *  separation holds — by accident rather than by construction, which is why the reservation is written
- *  down.
+ *  that separation is the whole measurement. `author-post` is the site author's own distribution kit
+ *  (ADR-0005, *Distribution to LinkedIn and X*): since #818 `scripts/gen-distribution.mjs` tags every
+ *  link it scaffolds with it (LinkedIn, X and both YouTube Shorts, the owner's ruling on #819), so the
+ *  separation now holds by construction rather than by the drafts happening to emit a clean URL.
  *
  *  `author-`, not `owner-`: `reader` is a role toward the CONTENT, and its matched counterpart is the
  *  person who wrote it. `owner` is a role toward the PROPERTY, and a recipient glancing at the URL under
