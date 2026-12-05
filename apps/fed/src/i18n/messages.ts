@@ -505,7 +505,7 @@ const strings = {
   // words live here, including the empty state.
   //
   // The LABEL is bilingual ("Biblioteca" / "Library"); the ROUTE it is reached at is decided in
-  // ADR-0010, not here. Nothing in this group encodes a path, so the routing decision cannot reach it.
+  // ADR-0036, *Client-side routing and the public surfaces*, not here. Nothing in this group encodes a path, so the routing decision cannot reach it.
   library: {
     heading: { pt: 'Biblioteca — o que eu leio, e o que ficou', en: 'Library — what I read, and what stuck' },
     // Document title (ADR-0008 (*A document title leads with the section label*); the site name is appended by useDocumentHead). The bare noun, not the
@@ -826,6 +826,11 @@ const strings = {
     // The same words are printed on the card itself (scripts/og-copy.mjs `COVER_MARK`, joined to this
     // entry by og-copy.test.mjs): the sighted reader and the screen-reader user learn the same fact.
     aiCover: { pt: 'Ilustração de capa gerada por IA', en: 'AI-generated cover illustration' },
+    // #821. The on-screen label of a NARRATED short video: the voice is a clone of the author's, made
+    // by a synthesis service, and every frame of a narrated render says so (owner ruling on #821,
+    // 2026-11-20: "On-screen label", in the pattern of `aiCover`). Read straight from this catalog by
+    // scripts/video.mjs, so the video cannot word it differently from the catalog.
+    aiVoice: { pt: 'Voz gerada por IA', en: 'AI-generated voice' },
   },
   share: {
     share: { pt: 'Compartilhar', en: 'Share' },
@@ -842,6 +847,10 @@ const strings = {
     onWhatsapp: { pt: 'Compartilhar no WhatsApp', en: 'Share on WhatsApp' },
     onX: { pt: 'Compartilhar no X', en: 'Share on X' },
     onLinkedin: { pt: 'Compartilhar no LinkedIn', en: 'Share on LinkedIn' },
+    // #789. The Instagram target sends the article's Story CARD, an image, to the phone's share sheet,
+    // not a link, so its name says where the picture goes: a Story, not the feed. It contains the visible
+    // label "Instagram" (WCAG 2.5.3). pt-BR keeps "Story", the word the app itself shows there.
+    onInstagramStory: { pt: 'Compartilhar no Story do Instagram', en: 'Share to an Instagram Story' },
     // aria-label for the group. Not "Share" — the page already has a ShareButton with that name, and two
     // controls whose accessible names are indistinguishable is the defect, not the duplication itself.
     linksLabel: { pt: 'Compartilhar este artigo', en: 'Share this article' },

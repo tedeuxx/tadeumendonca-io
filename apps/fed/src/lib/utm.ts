@@ -14,10 +14,12 @@
 export const SHARE_MEDIUM = 'social';
 
 /** The campaign is the ONLY slot that separates a link a READER sent from a link the AUTHOR posted, and
- *  that separation is the whole measurement. `author-post` is reserved for the site author's own
- *  distribution drafts (ADR-0005, *Distribution to LinkedIn and X*) should they ever be tagged; today they emit a clean URL, so the
- *  separation holds — by accident rather than by construction, which is why the reservation is written
- *  down.
+ *  that separation is the whole measurement. `author-post` is the site author's own distribution kit
+ *  (ADR-0005, *Distribution to LinkedIn and X*): since #818 `scripts/gen-distribution.mjs` tags every
+ *  link it scaffolds with it (LinkedIn, X and both YouTube Shorts, the owner's ruling on #819), so the
+ *  separation now holds by construction rather than by the drafts happening to emit a clean URL. Since
+ *  #820 the short video's closing QR (`scripts/video.mjs`) carries it too, with the platform's own source
+ *  (LinkedIn, X or YouTube), never `reader-share`.
  *
  *  `author-`, not `owner-`: `reader` is a role toward the CONTENT, and its matched counterpart is the
  *  person who wrote it. `owner` is a role toward the PROPERTY, and a recipient glancing at the URL under
@@ -68,9 +70,11 @@ export type ShareSource = 'whatsapp' | 'x' | 'linkedin' | 'share-sheet' | 'copy-
  * constant so the build-time generator, which cannot type-check its own literal, takes the spelling
  * from here rather than retyping it.
  *
- * #789 (the reader's share-to-Story) is the first EMITTER of this value as a `share_complete` target;
- * #662 only prints it into the QR, so the GA dimension's documented values and the registration in
- * ADR-0005's *The GA4 event schema is immutable once it collects* are #789's.
+ * #789 (the reader's share-to-Story) is the first EMITTER of this value as a `share_complete` target:
+ * the key of the file-share target in `shareTargets.ts` IS this constant. #662 only prints it into the
+ * QR. What the event means on this target (the OS sheet resolved, not a posted Story) and the GA
+ * dimension's registration are recorded in ADR-0005's *The GA4 event schema is immutable once it
+ * collects*, as amended by #789.
  */
 export const STORY_SOURCE: ShareSource = 'instagram';
 

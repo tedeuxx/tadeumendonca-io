@@ -203,3 +203,66 @@ describe('deploy.yml — the release job writes as the GitHub App, and only as i
     expect(release.permissions).toEqual({ contents: 'read' });
   });
 });
+
+// The post-deploy smoke is sharded (#822), and the #669 spike moved to its own job to allow it. Each
+// assertion names a way to lose a check while staying green:
+//  - a shard list that drops a leg runs a third fewer smoke tests and reports success;
+//  - a smoke step that passes a constant shard runs one third three times and two thirds never;
+//  - a smoke that stops excluding the spike lets a NO-GO turn the site's red on an intact site;
+//  - a spike job that can fail the run, or a report that reads the spike from `e2e`, where a matrix
+//    job's outputs are whichever leg wrote last, makes the go/no-go line unreliable.
+describe('deploy.yml — the post-deploy smoke is sharded and still runs every smoke test (#822)', () => {
+  const e2e = workflow.jobs.e2e;
+  const spike = workflow.jobs.spike;
+  const report = workflow.jobs.report;
+  const SHARD = /^([1-9]\d*)\/([1-9]\d*)$/;
+  const shards = e2e.strategy?.matrix?.shard ?? [];
+
+  it('lists exactly 1/N … N/N, with N equal to the number of legs and at least two legs', () => {
+    expect(shards.length).toBeGreaterThanOrEqual(2);
+    const parsed = shards.map((s) => SHARD.exec(String(s)));
+    expect(parsed.every(Boolean), `malformed shard in ${JSON.stringify(shards)}`).toBe(true);
+    expect([...new Set(parsed.map((m) => Number(m[2])))]).toEqual([shards.length]);
+    const indices = parsed.map((m) => Number(m[1])).sort((a, b) => a - b);
+    expect(indices).toEqual(Array.from({ length: shards.length }, (_, i) => i + 1));
+  });
+
+  it('does not cancel the other legs when one fails', () => {
+    expect(e2e.strategy['fail-fast']).toBe(false);
+  });
+
+  it('passes each leg its own shard, and the smoke still excludes the spike', () => {
+    const smoke = step(e2e, 'Smoke');
+    expect(smoke.env?.SHARD).toBe('${{ matrix.shard }}');
+    expect(smoke.run).toContain('--shard="$SHARD"');
+    expect(smoke.run).toContain('--grep-invert @spike-669');
+    expect(smoke.env?.E2E_ENV).toBe('production');
+  });
+
+  it('runs no spike inside the sharded job and exposes no output from it', () => {
+    expect(e2e.steps.some((s) => s.run?.includes('--grep @spike-669'))).toBe(false);
+    expect(e2e.outputs).toBeUndefined();
+  });
+
+  it('runs the spike in its own job that can never turn the run red', () => {
+    expect(spike.strategy).toBeUndefined();
+    expect(spike['continue-on-error']).toBe(true);
+    const s = step(spike, 'Spike go/no-go');
+    expect(s.id).toBe('spike');
+    expect(s['continue-on-error']).toBe(true);
+    expect(s.run).toContain('--grep @spike-669');
+    expect(spike.outputs?.spike).toBe('${{ steps.spike.outcome }}');
+  });
+
+  it('starts the spike under the same condition and after the same jobs as the smoke', () => {
+    expect(spike.needs).toEqual(e2e.needs);
+    expect(spike.if).toBe(e2e.if);
+  });
+
+  it('reports the spike from its own job and the site from the smoke alone', () => {
+    expect(report.needs).toEqual(expect.arrayContaining(['e2e', 'spike']));
+    const run = report.steps.find((s) => s.env?.R_SPIKE);
+    expect(run.env.R_SPIKE).toBe('${{ needs.spike.outputs.spike }}');
+    expect(run.env.R_E2E).toBe('${{ needs.e2e.result }}');
+  });
+});

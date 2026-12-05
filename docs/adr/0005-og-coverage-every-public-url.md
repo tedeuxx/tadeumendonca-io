@@ -9,7 +9,18 @@
   `youtube`, an author-side `utm_source` value; medium and campaigns unchanged, #817) · **amended
   2026-11-21** (*Per-article OG cards* gains a second card class, the vertical Story card with a QR, and
   *Campaign tagging of shared links* gains `utm_source=instagram` and `utm_campaign=story-card` for it,
-  #662)
+  #662) · **amended 2026-12-05** (a new section, *The share-target contract*, gives the share list a
+  second, file-share kind; *The GA4 event schema is immutable once it collects* gains its first
+  `target=instagram` emitter and records what `share_complete` means on it, #789) · **amended
+  2026-12-05** (*Distribution to LinkedIn and X* gains the channel and format amendment: the authored
+  channels become LinkedIn, X and YouTube, each LinkedIn and X post carries a short video, a teaser and
+  the article link, LinkedIn opens in Portuguese, and the cadence is one piece per sprint; YouTube serves
+  audience only, #816) · **amended 2026-12-05** (*Distribution to LinkedIn and X* gains *The short-video
+  generator*: ffmpeg as a system tool, gitignored output, six renders per piece, 30 to 45 s on the Story
+  card template, and section headings as scenes, #820) · **amended 2026-12-05** (*Distribution to
+  LinkedIn and X* gains *Narration in a clone of the owner's voice*: ElevenLabs Starter under a USD 10
+  monthly ceiling the job enforces, a dispatch-only workflow, the script committed per locale, one
+  synthesis per locale and an on-screen AI-voice label, #821)
 - **Capability:** `publication-and-distribution`
 - **Date:** 2026-07-22
 - **Deciders:** the owner
@@ -18,12 +29,14 @@
 
 **This document is the whole `publication-and-distribution` capability.** The first half is the policy
 every other section serves: each public URL is complete for a crawler and an unfurler in the HTML that
-ships. The eight sections after its *Consequences* are the decisions about how a piece reaches a reader
-and what the site learns when it does: the card a shared link unfurls as, how an unfinished article is
-read before it is public, how a publication is distributed and which pieces are published at all, how a
-shared link is tagged, how the site measures readers behind a consent gate, the event schema that
-measurement emits, and the page that describes that schema. Each section was a record of its own until
-#456 folded it here; each says where it came from.
+ships. ~~The eight sections~~ The nine sections after its *Consequences* are the decisions about how a
+piece reaches a reader and what the site learns when it does: the card a shared link unfurls as, how an
+unfinished article is read before it is public, how a publication is distributed and which pieces are
+published at all, what a reader can share an article to, how a shared link is tagged, how the site
+measures readers behind a consent gate, the event schema that measurement emits, and the page that
+describes that schema. Eight of them were records of their own until #456 folded them here, and each
+says where it came from; *The share-target contract* was decided here, by #789 (struck "eight" on
+2026-12-05, when it was added).
 
 ## Context & problem
 The site's strategic job is **presence** (ADR-0053, lean by design) — content and portfolio meant to be *found* and
@@ -54,7 +67,7 @@ URLs.
 Chosen: **full OG/crawler coverage on every public route**. This is the *policy* that ADR-0002's
 build-time prerender exists to satisfy — the prerender must snapshot **every** public route ~~(`/`, `/cv`,
 `/portfolio`, each `/blog/:slug`)~~ with complete meta in the served HTML. *(The enumeration is struck
-because it drifted, #234: the CV route was renamed `/cv` → `/me` and the `/cv` REDIRECT dropped, in two separate 2026-07-24 amendments to ADR-0010; and every public URL is now
+because it drifted, #234: the CV route was renamed `/cv` → `/me` and the `/cv` REDIRECT dropped, in two separate 2026-07-24 amendments to the routing decision (now ADR-0036's *Client-side routing and the public surfaces*); and every public URL is now
 locale-prefixed (ADR-0036). **`STATIC_ROUTES` / `localizedRoutes()` in `apps/fed/scripts/routes.mjs` is the
 source of truth** — cite the module, do not re-list here, or this line drifts again.)* It is the inverse of the
 external-link unfurl we gave up (ADR-0002): we cannot unfurl *other* people's URLs, but we make *ours*
@@ -110,7 +123,7 @@ wrong card **outlives the merge that fixed it**, permanently, on every post that
   `docs/tadeumendonca-io-product-requirements-document-communication-channel-strategy.md`). The OG class
   keeps one aspect ratio; the Story class is separate (below).
 - **The card file is named after the article KEY plus the locale, `/og/<key>.<locale>.png`**, never the
-  per-locale slug: slugs are per-locale and editable ([ADR-0037](./0037-localized-article-slugs.md)), and
+  per-locale slug: slugs are per-locale and editable ([ADR-0036, *Localized article slugs*](./0036-per-locale-urls-prerender-hreflang.md#localized-article-slugs)), and
   a slug-named card is orphaned the moment one is corrected, as an `og:image` URL that every scraper has
   already pinned. **The site-wide default card is named the other way, on purpose:** `og-default.png`
   for English and `og-default.<locale>.png` for every other locale. `/og-default.png` has served since
@@ -198,7 +211,7 @@ card is title-only and does not carry its signature.
   call to action. The palette is [ADR-0008](./0008-brutalist-mono-identity.md)'s; zero radius, no shadow,
   no gradient. ADR-0008 is not amended.
 - **The QR payload is derived:** the neutral article URL from `routes.mjs` (`neutralArticleRouteFor(key)`,
-  [ADR-0052](./0052-neutral-self-canonical-share-url-per-article.md)), tagged through `utm.ts`'s
+  [ADR-0036, *A neutral, self-canonical share URL per article*](./0036-per-locale-urls-prerender-hreflang.md#a-neutral-self-canonical-share-url-per-article)), tagged through `utm.ts`'s
   `withShareUtm` with `STORY_SOURCE` and `STORY_CAMPAIGN` (*Campaign tagging of shared links* below). Both
   locale cards of one article encode the same URL.
 - **The QR's physical targets:** error correction **Q**; **12 px modules**, whole pixels, `crispEdges`, at
@@ -518,11 +531,16 @@ cadence; 2026-08-16, twice, the per-medium conventions; 2026-09-04, the digest; 
 locale-neutral link; 2026-09-21, the bilingual order), written below as the decision as it binds. The
 full record is in git history: `git log --diff-filter=D -- 'docs/adr/0038-*'`.
 
-**A revision is proposed, not decided.** The
+~~**A revision is proposed, not decided.** The
 [communication and channel strategy requirements document](../tadeumendonca-io-product-requirements-document-communication-channel-strategy.md)
 proposes a different channel set and post format and lists its open decisions; it is not a record. This
 fold moves the decision and changes none of it, so the section below binds as written until #816
-records the new channel set; that record is #816's, not this fold's.
+records the new channel set; that record is #816's, not this fold's.~~ **Struck 2026-12-05 (#816): the
+revision is decided and recorded**, as the subsection *Amendment (2026-12-05) — LinkedIn, X and YouTube;
+a video, a teaser and the link* at the end of this section. The clauses below that it reverses are struck
+in place and point there; the rest of the section binds unchanged. **The heading keeps its name**
+although the channel set is now three, because other records and the code quote it, and renaming it
+would break those citations silently.
 
 ### Context
 
@@ -534,14 +552,16 @@ mirrors.
 
 ### The decision, as it binds
 
-- **A publication is not done until it exists on both LinkedIn and X.** Both carry the same positioning
-  and the same canonical link; the copy is adapted to the medium, not re-argued. If one surface cannot be
-  published, the publication is **incomplete and tracked**, not silently half-done.
+- **A publication is not done until it exists on ~~both LinkedIn and X~~ every authored channel:
+  LinkedIn, X and YouTube, in the same batch (2026-12-05, the amendment below).** ~~Both carry~~ Every
+  channel carries the same positioning ~~and the same canonical link~~ and a link to the same article (the
+  address per channel is in the amendment below); the copy is adapted to the medium, not re-argued. If one
+  surface cannot be published, the publication is **incomplete and tracked**, not silently half-done.
 - **The obligation is recorded here; the mechanics are private.** The copy and the per-surface checklists
   are private working material outside this repository, as ADR-0024 established for the CV sync.
 - **The draft generator is repository tooling; only its output is private (2026-07-27).**
-  `apps/fed/scripts/gen-distribution.mjs` scaffolds the LinkedIn and X sections for each article from the
-  frontmatter and writes them to the gitignored `.brand/distribution/<key>.md`. It posts nothing, holds no
+  `apps/fed/scripts/gen-distribution.mjs` scaffolds the LinkedIn and X sections (and, since #818, the
+  two YouTube descriptions) for each article from the frontmatter and writes them to the gitignored `.brand/distribution/<key>.md`. It posts nothing, holds no
   credential, adds no CI gate, and is not wired into `build`. It lives in the repository because it
   resolves the share URL by lookup in `scripts/routes.mjs`'s `localizedRoutes()`, the module the
   prerender and the sitemap consume, and **it refuses to emit any URL that is not a member of the
@@ -550,7 +570,10 @@ mirrors.
   home page's card, pinned permanently; the source was fixed the same day by
   [ADR-0036](./0036-per-locale-urls-prerender-hreflang.md)'s amendment (#200). Tooling that must not drift
   from the code lives with the code.
-- **The cadence is one article per week, and the pair is that article's fan-out (2026-08-08).** A week
+- ~~**The cadence is one article per week**~~ **The cadence is one piece per sprint (2026-12-05, the
+  amendment below)**, **and the ~~pair~~ posts are that ~~article's~~ piece's fan-out (2026-08-08).**
+  *The weekly beat, the "week met" measure and the quoted «todo novo artigo semanal» below are struck by
+  the 2026-12-05 cadence; the one-way direction, article ⇒ posts, still binds.* A week
   with an article published is a week met; every article fans out to LinkedIn and X in the same batch;
   the direction is one-way, article ⇒ pair (*"todo novo artigo semanal gera um post"*), and nothing
   forbids a standalone post; a missed week is named, not carried (the writer's reading, not the owner's
@@ -560,8 +583,8 @@ mirrors.
   `git ls-tree origin/main` lists is the instrument for *when*; `git log --diff-filter=A` dates a merge for
   a path added after the history horizon (2026-07-31) but is not a presence test, and a working tree
   counts unmerged branches.
-- **X is always English; LinkedIn is bilingual, the same teaser in both languages in one post
-  (2026-08-16).** ~~LinkedIn ships in pt-BR.~~ The owner's *"no linkedin pode ser em pt e br"* meant both
+- ~~**X is always English;**~~ **LinkedIn is bilingual, the same teaser in both languages in one post
+  (2026-08-16).** *X is bilingual too since 2026-12-05, opening in English (the amendment below).* ~~LinkedIn ships in pt-BR.~~ The owner's *"no linkedin pode ser em pt e br"* meant both
   languages. When an owner instruction can be parsed as a token this codebase already carries, read it
   back to him in the form the record will state it.
 - **The canonical link goes in the LinkedIn post body**, not a first comment, decided against the stated
@@ -574,7 +597,10 @@ mirrors.
   bare `#HarnessEngineering` tag was the owner's own exception to the vocabulary rule in
   `apps/fed/src/data/vocabulary.test.ts` (whose pattern cannot see a hashtag), superseded on 2026-09-03 by
   his two-tag instruction (`#ContextEngineering` + `#HarnessEngineering`, separate).
-- **The post is a DIGEST, not a teaser (2026-09-04).** It carries pieces of the material the reader would
+- ~~**The post is a DIGEST, not a teaser (2026-09-04).**~~ **Reversed for LinkedIn and X on 2026-12-05:
+  each post is a short video, a teaser text and the article link** (the amendment below). The rest of
+  this bullet records the digest as it was decided; whether its four checkable conditions carry over to
+  the teaser text was not discussed and is not decided by that amendment. It carries pieces of the material the reader would
   meet, facts, findings and observations, enough to answer without clicking. **What stays withheld is the
   TURN, not the CONTENT.** Engagement buys distribution on the network and the click brings the reader to
   the site; the two are complementary (*«sao complementares»*). Four conditions are checkable, and only
@@ -586,18 +612,25 @@ mirrors.
   rede social tem que ser feito com a url nao regionalizada»*. ~~The shared link is always the `/en/`
   URL, on both surfaces~~ — reversed; the owner called that behaviour *«erro»*. **The precondition binds
   with it: the neutral URL is the share target only once it resolves to the ARTICLE.** Neutral routes are
-  prerendered per article by [ADR-0052](./0052-neutral-self-canonical-share-url-per-article.md); a
+  prerendered per article by [ADR-0036, *A neutral, self-canonical share URL per article*](./0036-per-locale-urls-prerender-hreflang.md#a-neutral-self-canonical-share-url-per-article); a
   non-article page has none, so a share of `/architecture` keeps its locale-pinned URL, because the
-  neutral form answers `200` with the SPA fallback. The route's own decisions are ADR-0052's.
-- **The bilingual post's order and signpost (2026-09-20 and 2026-09-21).** (1) Line one is exactly
+  neutral form answers `200` with the SPA fallback. The route's own decisions are that section's.
+- **The bilingual post's order and signpost (2026-09-20 and 2026-09-21).** ~~English leads on
+  LinkedIn~~ — **reversed for LinkedIn on 2026-12-05: LinkedIn opens in Portuguese, X in English** (the
+  amendment below). The order, signpost and separator rules in this bullet are the LinkedIn shape as it
+  was decided; the shape of the Portuguese-first post is the distribution kit's (#818), under the
+  amendment. (1) Line one is exactly
   `🇧🇷 Versão em português abaixo.` — the soft pointer, never a mechanical position (*«o padrao deveria
   ser algo mais soft e elegante do que metade»*), and «Versão» was put to him and kept; (2) the English
   block; (3) the separator `— — —`, then the Portuguese block; (4) the link, then the hashtags, at the
   FOOT of the whole post, one link serving both blocks. The signpost is the load-bearing half: leading in
   English without it drops the Portuguese reader silently, so the two are one rule. English leads because
   *«queremos manter uma audiência global por isso inglês primeiro antes da versão em português»*.
-  `gen-distribution.mjs` emits this shape, with the signpost and separator as exact strings, and refuses
-  rather than guesses when the English block's inputs are absent. It is a default, not a gate.
+  ~~`gen-distribution.mjs` emits this shape, with the signpost and separator as exact strings, and refuses
+  rather than guesses when the English block's inputs are absent.~~ *Struck 2026-12-05 (#818): the kit
+  now emits the amendment's shape, LinkedIn opening in Portuguese under an English signpost and X opening
+  in English under the Portuguese signpost above, with the separator as an exact string; it fills no
+  block from the frontmatter, so it no longer refuses on a missing excerpt.* It is a default, not a gate.
 - **X allows editing a published post.** Fixing the text of a live post is cheap on both networks; what
   is irreversible is the OG card, never the words.
 - **The `/architecture` launch pair went out on both surfaces on 2026-08-16 in exactly this shape; this is
@@ -639,6 +672,302 @@ mirrors.
   19 and 21) in another repository**, with independent pipelines; nothing holds the two in step.
 - **The two posts published with `/en/` links before 2026-09-20 stay as published.** Changing a URL
   inside a published post is the owner's act, per post.
+
+### Amendment (2026-12-05) — LinkedIn, X and YouTube; a video, a teaser and the link
+
+**Amended 2026-12-05** (Issue [#816](https://github.com/tedeuxx/tadeumendonca-io/issues/816), the
+product-lead and tech-lead intake of 2026-11-20 and the owner's rulings on that Issue). The source is the
+[communication and channel strategy requirements document](../tadeumendonca-io-product-requirements-document-communication-channel-strategy.md),
+sections 3 to 7, agreed with the owner in interview on 2026-11-20; the owner's words below are quoted
+from it, translated there. Its section *Why* gives the measured period that triggered it, and records
+that the owner chose to rebuild the strategy from zero rather than tune the post format alone. The
+clauses above that this amendment reverses are struck in place and point here.
+
+#### The decision, as it binds
+
+- **The authored channels are LinkedIn, X and YouTube, published in the same batch.** *«LinkedIn + X +
+  YouTube»* (section 3). The completeness obligation at the top of this section applies to the three:
+  a piece missing from one of them is incomplete and tracked.
+- **Instagram and WhatsApp are reached only through the reader's own share from the site, and there is
+  no LinkedIn newsletter** (section 3, its channel table). The vertical Story card in *Per-article OG
+  cards* serves the reader's share to Instagram (#789); it does not make Instagram an authored channel.
+- **Each LinkedIn and X post is a short video, a teaser text and the article link.** *«Capturing traffic
+  in LinkedIn and X posts has to catch attention with short videos, text with a teaser, and a link to
+  the article.»* (section 5). This replaces the digest for these two platforms.
+- **Text is one bilingual post per platform; video is ~~one render per language~~ one render per
+  platform and language, six per piece** (amended 2026-12-05 by the owner's *"QR per platform"* ruling
+  on #820; see *The short-video generator* below: the table's language column still says which render
+  each platform carries, and each platform now gets its own file of that language). *«Portuguese and
+  English on every platform, organised as single posts in text; video would have to be regionalised
+  content.»* (section 4). The per-platform mix, which the owner chose as recommended:
+
+  | Platform | Text opens in | Video | Link |
+  | --- | --- | --- | --- |
+  | LinkedIn | Portuguese, English below | the Portuguese render | neutral |
+  | X | English, Portuguese below | the English render | neutral |
+  | YouTube | the video's language | two Shorts, one per language | per language, as text |
+
+  The order on LinkedIn reverses the 2026-09-21 order above; the owner ruled it on this Issue
+  (*"Portuguese wins; #562 loses ready"*,
+  [2026-11-20](https://github.com/tedeuxx/tadeumendonca-io/issues/816#issuecomment-7050424802)).
+- **Text posts carry the neutral share URL; the Shorts carry the per-language URLs.** *«We have the
+  non-regionalised URI, with a default-language rule, and the specialised ones.»* (section 4). The
+  neutral URL is [ADR-0036, *A neutral, self-canonical share URL per article*](./0036-per-locale-urls-prerender-hreflang.md#a-neutral-self-canonical-share-url-per-article),
+  and the locale-neutral bullet above still binds for LinkedIn and X.
+- **YouTube serves the audience objective only, never traffic to the site.** The spike for #815,
+  [`docs/social/youtube-shorts-link-spike.md`](../social/youtube-shorts-link-spike.md), closes on
+  *"YouTube serves audience only"*: on the test upload no placement opened the article from the mobile
+  app, where Shorts are watched, and the two placements it could not observe (a pinned comment, a
+  related video) cannot open an external article according to YouTube's own help pages. The URL in a
+  Short's description is text a viewer copies by hand. **The spike names its own reopening condition**:
+  if the channel completes YouTube's advanced-features verification and a pinned comment proves
+  clickable in the mobile app, this bullet is revisited.
+- **The cadence is one piece per sprint.** *«one piece per sprint»* (section 7): the article in both
+  locales, two video renders, and the LinkedIn, X and YouTube posts, every 14 days.
+- **Carried over, not newly decided.** Posting stays manual and ask-first: the requirements document
+  lists automation as its open decision 4, *"Not discussed"*, so the rejected option *Automating the
+  fan-out* above stands as it was. The copy and drafts stay private, the link stays in the post body, and
+  the hashtag rule is unchanged.
+- **Not decided here.** The voice service and its spending ceiling, where the video generator runs, and
+  the video's length and template are the requirements document's open decisions 1 to 3, owned by the
+  video items (#820, #821). *(2026-12-05: length and template are decided by #820, in* The short-video
+  generator *below; the voice service, its ceiling and where narration runs stay #821's.)* *(2026-12-05:
+  #821 decides those three, in* Narration in a clone of the owner's voice *below.)*
+
+#### The two conflicts this amendment meets
+
+Both were named as conflicts when #816 was filed, and the owner ruled on both on 2026-11-20. This
+record carries his rulings and adds nothing to them; both Issues stay open, and only he closes them.
+
+- **[#562](https://github.com/tedeuxx/tadeumendonca-io/issues/562) says LinkedIn posts lead in English;
+  this amendment says Portuguese.** Owner ruling:
+  [on #816](https://github.com/tedeuxx/tadeumendonca-io/issues/816#issuecomment-7050424802) and
+  [on #562](https://github.com/tedeuxx/tadeumendonca-io/issues/562#issuecomment-7050425154), where
+  `ready` was withdrawn.
+- **[#662](https://github.com/tedeuxx/tadeumendonca-io/issues/662) (owner-authored Instagram Stories)
+  falls outside the authored channel set.** Owner ruling *"Reuse in #820"*:
+  [on #662](https://github.com/tedeuxx/tadeumendonca-io/issues/662#issuecomment-7050209241). Its Story
+  card became the visual base of the short-video generator and still serves the reader's share (#789).
+
+#### Rejected options that are still live
+
+- **Every channel, the LinkedIn newsletter included** (section 3, *"rejected with the 'every channel'
+  option"*).
+- **Tuning the post format alone, keeping the channel set** (section *Why*).
+- **Instagram Stories as an owner-authored channel.** Adopted on #662 on 2026-10-31 (*«Adotar»*) and
+  reversed on 2026-11-20 by the ruling above.
+- **English leading on LinkedIn** (#562), and **the digest post** (2026-09-04) on LinkedIn and X, both
+  struck in place above.
+- **YouTube as a traffic source.** Refused by the spike's measurement, not by preference.
+
+#### Consequences still being paid
+
+- **Cost per piece is an article, a generated video pipeline and three platforms**, on a weekends-only
+  schedule (the requirements document's accepted risks).
+- **Teaser posts carry a link, and the platforms may rank link posts lower**, which works against the
+  audience objective. The owner accepted this; the three-sprint baseline is where it shows.
+- **The `youtube` source value stays defined and counts only hand-copied visits.** *Campaign tagging of
+  shared links* gained `youtube` on 2026-11-21 (#817) for the URL in a Short's description; since that
+  URL is not clickable, a near-empty `youtube` series is the expected reading, not a broken tag. The
+  value is immutable once it collects, so it is not removed.
+- **The code lags the record.** ~~`apps/fed/scripts/gen-distribution.mjs` still emits the English-first
+  LinkedIn shape and no video. The distribution kit (#818) and the video generator (#820) implement this
+  amendment; until they merge, the generator's output is not the shape this record decides.~~ *Narrowed
+  2026-12-05 (#818): the text half no longer lags. `gen-distribution.mjs` scaffolds the LinkedIn post
+  (Portuguese first), the X post (English first) and the two YouTube descriptions, each naming the render
+  it carries by language, with every link tagged through `utm.ts`; the prose is a marked slot.* ~~The video
+  half still lags: no render exists until the video generator (#820) merges.~~ *Struck 2026-12-05 (#820):
+  the video half no longer lags either. `gen-video` renders the six files* The short-video generator
+  *below decides.* ~~What still lags is narration (#821): the renders carry no audio stream.~~ *Struck
+  2026-12-05 (#821): narration no longer lags in code.* Narration in a clone of the owner's voice *below
+  adds the track; the first narrated run waits on the owner's account, voice and secret.*
+- **Still manual, therefore still skippable**, now across three platforms instead of two: nothing
+  observes that a piece reached all three.
+
+### The short-video generator (2026-12-05, #820)
+
+**Amended 2026-12-05** (Issue [#820](https://github.com/tedeuxx/tadeumendonca-io/issues/820), the
+product-lead and tech-lead intake of 2026-11-20, the owner's rulings on that Issue and two orchestrator
+decisions there). It implements the video half of the amendment above and decides the requirements
+document's open decision 3, the video's length and template.
+
+#### Context
+
+The amendment above makes every LinkedIn and X post carry a short video and every piece two YouTube
+Shorts, and leaves length and template to #820. The repository already renders images in the Playwright
+Chromium the build installs (OG cards, Story cards, banners), and had no video encoder. Its install floor
+is `npm ci --ignore-scripts`.
+
+#### The decision, as it binds
+
+- **`npm --prefix apps/fed run gen-video -- <article-key>` renders the videos of one piece.** The CLI is
+  `apps/fed/scripts/gen-video.mjs`; every decision sits in its pure half, `apps/fed/scripts/video.mjs`,
+  and is unit-tested there. It is wired into no build script ~~and no workflow~~, and adds no gate.
+  *(Struck 2026-12-05, #821: one workflow runs it, the dispatch-only `video.yml`, for narration; see*
+  Narration in a clone of the owner's voice *below. It is still in no merge-request gate.)*
+- **ffmpeg is a required system tool, not an npm dependency.** The CLI draws one PNG still per scene
+  through the Story card's `storyFrameHtml` and asks the system `ffmpeg` to assemble them into H.264,
+  yuv420p, 1080×1920 at 30 fps, with no audio stream. It checks `ffmpeg -version` first and refuses to
+  start with an install hint when the binary is missing (`FFMPEG` may name its path).
+- **Output goes to the gitignored `apps/fed/dist-video/<article-key>/`, never committed**, as
+  `<platform>.<locale>.mp4`. The files are derived and reproducible from the article. This was the
+  orchestrator's decision before build
+  ([2026-12-05](https://github.com/tedeuxx/tadeumendonca-io/issues/820#issuecomment-7436869609)); it is
+  reversible, and `--out <dir>` writes elsewhere.
+- **Six renders per piece: LinkedIn, X and YouTube, each in Portuguese and English.** The owner chose
+  *"QR per platform"* over both leads' recommendation of no QR
+  ([2026-11-20](https://github.com/tedeuxx/tadeumendonca-io/issues/820#issuecomment-7050861424)). The
+  closing frame's QR encodes the address that platform's post uses (the neutral address for LinkedIn
+  and X, the per-language address for YouTube), tagged with that platform's source and `author-post`
+  through `utm.ts`, never retyped. A test asserts the six payloads differ only in source and address,
+  and that none carries the Story card's `instagram` / `story-card` tag.
+- **Length is 30 to 45 seconds**, the owner's *"30-45 s"*
+  ([2026-11-20](https://github.com/tedeuxx/tadeumendonca-io/issues/820#issuecomment-7050458375)). A
+  short article stretches its scenes to the floor, a long one compresses them to the ceiling, and a
+  scene that would be held under two seconds throws rather than flash past.
+- **The template is the vertical Story card** (*Per-article OG cards*, #662) inside
+  [ADR-0008](./0008-brutalist-mono-identity.md)'s identity, with the article's cover and its
+  AI-generated mark as the first frame (#710), or the Story card's title frame for an article without a
+  cover. The owner ruled both on 2026-11-20 (the same comment as the length, and
+  [the #710 contract](https://github.com/tedeuxx/tadeumendonca-io/issues/820#issuecomment-7050751859)).
+  Every on-screen word is already published in that locale's article; no copy is written for the
+  format.
+- **The scenes between the first and closing frames are the article's `##` section headings, in order.
+  This is the orchestrator's decision, not the owner's, and it is reversible**
+  ([2026-12-05](https://github.com/tedeuxx/tadeumendonca-io/issues/820#issuecomment-7437018603)). The
+  leads disagreed at intake (product-lead: title only; tech-lead: the headings) and the owner did not
+  rule; a title-only video of 30 to 45 s would be one still frame. Reverting it means removing the scene
+  list in `video.mjs`. The heading extraction lives in `video.mjs`: `gen-distribution.mjs` exported it
+  until #818 stopped scaffolding headings into the drafts, which left the video its only consumer.
+
+#### Rejected options that are still live
+
+- **No QR in the video**, the leads' shared recommendation: every visit attributed through the post's
+  own link at no extra render cost. Rejected by the owner's ruling above.
+- **Two renders, one per language, with an untagged or a single-tagged QR.** An untagged QR counts scans
+  as direct; reusing the Story card's tag would count every scan as Instagram, permanently, because a
+  campaign value is immutable once it collects.
+- **Remotion:** a heavy runtime with its own licence terms.
+- **`ffmpeg-static` or another binary package:** it fetches the binary in a postinstall script, which
+  `--ignore-scripts` never runs.
+- **Playwright's `recordVideo`:** WebM output on an uncontrolled clock, so the frame set is not
+  deterministic.
+- **Committed output:** permanent binary weight in a public repository's history, for files any
+  checkout can reproduce.
+- **Title-only on-screen text:** one still frame for 30 to 45 s (the orchestrator's decision above,
+  open to reversal).
+
+#### Consequences still being paid
+
+- **Every machine that renders needs ffmpeg installed by hand**, ~~and the CI image is not checked here:
+  whether `ubuntu-latest` ships it is #821's premise to verify when narration runs in the pipeline.~~
+  *(Struck 2026-12-05, #821: the premise was not verified; the narration workflow installs ffmpeg from
+  the distribution's package itself, so the image's contents no longer matter.)*
+- **Six renders per piece instead of two**: three times the files to review and upload on a
+  weekends-only cadence, and it departs from the requirements document's "one render per language".
+- **The MP4 bytes are not reproducible across machines**, because encoder versions differ; no gate
+  compares them.
+- ~~**The renders are silent** until #821 adds narration~~, and nothing posts them: upload stays manual
+  and ask-first. *(Struck 2026-12-05, #821: `--narration` adds the voice; a render without it is still
+  silent.)*
+- **The scenes rest on a decision the owner did not take.** If he rules title-only, the scene list goes
+  and the length rule has to find another way to fill 30 seconds.
+- **One template couples the Story card and the video frames** (*Per-article OG cards*), so a change to
+  the card changes every future render.
+
+### Narration in a clone of the owner's voice (2026-12-05, #821)
+
+**Amended 2026-12-05** (Issue [#821](https://github.com/tedeuxx/tadeumendonca-io/issues/821), the
+[product-lead and tech-lead intake](https://github.com/tedeuxx/tadeumendonca-io/issues/821#issuecomment-7050734036)
+of 2026-11-20 and the owner's rulings on that Issue). It adds the voice to *The short-video generator*
+above and decides the requirements document's open decisions 1 and 2: the voice service with its
+spending ceiling, and where generation runs.
+
+#### Context
+
+The channel amendment makes every video speak in a clone of the owner's voice, one track per language.
+A clone is a paid service, and the repository is public: whatever the job reads, and every input it is
+given, is visible from the moment it runs, while the drafts of a post are private (*Distribution to
+LinkedIn and X*).
+
+#### The decision, as it binds
+
+- **The ceiling is USD 10 a month**, the owner's
+  ([2026-11-20](https://github.com/tedeuxx/tadeumendonca-io/issues/821#issuecomment-7050467340)). **The
+  provider is ElevenLabs on its Starter plan**: USD 6 a month billed monthly, Instant Voice Cloning
+  included, 30,000 credits a month, read from [its pricing page](https://elevenlabs.io/pricing) on
+  2026-12-05. The page lists *Additional Credits* only from the next plan up (Creator, USD 22, above the
+  ceiling), so Starter cannot buy usage past its allowance. Cheaper plans carry no cloning.
+- **Generation runs in the pipeline** (the owner,
+  [2026-11-20](https://github.com/tedeuxx/tadeumendonca-io/issues/821#issuecomment-7050478559)):
+  `.github/workflows/video.yml`, whose only trigger is `workflow_dispatch` with two inputs, the article
+  key and a `dry-run` boolean (default `false`). It is never run on push or on a merge request. Its job declares the `narration` environment,
+  holds `contents: read` and nothing else, installs ffmpeg itself, and uploads the six renders and the
+  two tracks as a run artifact kept 7 days. Nothing is committed, published or posted.
+- **The credential is an environment secret, `ELEVENLABS_API_TOKEN`, that the owner adds; the cloned
+  voice's id is the `ELEVENLABS_VOICE_ID` variable of the same environment.** The environment rather
+  than the repository is the owner's ruling; the reason is the
+  [tech-lead intake's](https://github.com/tedeuxx/tadeumendonca-io/issues/821#issuecomment-7050734036),
+  not his: an environment can be restricted to `main`, so a branch's copy of the workflow cannot read the
+  key, and can require a reviewer, so every spend is approved. **The environment does not exist yet.**
+  Its intended configuration (deployment branches `main` only, plus a required reviewer if the owner
+  wants one) is his to set up before he adds the secret; until then the job refuses every run. The name follows the secrets standard's tool-named tokens. The job refuses, before
+  installing anything, when either is missing, and the key reaches one step only: the render.
+- **The ceiling is enforced by the job, before any paid call, and fails closed.**
+  `apps/fed/scripts/narration.mjs` reads the account's subscription and refuses when the tier is not the
+  one priced under the ceiling, when usage-based billing is not disabled, when any overage is already
+  billed, when the run's credits exceed what is left of the month, or when the usage cannot be read.
+  With all five clear, the month's spend is the plan's fixed USD 6 whatever the run does; the job prints
+  that figure, the credits spent and the credits left to the run summary.
+- **The script is the committed `## Narration` section of `docs/social/<key>.md`**, one `### pt` and one
+  `### en` subsection, written and reviewed in the content merge request that publishes the piece (the
+  owner, [2026-11-20](https://github.com/tedeuxx/tadeumendonca-io/issues/821#issuecomment-7050869046)).
+  The job never reads the private directory and takes no script as an input. Each locale's track is
+  synthesised from that locale's subsection alone.
+- **A length guard runs before the spend**: a script whose estimate, at 14 characters a second, would
+  not fit the 45 s video with a second to spare is refused. After synthesis the real track is measured
+  with ffprobe, and the video stretches its scenes to outlast it, up to the 45 s ceiling.
+- **Synthesis runs once per locale per piece**, and that locale's three platform renders reuse the one
+  track ([2026-11-20](https://github.com/tedeuxx/tadeumendonca-io/issues/821#issuecomment-7050861874)).
+  A test asserts one provider call per locale.
+- **Every frame of a narrated render carries an on-screen AI-voice label** in that video's language, the
+  catalog's `article.aiVoice`, read from `src/i18n/messages.ts` itself (the owner,
+  [2026-11-20](https://github.com/tedeuxx/tadeumendonca-io/issues/821#issuecomment-7050881690)). A
+  narrated encode whose frames lack it throws, and a test asserts it.
+- **`--dry-run`** runs the same path with a silent stand-in track: no credential, no provider call, no
+  spend. It runs locally, and in the workflow through the `dry-run` input. On a dry run, the credential
+  guard and the paid render step are skipped, and the dry-run step maps no secret and no voice variable;
+  a test asserts that. The owner dispatches a dry run on `main` after merge, before any paid run, so the
+  CI path (ffmpeg, Playwright, the render on ubuntu-latest) is proven before credits are spent
+  ([his decision, 2026-12-05](https://github.com/tedeuxx/tadeumendonca-io/issues/821#issuecomment-7440814905)).
+
+#### Rejected options that are still live
+
+- **Generating on the workstation**: ruled out by the owner in favour of the pipeline.
+- **A repository secret**: readable by a workflow on any pushed branch.
+- **The script as a dispatch input**, or derived from the article alone: an input is public on the run's
+  page with no review and no record; the article's prose was not written to be heard. The owner chose
+  the committed script.
+- **A pay-as-you-go plan, or Creator and up**: no vendor-side bound on the spend, or a price above the
+  ceiling.
+
+#### Consequences still being paid
+
+- **The owner's acts come first**: the Starter subscription, the voice clone, an API key, disabling
+  usage-based billing if the account offers it, the `narration` environment with its `main`-only branch
+  rule (and a reviewer, if he wants one), and the secret and variable. No narrated video exists until he has done them.
+- **Three premises are unmeasured until the first real run**: that the subscription endpoint names the
+  plan `starter`, that a character costs one credit, and that narration runs at about 14 characters a
+  second. A wrong tier name refuses the run, which is the safe direction; the other two cost at most a
+  refused run or a track measured too long.
+- **His voice sample is held by a third party, and a video speaks words he did not say aloud.** Both are
+  risks the owner accepted in the requirements document; the on-screen label is the disclosure.
+- **No captions**: a feed watched with the sound off loses the narration. The intake named it advisory.
+- ~~**The dry run is local only.** The tech lead's in-pipeline dry run was not built: the `narration`
+  environment is meant to be restricted to `main`, so a branch run could not use it either way.~~
+  *(Struck 2026-12-05, #821: the workflow has a `dry-run` input. Posting a run on the pull request was
+  waived by the owner's [decision](https://github.com/tedeuxx/tadeumendonca-io/issues/821#issuecomment-7440814905):
+  the first CI run of the narration path is his dry-run dispatch on `main`, after merge.)*
 
 ## Which video-derived articles are published
 
@@ -694,6 +1023,70 @@ does not capture, the authority-borrowing cost, with re-entry after two of the f
 - **The cap is the clause most likely to be argued down**, because its cost is visible per item and its
   benefit only in aggregate.
 - **The one-sentence bound is a judgement, not a measurement**, bought for applicability in a minute.
+
+## The share-target contract — one list, two kinds
+
+**Decided 2026-12-05 by Issue [#789](https://github.com/tedeuxx/tadeumendonca-io/issues/789)**, on the
+owner's ruling *«Novo tipo»* of 2026-10-31 (recorded on
+[#662](https://github.com/tedeuxx/tadeumendonca-io/issues/662)). Until then no record governed the share
+affordances; the one-list rule lived only as a comment in `apps/fed/src/components/shareTargets.ts`. It
+is written here because this change is the first exception to it, and a rejected option below is still
+live.
+
+### Context
+
+Since #314 an article offers its share destinations from **one list**, `SHARE_TARGETS`, rendered by both
+entry points (the modal and the footer block), so the two cannot offer different sets. Every entry was a
+URL builder, `href: (url, title) => string`; the clipboard control sits outside the list, first, because
+it never leaves the page. A reader's share to their own **Instagram Story** is not a URL: it hands the
+article's vertical card (*The vertical Story card*, above) as an **image file** to the phone's share
+sheet, `navigator.share({ files })` (Web Share Level 2). That exists on phones and not on desktop
+browsers.
+
+### The decision, as it binds
+
+- **The list stays one list, and each entry declares its kind**: `href` (the network's composer, opened in
+  a new tab) or `file` (a file handed to the OS share sheet). Both entry points render every entry; a
+  `file` entry renders as a button, an `href` entry as a link. The clipboard control stays the one
+  documented exception outside the list.
+- **The Instagram Story target is a `file` entry, last in the list.** Last, because it is the only
+  conditional entry: placed anywhere else it would move the three deeplinks depending on the reader's
+  browser. Its key is `STORY_SOURCE` (`instagram`), the same literal printed in the card's QR.
+- **Its file is the committed card for the article's key and the page's locale**, fetched from the same
+  origin through `storyCardPath`, which moved from `apps/fed/scripts/story-cards.mjs` to
+  `apps/fed/src/lib/storyCard.ts` so the browser can import it; the script module re-exports the same
+  function, and a unit test asserts identity, not equal output.
+- **Absent, never disabled.** The entry renders only when the page names an article key, it is not the
+  prerender (`window.__PRERENDER__`: whether it appears depends on the visitor's browser, which the
+  snapshot cannot know), `navigator.canShare` accepts a file of the card's type, the fetch returns the
+  card **with an image content type** (a missing file is answered with the SPA shell and a 200, here and
+  at the CDN), and `canShare` accepts the real file.
+- **The file is prepared before the click**, on mount, and the click only calls `share`, so the call stays
+  inside the click's transient activation. **The share carries the file alone**: no `text`, no `url`, no
+  `title`, because a URL beside the image may make the receiving app take the link instead of the
+  picture. Both are premises from the platform's behaviour, verified only by the owner's device protocol
+  on #789.
+- **A dismissed sheet (`AbortError`) is not a share** and emits nothing; nor does any other rejection.
+
+### Rejected options that are still live
+
+- **A second special case beside the clipboard control, outside the list.** Rejected by the owner's
+  ruling: a destination outside the list is one the two entry points can drift on, which is #314's
+  defect. It stays live because it is the smaller diff for the next destination that does not fit.
+- **Fetching the card on click.** Simpler and cheaper; an awaited fetch before `share` can consume the
+  activation and the sheet is refused.
+- **The `instagram-stories://` deep link.** It needs a Meta app id and a native context; mobile web cannot
+  rely on it.
+
+### Consequences still being paid
+
+- **A capable phone downloads the card on every article visit**, shared or not; both entry points share
+  one request per page load. At #789 the cards ranged from 29,914 to 65,312 bytes, read with
+  `ls -l apps/fed/public/story/*.png`.
+- **Nothing in CI can open a share sheet.** The unit and end-to-end suites stub `canShare` and `share`; the
+  prerender's Chromium cannot share files, so the served-HTML check holds there even without the
+  exemption, and the exemption is held by the unit suite instead. Whether Instagram is offered, and opens
+  the Story composer with the right card, is the owner's device protocol on #789.
 
 ## Campaign tagging of shared links
 
@@ -758,8 +1151,17 @@ two.
   LinkedIn or X profile, 2026-10-16, #749). `author-`, not `owner-`: `reader` is a role toward the content
   and its counterpart is the person who wrote it. **A value joins the immutable set the day it is first
   used.**
-- **`author-post` and `author-profile` are applied by hand, and there is no gate.** `AUTHOR_CAMPAIGN` is
-  exported and asserted and has no production caller; `gen-distribution.mjs` holds no UTM logic.
+- ~~**`author-post` and `author-profile` are applied by hand, and there is no gate.** `AUTHOR_CAMPAIGN` is
+  exported and asserted and has no production caller; `gen-distribution.mjs` holds no UTM logic.~~
+  *Corrected 2026-12-05 (#818, on the owner's ruling on #819, "Tag both"):* **`author-post` is composed
+  by the distribution kit, `author-profile` is applied by hand, and there is no gate on either.**
+  *Amended 2026-12-05 (#820): the short-video generator composes `author-post` too, in each render's
+  closing QR (*The short-video generator*, above), and that half has a unit test: the six payloads are
+  derived through `withShareUtm` and asserted to differ only in source and address. No gate observes
+  the posted file.*
+  `gen-distribution.mjs` tags every link it scaffolds through `withShareUtm` and `AUTHOR_CAMPAIGN`:
+  `linkedin` and `x` on the neutral address, `youtube` on each Short's edition. What reaches the network
+  is still what the owner pastes, so nothing observes that a posted link kept its tags.
   `author-profile` is never emitted by the site, so its spelling is fixed here and in no module; check the
   two profile fields against it after posting them.
 - **The arrival URL is captured at module load.** GA4 reads `utm_*` from `page_location` on the first hit
@@ -934,7 +1336,7 @@ custom dimension in the GA4 console, which **does not backfill**.
   |---|---|---|
   | `article_progress` | `slug`, `percent ∈ {25,50,75}` | a block at that share of the article's **block count** entered the viewport; a precondition |
   | `article_end_reached` | `slug` | the last block of the **prose** entered the viewport, the deepest milestone had already fired, and the dwell floor elapsed. **A proxy for a read. Not a read** |
-  | `share_complete` | `target` (`ShareSource` ∪ `copy-markdown`) | a share destination was chosen and a composer opened. **Never that anything was posted** |
+  | `share_complete` | `target` (`ShareSource` ∪ `copy-markdown`) | a share destination was chosen and a composer opened. **Never that anything was posted**. On `target=instagram` (since 2026-12-05): **the OS share sheet resolved**, see below |
   | `contact_click` | `target` (`github`\|`linkedin`\|`x`\|`whatsapp`\|`email`) | a contact channel was clicked through. **Never that contact was made** |
   | `page_view` | `page_path` | unchanged; part of the spine a reader will meet |
   | `share_open` | `slug` | a share affordance was OPENED, by `ShareButton`, the modal trigger, and nothing else |
@@ -1000,6 +1402,30 @@ custom dimension in the GA4 console, which **does not backfill**.
   blocks nothing. **Nothing in this repository can observe whether the console actions were taken.**
 - **No consent copy changed**: every event lands under the three verbs the notice already names, *read /
   shared / clicked*, and the notice has no layout headroom at 1280px.
+- **`target=instagram`, amended 2026-12-05 (Issue [#789](https://github.com/tedeuxx/tadeumendonca-io/issues/789)).**
+  No new event. The reader's Instagram Story share (*The share-target contract*, above) emits
+  `share_complete` with `target=instagram`, the existing spine (`locale`) and nothing else. **It fires
+  when `navigator.share()` resolves, not on the click**, and a dismissed sheet emits nothing. On this
+  target that means **the OS share sheet resolved after the reader picked an app**: not that a Story was
+  posted, and not even that Instagram was the app picked, because the sheet does not tell the page. So it
+  is a different moment from the other targets, which fire at the click; it counts readers who completed
+  a sheet, and it still may not be read as reach. The arrival from such a Story is measured only by the
+  QR's own tag (*Campaign tagging of shared links*: `utm_source=instagram`, `utm_campaign=story-card`);
+  this share carries no URL of ours.
+
+  | what | observable |
+  |---|---|
+  | the reader used the Instagram Story control and the sheet resolved | yes: `share_complete` with `target=instagram` |
+  | the reader actually posted a Story | **no** |
+  | someone arrived from a Story | yes, only through the QR's tag |
+
+  **The registration obligation fires for the value, non-retroactively, at this merge:** the `target`
+  dimension's documented vocabulary is `ShareSource` ∪ `copy-markdown`, which already contained
+  `instagram` by type since #662; from this merge it is also emitted, and this paragraph is the
+  documentation of the new value. A GA4 custom dimension does not restrict its values, so a new value
+  needs no new registration: the `target` dimension was owed at #597's merge, and whether that console
+  action was taken is, as above, not observable from this repository. Any exploration or saved report
+  that lists `target` values by hand must gain `instagram`; that is outside the repository too.
 
 ### The campaign-tagging reconciliation
 
@@ -1131,6 +1557,6 @@ is **not** in the menu).
   [ADR-0013](./0013-s3-cloudfront-hosting.md) (the cache behaviour tagged URLs and cards share) ·
   [ADR-0024](./0024-profile-canonical-cv-cross-surface.md) (cross-surface coherence; private working
   material) · [ADR-0036](./0036-per-locale-urls-prerender-hreflang.md) (OG and locale per URL) ·
-  [ADR-0037](./0037-localized-article-slugs.md) (per-locale, editable slugs) ·
+  [ADR-0036, *Localized article slugs*](./0036-per-locale-urls-prerender-hreflang.md#localized-article-slugs) (per-locale, editable slugs) ·
   [ADR-0008, *Diagrams compiled from Mermaid at build time*](./0008-brutalist-mono-identity.md#diagrams-compiled-from-mermaid-at-build-time) (the committed-artifact shape the cards follow) ·
-  [ADR-0052](./0052-neutral-self-canonical-share-url-per-article.md) (the neutral share route).
+  [ADR-0036, *A neutral, self-canonical share URL per article*](./0036-per-locale-urls-prerender-hreflang.md#a-neutral-self-canonical-share-url-per-article) (the neutral share route).

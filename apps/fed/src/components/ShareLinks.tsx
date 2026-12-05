@@ -21,10 +21,11 @@ import { useLocale, useT } from '../i18n';
 import type { MessageKey } from '../i18n/messages';
 import { SHARE_TARGETS, shareHref, copyLinkUrl } from './shareTargets';
 import { trackShareComplete } from '../lib/analytics';
+import { shareFile, useShareFiles } from '../hooks/useShareFiles';
 
 /**
  * `path` is the LOCALE-PREFIXED article path (`/pt/blog/meu-compromisso`). The slug is per-locale
- * (ADR-0037), so a share link built from the wrong edition's slug sends a pt reader an English article —
+ * (ADR-0036, *Localized article slugs*), so a share link built from the wrong edition's slug sends a pt reader an English article —
  * the caller resolves it, this component never guesses.
  *
  * `labelKey` is the CATALOG KEY for this group's accessible name, and it defaults to the article one
@@ -44,14 +45,23 @@ export function ShareLinks({
   title,
   path,
   labelKey = 'share.linksLabel',
+  articleKey,
 }: {
   title: string;
   path: string;
   labelKey?: MessageKey;
+  /**
+   * The article's locale-independent KEY (ADR-0036, *Localized article slugs*), for the Instagram Story target (#789), which sends
+   * the article's card. Absent where the block is not on an article, and then that target is not offered.
+   */
+  articleKey?: string;
 }) {
   const t = useT();
   const { locale } = useLocale();
   const [copied, setCopied] = useState(false);
+  // #789. Prepared on mount, so a click only calls `share`; see the hook for the activation rule and for
+  // why a target the browser cannot serve is absent rather than disabled.
+  const files = useShareFiles(articleKey, locale);
 
   // `share_complete` (#597). THIS ENTRY POINT EMITS TOO, and that is the point rather than symmetry for
   // its own sake: #314 made the modal and this block offer the same destinations, so instrumenting only
@@ -96,22 +106,46 @@ export function ShareLinks({
       >
         {copied ? t('share.copied') : t('share.copyLink')}
       </button>
-      {SHARE_TARGETS.map((target) => (
-        <a
-          key={target.key}
-          href={shareHref(target, path, title)}
-          target="_blank"
-          rel="noreferrer"
-          // The accessible name says WHAT is being shared and WHERE. "LinkedIn" alone, repeated on every
-          // article, is three identical links to a screen reader moving by link list.
-          aria-label={`${t(target.nameKey)}: ${title}`}
-          onClick={() => trackShareComplete({ locale, target: target.key })}
-          className="font-mono text-xs uppercase tracking-wider text-muted-foreground hover:text-primary hover:underline"
-          data-locale={locale}
-        >
-          {target.label}
-        </a>
-      ))}
+      {SHARE_TARGETS.map((target) => {
+        if (target.kind === 'file') {
+          const file = files.get(target.key);
+          if (!file) return null;
+          // Emitted when the OS sheet RESOLVES, not on the click; a dismissed sheet emits nothing. The
+          // reasoning is written once, on the modal's row.
+          return (
+            <button
+              key={target.key}
+              type="button"
+              aria-label={`${t(target.nameKey)}: ${title}`}
+              onClick={() =>
+                void shareFile(file).then((outcome) => {
+                  if (outcome === 'shared') trackShareComplete({ locale, target: target.key });
+                })
+              }
+              className="font-mono text-xs uppercase tracking-wider text-muted-foreground hover:text-primary hover:underline"
+              data-locale={locale}
+            >
+              {target.label}
+            </button>
+          );
+        }
+        return (
+          <a
+            key={target.key}
+            href={shareHref(target, path, title)}
+            target="_blank"
+            rel="noreferrer"
+            // The accessible name says WHAT is being shared and WHERE. "LinkedIn" alone, repeated on every
+            // article, is three identical links to a screen reader moving by link list.
+            aria-label={`${t(target.nameKey)}: ${title}`}
+            onClick={() => trackShareComplete({ locale, target: target.key })}
+            className="font-mono text-xs uppercase tracking-wider text-muted-foreground hover:text-primary hover:underline"
+            data-locale={locale}
+          >
+            {target.label}
+          </a>
+        );
+      })}
     </nav>
   );
 }

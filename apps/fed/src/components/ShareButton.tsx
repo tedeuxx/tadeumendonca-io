@@ -16,6 +16,11 @@
 // either. The `share-sheet` UTM source stays defined in `utm.ts`; nothing emits it now, and the
 // historical rows keep their meaning.
 //
+// THE OS SHEET CAME BACK FOR ONE DESTINATION (#789), AND THE CONTRACT ABOVE STILL HOLDS. The Instagram
+// Story row inside the modal (and in the footer) hands the article's card to the OS sheet, because an
+// image to a Story has no URL form. That is a destination in the shared list, chosen explicitly, never
+// "tap share and sometimes get the sheet": the trigger here still always opens the modal.
+//
 // AND IT IS NOT ONLY THE ARTICLE. `MarkdownPage` renders this too, so `/ramp-up` and `/architecture`
 // get the modal — and those pages have NO footer share block, so on them the unification argument does
 // not apply: there is no second affordance to converge with, and the sheet is removed with nothing
@@ -61,15 +66,21 @@ export function ShareButton({
   size = 'md',
   labelKey = 'share.share',
   labelNameKey = labelKey,
+  articleKey,
 }: {
   title: string;
   url: string;
+  /**
+   * The article's locale-independent KEY (ADR-0036, *Localized article slugs*), passed through to the modal for the Instagram Story
+   * target (#789). Absent on the markdown pages, which are not articles and have no card to send.
+   */
+  articleKey?: string;
   /**
    * What is being shared, for `share_open` (#597) — an article slug, or the page's own logical slug on
    * the markdown surfaces (`ramp-up`, `architecture`, and `analytics` since #640).
    *
    * REQUIRED, AND RESOLVED BY THE CALLER rather than sliced off `url` here. `url` is a locale-prefixed
-   * path and the article slug is per-locale (ADR-0037), so deriving one from the other is a guess this
+   * path and the article slug is per-locale (ADR-0036, *Localized article slugs*), so deriving one from the other is a guess this
    * component is in the worst position to make — the same rule `ShareLinks.path` states about the
    * article path, applied to the same class of value. A required prop also means a future surface that
    * adds this affordance cannot emit an unlabelled `share_open` by forgetting a prop; it fails to
@@ -185,6 +196,7 @@ export function ShareButton({
           onCopyMarkdown={copyMarkdown}
           onClose={() => setOpen(false)}
           returnFocusTo={trigger}
+          articleKey={articleKey}
         />
       )}
     </>

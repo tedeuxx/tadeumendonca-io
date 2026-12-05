@@ -145,6 +145,10 @@ jobs:
               # sharper: `.github/workflows/deploy.yml` is ALREADY in both of that gate's pathspecs, so
               # there is nothing to widen there.
               - '.github/workflows/deploy.yml'
+              # #821, same argument: `apps/fed/scripts/narration.test.mjs` reads `.github/workflows/video.yml`
+              # and asserts it is dispatch-only, least-privilege and SHA-pinned, with the voice credential
+              # reaching one step. Without this line a video.yml-only PR would skip the only guard on it.
+              - '.github/workflows/video.yml'
 
             # `harness` stands alone, gating ONLY `harness-drift`, and every path in it sits under `apps/**`.
             # ~~`AGENTS.md` carries a `roster:dispatch` fence … compares it to the plugin's `agents/`~~ —

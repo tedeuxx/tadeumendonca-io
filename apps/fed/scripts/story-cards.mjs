@@ -20,6 +20,7 @@ import qrcode from 'qrcode-generator';
 import { LOCALES } from './og-cards.mjs';
 import { SITE_URL, neutralArticleRouteFor } from './routes.mjs';
 import { withShareUtm, STORY_SOURCE, STORY_CAMPAIGN } from '../src/lib/utm.ts';
+import { STORY_DIR, storyCardPath } from '../src/lib/storyCard.ts';
 
 export { LOCALES };
 
@@ -61,19 +62,16 @@ export const QR_MAX_PX = 800;
 /** Gap between the QR panel's bottom edge and the lower overlay inset. */
 export const QR_BOTTOM_GAP = 30;
 
-/** The public directory the cards are written to, and their public path. */
-export const STORY_DIR = 'story';
-
 /**
- * The public path of an article's Story card — THE helper the reader's share-to-Story (#789) fetches, so it is the only
- * place the shape exists.
+ * The public directory and the public path of an article's Story card — THE helper the reader's
+ * share-to-Story (#789) fetches.
  *
- * Keyed by the article KEY and the locale, never the slug, for the orphaning reason in ADR-0005's *Per-article OG cards*: a slug is
- * per-locale and editable, a key is not, and a card named after a slug is a dead file the day the slug
- * is corrected. A separate directory from `/og/`, so neither card class's set-equality gate can mistake
- * the other's files for orphans.
+ * DEFINED IN `src/lib/storyCard.ts` since #789 and re-exported here, so every importer of this module
+ * keeps working and the shape still exists in one place. It moved because the browser fetches the card
+ * at runtime and this module imports `node:fs`, `js-yaml` and the QR encoder, none of which may reach
+ * the bundle. The key-not-slug reasoning sits on the definition.
  */
-export const storyCardPath = (key, locale) => `/${STORY_DIR}/${key}.${locale}.png`;
+export { STORY_DIR, storyCardPath };
 
 /** Every Story card the current content requires, as `{ key, locale, path }`. */
 export function requiredStoryCards(articleKeys) {
@@ -97,7 +95,7 @@ export function generatedStoryCardsIn(storyDir) {
 /**
  * The URL the QR encodes, for one article — the payload, DERIVED and never typed (criterion 4).
  *
- * The NEUTRAL address (ADR-0052), from `routes.mjs`, the route source of truth: both locale cards of one
+ * The NEUTRAL address (ADR-0036, *A neutral, self-canonical share URL per article*), from `routes.mjs`, the route source of truth: both locale cards of one
  * article therefore encode the same URL, and the visitor's own edition is chosen on arrival. Tagged
  * through `utm.ts`'s own function and literals (ADR-0005, *Campaign tagging of shared links*), so the QR carries exactly the three parameters
  * every other tagged link carries. Locale-free on purpose: the card's locale changes its title, never
@@ -246,6 +244,22 @@ export const LAYOUT = Object.freeze({
 });
 const TITLE_TOP = LAYOUT.wordmarkTop + LAYOUT.wordmarkHeight + 48;
 
+/**
+ * The optional FIGURE band (#820): a landscape image under the wordmark, full content width at 16:9, with
+ * one line of caption below it. Only the short-video generator's first frame draws one (the article's
+ * cover, ADR-0005's *Per-article OG cards* and #710), and the caption is where the AI-generated mark sits.
+ * The Story card never passes a figure, so its layout is unchanged by this band.
+ */
+export const FIGURE = Object.freeze({
+  top: LAYOUT.wordmarkTop + LAYOUT.wordmarkHeight + 40,
+  height: Math.round(((STORY_WIDTH - 2 * LAYOUT.side) * 9) / 16),
+  captionGap: 16,
+  captionHeight: 32,
+  /** Caption bottom to title box top. */
+  titleGap: 40,
+});
+const FIGURE_TITLE_TOP = FIGURE.top + FIGURE.height + FIGURE.captionGap + FIGURE.captionHeight + FIGURE.titleGap;
+
 /** The accent, ADR-0008's single one. */
 export const ACCENT = '#FF5A00';
 
@@ -258,12 +272,24 @@ export const BRAND_MARK_SVG = `<svg viewBox="0 0 512 512" xmlns="http://www.w3.o
  * one it sits where the panel's bottom would, `QR_BOTTOM_GAP` above the lower safe edge, so the title
  * box grows into the space instead of leaving a hole.
  */
-export function storyLayout(geometry) {
+export function storyLayout(geometry, { figure = false } = {}) {
   const ruleBottom = geometry ? geometry.top - LAYOUT.ruleGap : SAFE_ZONE.bottom - QR_BOTTOM_GAP;
   const ruleTop = ruleBottom - LAYOUT.ruleHeight;
   const width = STORY_WIDTH - 2 * LAYOUT.side;
+  const titleTop = figure ? FIGURE_TITLE_TOP : TITLE_TOP;
+  if (ruleTop - LAYOUT.titleGap - titleTop <= 0) {
+    // A figure and a QR panel this large leave the title no room: the band and the panel overlap.
+    // Refused rather than drawn with a negative box, which would hide the title without any error.
+    throw new Error(
+      'story frame: a figure and a QR cannot share one frame at this QR size — the title would have no room',
+    );
+  }
   return {
-    title: { left: LAYOUT.side, top: TITLE_TOP, width, height: ruleTop - LAYOUT.titleGap - TITLE_TOP },
+    figure: figure ? { left: LAYOUT.side, top: FIGURE.top, width, height: FIGURE.height } : null,
+    caption: figure
+      ? { left: LAYOUT.side, top: FIGURE.top + FIGURE.height + FIGURE.captionGap, width, height: FIGURE.captionHeight }
+      : null,
+    title: { left: LAYOUT.side, top: titleTop, width, height: ruleTop - LAYOUT.titleGap - titleTop },
     rule: { left: LAYOUT.side, top: ruleTop, width: LAYOUT.ruleWidth, height: LAYOUT.ruleHeight },
     qr: geometry ? { left: geometry.left, top: geometry.top, width: geometry.size, height: geometry.size } : null,
   };
@@ -280,8 +306,13 @@ const escapeHtml = (s) => s.replaceAll(/[&<>"']/g, (c) => `&#${c.codePointAt(0)}
  * - `background` — an optional image URL drawn under everything, covering the canvas; the QR keeps its
  *   own light panel, so a background never touches its contrast.
  * - `fonts` — `{ display, mono }` font URLs (the generator passes the self-hosted faces as data URLs).
+ * - `figure` — an optional `{ src, caption }`: a landscape image drawn in the `FIGURE` band under the
+ *   wordmark, cropped to 16:9, with its caption on one line below it (#820's first frame: the cover and
+ *   its AI-generated mark). The title box starts below the band when one is drawn.
+ * - `voiceLabel` — optional text set on one line at the right of the wordmark row, as `#v` (#821: the
+ *   AI-voice label every frame of a narrated video carries). No other box moves when it is drawn.
  */
-export function storyFrameHtml({ title, locale, qrPayload = null, background = null, fonts }) {
+export function storyFrameHtml({ title, locale, qrPayload = null, background = null, fonts, figure = null, voiceLabel = null }) {
   if (!LOCALES.includes(locale)) throw new Error(`story frame: unknown locale "${locale}"`);
   let geometry = null;
   let svg = '';
@@ -290,7 +321,7 @@ export function storyFrameHtml({ title, locale, qrPayload = null, background = n
     geometry = qrGeometry(matrix.length);
     svg = qrSvg(matrix, geometry.moduleSize);
   }
-  const box = storyLayout(geometry);
+  const box = storyLayout(geometry, { figure: Boolean(figure) });
   const bg = background ? ` background-image:url('${background}'); background-size:cover; background-position:center;` : '';
   const qrCss = geometry
     ? `\n  .qr { position:absolute; left:${geometry.left}px; top:${geometry.top}px; width:${geometry.size}px;
@@ -298,6 +329,24 @@ export function storyFrameHtml({ title, locale, qrPayload = null, background = n
   .qr svg { display:block; }`
     : '';
   const qrDiv = geometry ? `\n  <div class="qr">${svg}</div>` : '';
+  const figCss = figure
+    ? `\n  .fig { position:absolute; left:${box.figure.left}px; top:${box.figure.top}px; width:${box.figure.width}px;
+    height:${box.figure.height}px; display:block; object-fit:cover; object-position:center; }
+  .cap { position:absolute; left:${box.caption.left}px; top:${box.caption.top}px; width:${box.caption.width}px;
+    height:${box.caption.height}px; font-family:'JetBrains Mono',monospace; font-weight:500; font-size:24px;
+    line-height:${box.caption.height}px; white-space:nowrap; overflow:hidden; }`
+    : '';
+  // The label shares the wordmark row, right-aligned, in the caption's face and size; the caller measures
+  // `#v` and refuses a frame where it overflows (it never wraps into the title).
+  const voiceCss = voiceLabel
+    ? `\n  .voice { position:absolute; right:${LAYOUT.side}px; top:${LAYOUT.wordmarkTop}px; height:${LAYOUT.wordmarkHeight}px;
+    max-width:${STORY_WIDTH / 2 - LAYOUT.side}px; font-family:'JetBrains Mono',monospace; font-weight:500; font-size:24px;
+    line-height:${LAYOUT.wordmarkHeight}px; white-space:nowrap; overflow:hidden; }`
+    : '';
+  const voiceDiv = voiceLabel ? `\n  <div class="voice" id="v">${escapeHtml(voiceLabel)}</div>` : '';
+  const figDiv = figure
+    ? `\n  <img class="fig" src="${escapeHtml(figure.src)}" alt="">\n  <div class="cap" id="c">${escapeHtml(figure.caption)}</div>`
+    : '';
   return `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><style>
   @font-face { font-family:'Space Grotesk'; font-weight:700; src:url('${fonts.display}') format('woff2'); }
   @font-face { font-family:'JetBrains Mono'; font-weight:500; src:url('${fonts.mono}') format('woff2'); }
@@ -316,9 +365,9 @@ export function storyFrameHtml({ title, locale, qrPayload = null, background = n
     height:${box.title.height}px; overflow:hidden; display:flex; flex-direction:column; justify-content:flex-end; }
   .title { font-family:'Space Grotesk',sans-serif; font-weight:700; line-height:1.06;
     letter-spacing:-0.035em; text-transform:uppercase; overflow:hidden; }
-  .rule { position:absolute; left:${box.rule.left}px; top:${box.rule.top}px; width:${box.rule.width}px; height:${box.rule.height}px; background:${ACCENT}; }${qrCss}
+  .rule { position:absolute; left:${box.rule.left}px; top:${box.rule.top}px; width:${box.rule.width}px; height:${box.rule.height}px; background:${ACCENT}; }${qrCss}${figCss}${voiceCss}
 </style></head><body>
-  <div class="wm"><span class="badge">${BRAND_MARK_SVG}</span>tadeumendonca<span class="io">.io</span></div>
+  <div class="wm"><span class="badge">${BRAND_MARK_SVG}</span>tadeumendonca<span class="io">.io</span></div>${voiceDiv}${figDiv}
   <div class="tbox"><div class="title" id="t">${escapeHtml(title)}</div></div>
   <div class="rule"></div>${qrDiv}
 </body></html>`;

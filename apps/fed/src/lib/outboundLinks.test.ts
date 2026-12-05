@@ -11,7 +11,7 @@
 import { describe, expect, it } from 'vitest';
 import { boundedHref, outboundHref } from './outboundLinks';
 import { CONTACT_CHANNELS } from '../components/contactChannels';
-import { SHARE_TARGETS, shareHref } from '../components/shareTargets';
+import { SHARE_TARGETS, isLinkTarget, shareHref } from '../components/shareTargets';
 import { SITE_URL } from './site';
 
 /** The document URL every case is resolved against — a served origin that is deliberately NOT
@@ -78,7 +78,7 @@ describe('outboundHref — no click lands in two series', () => {
 
   // Built exactly as both share entry points build them, article path and title included, so the
   // exclusion is tested against the strings a reader can actually click.
-  it.each(SHARE_TARGETS.map((target) => [target.label, shareHref(target, '/en/blog/x', 'A Title')]))(
+  it.each(SHARE_TARGETS.filter(isLinkTarget).map((target) => [target.label, shareHref(target, '/en/blog/x', 'A Title')]))(
     'refuses a share to %s',
     (_label, href) => {
       expect(outboundHref(href, HERE)).toBeNull();
