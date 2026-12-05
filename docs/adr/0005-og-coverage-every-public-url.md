@@ -15,7 +15,9 @@
   2026-12-05** (*Distribution to LinkedIn and X* gains the channel and format amendment: the authored
   channels become LinkedIn, X and YouTube, each LinkedIn and X post carries a short video, a teaser and
   the article link, LinkedIn opens in Portuguese, and the cadence is one piece per sprint; YouTube serves
-  audience only, #816)
+  audience only, #816) · **amended 2026-12-05** (*Distribution to LinkedIn and X* gains *The short-video
+  generator*: ffmpeg as a system tool, gitignored output, six renders per piece, 30 to 45 s on the Story
+  card template, and section headings as scenes, #820)
 - **Capability:** `publication-and-distribution`
 - **Date:** 2026-07-22
 - **Deciders:** the owner
@@ -689,7 +691,10 @@ clauses above that this amendment reverses are struck in place and point here.
 - **Each LinkedIn and X post is a short video, a teaser text and the article link.** *«Capturing traffic
   in LinkedIn and X posts has to catch attention with short videos, text with a teaser, and a link to
   the article.»* (section 5). This replaces the digest for these two platforms.
-- **Text is one bilingual post per platform; video is one render per language.** *«Portuguese and
+- **Text is one bilingual post per platform; video is ~~one render per language~~ one render per
+  platform and language, six per piece** (amended 2026-12-05 by the owner's *"QR per platform"* ruling
+  on #820; see *The short-video generator* below: the table's language column still says which render
+  each platform carries, and each platform now gets its own file of that language). *«Portuguese and
   English on every platform, organised as single posts in text; video would have to be regionalised
   content.»* (section 4). The per-platform mix, which the owner chose as recommended:
 
@@ -722,7 +727,8 @@ clauses above that this amendment reverses are struck in place and point here.
   the hashtag rule is unchanged.
 - **Not decided here.** The voice service and its spending ceiling, where the video generator runs, and
   the video's length and template are the requirements document's open decisions 1 to 3, owned by the
-  video items (#820, #821).
+  video items (#820, #821). *(2026-12-05: length and template are decided by #820, in* The short-video
+  generator *below; the voice service, its ceiling and where narration runs stay #821's.)*
 
 #### The two conflicts this amendment meets
 
@@ -765,10 +771,98 @@ record carries his rulings and adds nothing to them; both Issues stay open, and 
   amendment; until they merge, the generator's output is not the shape this record decides.~~ *Narrowed
   2026-12-05 (#818): the text half no longer lags. `gen-distribution.mjs` scaffolds the LinkedIn post
   (Portuguese first), the X post (English first) and the two YouTube descriptions, each naming the render
-  it carries by language, with every link tagged through `utm.ts`; the prose is a marked slot.* The video
-  half still lags: no render exists until the video generator (#820) merges.
+  it carries by language, with every link tagged through `utm.ts`; the prose is a marked slot.* ~~The video
+  half still lags: no render exists until the video generator (#820) merges.~~ *Struck 2026-12-05 (#820):
+  the video half no longer lags either. `gen-video` renders the six files* The short-video generator
+  *below decides. What still lags is narration (#821): the renders carry no audio stream.*
 - **Still manual, therefore still skippable**, now across three platforms instead of two: nothing
   observes that a piece reached all three.
+
+### The short-video generator (2026-12-05, #820)
+
+**Amended 2026-12-05** (Issue [#820](https://github.com/tedeuxx/tadeumendonca-io/issues/820), the
+product-lead and tech-lead intake of 2026-11-20, the owner's rulings on that Issue and two orchestrator
+decisions there). It implements the video half of the amendment above and decides the requirements
+document's open decision 3, the video's length and template.
+
+#### Context
+
+The amendment above makes every LinkedIn and X post carry a short video and every piece two YouTube
+Shorts, and leaves length and template to #820. The repository already renders images in the Playwright
+Chromium the build installs (OG cards, Story cards, banners), and had no video encoder. Its install floor
+is `npm ci --ignore-scripts`.
+
+#### The decision, as it binds
+
+- **`npm --prefix apps/fed run gen-video -- <article-key>` renders the videos of one piece.** The CLI is
+  `apps/fed/scripts/gen-video.mjs`; every decision sits in its pure half, `apps/fed/scripts/video.mjs`,
+  and is unit-tested there. It is wired into no build script and no workflow, and adds no gate.
+- **ffmpeg is a required system tool, not an npm dependency.** The CLI draws one PNG still per scene
+  through the Story card's `storyFrameHtml` and asks the system `ffmpeg` to assemble them into H.264,
+  yuv420p, 1080×1920 at 30 fps, with no audio stream. It checks `ffmpeg -version` first and refuses to
+  start with an install hint when the binary is missing (`FFMPEG` may name its path).
+- **Output goes to the gitignored `apps/fed/dist-video/<article-key>/`, never committed**, as
+  `<platform>.<locale>.mp4`. The files are derived and reproducible from the article. This was the
+  orchestrator's decision before build
+  ([2026-12-05](https://github.com/tedeuxx/tadeumendonca-io/issues/820#issuecomment-7436869609)); it is
+  reversible, and `--out <dir>` writes elsewhere.
+- **Six renders per piece: LinkedIn, X and YouTube, each in Portuguese and English.** The owner chose
+  *"QR per platform"* over both leads' recommendation of no QR
+  ([2026-11-20](https://github.com/tedeuxx/tadeumendonca-io/issues/820#issuecomment-7050861424)). The
+  closing frame's QR encodes the address that platform's post uses (the neutral address for LinkedIn
+  and X, the per-language address for YouTube), tagged with that platform's source and `author-post`
+  through `utm.ts`, never retyped. A test asserts the six payloads differ only in source and address,
+  and that none carries the Story card's `instagram` / `story-card` tag.
+- **Length is 30 to 45 seconds**, the owner's *"30-45 s"*
+  ([2026-11-20](https://github.com/tedeuxx/tadeumendonca-io/issues/820#issuecomment-7050458375)). A
+  short article stretches its scenes to the floor, a long one compresses them to the ceiling, and a
+  scene that would be held under two seconds throws rather than flash past.
+- **The template is the vertical Story card** (*Per-article OG cards*, #662) inside
+  [ADR-0008](./0008-brutalist-mono-identity.md)'s identity, with the article's cover and its
+  AI-generated mark as the first frame (#710), or the Story card's title frame for an article without a
+  cover. The owner ruled both on 2026-11-20 (the same comment as the length, and
+  [the #710 contract](https://github.com/tedeuxx/tadeumendonca-io/issues/820#issuecomment-7050751859)).
+  Every on-screen word is already published in that locale's article; no copy is written for the
+  format.
+- **The scenes between the first and closing frames are the article's `##` section headings, in order.
+  This is the orchestrator's decision, not the owner's, and it is reversible**
+  ([2026-12-05](https://github.com/tedeuxx/tadeumendonca-io/issues/820#issuecomment-7437018603)). The
+  leads disagreed at intake (product-lead: title only; tech-lead: the headings) and the owner did not
+  rule; a title-only video of 30 to 45 s would be one still frame. Reverting it means removing the scene
+  list in `video.mjs`. The heading extraction lives in `video.mjs`: `gen-distribution.mjs` exported it
+  until #818 stopped scaffolding headings into the drafts, which left the video its only consumer.
+
+#### Rejected options that are still live
+
+- **No QR in the video**, the leads' shared recommendation: every visit attributed through the post's
+  own link at no extra render cost. Rejected by the owner's ruling above.
+- **Two renders, one per language, with an untagged or a single-tagged QR.** An untagged QR counts scans
+  as direct; reusing the Story card's tag would count every scan as Instagram, permanently, because a
+  campaign value is immutable once it collects.
+- **Remotion:** a heavy runtime with its own licence terms.
+- **`ffmpeg-static` or another binary package:** it fetches the binary in a postinstall script, which
+  `--ignore-scripts` never runs.
+- **Playwright's `recordVideo`:** WebM output on an uncontrolled clock, so the frame set is not
+  deterministic.
+- **Committed output:** permanent binary weight in a public repository's history, for files any
+  checkout can reproduce.
+- **Title-only on-screen text:** one still frame for 30 to 45 s (the orchestrator's decision above,
+  open to reversal).
+
+#### Consequences still being paid
+
+- **Every machine that renders needs ffmpeg installed by hand**, and the CI image is not checked here:
+  whether `ubuntu-latest` ships it is #821's premise to verify when narration runs in the pipeline.
+- **Six renders per piece instead of two**: three times the files to review and upload on a
+  weekends-only cadence, and it departs from the requirements document's "one render per language".
+- **The MP4 bytes are not reproducible across machines**, because encoder versions differ; no gate
+  compares them.
+- **The renders are silent** until #821 adds narration, and nothing posts them: upload stays manual and
+  ask-first.
+- **The scenes rest on a decision the owner did not take.** If he rules title-only, the scene list goes
+  and the length rule has to find another way to fill 30 seconds.
+- **One template couples the Story card and the video frames** (*Per-article OG cards*), so a change to
+  the card changes every future render.
 
 ## Which video-derived articles are published
 
@@ -956,6 +1050,10 @@ two.
   exported and asserted and has no production caller; `gen-distribution.mjs` holds no UTM logic.~~
   *Corrected 2026-12-05 (#818, on the owner's ruling on #819, "Tag both"):* **`author-post` is composed
   by the distribution kit, `author-profile` is applied by hand, and there is no gate on either.**
+  *Amended 2026-12-05 (#820): the short-video generator composes `author-post` too, in each render's
+  closing QR (*The short-video generator*, above), and that half has a unit test: the six payloads are
+  derived through `withShareUtm` and asserted to differ only in source and address. No gate observes
+  the posted file.*
   `gen-distribution.mjs` tags every link it scaffolds through `withShareUtm` and `AUTHOR_CAMPAIGN`:
   `linkedin` and `x` on the neutral address, `youtube` on each Short's edition. What reaches the network
   is still what the owner pastes, so nothing observes that a posted link kept its tags.
