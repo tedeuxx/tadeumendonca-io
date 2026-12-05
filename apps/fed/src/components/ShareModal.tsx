@@ -112,7 +112,7 @@ export function ShareModal({
   title: string;
   path: string;
   /**
-   * The article's locale-independent KEY (ADR-0037), for the file-share targets (#789): the Instagram
+   * The article's locale-independent KEY (ADR-0036, *Localized article slugs*), for the file-share targets (#789): the Instagram
    * Story target sends this article's card, which is named by key. Absent on a page that is not an
    * article, and then no file-share target renders, because there is no card to send.
    */

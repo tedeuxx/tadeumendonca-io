@@ -25,7 +25,7 @@ import { shareFile, useShareFiles } from '../hooks/useShareFiles';
 
 /**
  * `path` is the LOCALE-PREFIXED article path (`/pt/blog/meu-compromisso`). The slug is per-locale
- * (ADR-0037), so a share link built from the wrong edition's slug sends a pt reader an English article —
+ * (ADR-0036, *Localized article slugs*), so a share link built from the wrong edition's slug sends a pt reader an English article —
  * the caller resolves it, this component never guesses.
  *
  * `labelKey` is the CATALOG KEY for this group's accessible name, and it defaults to the article one
@@ -51,7 +51,7 @@ export function ShareLinks({
   path: string;
   labelKey?: MessageKey;
   /**
-   * The article's locale-independent KEY (ADR-0037), for the Instagram Story target (#789), which sends
+   * The article's locale-independent KEY (ADR-0036, *Localized article slugs*), for the Instagram Story target (#789), which sends
    * the article's card. Absent where the block is not on an article, and then that target is not offered.
    */
   articleKey?: string;
