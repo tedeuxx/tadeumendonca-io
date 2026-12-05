@@ -45,6 +45,9 @@ export default defineConfig({
         // #456 S2. The capability half: the README's capability table against each record's
         // `Capability:` line. On the allowlist for the same reason as the two entries above.
         'scripts/adr-capabilities.mjs',
+        // #819. The funnel review's per-post record: its validation, the post-to-session match and the
+        // baseline count. On the allowlist for the same reason as the entries above.
+        'scripts/funnel-posts.mjs',
         // #269. Same split as diagram-source: this is the half that decides WHICH cards must exist and
         // whether the committed set still matches the articles. gen-og-articles.mjs is excluded from the
         // metric in sonar-project.properties for the same reason gen-diagrams.mjs is — it drives a
@@ -55,6 +58,10 @@ export default defineConfig({
         // (gen-og-default.mjs) is excluded from the Sonar metric on the same terms as the other two —
         // browser harness, no unit-testable surface left once the decisions moved here.
         'scripts/og-copy.mjs',
+        // #662. The decision half of the vertical Instagram Story card — the set, the path slice B fetches,
+        // the QR payload, its geometry and the title fit. gen-story-cards.mjs is excluded from the Sonar
+        // metric on the same terms as gen-og-articles.mjs: it drives a browser and has nothing left to test.
+        'scripts/story-cards.mjs',
         // #318 / ADR-0043. The decision half of the harness inventory — what a component IS, which
         // enforcement class it may claim, and whether the committed manifest still matches the plugin
         // tree. Added here for the reason the `docs/adr/**` note two entries up spells out: this list is

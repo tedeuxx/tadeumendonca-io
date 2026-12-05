@@ -3,7 +3,7 @@
 // These three values are effectively IMMUTABLE once a link is shared. A tagged URL lives on in someone
 // else's chat history and timeline, so a later rename does not migrate anything — it splits the series
 // in two, silently. That is why the campaign names a MECHANISM ("a reader sent this") rather than a
-// moment or an article: a value that never needs renaming cannot be renamed wrongly. ADR-0039 carries
+// moment or an article: a value that never needs renaming cannot be renamed wrongly. ADR-0005 (*Campaign tagging of shared links*) carries
 // the reasoning; this module is the single place the strings exist.
 
 /** GA4's default channel grouping puts a session in *Organic Social* when the medium matches its social
@@ -15,7 +15,7 @@ export const SHARE_MEDIUM = 'social';
 
 /** The campaign is the ONLY slot that separates a link a READER sent from a link the AUTHOR posted, and
  *  that separation is the whole measurement. `author-post` is reserved for the site author's own
- *  distribution drafts (ADR-0038) should they ever be tagged; today they emit a clean URL, so the
+ *  distribution drafts (ADR-0005, *Distribution to LinkedIn and X*) should they ever be tagged; today they emit a clean URL, so the
  *  separation holds — by accident rather than by construction, which is why the reservation is written
  *  down.
  *
@@ -27,6 +27,15 @@ export const SHARE_MEDIUM = 'social';
 export const SHARE_CAMPAIGN = 'reader-share';
 export const AUTHOR_CAMPAIGN = 'author-post';
 
+/** The campaign on the QR printed on the vertical Story card (#662; the 2026-11-21 amendment to
+ *  ADR-0005's *Campaign tagging of shared links*). It names the ARTIFACT: the card a reader sends to
+ *  their own Instagram Story (#789), the only way the site reaches Instagram — the author posts no
+ *  Stories. So it measures arrivals from that card apart from the link shares (`reader-share`), whose
+ *  lifetime and mechanism differ. A printed QR outlives every Story and cannot be re-tagged, so this
+ *  string is immutable from the first card generated with it. A frame reusing the card's layout
+ *  elsewhere (#820) passes its own QR payload, never this one. */
+export const STORY_CAMPAIGN = 'story-card';
+
 /**
  * Where a share came FROM, as GA4 will read it.
  *
@@ -34,7 +43,7 @@ export const AUTHOR_CAMPAIGN = 'author-post';
  * falling back to a clipboard copy; it now opens a modal rendering the same target list the footer
  * block renders, and the OS sheet — being an OS surface the footer cannot offer — could not survive
  * that unification. The value stays defined rather than removed: it is stamped on links already shared,
- * and ADR-0039 treats a campaign literal as immutable once out, so deleting it would orphan rows that
+ * and ADR-0005 (*Campaign tagging of shared links*) treats a campaign literal as immutable once out, so deleting it would orphan rows that
  * still arrive.
  *
  * The REASON it was tagged is kept, in the past tense, because it is still true of those rows and it is
@@ -50,7 +59,33 @@ export const AUTHOR_CAMPAIGN = 'author-post';
  * the code had just established did not happen. The branch is gone; `copy-link` is now the modal's
  * copy option and the footer's, and it is still the truthful name for what happened.
  */
-export type ShareSource = 'whatsapp' | 'x' | 'linkedin' | 'share-sheet' | 'copy-link';
+export type ShareSource = 'whatsapp' | 'x' | 'linkedin' | 'share-sheet' | 'copy-link' | 'instagram';
+
+/**
+ * The source stamped on the Story card's QR (#662). `instagram`, not `instagram-story`: the network is
+ * the source and the artifact is already the campaign (`STORY_CAMPAIGN`), the split the 2026-10-16
+ * amendment in ADR-0005's *Campaign tagging of shared links* applies to profiles. Exported as a
+ * constant so the build-time generator, which cannot type-check its own literal, takes the spelling
+ * from here rather than retyping it.
+ *
+ * #789 (the reader's share-to-Story) is the first EMITTER of this value as a `share_complete` target;
+ * #662 only prints it into the QR, so the GA dimension's documented values and the registration in
+ * ADR-0005's *The GA4 event schema is immutable once it collects* are #789's.
+ */
+export const STORY_SOURCE: ShareSource = 'instagram';
+
+/**
+ * Sources only the AUTHOR posts to (#817; ADR-0005, *Campaign tagging of shared links*, amended 2026-11-21).
+ *
+ * `youtube` is a distribution channel, not a reader-share destination: a YouTube Short's description
+ * carries the author's per-language link, and no reader can share an article TO YouTube. So it lives
+ * outside `ShareSource` on purpose. `ShareSource` also types `ShareCompleteTarget`, the GA `target` of
+ * the reader's `share_complete` event, and adding `youtube` there would admit a value that can never be
+ * emitted. The medium stays `social` (the whole point of `SHARE_MEDIUM`) and the campaign is the
+ * existing `author-post`; no new medium and no new campaign.
+ */
+export const YOUTUBE_SOURCE = 'youtube';
+export type AuthorSource = typeof YOUTUBE_SOURCE;
 
 /**
  * Append the campaign parameters to an absolute article URL.
@@ -60,8 +95,17 @@ export type ShareSource = 'whatsapp' | 'x' | 'linkedin' | 'share-sheet' | 'copy-
  * WhatsApp's single `text=` field, which WhatsApp reads as its own parameter and silently truncates the
  * message at that point. The link still opens, still looks right in a test that greps for a substring,
  * and delivers half a message.
+ *
+ * An author-side source REQUIRES `AUTHOR_CAMPAIGN`, by type. The default campaign is `reader-share`,
+ * and `youtube` + `reader-share` would claim a reader shared to a place readers cannot share to.
  */
-export function withShareUtm(url: string, source: ShareSource, campaign: string = SHARE_CAMPAIGN): string {
+export function withShareUtm(url: string, source: ShareSource, campaign?: string): string;
+export function withShareUtm(url: string, source: AuthorSource, campaign: typeof AUTHOR_CAMPAIGN): string;
+export function withShareUtm(
+  url: string,
+  source: ShareSource | AuthorSource,
+  campaign: string = SHARE_CAMPAIGN,
+): string {
   const u = new URL(url);
   u.searchParams.set('utm_source', source);
   u.searchParams.set('utm_medium', SHARE_MEDIUM);
