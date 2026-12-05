@@ -1,5 +1,5 @@
 [tool.bumpversion]
-current_version = "1.2.76"
+current_version = "1.2.77"
 commit = true
 tag = true
 tag_name = "v{new_version}"
