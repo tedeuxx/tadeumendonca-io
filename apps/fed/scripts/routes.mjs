@@ -255,7 +255,7 @@ const neutralRouteOf = (pair) => `/blog/${pair.en}`;
 /**
  * The neutral route of ONE article, addressed by its KEY (#662) — what the Instagram Story card's QR
  * encodes. The card is named after the key (the orphaning argument in ADR-0005's *Per-article OG cards*) while the URL it prints is
- * keyed on the current English slug (ADR-0052), and this is the one place the two meet, so the QR can
+ * keyed on the current English slug (ADR-0036, *A neutral, self-canonical share URL per article*), and this is the one place the two meet, so the QR can
  * never be typed by hand.
  *
  * Throws on an unknown or HELD key rather than returning undefined: a QR is printed once and read from

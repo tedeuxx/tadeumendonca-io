@@ -198,7 +198,7 @@ card is title-only and does not carry its signature.
   call to action. The palette is [ADR-0008](./0008-brutalist-mono-identity.md)'s; zero radius, no shadow,
   no gradient. ADR-0008 is not amended.
 - **The QR payload is derived:** the neutral article URL from `routes.mjs` (`neutralArticleRouteFor(key)`,
-  [ADR-0052](./0052-neutral-self-canonical-share-url-per-article.md)), tagged through `utm.ts`'s
+  [ADR-0036, *A neutral, self-canonical share URL per article*](./0036-per-locale-urls-prerender-hreflang.md#a-neutral-self-canonical-share-url-per-article)), tagged through `utm.ts`'s
   `withShareUtm` with `STORY_SOURCE` and `STORY_CAMPAIGN` (*Campaign tagging of shared links* below). Both
   locale cards of one article encode the same URL.
 - **The QR's physical targets:** error correction **Q**; **12 px modules**, whole pixels, `crispEdges`, at

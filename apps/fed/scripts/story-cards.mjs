@@ -97,7 +97,7 @@ export function generatedStoryCardsIn(storyDir) {
 /**
  * The URL the QR encodes, for one article — the payload, DERIVED and never typed (criterion 4).
  *
- * The NEUTRAL address (ADR-0052), from `routes.mjs`, the route source of truth: both locale cards of one
+ * The NEUTRAL address (ADR-0036, *A neutral, self-canonical share URL per article*), from `routes.mjs`, the route source of truth: both locale cards of one
  * article therefore encode the same URL, and the visitor's own edition is chosen on arrival. Tagged
  * through `utm.ts`'s own function and literals (ADR-0005, *Campaign tagging of shared links*), so the QR carries exactly the three parameters
  * every other tagged link carries. Locale-free on purpose: the card's locale changes its title, never

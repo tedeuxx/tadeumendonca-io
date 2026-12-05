@@ -147,7 +147,7 @@ describe('the QR payload is derived, never typed (criterion 4)', () => {
   });
 
   // The coupling, for every article: each payload is one of the routes the prerender snapshots and the
-  // sitemap advertises (ADR-0052), tagged through utm.ts — never a locale-prefixed URL.
+  // sitemap advertises (ADR-0036, *A neutral, self-canonical share URL per article*), tagged through utm.ts — never a locale-prefixed URL.
   it('is, for every article, a prerendered neutral route tagged through withShareUtm', () => {
     const neutral = new Set(neutralArticleRoutes().map((r) => `${SITE_URL}${r.url}`));
     for (const key of keys) {
