@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { MemoryRouter, useNavigate } from 'react-router-dom';
+import { MemoryRouter, useNavigate } from 'react-router';
 import { usePageviews } from './usePageviews';
 import { clearConsent, loadAnalytics, resetAnalyticsForTest, storeConsent } from '../lib/analytics';
 

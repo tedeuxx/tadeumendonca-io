@@ -13,7 +13,7 @@
 // sentences — "the landing owns #portfolio" and "/portfolio is a real route" — without noticing they
 // disagreed for that one entry, which is why the wrong link read as designed.
 import { useRef, useState, type ReactNode } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router';
 import { Menu, X } from 'lucide-react';
 import { useActiveSection } from '../hooks/useActiveSection';
 import { usePageviews } from '../hooks/usePageviews';
