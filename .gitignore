@@ -4,6 +4,8 @@ node_modules/
 # builds
 dist/
 dist-digest/
+# #820: the short videos gen-video renders — derived from an article, reproducible, never committed.
+dist-video/
 build/
 *.tsbuildinfo
 

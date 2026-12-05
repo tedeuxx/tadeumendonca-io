@@ -62,6 +62,11 @@ export default defineConfig({
         // the QR payload, its geometry and the title fit. gen-story-cards.mjs is excluded from the Sonar
         // metric on the same terms as gen-og-articles.mjs: it drives a browser and has nothing left to test.
         'scripts/story-cards.mjs',
+        // #820. The decision half of the short-video generator: the on-screen text per locale, the scene
+        // timeline and its 30–45 s bounds, the QR payload per platform and the ffmpeg arguments. On the
+        // allowlist for the reason the entries above spell out. gen-video.mjs is deliberately NOT here: it
+        // drives a browser and ffmpeg and has no unit-testable surface left once the decisions moved out.
+        'scripts/video.mjs',
         // #318 / ADR-0043. The decision half of the harness inventory — what a component IS, which
         // enforcement class it may claim, and whether the committed manifest still matches the plugin
         // tree. Added here for the reason the `docs/adr/**` note two entries up spells out: this list is

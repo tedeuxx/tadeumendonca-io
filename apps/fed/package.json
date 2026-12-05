@@ -24,6 +24,7 @@
     "gen-story-cards": "node scripts/gen-story-cards.mjs",
     "gen-banners": "node scripts/gen-banners.mjs",
     "gen-video-thumbs": "node scripts/gen-video-thumbs.mjs",
+    "gen-video": "node scripts/gen-video.mjs",
     "check-video-embeddable": "node scripts/check-video-embeddable.mjs",
     "gen-adrs": "node scripts/gen-adrs.mjs",
     "gen-harness": "node scripts/gen-harness.mjs",

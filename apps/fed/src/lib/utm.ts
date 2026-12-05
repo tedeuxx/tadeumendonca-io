@@ -17,7 +17,8 @@ export const SHARE_MEDIUM = 'social';
  *  that separation is the whole measurement. `author-post` is reserved for the site author's own
  *  distribution drafts (ADR-0005, *Distribution to LinkedIn and X*) should they ever be tagged; today they emit a clean URL, so the
  *  separation holds — by accident rather than by construction, which is why the reservation is written
- *  down.
+ *  down. Since #820 one generator emits it: the short video's closing QR (`scripts/video.mjs`) carries
+ *  `author-post` with the platform's own source (LinkedIn, X or YouTube), never `reader-share`.
  *
  *  `author-`, not `owner-`: `reader` is a role toward the CONTENT, and its matched counterpart is the
  *  person who wrote it. `owner` is a role toward the PROPERTY, and a recipient glancing at the URL under
