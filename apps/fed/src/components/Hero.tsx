@@ -7,7 +7,7 @@
 //
 // The title is a single unbreakable line (whitespace-nowrap) that scales with the viewport, so the
 // brand never wraps mid-word — hence the reduced clamp ceiling compared to the hero font size.
-import { Link as RouterLink } from 'react-router-dom';
+import { Link as RouterLink } from 'react-router';
 import { Marquee } from './Marquee';
 import { GridLines } from './GridLines';
 import { useLocalePath, useT } from '../i18n';

@@ -9,7 +9,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useRef } from 'react';
 import { fireEvent, render } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter } from 'react-router';
 import { LocaleProvider } from '../i18n';
 import { useContactClicks } from './useContactClicks';
 import { useOutboundClicks } from './useOutboundClicks';
