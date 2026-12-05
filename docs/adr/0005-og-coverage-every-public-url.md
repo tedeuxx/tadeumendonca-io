@@ -11,7 +11,11 @@
   *Campaign tagging of shared links* gains `utm_source=instagram` and `utm_campaign=story-card` for it,
   #662) · **amended 2026-12-05** (a new section, *The share-target contract*, gives the share list a
   second, file-share kind; *The GA4 event schema is immutable once it collects* gains its first
-  `target=instagram` emitter and records what `share_complete` means on it, #789)
+  `target=instagram` emitter and records what `share_complete` means on it, #789) · **amended
+  2026-12-05** (*Distribution to LinkedIn and X* gains the channel and format amendment: the authored
+  channels become LinkedIn, X and YouTube, each LinkedIn and X post carries a short video, a teaser and
+  the article link, LinkedIn opens in Portuguese, and the cadence is one piece per sprint; YouTube serves
+  audience only, #816)
 - **Capability:** `publication-and-distribution`
 - **Date:** 2026-07-22
 - **Deciders:** the owner
@@ -522,11 +526,16 @@ cadence; 2026-08-16, twice, the per-medium conventions; 2026-09-04, the digest; 
 locale-neutral link; 2026-09-21, the bilingual order), written below as the decision as it binds. The
 full record is in git history: `git log --diff-filter=D -- 'docs/adr/0038-*'`.
 
-**A revision is proposed, not decided.** The
+~~**A revision is proposed, not decided.** The
 [communication and channel strategy requirements document](../tadeumendonca-io-product-requirements-document-communication-channel-strategy.md)
 proposes a different channel set and post format and lists its open decisions; it is not a record. This
 fold moves the decision and changes none of it, so the section below binds as written until #816
-records the new channel set; that record is #816's, not this fold's.
+records the new channel set; that record is #816's, not this fold's.~~ **Struck 2026-12-05 (#816): the
+revision is decided and recorded**, as the subsection *Amendment (2026-12-05) — LinkedIn, X and YouTube;
+a video, a teaser and the link* at the end of this section. The clauses below that it reverses are struck
+in place and point there; the rest of the section binds unchanged. **The heading keeps its name**
+although the channel set is now three, because other records and the code quote it, and renaming it
+would break those citations silently.
 
 ### Context
 
@@ -538,9 +547,11 @@ mirrors.
 
 ### The decision, as it binds
 
-- **A publication is not done until it exists on both LinkedIn and X.** Both carry the same positioning
-  and the same canonical link; the copy is adapted to the medium, not re-argued. If one surface cannot be
-  published, the publication is **incomplete and tracked**, not silently half-done.
+- **A publication is not done until it exists on ~~both LinkedIn and X~~ every authored channel:
+  LinkedIn, X and YouTube, in the same batch (2026-12-05, the amendment below).** ~~Both carry~~ Every
+  channel carries the same positioning ~~and the same canonical link~~ and a link to the same article (the
+  address per channel is in the amendment below); the copy is adapted to the medium, not re-argued. If one
+  surface cannot be published, the publication is **incomplete and tracked**, not silently half-done.
 - **The obligation is recorded here; the mechanics are private.** The copy and the per-surface checklists
   are private working material outside this repository, as ADR-0024 established for the CV sync.
 - **The draft generator is repository tooling; only its output is private (2026-07-27).**
@@ -554,7 +565,10 @@ mirrors.
   home page's card, pinned permanently; the source was fixed the same day by
   [ADR-0036](./0036-per-locale-urls-prerender-hreflang.md)'s amendment (#200). Tooling that must not drift
   from the code lives with the code.
-- **The cadence is one article per week, and the pair is that article's fan-out (2026-08-08).** A week
+- ~~**The cadence is one article per week**~~ **The cadence is one piece per sprint (2026-12-05, the
+  amendment below)**, **and the ~~pair~~ posts are that ~~article's~~ piece's fan-out (2026-08-08).**
+  *The weekly beat, the "week met" measure and the quoted «todo novo artigo semanal» below are struck by
+  the 2026-12-05 cadence; the one-way direction, article ⇒ posts, still binds.* A week
   with an article published is a week met; every article fans out to LinkedIn and X in the same batch;
   the direction is one-way, article ⇒ pair (*"todo novo artigo semanal gera um post"*), and nothing
   forbids a standalone post; a missed week is named, not carried (the writer's reading, not the owner's
@@ -564,8 +578,8 @@ mirrors.
   `git ls-tree origin/main` lists is the instrument for *when*; `git log --diff-filter=A` dates a merge for
   a path added after the history horizon (2026-07-31) but is not a presence test, and a working tree
   counts unmerged branches.
-- **X is always English; LinkedIn is bilingual, the same teaser in both languages in one post
-  (2026-08-16).** ~~LinkedIn ships in pt-BR.~~ The owner's *"no linkedin pode ser em pt e br"* meant both
+- ~~**X is always English;**~~ **LinkedIn is bilingual, the same teaser in both languages in one post
+  (2026-08-16).** *X is bilingual too since 2026-12-05, opening in English (the amendment below).* ~~LinkedIn ships in pt-BR.~~ The owner's *"no linkedin pode ser em pt e br"* meant both
   languages. When an owner instruction can be parsed as a token this codebase already carries, read it
   back to him in the form the record will state it.
 - **The canonical link goes in the LinkedIn post body**, not a first comment, decided against the stated
@@ -578,7 +592,10 @@ mirrors.
   bare `#HarnessEngineering` tag was the owner's own exception to the vocabulary rule in
   `apps/fed/src/data/vocabulary.test.ts` (whose pattern cannot see a hashtag), superseded on 2026-09-03 by
   his two-tag instruction (`#ContextEngineering` + `#HarnessEngineering`, separate).
-- **The post is a DIGEST, not a teaser (2026-09-04).** It carries pieces of the material the reader would
+- ~~**The post is a DIGEST, not a teaser (2026-09-04).**~~ **Reversed for LinkedIn and X on 2026-12-05:
+  each post is a short video, a teaser text and the article link** (the amendment below). The rest of
+  this bullet records the digest as it was decided; whether its four checkable conditions carry over to
+  the teaser text was not discussed and is not decided by that amendment. It carries pieces of the material the reader would
   meet, facts, findings and observations, enough to answer without clicking. **What stays withheld is the
   TURN, not the CONTENT.** Engagement buys distribution on the network and the click brings the reader to
   the site; the two are complementary (*«sao complementares»*). Four conditions are checkable, and only
@@ -593,7 +610,11 @@ mirrors.
   prerendered per article by [ADR-0036, *A neutral, self-canonical share URL per article*](./0036-per-locale-urls-prerender-hreflang.md#a-neutral-self-canonical-share-url-per-article); a
   non-article page has none, so a share of `/architecture` keeps its locale-pinned URL, because the
   neutral form answers `200` with the SPA fallback. The route's own decisions are that section's.
-- **The bilingual post's order and signpost (2026-09-20 and 2026-09-21).** (1) Line one is exactly
+- **The bilingual post's order and signpost (2026-09-20 and 2026-09-21).** ~~English leads on
+  LinkedIn~~ — **reversed for LinkedIn on 2026-12-05: LinkedIn opens in Portuguese, X in English** (the
+  amendment below). The order, signpost and separator rules in this bullet are the LinkedIn shape as it
+  was decided; the shape of the Portuguese-first post is the distribution kit's (#818), under the
+  amendment. (1) Line one is exactly
   `🇧🇷 Versão em português abaixo.` — the soft pointer, never a mechanical position (*«o padrao deveria
   ser algo mais soft e elegante do que metade»*), and «Versão» was put to him and kept; (2) the English
   block; (3) the separator `— — —`, then the Portuguese block; (4) the link, then the hashtags, at the
@@ -643,6 +664,104 @@ mirrors.
   19 and 21) in another repository**, with independent pipelines; nothing holds the two in step.
 - **The two posts published with `/en/` links before 2026-09-20 stay as published.** Changing a URL
   inside a published post is the owner's act, per post.
+
+### Amendment (2026-12-05) — LinkedIn, X and YouTube; a video, a teaser and the link
+
+**Amended 2026-12-05** (Issue [#816](https://github.com/tedeuxx/tadeumendonca-io/issues/816), the
+product-lead and tech-lead intake of 2026-11-20 and the owner's rulings on that Issue). The source is the
+[communication and channel strategy requirements document](../tadeumendonca-io-product-requirements-document-communication-channel-strategy.md),
+sections 3 to 7, agreed with the owner in interview on 2026-11-20; the owner's words below are quoted
+from it, translated there. Its section *Why* gives the measured period that triggered it, and records
+that the owner chose to rebuild the strategy from zero rather than tune the post format alone. The
+clauses above that this amendment reverses are struck in place and point here.
+
+#### The decision, as it binds
+
+- **The authored channels are LinkedIn, X and YouTube, published in the same batch.** *«LinkedIn + X +
+  YouTube»* (section 3). The completeness obligation at the top of this section applies to the three:
+  a piece missing from one of them is incomplete and tracked.
+- **Instagram and WhatsApp are reached only through the reader's own share from the site, and there is
+  no LinkedIn newsletter** (section 3, its channel table). The vertical Story card in *Per-article OG
+  cards* serves the reader's share to Instagram (#789); it does not make Instagram an authored channel.
+- **Each LinkedIn and X post is a short video, a teaser text and the article link.** *«Capturing traffic
+  in LinkedIn and X posts has to catch attention with short videos, text with a teaser, and a link to
+  the article.»* (section 5). This replaces the digest for these two platforms.
+- **Text is one bilingual post per platform; video is one render per language.** *«Portuguese and
+  English on every platform, organised as single posts in text; video would have to be regionalised
+  content.»* (section 4). The per-platform mix, which the owner chose as recommended:
+
+  | Platform | Text opens in | Video | Link |
+  | --- | --- | --- | --- |
+  | LinkedIn | Portuguese, English below | the Portuguese render | neutral |
+  | X | English, Portuguese below | the English render | neutral |
+  | YouTube | the video's language | two Shorts, one per language | per language, as text |
+
+  The order on LinkedIn reverses the 2026-09-21 order above; the owner ruled it on this Issue
+  (*"Portuguese wins; #562 loses ready"*,
+  [2026-11-20](https://github.com/tedeuxx/tadeumendonca-io/issues/816#issuecomment-7050424802)).
+- **Text posts carry the neutral share URL; the Shorts carry the per-language URLs.** *«We have the
+  non-regionalised URI, with a default-language rule, and the specialised ones.»* (section 4). The
+  neutral URL is [ADR-0036, *A neutral, self-canonical share URL per article*](./0036-per-locale-urls-prerender-hreflang.md#a-neutral-self-canonical-share-url-per-article),
+  and the locale-neutral bullet above still binds for LinkedIn and X.
+- **YouTube serves the audience objective only, never traffic to the site.** The spike for #815,
+  [`docs/social/youtube-shorts-link-spike.md`](../social/youtube-shorts-link-spike.md), closes on
+  *"YouTube serves audience only"*: on the test upload no placement opened the article from the mobile
+  app, where Shorts are watched, and the two placements it could not observe (a pinned comment, a
+  related video) cannot open an external article according to YouTube's own help pages. The URL in a
+  Short's description is text a viewer copies by hand. **The spike names its own reopening condition**:
+  if the channel completes YouTube's advanced-features verification and a pinned comment proves
+  clickable in the mobile app, this bullet is revisited.
+- **The cadence is one piece per sprint.** *«one piece per sprint»* (section 7): the article in both
+  locales, two video renders, and the LinkedIn, X and YouTube posts, every 14 days.
+- **Carried over, not newly decided.** Posting stays manual and ask-first: the requirements document
+  lists automation as its open decision 4, *"Not discussed"*, so the rejected option *Automating the
+  fan-out* above stands as it was. The copy and drafts stay private, the link stays in the post body, and
+  the hashtag rule is unchanged.
+- **Not decided here.** The voice service and its spending ceiling, where the video generator runs, and
+  the video's length and template are the requirements document's open decisions 1 to 3, owned by the
+  video items (#820, #821).
+
+#### The two conflicts this amendment meets
+
+Both were named as conflicts when #816 was filed, and the owner ruled on both on 2026-11-20. This
+record carries his rulings and adds nothing to them; both Issues stay open, and only he closes them.
+
+- **[#562](https://github.com/tedeuxx/tadeumendonca-io/issues/562) says LinkedIn posts lead in English;
+  this amendment says Portuguese.** Owner ruling:
+  [on #816](https://github.com/tedeuxx/tadeumendonca-io/issues/816#issuecomment-7050424802) and
+  [on #562](https://github.com/tedeuxx/tadeumendonca-io/issues/562#issuecomment-7050425154), where
+  `ready` was withdrawn.
+- **[#662](https://github.com/tedeuxx/tadeumendonca-io/issues/662) (owner-authored Instagram Stories)
+  falls outside the authored channel set.** Owner ruling *"Reuse in #820"*:
+  [on #662](https://github.com/tedeuxx/tadeumendonca-io/issues/662#issuecomment-7050209241). Its Story
+  card became the visual base of the short-video generator and still serves the reader's share (#789).
+
+#### Rejected options that are still live
+
+- **Every channel, the LinkedIn newsletter included** (section 3, *"rejected with the 'every channel'
+  option"*).
+- **Tuning the post format alone, keeping the channel set** (section *Why*).
+- **Instagram Stories as an owner-authored channel.** Adopted on #662 on 2026-10-31 (*«Adotar»*) and
+  reversed on 2026-11-20 by the ruling above.
+- **English leading on LinkedIn** (#562), and **the digest post** (2026-09-04) on LinkedIn and X, both
+  struck in place above.
+- **YouTube as a traffic source.** Refused by the spike's measurement, not by preference.
+
+#### Consequences still being paid
+
+- **Cost per piece is an article, a generated video pipeline and three platforms**, on a weekends-only
+  schedule (the requirements document's accepted risks).
+- **Teaser posts carry a link, and the platforms may rank link posts lower**, which works against the
+  audience objective. The owner accepted this; the three-sprint baseline is where it shows.
+- **The `youtube` source value stays defined and counts only hand-copied visits.** *Campaign tagging of
+  shared links* gained `youtube` on 2026-11-21 (#817) for the URL in a Short's description; since that
+  URL is not clickable, a near-empty `youtube` series is the expected reading, not a broken tag. The
+  value is immutable once it collects, so it is not removed.
+- **The code lags the record.** `apps/fed/scripts/gen-distribution.mjs` still emits the English-first
+  LinkedIn shape and no video. The distribution kit (#818) and the video generator (#820) implement this
+  amendment; until they merge, the generator's output is not the shape this record decides.
+- **Still manual, therefore still skippable**, now across three platforms instead of two: nothing
+  observes that a piece reached all three.
 
 ## Which video-derived articles are published
 
