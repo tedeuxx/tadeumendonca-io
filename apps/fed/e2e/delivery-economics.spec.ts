@@ -9,18 +9,23 @@ import { test, expect } from '@playwright/test';
 // `analytics-schema.spec.ts`.
 //
 // The expected words are SPELLED OUT rather than imported from the catalog, so a wrong catalog entry cannot
-// make its own assertion pass. They describe the first committed period, October 2026, as it stands with the
-// spend pending; attesting the spend changes the pending phrases, and that change is the moment to edit them.
+// make its own assertion pass. They describe the first committed period, October 2026, as the owner attested it
+// on #691 (issuecomment-7441614393): Anthropic BRL 677.85, OpenAI BRL 999.90, Kiro with no subscription. The
+// period is final, so these words change only if a later correction is published.
 const EDITIONS = {
   pt: {
-    period: 'Período: outubro de 2026 · dados de 21 de nov. de 2026',
+    period: 'Período: outubro de 2026 · dados de 5 de dez. de 2026',
+    amounts: ['R$ 677,85', 'R$ 999,90'],
+    noSubscription: 'Sem assinatura neste período',
     pending: 'Atestação pendente',
     notInstrumented: 'Ainda sem instrumento',
     coverage: 'Consumo nativo informado: 0 de 4 execuções registradas',
     other: 'Not yet instrumented',
   },
   en: {
-    period: 'Period: October 2026 · data as of Nov 21, 2026',
+    period: 'Period: October 2026 · data as of Dec 5, 2026',
+    amounts: ['R$677.85', 'R$999.90'],
+    noSubscription: 'No subscription in this period',
     pending: 'Pending attestation',
     notInstrumented: 'Not yet instrumented',
     coverage: 'Native usage reported: 0 of 4 recorded runs',
@@ -38,13 +43,17 @@ test.describe('/architecture — the delivery-economics section is in the served
       const e = EDITIONS[locale];
       const res = await request.get(`/${locale}/architecture/`);
       expect(res.status()).toBe(200);
-      // Collapse the prerender's whitespace and the non-breaking space Intl puts in some dates.
-      const html = (await res.text()).replace(/\u00a0/g, ' ');
+      // Collapse the non-breaking space Intl puts in some dates and in the pt currency format; the prerender
+      // serialises it either as the character or as the `&nbsp;` entity.
+      const html = (await res.text()).replace(/\u00a0|&nbsp;/g, ' ');
 
       expect(html).toContain('data-economics="true"');
       expect(html).toContain(e.period);
       expect(html).toContain(e.coverage);
-      expect(html).toContain(e.pending);
+      // The attested spend, in BRL and in this edition's number format; nothing is left pending.
+      for (const amount of e.amounts) expect(html).toContain(amount);
+      expect(html).toContain(e.noSubscription);
+      expect(html).not.toContain(e.pending);
       expect(html).toContain(e.notInstrumented);
       // This edition's words, not the other one's.
       expect(html).not.toContain(e.other);
