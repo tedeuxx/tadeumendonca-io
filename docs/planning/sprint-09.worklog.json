@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "sprint": "sprint-09",
+  "timezone": "America/Sao_Paulo",
+  "starts_at": null,
+  "ends_at": null,
+  "repositories": [
+    {
+      "repository": "tedeuxx/tadeumendonca-io",
+      "milestone_number": 7
+    }
+  ],
+  "counting_units": [
+    {
+      "issue": "tedeuxx/tadeumendonca-io#831",
+      "planned_points": 5,
+      "work_type": "loop",
+      "parent": null,
+      "estimate_provenance": {
+        "recorded": 5,
+        "owner_commitment": "the owner confirmed the whole composition at /sprint-planning sprint-09 («Confirmar», 2026-12-05); estimators agents-lead 5, quality-assurance 5, median 5"
+      },
+      "source_revision": "00dbd6b0a101f6802a1a29c23fbd490f8645f00d"
+    },
+    {
+      "issue": "tedeuxx/tadeumendonca-io#833",
+      "planned_points": 2,
+      "work_type": "loop",
+      "parent": null,
+      "estimate_provenance": {
+        "recorded": 2,
+        "owner_commitment": "the owner confirmed the whole composition at /sprint-planning sprint-09 («Confirmar», 2026-12-05); estimators agents-lead 2, quality-assurance 2, median 2"
+      },
+      "source_revision": "00dbd6b0a101f6802a1a29c23fbd490f8645f00d"
+    }
+  ]
+}
