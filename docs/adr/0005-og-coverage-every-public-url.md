@@ -9,7 +9,9 @@
   `youtube`, an author-side `utm_source` value; medium and campaigns unchanged, #817) · **amended
   2026-11-21** (*Per-article OG cards* gains a second card class, the vertical Story card with a QR, and
   *Campaign tagging of shared links* gains `utm_source=instagram` and `utm_campaign=story-card` for it,
-  #662)
+  #662) · **amended 2026-12-05** (a new section, *The share-target contract*, gives the share list a
+  second, file-share kind; *The GA4 event schema is immutable once it collects* gains its first
+  `target=instagram` emitter and records what `share_complete` means on it, #789)
 - **Capability:** `publication-and-distribution`
 - **Date:** 2026-07-22
 - **Deciders:** the owner
@@ -18,12 +20,14 @@
 
 **This document is the whole `publication-and-distribution` capability.** The first half is the policy
 every other section serves: each public URL is complete for a crawler and an unfurler in the HTML that
-ships. The eight sections after its *Consequences* are the decisions about how a piece reaches a reader
-and what the site learns when it does: the card a shared link unfurls as, how an unfinished article is
-read before it is public, how a publication is distributed and which pieces are published at all, how a
-shared link is tagged, how the site measures readers behind a consent gate, the event schema that
-measurement emits, and the page that describes that schema. Each section was a record of its own until
-#456 folded it here; each says where it came from.
+ships. ~~The eight sections~~ The nine sections after its *Consequences* are the decisions about how a
+piece reaches a reader and what the site learns when it does: the card a shared link unfurls as, how an
+unfinished article is read before it is public, how a publication is distributed and which pieces are
+published at all, what a reader can share an article to, how a shared link is tagged, how the site
+measures readers behind a consent gate, the event schema that measurement emits, and the page that
+describes that schema. Eight of them were records of their own until #456 folded them here, and each
+says where it came from; *The share-target contract* was decided here, by #789 (struck "eight" on
+2026-12-05, when it was added).
 
 ## Context & problem
 The site's strategic job is **presence** (ADR-0053, lean by design) — content and portfolio meant to be *found* and
@@ -695,6 +699,69 @@ does not capture, the authority-borrowing cost, with re-entry after two of the f
   benefit only in aggregate.
 - **The one-sentence bound is a judgement, not a measurement**, bought for applicability in a minute.
 
+## The share-target contract — one list, two kinds
+
+**Decided 2026-12-05 by Issue [#789](https://github.com/tedeuxx/tadeumendonca-io/issues/789)**, on the
+owner's ruling *«Novo tipo»* of 2026-10-31 (recorded on
+[#662](https://github.com/tedeuxx/tadeumendonca-io/issues/662)). Until then no record governed the share
+affordances; the one-list rule lived only as a comment in `apps/fed/src/components/shareTargets.ts`. It
+is written here because this change is the first exception to it, and a rejected option below is still
+live.
+
+### Context
+
+Since #314 an article offers its share destinations from **one list**, `SHARE_TARGETS`, rendered by both
+entry points (the modal and the footer block), so the two cannot offer different sets. Every entry was a
+URL builder, `href: (url, title) => string`; the clipboard control sits outside the list, first, because
+it never leaves the page. A reader's share to their own **Instagram Story** is not a URL: it hands the
+article's vertical card (*The vertical Story card*, above) as an **image file** to the phone's share
+sheet, `navigator.share({ files })` (Web Share Level 2). That exists on phones and not on desktop
+browsers.
+
+### The decision, as it binds
+
+- **The list stays one list, and each entry declares its kind**: `href` (the network's composer, opened in
+  a new tab) or `file` (a file handed to the OS share sheet). Both entry points render every entry; a
+  `file` entry renders as a button, an `href` entry as a link. The clipboard control stays the one
+  documented exception outside the list.
+- **The Instagram Story target is a `file` entry, last in the list.** Last, because it is the only
+  conditional entry: placed anywhere else it would move the three deeplinks depending on the reader's
+  browser. Its key is `STORY_SOURCE` (`instagram`), the same literal printed in the card's QR.
+- **Its file is the committed card for the article's key and the page's locale**, fetched from the same
+  origin through `storyCardPath`, which moved from `apps/fed/scripts/story-cards.mjs` to
+  `apps/fed/src/lib/storyCard.ts` so the browser can import it; the script module re-exports the same
+  function, and a unit test asserts identity, not equal output.
+- **Absent, never disabled.** The entry renders only when the page names an article key, it is not the
+  prerender (`window.__PRERENDER__`: whether it appears depends on the visitor's browser, which the
+  snapshot cannot know), `navigator.canShare` accepts a file of the card's type, the fetch returns the
+  card **with an image content type** (a missing file is answered with the SPA shell and a 200, here and
+  at the CDN), and `canShare` accepts the real file.
+- **The file is prepared before the click**, on mount, and the click only calls `share`, so the call stays
+  inside the click's transient activation. **The share carries the file alone**: no `text`, no `url`, no
+  `title`, because a URL beside the image may make the receiving app take the link instead of the
+  picture. Both are premises from the platform's behaviour, verified only by the owner's device protocol
+  on #789.
+- **A dismissed sheet (`AbortError`) is not a share** and emits nothing; nor does any other rejection.
+
+### Rejected options that are still live
+
+- **A second special case beside the clipboard control, outside the list.** Rejected by the owner's
+  ruling: a destination outside the list is one the two entry points can drift on, which is #314's
+  defect. It stays live because it is the smaller diff for the next destination that does not fit.
+- **Fetching the card on click.** Simpler and cheaper; an awaited fetch before `share` can consume the
+  activation and the sheet is refused.
+- **The `instagram-stories://` deep link.** It needs a Meta app id and a native context; mobile web cannot
+  rely on it.
+
+### Consequences still being paid
+
+- **A capable phone downloads the card (30 to 65 KB today) on every article visit**, shared or not; both
+  entry points share one request per page load.
+- **Nothing in CI can open a share sheet.** The unit and end-to-end suites stub `canShare` and `share`; the
+  prerender's Chromium cannot share files, so the served-HTML check holds there even without the
+  exemption, and the exemption is held by the unit suite instead. Whether Instagram is offered, and opens
+  the Story composer with the right card, is the owner's device protocol on #789.
+
 ## Campaign tagging of shared links
 
 **Absorbed 2026-11-08 (#456) from the record that held it, 0039, decided 2026-07-30.** The decision is
@@ -934,7 +1001,7 @@ custom dimension in the GA4 console, which **does not backfill**.
   |---|---|---|
   | `article_progress` | `slug`, `percent ∈ {25,50,75}` | a block at that share of the article's **block count** entered the viewport; a precondition |
   | `article_end_reached` | `slug` | the last block of the **prose** entered the viewport, the deepest milestone had already fired, and the dwell floor elapsed. **A proxy for a read. Not a read** |
-  | `share_complete` | `target` (`ShareSource` ∪ `copy-markdown`) | a share destination was chosen and a composer opened. **Never that anything was posted** |
+  | `share_complete` | `target` (`ShareSource` ∪ `copy-markdown`) | a share destination was chosen and a composer opened. **Never that anything was posted**. On `target=instagram` (since 2026-12-05): **the OS share sheet resolved**, see below |
   | `contact_click` | `target` (`github`\|`linkedin`\|`x`\|`whatsapp`\|`email`) | a contact channel was clicked through. **Never that contact was made** |
   | `page_view` | `page_path` | unchanged; part of the spine a reader will meet |
   | `share_open` | `slug` | a share affordance was OPENED, by `ShareButton`, the modal trigger, and nothing else |
@@ -1000,6 +1067,30 @@ custom dimension in the GA4 console, which **does not backfill**.
   blocks nothing. **Nothing in this repository can observe whether the console actions were taken.**
 - **No consent copy changed**: every event lands under the three verbs the notice already names, *read /
   shared / clicked*, and the notice has no layout headroom at 1280px.
+- **`target=instagram`, amended 2026-12-05 (Issue [#789](https://github.com/tedeuxx/tadeumendonca-io/issues/789)).**
+  No new event. The reader's Instagram Story share (*The share-target contract*, above) emits
+  `share_complete` with `target=instagram`, the existing spine (`locale`) and nothing else. **It fires
+  when `navigator.share()` resolves, not on the click**, and a dismissed sheet emits nothing. On this
+  target that means **the OS share sheet resolved after the reader picked an app**: not that a Story was
+  posted, and not even that Instagram was the app picked, because the sheet does not tell the page. So it
+  is a different moment from the other targets, which fire at the click; it counts readers who completed
+  a sheet, and it still may not be read as reach. The arrival from such a Story is measured only by the
+  QR's own tag (*Campaign tagging of shared links*: `utm_source=instagram`, `utm_campaign=story-card`);
+  this share carries no URL of ours.
+
+  | what | observable |
+  |---|---|
+  | the reader used the Instagram Story control and the sheet resolved | yes: `share_complete` with `target=instagram` |
+  | the reader actually posted a Story | **no** |
+  | someone arrived from a Story | yes, only through the QR's tag |
+
+  **The registration obligation fires for the value, non-retroactively, at this merge:** the `target`
+  dimension's documented vocabulary is `ShareSource` ∪ `copy-markdown`, which already contained
+  `instagram` by type since #662; from this merge it is also emitted, and this paragraph is the
+  documentation of the new value. A GA4 custom dimension does not restrict its values, so a new value
+  needs no new registration: the `target` dimension was owed at #597's merge, and whether that console
+  action was taken is, as above, not observable from this repository. Any exploration or saved report
+  that lists `target` values by hand must gain `instagram`; that is outside the repository too.
 
 ### The campaign-tagging reconciliation
 
