@@ -20,6 +20,7 @@ import qrcode from 'qrcode-generator';
 import { LOCALES } from './og-cards.mjs';
 import { SITE_URL, neutralArticleRouteFor } from './routes.mjs';
 import { withShareUtm, STORY_SOURCE, STORY_CAMPAIGN } from '../src/lib/utm.ts';
+import { STORY_DIR, storyCardPath } from '../src/lib/storyCard.ts';
 
 export { LOCALES };
 
@@ -61,19 +62,16 @@ export const QR_MAX_PX = 800;
 /** Gap between the QR panel's bottom edge and the lower overlay inset. */
 export const QR_BOTTOM_GAP = 30;
 
-/** The public directory the cards are written to, and their public path. */
-export const STORY_DIR = 'story';
-
 /**
- * The public path of an article's Story card — THE helper the reader's share-to-Story (#789) fetches, so it is the only
- * place the shape exists.
+ * The public directory and the public path of an article's Story card — THE helper the reader's
+ * share-to-Story (#789) fetches.
  *
- * Keyed by the article KEY and the locale, never the slug, for the orphaning reason in ADR-0005's *Per-article OG cards*: a slug is
- * per-locale and editable, a key is not, and a card named after a slug is a dead file the day the slug
- * is corrected. A separate directory from `/og/`, so neither card class's set-equality gate can mistake
- * the other's files for orphans.
+ * DEFINED IN `src/lib/storyCard.ts` since #789 and re-exported here, so every importer of this module
+ * keeps working and the shape still exists in one place. It moved because the browser fetches the card
+ * at runtime and this module imports `node:fs`, `js-yaml` and the QR encoder, none of which may reach
+ * the bundle. The key-not-slug reasoning sits on the definition.
  */
-export const storyCardPath = (key, locale) => `/${STORY_DIR}/${key}.${locale}.png`;
+export { STORY_DIR, storyCardPath };
 
 /** Every Story card the current content requires, as `{ key, locale, path }`. */
 export function requiredStoryCards(articleKeys) {

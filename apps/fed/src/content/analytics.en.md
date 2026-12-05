@@ -62,9 +62,9 @@ Every custom event carries `locale`, the edition the reader is on. Each name is 
 
 **Parameters:** `locale` · `target`
 
-**What it establishes:** that a share destination was chosen. For the social destinations the composer opens in a new tab.
+**What it establishes:** that a share destination was chosen. For the social destinations the composer opens in a new tab. For `instagram`, the article's Story card went to the phone's share menu and the reader picked an app there; the event is sent only then, and a dismissed menu sends nothing.
 
-**What it cannot establish:** that anything was posted. The page never sees what happens in that tab. The only evidence a share actually happened is a later visit arriving through a tagged shared link, which is a different population and does not substitute for this one.
+**What it cannot establish:** that anything was posted. The page never sees what happens in that tab. For `instagram`, not even that Instagram was the app picked: the share menu does not say. The only evidence a share actually happened is a later visit arriving through a tagged shared link, which is a different population and does not substitute for this one.
 
 ### `contact_reach`
 

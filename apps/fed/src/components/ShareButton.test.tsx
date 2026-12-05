@@ -285,7 +285,9 @@ describe('copy as markdown', () => {
   // ordering whose reason has expired is how #314's drift starts again. This asserts the shared list's
   // own order, so a reorder here is a deliberate act with a red test in front of it.
   it('defines one shared destination order', () => {
-    expect(SHARE_TARGETS.map((t) => t.key)).toEqual(['linkedin', 'x', 'whatsapp']);
+    // #789 appends the Instagram Story file share LAST, so the three deeplinks keep their place
+    // whether or not the reader's browser offers it.
+    expect(SHARE_TARGETS.map((t) => t.key)).toEqual(['linkedin', 'x', 'whatsapp', 'instagram']);
   });
 });
 

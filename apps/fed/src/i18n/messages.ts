@@ -762,6 +762,10 @@ const strings = {
     onWhatsapp: { pt: 'Compartilhar no WhatsApp', en: 'Share on WhatsApp' },
     onX: { pt: 'Compartilhar no X', en: 'Share on X' },
     onLinkedin: { pt: 'Compartilhar no LinkedIn', en: 'Share on LinkedIn' },
+    // #789. The Instagram target sends the article's Story CARD, an image, to the phone's share sheet,
+    // not a link, so its name says where the picture goes: a Story, not the feed. It contains the visible
+    // label "Instagram" (WCAG 2.5.3). pt-BR keeps "Story", the word the app itself shows there.
+    onInstagramStory: { pt: 'Compartilhar no Story do Instagram', en: 'Share to an Instagram Story' },
     // aria-label for the group. Not "Share" — the page already has a ShareButton with that name, and two
     // controls whose accessible names are indistinguishable is the defect, not the duplication itself.
     linksLabel: { pt: 'Compartilhar este artigo', en: 'Share this article' },

@@ -3,13 +3,15 @@
 // not the other would turn the content funnel's terminal event into a measurement of which affordance
 // the reader happened to be nearer. A per-component test would pass on either half alone.
 //
-// The five destinations are driven off `SHARE_TARGETS` rather than typed out, so a target added to the
-// shared list without an emitter reddens here instead of going quietly uncounted.
+// The link destinations are driven off `SHARE_TARGETS` rather than typed out, so a target added to the
+// shared list without an emitter reddens here instead of going quietly uncounted. The file-share target
+// (#789) is conditional on the browser and emits on the sheet's resolution, so its cases live in
+// `shareStory.test.tsx`, which stubs that browser.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { ShareButton } from './ShareButton';
 import { ShareLinks } from './ShareLinks';
-import { SHARE_TARGETS } from './shareTargets';
+import { SHARE_TARGETS, isLinkTarget } from './shareTargets';
 import { renderWithLocale } from '../test-utils';
 import { loadAnalytics, resetAnalyticsForTest, storeConsent } from '../lib/analytics';
 
@@ -56,7 +58,7 @@ describe('share_complete — the modal', () => {
     return screen.getByRole('dialog');
   };
 
-  it.each(SHARE_TARGETS.map((target) => [target.label, target.key]))(
+  it.each(SHARE_TARGETS.filter(isLinkTarget).map((target) => [target.label, target.key]))(
     'emits target=%s when the reader picks %s',
     (label, key) => {
       const dialog = open();
@@ -87,7 +89,7 @@ describe('share_complete — the modal', () => {
 });
 
 describe('share_complete — the footer block', () => {
-  it.each(SHARE_TARGETS.map((target) => [target.label, target.key]))(
+  it.each(SHARE_TARGETS.filter(isLinkTarget).map((target) => [target.label, target.key]))(
     'emits target=%s when the reader picks %s',
     (label, key) => {
       renderWithLocale(<ShareLinks title="Hello" path={PT_PATH} />, { locale: 'pt' });

@@ -16,6 +16,10 @@
 // widths where that could bite. No layout change was needed and none was made — worth stating, because
 // "the modal has four options" was load-bearing nowhere and looks like it should have been.
 //
+// SIX WHERE THE BROWSER CAN SHARE A FILE, SINCE #789: the Instagram Story row is appended last and only
+// on a phone that can share the article's card. The same "a row is added by adding a row" held; the
+// narrow-width sweep runs in a desktop context where the row is absent, so it does not cover six rows.
+//
 // `prefers-reduced-motion` is honoured by the GLOBAL reset in `styles/index.css`, which neuters
 // `transition-duration` to 0.01ms under `reduce` — not, as an earlier version of this comment claimed,
 // by this file having no transitions. It has three (`transition-colors` on the close control,
@@ -28,6 +32,7 @@ import { useLocale, useT } from '../i18n';
 import { useDialogFocus } from '../hooks/useDialogFocus';
 import { SHARE_TARGETS, shareHref } from './shareTargets';
 import { trackShareComplete } from '../lib/analytics';
+import { shareFile, useShareFiles } from '../hooks/useShareFiles';
 // `CopyStatus` MOVED to the hook that owns the state machine (#506) — it is the mechanism's type, not
 // this dialog's, and the draft review bar renders the same three states with no dialog at all. Not
 // re-exported from here: the one importer that read it from this module now reads the hook instead, and
@@ -102,9 +107,16 @@ export function ShareModal({
   onCopyMarkdown,
   markdownStatus,
   returnFocusTo,
+  articleKey,
 }: {
   title: string;
   path: string;
+  /**
+   * The article's locale-independent KEY (ADR-0037), for the file-share targets (#789): the Instagram
+   * Story target sends this article's card, which is named by key. Absent on a page that is not an
+   * article, and then no file-share target renders, because there is no card to send.
+   */
+  articleKey?: string;
   onClose: () => void;
   onCopyLink: () => void;
   linkStatus: CopyStatus;
@@ -152,6 +164,11 @@ export function ShareModal({
   // The six focus assertions in `ShareButton.test.tsx` are unchanged and are what says the move was
   // behaviour-preserving.
   useDialogFocus({ panel, onClose, returnFocusTo });
+
+  // #789. The file each file-share target would send, fetched while the dialog OPENS so the row's click
+  // only calls `share` (the activation rule, argued on the hook). A target whose file is not ready, or
+  // that this browser cannot share, is not rendered at all.
+  const files = useShareFiles(articleKey, locale);
 
   return (
     <div
@@ -218,7 +235,9 @@ export function ShareModal({
           </button>
         </div>
 
-        {/* ORDER IS OWNER-SPECIFIED (#387): copy link · copy markdown · LinkedIn · X · WhatsApp.
+        {/* ORDER IS OWNER-SPECIFIED (#387): copy link · copy markdown · LinkedIn · X · WhatsApp, and
+            since #789 Instagram last, where the browser can share the article's card (`shareTargets.ts`
+            says why last).
 
             THE TWO CLIPBOARD ROWS SIT TOGETHER AND LEAD, and the pairing is the half with a reason rather
             than a preference: they differ by ONE WORD, so three network rows between them would make the
@@ -251,26 +270,56 @@ export function ShareModal({
               }}
             />
           )}
-          {SHARE_TARGETS.map(({ key, label, nameKey, Icon, ...rest }) => (
-            <li key={key}>
-              <a
-                href={shareHref({ key, label, nameKey, Icon, ...rest }, path, title)}
-                target="_blank"
-                rel="noreferrer"
-                // The accessible name says WHAT is being shared and WHERE. "LinkedIn" alone, repeated on
-                // every article, is three identical links to a screen reader moving by link list.
-                aria-label={`${t(nameKey)}: ${title}`}
-                onClick={() => {
-                  shared(key);
-                  onClose();
-                }}
-                className="flex items-center gap-3 border-t border-border py-3 font-mono text-sm uppercase tracking-wider transition-[padding] duration-150 hover:pl-2"
-              >
-                <Icon className="shrink-0 text-primary" />
-                <span>{label}</span>
-              </a>
-            </li>
-          ))}
+          {SHARE_TARGETS.map((target) => {
+            const { key, label, nameKey, Icon } = target;
+            if (target.kind === 'file') {
+              const file = files.get(key);
+              if (!file) return null;
+              return (
+                <li key={key}>
+                  {/* A BUTTON, not an anchor: it leaves nothing to navigate to, it hands a file to the
+                      OS sheet. `share_complete` fires only when the sheet RESOLVES, never on the click
+                      and never on a dismissal (`AbortError`): on this target the click alone proves
+                      nothing, and ADR-0005's schema section records what the resolution means. */}
+                  <button
+                    type="button"
+                    aria-label={`${t(nameKey)}: ${title}`}
+                    onClick={() =>
+                      void shareFile(file).then((outcome) => {
+                        if (outcome !== 'shared') return;
+                        shared(key);
+                        onClose();
+                      })
+                    }
+                    className="flex w-full items-center gap-3 border-t border-border py-3 text-left font-mono text-sm uppercase tracking-wider transition-[padding] duration-150 hover:pl-2"
+                  >
+                    <Icon className="shrink-0 text-primary" />
+                    <span>{label}</span>
+                  </button>
+                </li>
+              );
+            }
+            return (
+              <li key={key}>
+                <a
+                  href={shareHref(target, path, title)}
+                  target="_blank"
+                  rel="noreferrer"
+                  // The accessible name says WHAT is being shared and WHERE. "LinkedIn" alone, repeated on
+                  // every article, is three identical links to a screen reader moving by link list.
+                  aria-label={`${t(nameKey)}: ${title}`}
+                  onClick={() => {
+                    shared(key);
+                    onClose();
+                  }}
+                  className="flex items-center gap-3 border-t border-border py-3 font-mono text-sm uppercase tracking-wider transition-[padding] duration-150 hover:pl-2"
+                >
+                  <Icon className="shrink-0 text-primary" />
+                  <span>{label}</span>
+                </a>
+              </li>
+            );
+          })}
         </ul>
       </div>
     </div>
