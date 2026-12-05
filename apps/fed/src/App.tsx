@@ -7,7 +7,7 @@
 // edge only EXPOSES a hint (the `locale_hint` cookie, #669/#788); it never routes or redirects, and the
 // redirect is pure client-side React (ADR-0002 holds; ADR-0036's edge-locale-hint section). The bare `/`
 // snapshot stays an x-default English page for the JS-less crawler (scripts/prerender.mjs).
-import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation, useParams } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ConsentProvider } from './lib/consent';
 import { AppShell } from './components/AppShell';
@@ -178,7 +178,11 @@ export function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <ConsentProvider>
-        <BrowserRouter>
+        {/* `useTransitions={false}` keeps v6's synchronous router updates. React Router 7 wraps every
+            location change in `React.startTransition` by default, so on the back button the landing
+            rendered after the browser had already tried to restore the scroll offset, and the reader
+            lost their place (e2e/scroll-position.spec.ts, "going back … restores the reader position"). */}
+        <BrowserRouter useTransitions={false}>
           <ScrollToTop />
           <Routes>
             {/* The neutral share address (#660). It OUTRANKS `:locale/*` without needing to be ordered

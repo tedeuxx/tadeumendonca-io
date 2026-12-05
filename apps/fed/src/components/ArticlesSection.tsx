@@ -4,7 +4,7 @@
 // The track filter (Tudo / Vida pessoal / Engenharia) is LOCAL state on purpose: the section lives
 // on the landing, so filtering must never rewrite the canonical URL the prerender snapshots.
 import { useState } from 'react';
-import { Link as RouterLink } from 'react-router-dom';
+import { Link as RouterLink } from 'react-router';
 import { getAllPosts, type BlogPost, type Track } from '../lib/content';
 import { Empty } from './Column';
 import { dateLocale, useLocale, useLocalePath, useT, type Locale, type MessageKey } from '../i18n';

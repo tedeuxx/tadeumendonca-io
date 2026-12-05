@@ -10,7 +10,7 @@
 // redirect follows the last edition the reader picked). A shared `/pt/…` link therefore always wins over a
 // persisted `en`, because the path is read first.
 import { createContext, useCallback, useContext, useEffect, useMemo, type ReactNode } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router';
 import { htmlLang, localeFromPath, localePath, pathWithoutLocale, STORAGE_KEY, type Locale } from './config';
 import { translate, type MessageKey } from './messages';
 import { localizeArticlePath } from '../lib/content';

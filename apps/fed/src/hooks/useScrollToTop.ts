@@ -47,7 +47,7 @@
 // (`RootRedirect`, the superseded-slug `<Navigate>`) are REPLACEs onto a document already at the
 // top, so their scroll-to-top is a no-op in practice.
 import { useEffect, useRef } from 'react';
-import { NavigationType, useLocation, useNavigationType } from 'react-router-dom';
+import { NavigationType, useLocation, useNavigationType } from 'react-router';
 import { localeFromPath, pathWithoutLocale } from '../i18n/config';
 import { localizeArticlePath } from '../lib/content';
 

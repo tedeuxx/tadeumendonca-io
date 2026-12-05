@@ -8,7 +8,7 @@ no backend. Part of the [`tadeumendonca-io`](../../README.md) repo (sibling: `ia
 
 - **Framework**: React 18 + Vite + TypeScript
 - **Styling**: Tailwind v3 (no shadcn/ui) — own components in `src/components/`, HSL tokens, `cn()` helper
-- **Routing**: react-router v6 · **Icons**: lucide-react · React Query is present for local/async state, not
+- **Routing**: react-router v7 · **Icons**: lucide-react · React Query is present for local/async state, not
   for fetching — there is nothing to fetch at runtime
 - **Content**: in the repo, in two shapes — **markdown** for long-form (`react-markdown` + `rehype-highlight`
   + `js-yaml` frontmatter, sanitized with `dompurify`, loaded at build via `import.meta.glob`) and **typed

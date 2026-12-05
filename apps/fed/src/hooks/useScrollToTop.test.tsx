@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
-import { MemoryRouter, useNavigate } from 'react-router-dom';
+import { MemoryRouter, useNavigate } from 'react-router';
 import { useScrollToTop } from './useScrollToTop';
 
 // jsdom has no layout, so `window.scrollTo` is a "not implemented" stub and `scrollIntoView` is

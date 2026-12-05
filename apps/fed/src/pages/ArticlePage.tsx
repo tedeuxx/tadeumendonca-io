@@ -1,7 +1,7 @@
 // Article detail (/frontend/markdown). Public; /blog/:slug is what OG deep-links point at. Reads the
 // post from markdown-in-repo (../lib/content) and renders its markdown body — fully static, no backend.
 import { useRef } from 'react';
-import { useParams, useLocation, Link as RouterLink } from 'react-router-dom';
+import { useParams, useLocation, Link as RouterLink } from 'react-router';
 import { getEditions, getPostBySlug, getRevision, type BlogPost } from '../lib/content';
 import { useDocumentHead } from '../hooks/useDocumentHead';
 import { useArticleProgress } from '../hooks/useArticleProgress';
