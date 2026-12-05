@@ -14,6 +14,7 @@ import {
   PLATFORM_SOURCE,
   VIDEO_PLATFORMS,
   assertDuration,
+  assertVoiceLabelled,
   concatList,
   durationOf,
   editionText,
@@ -27,7 +28,10 @@ import {
   videoPath,
   videoPayload,
   videoTexts,
+  voiceLabel,
 } from './video.mjs';
+import { storyFrameHtml } from './story-cards.mjs';
+import { strings } from '../src/i18n/messages';
 import { SITE_URL, buildBlogEditions, localizedRoutes, neutralArticleRouteFor } from './routes.mjs';
 import { AUTHOR_CAMPAIGN, SHARE_MEDIUM } from '../src/lib/utm';
 
@@ -131,6 +135,19 @@ describe('timeline — 30 to 45 seconds, whole frames', () => {
     const max = Math.floor((MAX_SECONDS * FPS - OPENING_FRAMES - CLOSING_FRAMES) / MIN_BEAT_FRAMES);
     expect(() => timeline({ title: 'Long', headings: new Array(max).fill('h') })).not.toThrow();
     expect(() => timeline({ title: 'Long', headings: new Array(max + 1).fill('h') })).toThrow(/cannot each be held 2s.*"Long"/);
+  });
+
+  it('a narrated video lasts at least as long as its voice, and refuses one longer than 45 s', () => {
+    const text = { title: 'T', headings: ['a', 'b'] };
+    expect(durationOf(timeline(text))).toBe(MIN_SECONDS);
+    const voiced = timeline(text, { atLeastSeconds: 38.4 });
+    expect(durationOf(voiced)).toBe(Math.ceil(38.4 * FPS) / FPS);
+    expect(voiced.map((s) => s.kind)).toEqual(['opening', 'beat', 'beat', 'closing']);
+    // Below the 30 s floor the floor still wins; at the ceiling it still fits.
+    expect(durationOf(timeline(text, { atLeastSeconds: 12 }))).toBe(MIN_SECONDS);
+    expect(durationOf(timeline(text, { atLeastSeconds: MAX_SECONDS }))).toBe(MAX_SECONDS);
+    expect(durationOf(timeline({ title: 'T', headings: [] }, { atLeastSeconds: 40 }))).toBe(40);
+    expect(() => timeline(text, { atLeastSeconds: MAX_SECONDS + 0.1 })).toThrow(/narration does not fit the 45s ceiling/);
   });
 
   it('assertDuration refuses anything outside 30–45 s and passes the bounds themselves', () => {
@@ -238,6 +255,52 @@ describe('output, encoding and the CLI', () => {
     expect(args).not.toContain('-c:a');
   });
 
+  it('a narrated render maps the locale’s track in as AAC, with no -an', () => {
+    const frames = [{ voiceLabel: voiceLabel('pt') }, { voiceLabel: voiceLabel('pt') }];
+    const args = ffmpegArgs({
+      listFile: 'l.txt',
+      outFile: 'o.mp4',
+      frames: 1020,
+      narration: { audioFile: 'narration.pt.mp3', frames, locale: 'pt' },
+    });
+    expect(args.slice(args.indexOf('l.txt') + 1, args.indexOf('l.txt') + 7)).toEqual([
+      '-i', 'narration.pt.mp3', '-map', '0:v:0', '-map', '1:a:0',
+    ]);
+    expect(args.slice(args.indexOf('-c:a'), args.indexOf('-c:a') + 2)).toEqual(['-c:a', 'aac']);
+    expect(args).not.toContain('-an');
+    expect(args.slice(args.indexOf('-frames:v'), args.indexOf('-frames:v') + 2)).toEqual(['-frames:v', '1020']);
+  });
+
+  it('a narrated render without the AI-voice label fails, on any frame and in either locale', () => {
+    const narrated = (frames, locale) => () =>
+      ffmpegArgs({ listFile: 'l', outFile: 'o', frames: 900, narration: { audioFile: 'a.mp3', frames, locale } });
+    const labelled = (locale) => ({ voiceLabel: voiceLabel(locale) });
+    expect(narrated([{}, labelled('en')], 'en')).toThrow(/narrated en render must carry the AI-voice label "AI-generated voice"/);
+    expect(narrated([labelled('en'), {}], 'en')).toThrow(/on every frame/);
+    expect(narrated([], 'pt')).toThrow(/narrated pt render must carry/);
+    // The OTHER locale's label is not this locale's label.
+    expect(narrated([labelled('en')], 'pt')).toThrow(/"Voz gerada por IA"/);
+    expect(narrated([labelled('pt')], 'pt')).not.toThrow();
+    expect(() => assertVoiceLabelled([{ voiceLabel: 'x' }], 'xx')).toThrow(/no AI-voice label in the catalog for "xx"/);
+  });
+
+  it('the label is the catalog’s `article.aiVoice`, in both locales, and says AI', () => {
+    for (const locale of ['pt', 'en']) expect(voiceLabel(locale)).toBe(strings.article.aiVoice[locale]);
+    expect(voiceLabel('en')).toMatch(/\bAI-generated voice\b/);
+    expect(voiceLabel('pt')).toMatch(/\bgerada por IA\b/);
+  });
+
+  it('a frame with the label draws it once, as #v in the wordmark row; a frame without draws none', () => {
+    const fonts = { display: 'd', mono: 'm' };
+    const withLabel = storyFrameHtml({ title: 'T', locale: 'pt', fonts, voiceLabel: voiceLabel('pt') });
+    expect(withLabel.match(/<div class="voice" id="v">Voz gerada por IA<\/div>/g)).toHaveLength(1);
+    expect(withLabel).toMatch(/\.voice \{ position:absolute; right:76px;/);
+    const without = storyFrameHtml({ title: 'T', locale: 'pt', fonts });
+    expect(without).not.toMatch(/id="v"|\.voice/);
+    // Drawing the label moves no other box.
+    expect(withLabel.replace(/\n {2}\.voice \{[^}]*\}/, '').replace(/\n {2}<div class="voice"[^\n]*/, '')).toBe(without);
+  });
+
   it('fails with an install hint when ffmpeg is absent or broken, and returns its version line otherwise', () => {
     const missing = () => ({ error: new Error('ENOENT'), status: null });
     const broken = () => ({ status: 1, stdout: '' });
@@ -248,9 +311,12 @@ describe('output, encoding and the CLI', () => {
   });
 
   it('parses a key and an optional output directory, and refuses anything else', () => {
-    expect(parseArgs(['k'])).toEqual({ key: 'k', out: null });
-    expect(parseArgs(['k', '--out', '/tmp/x'])).toEqual({ key: 'k', out: '/tmp/x' });
-    expect(parseArgs(['--out=/tmp/y', 'k'])).toEqual({ key: 'k', out: '/tmp/y' });
+    const base = { narration: false, dryRun: false };
+    expect(parseArgs(['k'])).toEqual({ key: 'k', out: null, ...base });
+    expect(parseArgs(['k', '--out', '/tmp/x'])).toEqual({ key: 'k', out: '/tmp/x', ...base });
+    expect(parseArgs(['--out=/tmp/y', 'k'])).toEqual({ key: 'k', out: '/tmp/y', ...base });
+    expect(parseArgs(['k', '--narration'])).toEqual({ key: 'k', out: null, narration: true, dryRun: false });
+    expect(parseArgs(['--dry-run', 'k'])).toEqual({ key: 'k', out: null, narration: true, dryRun: true });
     expect(() => parseArgs([])).toThrow(/usage: npm --prefix apps\/fed run gen-video/);
     expect(() => parseArgs(['a', 'b'])).toThrow(/usage/);
     expect(() => parseArgs(['k', '--out'])).toThrow(/--out needs a directory/);
@@ -260,15 +326,18 @@ describe('output, encoding and the CLI', () => {
 });
 
 describe('not wired into the build, and no CI gate', () => {
-  it('no build script and no workflow runs gen-video', () => {
+  it('no build script runs gen-video, and only the dispatch-only video workflow does', () => {
     const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
     expect(pkg.scripts['gen-video']).toBe('node scripts/gen-video.mjs');
     for (const [name, cmd] of Object.entries(pkg.scripts)) {
       if (name !== 'gen-video') expect(cmd, name).not.toMatch(/gen-video(?!-thumbs)/);
     }
     const wfDir = join(root, '..', '..', '.github', 'workflows');
-    for (const f of readdirSync(wfDir)) {
-      expect(readFileSync(join(wfDir, f), 'utf8'), f).not.toMatch(/gen-video(?!-thumbs)|gen-video\.mjs/);
-    }
+    const runners = readdirSync(wfDir).filter((f) =>
+      /gen-video(?!-thumbs)|gen-video\.mjs/.test(readFileSync(join(wfDir, f), 'utf8')),
+    );
+    // #821: narration runs in the pipeline, in one workflow whose only trigger is a manual dispatch
+    // (narration.test.mjs asserts the trigger). No merge-request or deploy workflow renders a video.
+    expect(runners).toEqual(['video.yml']);
   });
 });
