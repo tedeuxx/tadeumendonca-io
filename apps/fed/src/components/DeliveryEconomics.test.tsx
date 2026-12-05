@@ -405,7 +405,7 @@ describe('the delivery axes (method 1.2.0)', () => {
     const root = render('en');
     expect(axisRow(root, 'System movement').querySelector('[data-economics-state]')!.textContent).toBe('Not estimable');
     expect(values(root, 'movement')).toEqual([
-      'One period is a baseline. Comparable complete periods, under the same method: 1 of 3 needed',
+      'Movement needs comparable complete periods under the same method: 1 of 3',
     ]);
   });
 

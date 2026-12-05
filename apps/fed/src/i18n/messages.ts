@@ -517,8 +517,8 @@ const strings = {
       en: 'Reopens recorded in the period: {reopens} · Issues reopened: {issues}',
     },
     movementBaseline: {
-      pt: 'Um período é uma linha de base. Períodos completos comparáveis, pelo mesmo método: {comparable} de {needed} necessários',
-      en: 'One period is a baseline. Comparable complete periods, under the same method: {comparable} of {needed} needed',
+      pt: 'O movimento exige períodos completos comparáveis, pelo mesmo método: {comparable} de {needed}',
+      en: 'Movement needs comparable complete periods under the same method: {comparable} of {needed}',
     },
     // The Issue table and the delivery mix (#823, method 1.1.0). Story points are labelled as a planned-scope
     // weight wherever they appear, so a column of them never reads as a measure of value.

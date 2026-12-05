@@ -248,7 +248,7 @@ produced.
 ## Amendment 2026-12-05 (#824) — throughput, flow time, quality yield and rework, movement; method 1.2.0
 
 **Decided by the builder within the owner's split** (*"#691 = S1, open S2 and S3"*, #691) and #824's closed
-description. Four values below are **the builder's reversible choices**, not the owner's: no ruling on #691 or #824
+description. The values marked *builder's choice* below are **the builder's reversible choices**, not the owner's: no ruling on #691 or #824
 sets them, so each is recorded here as a choice he can change by amending this record. They are marked
 *builder's choice*.
 
@@ -314,7 +314,7 @@ period of three). The first 1.2.0 period is the next one produced.
 - The figures are as good as the outcome events the worklog carries; an Issue delivered without an outcome event is
   invisible to throughput. The state says *not measured*, not *zero*, when nothing is recorded.
 - A reopen recorded only on the tracker, and not in the worklog, is not counted as rework.
-- The four builder's choices above are judgements, not measurements; changing one is a new method version and an
+- The builder's choices above are judgements, not measurements; changing one is a new method version and an
   amendment here.
 
 ## Consequences

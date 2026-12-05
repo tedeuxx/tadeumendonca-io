@@ -22,7 +22,7 @@ const EDITIONS = {
     coverage: 'Consumo nativo informado: 0 de 4 execuções registradas',
     issues: 'Alocação por issue',
     legacy: 'Este período foi publicado pelo método 1.0.0, que não registra tabela de issues.',
-    movement: 'Um período é uma linha de base. Períodos completos comparáveis, pelo mesmo método: 1 de 3 necessários',
+    movement: 'O movimento exige períodos completos comparáveis, pelo mesmo método: 1 de 3',
     other: 'Not yet instrumented',
   },
   en: {
@@ -34,7 +34,7 @@ const EDITIONS = {
     coverage: 'Native usage reported: 0 of 4 recorded runs',
     issues: 'Allocation per Issue',
     legacy: 'This period was published under method 1.0.0, which records no Issue table.',
-    movement: 'One period is a baseline. Comparable complete periods, under the same method: 1 of 3 needed',
+    movement: 'Movement needs comparable complete periods under the same method: 1 of 3',
     other: 'Ainda sem instrumento',
   },
 } as const;
