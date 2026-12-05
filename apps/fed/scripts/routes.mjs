@@ -270,6 +270,30 @@ export function neutralArticleRouteFor(key) {
   return neutralRouteOf(pair);
 }
 
+/**
+ * The locale-prefixed route of ONE article's edition, addressed by its KEY (#818): the address a
+ * YouTube Short's description carries, one Short per language (ADR-0005's *Distribution to LinkedIn and
+ * X*, 2026-12-05 amendment: text posts carry the neutral URL, the Shorts the per-language ones).
+ *
+ * The sibling of `neutralArticleRouteFor`, for the same reason: the distribution kit reads only the
+ * English edition's file (ADR-0024), so the Portuguese slug comes from the one place that already
+ * derived it, never retyped or re-parsed. Each locale has its OWN slug (ADR-0036, *Localized article
+ * slugs*), so this is `/pt/blog/<pt-slug>` or `/en/blog/<en-slug>`.
+ *
+ * Throws on an unknown or HELD key, and on a locale this site does not serve, rather than returning a
+ * path with `undefined` in it: a Short's description is written once and read long after.
+ */
+export function localizedArticleRouteFor(key, locale) {
+  if (!LOCALES.includes(locale)) {
+    throw new Error(`routes: "${locale}" is not one of the site's locales (${LOCALES.join(', ')}).`);
+  }
+  const pair = blogEditionsByKey().get(key);
+  if (!pair) {
+    throw new Error(`routes: no published article has the key "${key}" — it is unknown or held, so it has no ${locale} edition URL.`);
+  }
+  return localePath(locale, `/blog/${pair[locale]}`);
+}
+
 // Every real route under both locales: `{ locale, route (logical), url (path to navigate/write) }`. The
 // static routes share a path across locales; each ARTICLE carries its locale's OWN slug (per-locale slugs,
 // ADR-0036, *Localized article slugs*), so `/blog/<slug>` differs by locale. The prerender walks this and the sitemap advertises it,
