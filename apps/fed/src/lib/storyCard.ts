@@ -5,7 +5,7 @@
 // script module imports `node:fs`, `js-yaml` and the QR encoder, none of which may reach the bundle.
 // So the shape exists ONCE, here, and both the generator that writes the files and the component that
 // fetches them read it. A second copy in the component is exactly what the issue forbids ("no second
-// path"), and `storyCard.test.ts` asserts the two exports are the same function.
+// path"), and `scripts/story-cards.test.mjs` asserts the two exports are the same function.
 //
 // No runtime import here, only a type: Node runs this file through type stripping when the generator
 // imports it, so it must stay plain TypeScript with nothing but erasable syntax.

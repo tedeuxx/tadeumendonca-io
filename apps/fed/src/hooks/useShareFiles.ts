@@ -24,7 +24,8 @@
 // the modal when opened), and a module-level cache makes them share one request. A failed load is
 // dropped from the cache, so a later mount can try again.
 //
-// WHAT IT COSTS: a reader on a capable phone downloads the card (30 to 65 KB today) on every article
+// WHAT IT COSTS: a reader on a capable phone downloads the card (29,914 to 65,312 bytes at
+// #789, from `ls -l apps/fed/public/story/*.png`) on every article
 // visit, whether or not they share. That is the price of keeping the activation; the alternative order
 // (fetch on click) is the one the issue rules out.
 import { useEffect, useState } from 'react';

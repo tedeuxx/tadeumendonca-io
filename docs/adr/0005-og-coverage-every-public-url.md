@@ -755,8 +755,9 @@ browsers.
 
 ### Consequences still being paid
 
-- **A capable phone downloads the card (30 to 65 KB today) on every article visit**, shared or not; both
-  entry points share one request per page load.
+- **A capable phone downloads the card on every article visit**, shared or not; both entry points share
+  one request per page load. At #789 the cards ranged from 29,914 to 65,312 bytes, read with
+  `ls -l apps/fed/public/story/*.png`.
 - **Nothing in CI can open a share sheet.** The unit and end-to-end suites stub `canShare` and `share`; the
   prerender's Chromium cannot share files, so the served-HTML check holds there even without the
   exemption, and the exemption is held by the unit suite instead. Whether Instagram is offered, and opens
