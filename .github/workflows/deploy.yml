@@ -854,8 +854,9 @@ jobs:
   # `fail-fast: false`: a red leg does not cancel the others, so one run names every failing spec.
   # The spike left this job when it was sharded: a matrix job's `outputs:` take whichever leg wrote
   # last, so a per-leg spike outcome could not be read reliably. Measured before (2026-12-05) over the
-  # last six deploys that published the app, this job was 4.2 to 8.6 min, 3.8 to 4.7 min of it the smoke
-  # step; see `.github/workflows/README.md` open decision 1 for the command.
+  # six deploys that published the app, runs 44902995656 to 45217376823, this job was 4.3 to 8.6 min,
+  # 3.8 to 4.7 min of it the smoke step (rounded half up); see `.github/workflows/README.md` open
+  # decision 1 for the command.
   #
   # It runs after EITHER publishing job, which is the reachability #237/#299 lacked: an iac/-only merge
   # now gets a smoke. `e2e/edge-rewrite.spec.ts` is part of this suite and is the only check that proves
