@@ -13,23 +13,71 @@
 // so at build time the origin is `vite preview`'s and a shared link would carry localhost. The modal
 // could read the live origin (it only runs on click) — it does not, because two sources for one URL is
 // how the two affordances drifted in the first place.
+//
+// TWO KINDS OF TARGET SINCE #789, and that is the first crack in the one-list argument above, taken on the
+// owner's ruling (*«Novo tipo»*, 2026-10-31, on #662) rather than discovered. A reader's share to their
+// own Instagram Story is not a URL: it hands an IMAGE FILE to the phone's share sheet
+// (`navigator.share({ files })`, Web Share Level 2), so it cannot be an `href` builder. The alternative
+// was a second special case beside the clipboard control, outside this list; it was rejected because a
+// destination outside the list is one the two entry points can drift on, which is #314's whole defect.
+// So the list stays ONE list, and each entry says which kind it is. ADR-0005's *The share-target
+// contract* records the decision.
 import type { ComponentType } from 'react';
-import { LinkedinMark, WhatsappMark, XMark } from './BrandIcons';
+import { InstagramMark, LinkedinMark, WhatsappMark, XMark } from './BrandIcons';
+import type { Locale } from '../i18n/config';
 import type { MessageKey } from '../i18n/messages';
 import { SITE_URL } from '../lib/site';
-import { withShareUtm, type ShareSource } from '../lib/utm';
+import { STORY_CARD_TYPE, storyCardFileName, storyCardPath } from '../lib/storyCard';
+import { STORY_SOURCE, withShareUtm, type ShareSource } from '../lib/utm';
 
-export interface ShareTarget {
+interface ShareTargetBase {
   key: ShareSource;
+  /** The destination's own name, which is the same word in both locales (a brand, never copy). */
   label: string;
   /** Its OWN accessible-name key: pt-BR contracts the preposition with the platform's article. */
   nameKey: MessageKey;
   Icon: ComponentType<{ className?: string }>;
+}
+
+/** A destination reached by opening a URL: the network's own share composer, in a new tab. */
+export interface LinkShareTarget extends ShareTargetBase {
+  kind: 'href';
   href: (url: string, title: string) => string;
 }
 
+/** Which file a file-share target hands to the share sheet, for one article in one locale. */
+export interface ShareFileSpec {
+  /** Same-origin public path the file is fetched from. */
+  path: string;
+  /** The `File`'s name, as the receiving app sees it. */
+  name: string;
+  /** The `File`'s media type, and the type `navigator.canShare` is asked about. */
+  type: string;
+}
+
 /**
- * The destinations, IN THE ORDER BOTH ENTRY POINTS RENDER THEM (#387): LinkedIn, X, WhatsApp.
+ * A destination reached by handing a FILE to the OS share sheet (#789). It is offered only where the
+ * browser says it can share a file of `file(...).type` (`navigator.canShare`), never on the prerendered
+ * snapshot, and only on a page that names an article key: it shares an article's card, so a page with no
+ * article has nothing to send. The share carries the file alone, no `text` and no `url`, because a URL
+ * beside the image may make the receiving app take the link instead of the picture.
+ */
+export interface FileShareTarget extends ShareTargetBase {
+  kind: 'file';
+  file: (articleKey: string, locale: Locale) => ShareFileSpec;
+}
+
+export type ShareTarget = LinkShareTarget | FileShareTarget;
+
+export const isLinkTarget = (target: ShareTarget): target is LinkShareTarget => target.kind === 'href';
+export const isFileTarget = (target: ShareTarget): target is FileShareTarget => target.kind === 'file';
+
+/**
+ * The destinations, IN THE ORDER BOTH ENTRY POINTS RENDER THEM (#387): LinkedIn, X, WhatsApp, and since
+ * #789 the Instagram Story file share LAST. Last because it is the only conditional entry: it is absent
+ * on desktop browsers and on the prerendered snapshot, so placing it anywhere but the end would make the
+ * three deeplinks move position depending on the reader's browser. Appended, the owner's order for the
+ * three is untouched wherever it appears.
  *
  * THE ORDER IS PART OF THE SHARED CONTRACT, not a per-component choice. It was briefly not: the modal was
  * reordered first and read a derived `MODAL_TARGETS` so the footer would not move silently before the
@@ -52,6 +100,7 @@ export const SHARE_TARGETS: readonly ShareTarget[] = [
   // LinkedIn ignores any title parameter and reads the OG card from the URL itself — which is why the
   // per-locale OG tags are what actually decides how a shared article looks there.
   {
+    kind: 'href',
     key: 'linkedin',
     label: 'LinkedIn',
     nameKey: 'share.onLinkedin',
@@ -59,6 +108,7 @@ export const SHARE_TARGETS: readonly ShareTarget[] = [
     href: (u) => `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(u)}`,
   },
   {
+    kind: 'href',
     key: 'x',
     label: 'X',
     nameKey: 'share.onX',
@@ -68,11 +118,28 @@ export const SHARE_TARGETS: readonly ShareTarget[] = [
   // WhatsApp takes ONE `text` parameter — no separate title field — so title and URL are joined with a
   // newline. Without it the two run together in the message box.
   {
+    kind: 'href',
     key: 'whatsapp',
     label: 'WhatsApp',
     nameKey: 'share.onWhatsapp',
     Icon: WhatsappMark,
     href: (u, t) => `https://wa.me/?text=${encodeURIComponent(`${t}\n${u}`)}`,
+  },
+  // #789. The reader's own Instagram Story: the article's vertical card (#662), in the page's locale,
+  // fetched through slice A's path helper and never a retyped path. The key IS slice A's `utm_source`
+  // literal, so the `share_complete` target and the source printed in the card's QR are one spelling.
+  // No outbound UTM: no URL of ours travels in this share; the QR inside the card carries the only link.
+  {
+    kind: 'file',
+    key: STORY_SOURCE,
+    label: 'Instagram',
+    nameKey: 'share.onInstagramStory',
+    Icon: InstagramMark,
+    file: (articleKey, locale) => ({
+      path: storyCardPath(articleKey, locale),
+      name: storyCardFileName(articleKey, locale),
+      type: STORY_CARD_TYPE,
+    }),
   },
 ];
 
@@ -88,7 +155,7 @@ export const SHARE_TARGETS: readonly ShareTarget[] = [
  * (ADR-0036, *Localized article slugs*), so a link built from the wrong edition's slug sends a pt reader an English article — the
  * caller resolves it, nothing here guesses.
  */
-export const shareHref = (target: ShareTarget, path: string, title: string): string =>
+export const shareHref = (target: LinkShareTarget, path: string, title: string): string =>
   target.href(withShareUtm(`${SITE_URL}${path}`, target.key), title);
 
 /** The copy-link destination — the FIRST option in both entry points now (#387), and the only one that

@@ -43,3 +43,26 @@ export function WhatsappMark(props: { className?: string }) {
     </svg>
   );
 }
+
+// #789. Instagram's camera glyph, drawn as OUTLINES rather than a filled path like the marks above: the
+// geometry is lucide's own `instagram` icon (ISC), restated here so the share list reads one module for
+// its marks. Stroked in `currentColor` at the marks' size, so it renders in the accent beside them. The
+// rounded outline is the brand's glyph, not this site's chrome, the same exemption the round WhatsApp
+// mark already takes from ADR-0008's zero radius.
+export function InstagramMark(props: { className?: string }) {
+  return (
+    <svg
+      {...base}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      {...props}
+    >
+      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+    </svg>
+  );
+}

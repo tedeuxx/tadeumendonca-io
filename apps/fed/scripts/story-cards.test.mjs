@@ -33,6 +33,7 @@ import {
   titleFrom,
 } from './story-cards.mjs';
 import { withShareUtm, STORY_CAMPAIGN } from '../src/lib/utm';
+import { storyCardPath as runtimeStoryCardPath, storyCardFileName } from '../src/lib/storyCard';
 import { HELD_KEY } from '../src/content/heldFixture';
 
 const root = resolve(import.meta.dirname, '..');
@@ -127,6 +128,20 @@ describe('card naming — the path helper #789 consumes', () => {
   it('does not follow the slug — the-problem-stopped-changing keeps its key', () => {
     expect(neutralArticleRouteFor('the-problem-stopped-changing')).toBe('/blog/from-cloud-to-ai-same-badge');
     expect(storyCardPath('the-problem-stopped-changing', 'en')).toBe('/story/the-problem-stopped-changing.en.png');
+  });
+
+  // #789. The browser fetches the card through the SAME function the generator writes it with: the
+  // helper is defined in `src/lib/storyCard.ts` and this module re-exports it. Identity, not equal
+  // outputs, so a second implementation that happens to agree today still reddens.
+  it('is the one function the browser imports, not a copy', () => {
+    expect(storyCardPath).toBe(runtimeStoryCardPath);
+  });
+
+  it('names the shared file after the last segment of the path', () => {
+    expect(storyCardFileName('my-commitment', 'pt')).toBe('my-commitment.pt.png');
+    for (const { key, locale, path } of requiredStoryCards(['my-commitment', 'the-problem-stopped-changing'])) {
+      expect(path.endsWith(`/${storyCardFileName(key, locale)}`)).toBe(true);
+    }
   });
 
   it('reads a missing directory as no cards', () => {

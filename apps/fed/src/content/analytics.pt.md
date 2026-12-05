@@ -62,9 +62,9 @@ Todo evento personalizado carrega `locale`, a edição em que o leitor está. Ca
 
 **Parâmetros:** `locale` · `target`
 
-**O que estabelece:** que um destino de compartilhamento foi escolhido. Nos destinos sociais, a tela de publicação da rede abre numa nova aba.
+**O que estabelece:** que um destino de compartilhamento foi escolhido. Nos destinos sociais, a tela de publicação da rede abre numa nova aba. Em `instagram`, o card de Story do artigo foi para o menu de compartilhamento do celular e o leitor escolheu um app ali; o evento só é enviado nesse momento, e um menu fechado sem escolha não envia nada.
 
-**O que não estabelece:** que algo foi publicado. A página nunca vê o que acontece naquela aba. A única evidência de que um compartilhamento aconteceu de fato é uma visita posterior chegando por um link compartilhado marcado, que é outra população e não substitui esta.
+**O que não estabelece:** que algo foi publicado. A página nunca vê o que acontece naquela aba. Em `instagram`, nem sequer que o Instagram foi o app escolhido: o menu de compartilhamento não diz. A única evidência de que um compartilhamento aconteceu de fato é uma visita posterior chegando por um link compartilhado marcado, que é outra população e não substitui esta.
 
 ### `contact_reach`
 
