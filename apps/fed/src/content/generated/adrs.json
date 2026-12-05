@@ -61,5 +61,12 @@
     "file": "0053-this-library-records-presence-and-site-architecture-one-document-per-capability.md",
     "status": "accepted",
     "amended": false
+  },
+  {
+    "id": "0055",
+    "title": "Delivery economics — the AI subscriptions behind the harness, published as a reconciled monthly ledger with every unknown labelled",
+    "file": "0055-delivery-economics-published-as-a-reconciled-monthly-ledger.md",
+    "status": "proposed",
+    "amended": false
   }
 ]
