@@ -6,12 +6,12 @@
     "start": "2026-10-01",
     "end": "2026-10-31"
   },
-  "as_of": "2026-11-21",
+  "as_of": "2026-12-05",
   "coverage_source": {
     "instrument": "worklog-export-v1",
     "command": "npm --prefix apps/fed run gen-economics -- --period 2026-10 --export <worklog-export.json> --attestation <issue-691-capture.json> --refused <Issues the worklog export refused>",
-    "export_sha256": "90f4d7076d357ad5626f6768602dda64aee13ecad1d019a9d62dd3d6f87afefd",
-    "cutoff": "2026-11-21T00:00:00Z",
+    "export_sha256": "da8e8255c286abc835c5845b497a3bc62e9ba55f98ac8316dc16bbd0df1b4b34",
+    "cutoff": "2026-12-05T00:00:00Z",
     "repositories": [
       {
         "repository": "tedeuxx/mhw",
@@ -22,7 +22,7 @@
         "pagination_complete": false
       }
     ],
-    "issues_in_export": 308,
+    "issues_in_export": 368,
     "issues_refused": [
       "tedeuxx/mhw#128",
       "tedeuxx/mhw#257",
@@ -53,13 +53,16 @@
     {
       "provider": "anthropic",
       "spend": {
-        "state": "pending-attestation",
-        "plan": null,
-        "basis": null,
-        "billing_period": null,
-        "amount_minor": null,
-        "currency": null,
-        "evidence_ref": null
+        "state": "owner-attested",
+        "plan": "Claude Max 20x (renamed Ultra on 2026-10-30)",
+        "basis": "subscription",
+        "billing_period": {
+          "start": "2026-09-30",
+          "end": "2026-10-30"
+        },
+        "amount_minor": 67785,
+        "currency": "BRL",
+        "evidence_ref": "https://github.com/tedeuxx/tadeumendonca-io/issues/691#issuecomment-7441614393"
       },
       "consumption": {
         "coverage": "none",
@@ -87,20 +90,23 @@
       "allocation": {
         "state": "not-estimable",
         "allocated_minor": null,
-        "shared_unallocated_minor": null,
-        "rounding_minor": null
+        "shared_unallocated_minor": 67785,
+        "rounding_minor": 0
       }
     },
     {
       "provider": "openai",
       "spend": {
-        "state": "pending-attestation",
-        "plan": null,
-        "basis": null,
-        "billing_period": null,
-        "amount_minor": null,
-        "currency": null,
-        "evidence_ref": null
+        "state": "owner-attested",
+        "plan": "ChatGPT Pro",
+        "basis": "subscription",
+        "billing_period": {
+          "start": "2026-09-30",
+          "end": "2026-10-30"
+        },
+        "amount_minor": 99990,
+        "currency": "BRL",
+        "evidence_ref": "https://github.com/tedeuxx/tadeumendonca-io/issues/691#issuecomment-7441614393"
       },
       "consumption": {
         "coverage": "none",
@@ -128,20 +134,20 @@
       "allocation": {
         "state": "not-estimable",
         "allocated_minor": null,
-        "shared_unallocated_minor": null,
-        "rounding_minor": null
+        "shared_unallocated_minor": 99990,
+        "rounding_minor": 0
       }
     },
     {
       "provider": "kiro",
       "spend": {
-        "state": "pending-attestation",
+        "state": "no-subscription",
         "plan": null,
         "basis": null,
         "billing_period": null,
         "amount_minor": null,
         "currency": null,
-        "evidence_ref": null
+        "evidence_ref": "https://github.com/tedeuxx/tadeumendonca-io/issues/691#issuecomment-7441614393"
       },
       "consumption": {
         "coverage": "none",

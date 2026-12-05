@@ -56,7 +56,7 @@ describe('the committed first period', () => {
     const root = render(locale);
     const line = root.querySelector('[data-economics-period]')!;
     expect(line.textContent).toContain(locale === 'pt' ? 'outubro de 2026' : 'October 2026');
-    expect(line.textContent).toContain(locale === 'pt' ? '21 de nov. de 2026' : 'Nov 21, 2026');
+    expect(line.textContent).toContain(locale === 'pt' ? '5 de dez. de 2026' : 'Dec 5, 2026');
     // Coverage leads: it comes before the first provider card in document order.
     const coverage = root.querySelector('[data-economics-coverage]')!;
     const first = provider(root, 'anthropic');
@@ -68,9 +68,8 @@ describe('the committed first period', () => {
     for (const name of ['anthropic', 'openai', 'kiro']) {
       const card = provider(root, name);
       expect(card, name).not.toBeNull();
-      // Every value cell on a pending, unmeasured card is a STATE. Not one digit is rendered as a figure.
-      expect(card.querySelector('[data-economics-amount]'), name).toBeNull();
-      expect(card.querySelectorAll('[data-economics-state="pending"]').length, name).toBe(2);
+      // October is attested: no cell is pending, and the unmeasured axes stay STATES, never a figure.
+      expect(card.querySelectorAll('[data-economics-state="pending"]').length, name).toBe(0);
       expect(card.querySelectorAll('[data-economics-state="not-measured"]').length, name).toBe(2);
       expect(card.querySelector('[data-economics-state="not-estimable"]'), name).not.toBeNull();
       expect(card.querySelector('[data-economics-state="unavailable"]'), name).not.toBeNull();
@@ -79,7 +78,27 @@ describe('the committed first period', () => {
       const withoutCounts = card.textContent!.replace(/Native usage reported: \d+ of \d+ recorded runs/, '');
       expect(withoutCounts, name).not.toMatch(/\b0\b/);
     }
-    expect(provider(root, 'kiro').textContent).toContain('Not measured');
+    // Kiro attested no subscription: a state with its evidence link, never an amount and never a zero.
+    const kiro = provider(root, 'kiro');
+    expect(kiro.querySelector('[data-economics-amount]')).toBeNull();
+    expect(kiro.querySelectorAll('[data-economics-state="no-subscription"]').length).toBe(2);
+    expect(kiro.textContent).toContain('Not measured');
+  });
+
+  // The owner's October attestation (#691, issuecomment-7441614393), in BRL. The figures are pinned as literals on
+  // purpose: they are the published facts, so a formatter or a snapshot that drifts from them must go red.
+  it.each([
+    ['en', 'anthropic', 'R$677.85', 'Billing period: Sep 30, 2026 to Oct 30, 2026'],
+    ['en', 'openai', 'R$999.90', 'Billing period: Sep 30, 2026 to Oct 30, 2026'],
+    ['pt', 'anthropic', 'R$ 677,85', 'Período de cobrança: 30 de set. de 2026 a 30 de out. de 2026'],
+    ['pt', 'openai', 'R$ 999,90', 'Período de cobrança: 30 de set. de 2026 a 30 de out. de 2026'],
+  ] as const)('renders the attested %s amount for %s in BRL', (locale, name, amount, billing) => {
+    const card = provider(render(locale), name);
+    expect(card.querySelector('[data-economics-amount]')!.textContent).toBe(amount);
+    expect(card.textContent).toContain(billing);
+    // Nothing is allocated yet, so the shared/unallocated row carries the whole attested amount: it appears twice.
+    expect(card.textContent!.split(amount).length - 1).toBe(2);
+    expect(card.querySelector('a[href$="#issuecomment-7441614393"]')).not.toBeNull();
   });
 
   it('shows the measured coverage beside the command that measured it', () => {
