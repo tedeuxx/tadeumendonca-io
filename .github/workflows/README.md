@@ -458,8 +458,8 @@ verified* · *a step failed, so the rest never ran* · *the gate ran, here is th
    half up to one decimal minute.
 
    **`deploy`, the same split on the post-deploy smoke (#822).** Before, the six `deploy` runs that
-   published the app from run 44902995656 to run 45217376823 (2026-11-21 to 2026-11-23, every
-   `Merge pull request` run in that window): run median **6.6 min** (6.0 to 10.8), the `e2e` job
+   published the app from run 44902995656 to run 45217376823 (every `Merge pull request` run
+   from the merge of #826, 2026-11-21T12:15:33Z, to 2026-11-23): run median **6.6 min** (6.0 to 10.8), the `e2e` job
    4.3 to 8.6 min, its smoke step 3.8 to 4.7 min. The exact run median is 395.5 s; figures are rounded
    half up to one decimal minute. The `e2e` job now runs as three shards and the #669
    spike as its own job beside them. **After: not measured** — `deploy` runs only on `main`, so the first
