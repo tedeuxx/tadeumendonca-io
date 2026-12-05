@@ -333,9 +333,9 @@ describe('not wired into the build, and no CI gate', () => {
       if (name !== 'gen-video') expect(cmd, name).not.toMatch(/gen-video(?!-thumbs)/);
     }
     const wfDir = join(root, '..', '..', '.github', 'workflows');
-    const runners = readdirSync(wfDir).filter((f) =>
-      /gen-video(?!-thumbs)|gen-video\.mjs/.test(readFileSync(join(wfDir, f), 'utf8')),
-    );
+    const runners = readdirSync(wfDir)
+      .filter((f) => /\.ya?ml$/.test(f))
+      .filter((f) => /gen-video(?!-thumbs)|gen-video\.mjs/.test(readFileSync(join(wfDir, f), 'utf8')));
     // #821: narration runs in the pipeline, in one workflow whose only trigger is a manual dispatch
     // (narration.test.mjs asserts the trigger). No merge-request or deploy workflow renders a video.
     expect(runners).toEqual(['video.yml']);

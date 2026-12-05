@@ -109,6 +109,28 @@ schema, so a wrong `package-ecosystem` still gets through. The job's `::notice::
 not schema-validated" for that reason — a check that overstates its reach is the defect this whole
 notice convention exists to remove.
 
+### Beside the four: `video`, dispatched by hand (#821)
+
+**`video` gates nothing and runs on no event but `workflow_dispatch`.** It renders one piece's six short
+videos with narration in a clone of the owner's voice and uploads them as a run artifact (7 days); it
+commits, publishes and posts nothing. Every run spends against a paid plan, which is why the only
+trigger is a person: the owner dispatches it from the Actions tab with the article key, and the
+workstation deny floor refuses `gh workflow run` to agents.
+
+- **One job, `gen-video`**, named after the script, in the `narration` environment (restricted by the
+  owner to `main`, himself as reviewer). `permissions: contents: read`, nothing else; a `narration`
+  concurrency group that queues a second dispatch instead of cancelling the first.
+- **The credential reaches one step**, the render. A first step refuses the run, before anything is
+  installed, when the `ELEVENLABS_API_TOKEN` secret or the `ELEVENLABS_VOICE_ID` variable is missing.
+- **The USD 10/month ceiling is enforced inside the render step**, before any paid call
+  (`apps/fed/scripts/narration.mjs`, ADR-0005, *Narration in a clone of the owner's voice*), and the
+  spend figures go to the run summary.
+- **It installs ffmpeg itself** from the distribution's package, rather than trusting the image.
+- **It is not a merge-request workflow**, so the rule that every PR workflow runs and reports does not
+  apply, and it is in no required check. What guards the file on a PR is `app`'s `vitest`, which reads it
+  (`narration.test.mjs`; `.github/workflows/video.yml` is in `app`'s `test` filter for that reason), and
+  `github`'s actionlint.
+
 ---
 
 ## Job naming
