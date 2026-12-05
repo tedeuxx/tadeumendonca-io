@@ -68,9 +68,12 @@ flowchart TD
         DG -->|"iac/**"| TA["terraform-apply<br/><i>+ verify every live function</i>"]
         DG -->|"app surface"| DA["deploy-app<br/><i>build-static · s3 sync · invalidation</i>"]
         TA -.->|"blocks only if it RAN and failed"| DA
-        TA --> E2["e2e vs the live apex<br/><i>site smoke · then the #669 spike step</i>"]
+        TA --> E2["e2e × 3 shards vs the live apex<br/><i>site smoke</i>"]
         DA --> E2
+        TA --> SP["spike<br/><i>#669 go/no-go · never turns the run red</i>"]
+        DA --> SP
         E2 --> RP["report<br/><i>the three-case notice</i>"]
+        SP --> RP
     end
 
     M --> RE
@@ -401,12 +404,14 @@ revert anything. Putting the apply and the publish in one workflow makes it *rea
 infrastructure changes* — which it is not today — but it does not make it blocking. A red e2e means
 the site is broken and someone has to act.
 
-**One step in that job is not that signal, and it is a step of its own for exactly that reason.**
-*Spike go/no-go (#669): locale hint reaches the edge — red is NO-GO, not a broken site* runs
-`e2e/edge-locale-hint.spec.ts` (tag `@spike-669`) with `continue-on-error`, after the site smoke, which
-runs everything else with `--grep-invert @spike-669`. On a NO-GO the site is intact — nothing reads the
-cookie yet — so its red stays out of the job's result. The job exposes the step's outcome as `spike`,
-and `report` prints it on its own line: a notice on GO, and on a red spike a warning that says NO-GO,
+**One check is not that signal, and it is ~~a step of its own~~ a job of its own for exactly that
+reason** (a step inside `e2e` until #822 sharded the smoke three ways, since a matrix job's outputs are
+whichever leg wrote last). The `spike` job's step *Spike go/no-go (#669): locale hint reaches the edge —
+red is NO-GO, not a broken site* runs `e2e/edge-locale-hint.spec.ts` (tag `@spike-669`) with
+`continue-on-error`, beside the site smoke, which runs everything else with `--grep-invert @spike-669`.
+On a NO-GO the site is intact — nothing reads the cookie yet — so its red stays out of the smoke's
+result, and the job's own `continue-on-error` keeps a setup failure there out of the run's. The job
+exposes the step's outcome as `spike`, and `report` prints it on its own line: a notice on GO, and on a red spike a warning that says NO-GO,
 not a broken site, only when the site smoke is green. With the smoke red too, it says the spike verdict
 is unreadable, because the spike also needs a working page. The `e2e` result in `report` is the site smoke alone.
 
@@ -442,9 +447,30 @@ verified* · *a step failed, so the rest never ran* · *the gate ran, here is th
      `build-test`; its condition is a superset of `build-static`'s, which the same test derives.
 
    **Before**, the last 16 successful `app` pull-request runs that ran Playwright: run median
-   **7.7 min**, `playwright` job median **4.8 min** (2026-11-21, with the script below). **After**: not
+   **7.7 min**, `playwright` job median **4.8 min** (2026-11-21, with the script below). ~~**After**: not
    measured at the time of writing; it needs runs of this file on pull requests, and the expected figure
-   (about 2.5 min for the `playwright` span) is a premise until the same command is re-run over them.
+   (about 2.5 min for the `playwright` span) is a premise until the same command is re-run over them.~~
+   **After**, measured 2026-12-05 with the same script over a pinned set: the 12 successful `app`
+   pull-request runs from run 44903047820 to run 45882227466 (created 2026-11-21T12:16:08Z to
+   2026-11-26T19:15:07Z, the first after #826 merged to the last before 2026-11-27), every one
+   running three `playwright` legs. Run median **4.0 min** (3.5 to 5.9), `playwright` span median
+   **2.6 min** (2.3 to 4.4). The exact medians are 237 s and 153.5 s; every figure here is rounded
+   half up to one decimal minute.
+
+   **`deploy`, the same split on the post-deploy smoke (#822).** Before, the six `deploy` runs that
+   published the app from run 44902995656 to run 45217376823 (every `Merge pull request` run
+   from the merge of #826, 2026-11-21T12:15:33Z, to 2026-11-23): run median **6.6 min** (6.0 to 10.8), the `e2e` job
+   4.3 to 8.6 min, its smoke step 3.8 to 4.7 min. The exact run median is 395.5 s; figures are rounded
+   half up to one decimal minute. The `e2e` job now runs as three shards and the #669
+   spike as its own job beside them. **After: not measured** — `deploy` runs only on `main`, so the first
+   figure is the merge of this change. Measure with
+   `gh run list -R tedeuxx/tadeumendonca-io --workflow deploy.yml --limit 20 --json databaseId,createdAt,updatedAt,conclusion,displayTitle`
+   (the `Merge pull request` runs; `bump:` runs skip and read 0 min) and `gh run view <databaseId>
+   -R tedeuxx/tadeumendonca-io --json jobs`, with the `e2e` span taken over every job whose name starts
+   with `e2e`. **What it shortens is time to *verified live*, not the gate's serial path**: the
+   loop-mode contract sends the next merge request to the gate once the previous one merged, not once
+   its deploy is green. It also narrows the window in which one deploy's smoke drives a site the next
+   merge's `deploy-app` is already republishing.
 
    ```
    # per run: wall-clock = updatedAt - createdAt; playwright span = earliest startedAt to latest
