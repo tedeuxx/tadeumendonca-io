@@ -21,7 +21,8 @@ Sources, all read 2026-12-05:
 
 ## Observed on the test upload (2026-12-05)
 
-The owner uploaded one unlisted test Short through YouTube Studio, in his own browser session. This
+One unlisted test Short was uploaded through YouTube Studio, in the owner's own browser session, by the
+orchestrating agent at his request. This
 note does not publish its URL. The description and a top-level comment each carry the plain article
 URL.
 
@@ -31,8 +32,8 @@ How each surface was read:
   inside an anchor element. Both the watch view and the Shorts player were checked for the description;
   the comment was checked in the watch view only, because the Shorts player's comments panel was not
   opened.
-- **Mobile app:** the owner looked on his own phone, in the YouTube app: "it did not become
-  clickable", for both the description and the comment.
+- **Mobile app:** the owner looked on his own phone, in the YouTube app: «não ficou clicavel»
+  (translated: it did not become clickable), for both the description and the comment.
 - **Mobile web:** not measured. `m.youtube.com` redirects a desktop browser to the desktop site.
 
 Channel feature eligibility on the day: the channel has not completed YouTube's one-time "advanced
