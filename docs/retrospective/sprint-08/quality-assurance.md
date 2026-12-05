@@ -56,8 +56,8 @@ From #812 on I applied the contract and not the brief: #830 merged as boundary u
 literal. So the drift lives in the file, and a fresh gate that reads the brief first can repeat it.
 
 **What it costs.** For a third of this iteration's merges, nothing in the record says who decided. On
-#843 and #829 the gate had refused, and the record shows a merge anyway. That is the omission ADR-0006
-exists to close, back in a new form: the verdict was given, but the merge went around it. Group A also
+#843 and #829 the gate had refused, and the record shows a merge anyway. That is the omission the methodology
+library's record *Verification and its artifacts* exists to close, back in a new form: the verdict was given, but the merge went around it. Group A also
 cost the owner a manual merge on seven green, hold-free PRs that the gate should have merged.
 
 **The change I propose.** Two parts. Neither one adds a gate.

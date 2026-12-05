@@ -2,7 +2,7 @@
 
 routes emitted: 36 / routes visited: 36
 
-- **Emitted:** 28 from `localizedRoutes()` plus 8 ADR-0052 extras (the bare root and the 7 neutral article paths from `neutralArticleRoutes()`), from `apps/fed/scripts/routes.mjs` at `origin/main` `de562c69397a8e5fc21e37ac412876b63b5b0bed`. Run in a temporary worktree after `npm ci`; the worktree was removed afterwards. The live `sitemap.xml` lists 36 URLs, which matches.
+- **Emitted:** 28 from `localizedRoutes()` plus 8 ADR-0036 extras (the bare root and the 7 neutral article paths from `neutralArticleRoutes()`, its section *A neutral, self-canonical share URL per article*), from `apps/fed/scripts/routes.mjs` at `origin/main` `de562c69397a8e5fc21e37ac412876b63b5b0bed`. Run in a temporary worktree after `npm ci`; the worktree was removed afterwards. The live `sitemap.xml` lists 36 URLs, which matches.
 - **Visited:** all 36 routes at both viewports, 72 page loads in total. Desktop was 1440x900 at DPR 1. Phone was 390x844 at DPR 3, emulated as mobile with touch.
 - **Browser:** the owner's Chrome, attached through `chrome-devtools`, in an isolated context (`sweep-reader`) with none of his cookies. Nothing was logged into and no form was submitted.
 - **Build seen:** the footer reads `v1.2.85`, linking to the `v1.2.85` release, on `/pt/me`, `/en/architecture` and `/pt/architecture`. That meets the 1.2.85-or-later bar.
