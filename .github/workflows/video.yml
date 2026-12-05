@@ -37,8 +37,11 @@ jobs:
   gen-video:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    # The `narration` environment holds the credential, restricted by the owner to `main` with himself as
-    # required reviewer, so a branch's copy of this file cannot read the key and each spend is approved.
+    # The `narration` environment holds the credential. It does not exist until the owner creates it. The
+    # intended configuration, which he sets up BEFORE adding the secret, is deployment branches `main`
+    # only, so a branch's copy of this file cannot read the key, plus a required reviewer if he wants each
+    # spend approved (the tech-lead intake's proposal on #821, not an owner ruling). Until the secret is
+    # added, the first step below refuses every run.
     environment: narration
     defaults:
       run:
@@ -67,7 +70,8 @@ jobs:
         run: |
           set -euo pipefail
           if ! printf '%s' "$ARTICLE_KEY" | grep -Eq '^[a-z0-9]+(-[a-z0-9]+)*$'; then
-            echo "::error::'$ARTICLE_KEY' is not an article key (lowercase letters, digits and hyphens)."
+            # The rejected value is NOT echoed: a crafted input could carry a workflow command.
+            echo "::error::The article-key input is not an article key (lowercase letters, digits and hyphens)."
             exit 1
           fi
 

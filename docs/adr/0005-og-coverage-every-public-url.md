@@ -906,9 +906,12 @@ LinkedIn and X*).
   two tracks as a run artifact kept 7 days. Nothing is committed, published or posted.
 - **The credential is an environment secret, `ELEVENLABS_API_TOKEN`, that the owner adds; the cloned
   voice's id is the `ELEVENLABS_VOICE_ID` variable of the same environment.** The environment rather
-  than the repository, as the owner ruled, because the environment can be restricted to `main` with the
-  owner as required reviewer, so a branch's copy of the workflow cannot read the key and every spend is
-  approved by him. The name follows the secrets standard's tool-named tokens. The job refuses, before
+  than the repository is the owner's ruling; the reason is the
+  [tech-lead intake's](https://github.com/tedeuxx/tadeumendonca-io/issues/821#issuecomment-7050734036),
+  not his: an environment can be restricted to `main`, so a branch's copy of the workflow cannot read the
+  key, and can require a reviewer, so every spend is approved. **The environment does not exist yet.**
+  Its intended configuration (deployment branches `main` only, plus a required reviewer if the owner
+  wants one) is his to set up before he adds the secret; until then the job refuses every run. The name follows the secrets standard's tool-named tokens. The job refuses, before
   installing anything, when either is missing, and the key reaches one step only: the render.
 - **The ceiling is enforced by the job, before any paid call, and fails closed.**
   `apps/fed/scripts/narration.mjs` reads the account's subscription and refuses when the tier is not the
@@ -947,8 +950,8 @@ LinkedIn and X*).
 #### Consequences still being paid
 
 - **The owner's acts come first**: the Starter subscription, the voice clone, an API key, disabling
-  usage-based billing if the account offers it, the `narration` environment with its branch rule and
-  reviewer, and the secret and variable. No narrated video exists until he has done them.
+  usage-based billing if the account offers it, the `narration` environment with its `main`-only branch
+  rule (and a reviewer, if he wants one), and the secret and variable. No narrated video exists until he has done them.
 - **Three premises are unmeasured until the first real run**: that the subscription endpoint names the
   plan `starter`, that a character costs one credit, and that narration runs at about 14 characters a
   second. A wrong tier name refuses the run, which is the safe direction; the other two cost at most a

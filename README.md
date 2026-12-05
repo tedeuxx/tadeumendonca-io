@@ -174,7 +174,7 @@ comment in `iac.yml`. Exactly three jobs declare `environment: staging`
 | `RELEASE_APP_ID` | repository | `deploy` → `release` | the ID of the GitHub App the release job authenticates as (#783). With the key below, the job mints a one-hour token per run that pushes the bump commit and tag and **creates the GitHub Release** — which the site's own footer links to, so without it that link 404s. It replaced a personal access token that expired on a calendar and stopped the job for six days |
 | `RELEASE_APP_PRIVATE_KEY` | repository | `deploy` → `release` | that App's private key. The App holds **Contents: read and write** and Metadata read, nothing else, is installed on this repository only, and is the **only** actor on the `main` ruleset's bypass list — which is why it can push the bump and `GITHUB_TOKEN` cannot. The key does not expire, so it is a standing credential: rotate it by generating a new key in the App settings, storing it here, and deleting the old one |
 | `CLAUDE_CODE_OAUTH_TOKEN` | repository | `claude` | `@claude` on issues and PRs — it silently does not answer without one |
-| `ELEVENLABS_API_TOKEN` | **environment** (`narration`) | `video` → `gen-video` | the voice service's API key (#821); the dispatch-only narration job refuses to start without it. Environment-scoped, unlike the other tooling tokens, by the owner's ruling: the `narration` environment is restricted to `main` with the owner as required reviewer, so no branch can read the key and every paid run is approved |
+| `ELEVENLABS_API_TOKEN` | **environment** (`narration`) | `video` → `gen-video` | the voice service's API key (#821); the dispatch-only narration job refuses to start without it. Environment-scoped, unlike the other tooling tokens, by the owner's ruling. **The `narration` environment does not exist yet**: the intended configuration, which the owner sets up before adding the secret, is deployment branches `main` only, so no branch can read the key, plus a required reviewer if he wants each paid run approved (the tech-lead intake's proposal on #821). Until the secret is added, the job refuses every run |
 
 **The scope column is what the job can read, not a preference.** An **environment**-scoped secret is
 invisible to a job that does not declare that environment, so putting one of the AWS ARNs at repository
@@ -183,8 +183,8 @@ secrets *are* readable from environment jobs, which is why `TFC_API_TOKEN` works
 despite that job declaring `staging`.
 
 **The split has a reason worth keeping:** anything naming AWS is environment-scoped; tooling tokens are
-repository-scoped, except the one that spends money per run (`ELEVENLABS_API_TOKEN`), which sits behind
-an environment the owner approves. That is what stops a token that lints code from reaching anything in the cloud account.
+repository-scoped, except the one that spends money per run (`ELEVENLABS_API_TOKEN`), which is meant
+to sit behind an environment the owner configures (see its row). That is what stops a token that lints code from reaching anything in the cloud account.
 
 **Two of these are easy to miss.** `CLAUDE_CODE_OAUTH_TOKEN` produces no error anywhere — `@claude`
 simply never replies. And the `staging` **environment must exist in repository settings before an

@@ -117,8 +117,11 @@ commits, publishes and posts nothing. Every run spends against a paid plan, whic
 trigger is a person: the owner dispatches it from the Actions tab with the article key, and the
 workstation deny floor refuses `gh workflow run` to agents.
 
-- **One job, `gen-video`**, named after the script, in the `narration` environment (restricted by the
-  owner to `main`, himself as reviewer). `permissions: contents: read`, nothing else; a `narration`
+- **One job, `gen-video`**, named after the script, in the `narration` environment. **That environment
+  does not exist yet.** The intended configuration, which the owner sets up before he adds the secret,
+  is deployment branches `main` only, plus a required reviewer if he wants one (the tech-lead intake's
+  proposal on #821, not an owner ruling). Until the secret exists, every run stops at the first step.
+  `permissions: contents: read`, nothing else; a `narration`
   concurrency group that queues a second dispatch instead of cancelling the first.
 - **The credential reaches one step**, the render. A first step refuses the run, before anything is
   installed, when the `ELEVENLABS_API_TOKEN` secret or the `ELEVENLABS_VOICE_ID` variable is missing.
