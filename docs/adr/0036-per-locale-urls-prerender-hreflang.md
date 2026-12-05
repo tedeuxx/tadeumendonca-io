@@ -617,9 +617,11 @@ after the hour lapses with no fresh HTML response has none. Treating absent as `
 correct.
 
 **How the spike becomes conclusive.** The go/no-go is `apps/fed/e2e/edge-locale-hint.spec.ts`, tagged
-`@spike-669`, and it runs in **its own step** of `deploy.yml`'s post-deploy `e2e` job, apart from the smoke:
+`@spike-669`, and it runs ~~in **its own step** of `deploy.yml`'s post-deploy `e2e` job~~ in **its own
+job**, `spike`, apart from the smoke (moved by #822, when the smoke was sharded three ways: a
+matrix job's outputs are whichever leg wrote last, so the step's outcome could no longer be read from it):
 the smoke runs with `--grep-invert @spike-669`, the spike step with `--grep @spike-669` and
-`continue-on-error`, and the `report` job prints the spike's outcome on its own line (GO or NO-GO). **A
+`continue-on-error` (the job carries it too, so a setup failure there cannot turn the run red), and the `report` job prints the spike's outcome on its own line (GO or NO-GO). **A
 NO-GO is therefore not a site-broken red**: the site is intact on a no-go, because nothing reads the
 cookie until B2. The spec requests HTML at the live apex and asserts the value is **`pt` or `other`**.
 Either proves the header reached the function, since only a present header produces one; **`unknown` is
