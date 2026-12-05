@@ -7,8 +7,12 @@ import {
   AXES,
   COVERAGE_THRESHOLD_BP,
   SnapshotError,
+  MOVEMENT_MIN_PERIODS,
+  deriveDelivery,
   deriveDeliveryMix,
+  deriveMovement,
   deriveScorecard,
+  lowerMedian,
   periodBounds,
   validateSnapshot,
   type Snapshot,
@@ -346,7 +350,10 @@ describe('method 1.1.0 — the Issue table and the coverage threshold', () => {
     refuses((s) => (s.issues = []), /unknown key issues/);
     refuses11((s) => delete s.issues, /missing issues/);
     refuses11((s) => delete s.providers[0].allocation.issues, /missing issues/);
-    refuses11((s) => (s.method_version = '1.2.0'), /method_version: must be one of 1\.0\.0, 1\.1\.0/);
+    refuses11((s) => (s.method_version = '1.3.0'), /method_version: must be one of 1\.0\.0, 1\.1\.0, 1\.2\.0/);
+    // 1.1.0 carries no delivery rows; a 1.1.0 snapshot relabelled 1.2.0 must be refused for missing them.
+    refuses11((s) => (s.method_version = '1.2.0'), /missing delivery/);
+    refuses11((s) => (s.delivery = []), /unknown key delivery/);
   });
 
   it('pins the threshold to the method, so a snapshot cannot claim a lower bar', () =>
@@ -439,5 +446,160 @@ describe('method 1.1.0 — the Issue table and the coverage threshold', () => {
       { type: null, issues: 1, points: 5, unestimated: 0 },
     ]);
     expect(deriveDeliveryMix(validateSnapshot(base()))).toBeNull();
+  });
+});
+
+// METHOD 1.2.0 (#824): the delivery rows. Built on the 1.1.0 fixture's four Issues, so every refusal is measured
+// against a fixture asserted valid first. #1 delivered (5 h, no reopen), #2 delivered after a reopen (30 h),
+// #3 reopened and not yet re-accepted, #4 with no outcome in the period. Frozen points come from v11(): #1 = 3,
+// #2 = none, so the delivered sum is 3 with one delivered Issue unestimated.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const v12 = (): any => {
+  const s = v11();
+  s.method_version = '1.2.0';
+  s.delivery = [
+    { ref: 'tedeuxx/mhw#1', outcome: 'accepted', flow_hours: 5, reopened: 0 },
+    { ref: 'tedeuxx/mhw#2', outcome: 'accepted', flow_hours: 30, reopened: 1 },
+    { ref: 'tedeuxx/mhw#3', outcome: 'reopened', flow_hours: null, reopened: 1 },
+    { ref: 'tedeuxx/tadeumendonca-io#4', outcome: null, flow_hours: null, reopened: 0 },
+  ];
+  return s;
+};
+
+const refuses12 = (mutate: (s: ReturnType<typeof v12>) => void, why: RegExp) => refuses11(mutate, why, v12);
+const scorecard = (s: Snapshot, history?: Snapshot[]) =>
+  Object.fromEntries(deriveScorecard(s, history).map((e) => [e.axis, e.state]));
+
+describe('method 1.2.0 — the delivery rows', () => {
+  it('the fixture passes', () => {
+    expect(validateSnapshot(v12()).delivery).toHaveLength(4);
+  });
+
+  it('carries exactly one row per period Issue, in the Issue list’s order, and nothing else', () => {
+    refuses12((s) => s.delivery.pop(), /one row per period Issue/);
+    refuses12((s) => s.delivery.reverse(), /ref: must be tedeuxx\/mhw#1 at this position/);
+    refuses12((s) => (s.delivery[0].started_at = '2026-10-01T00:00:00Z'), /unknown key started_at/);
+    refuses12((s) => (s.delivery[0].session_id = 'abc'), /unknown key session_id/);
+    refuses12((s) => (s.delivery = {}), /delivery: must be an array/);
+  });
+
+  it('refuses an outcome outside the worklog vocabulary, and a negative reopen count', () => {
+    refuses12((s) => (s.delivery[0].outcome = 'merged'), /outcome: must be one of accepted/);
+    refuses12((s) => (s.delivery[0].reopened = -1), /reopened: must be a non-negative integer/);
+  });
+
+  it('a flow time exists only for a delivered Issue, and never as zero', () => {
+    refuses12((s) => (s.delivery[2].flow_hours = 4), /flow_hours: must be null unless the Issue was delivered/);
+    refuses12((s) => (s.delivery[3].flow_hours = 4), /flow_hours: must be null unless the Issue was delivered/);
+    refuses12((s) => (s.delivery[0].flow_hours = 0), /flow_hours: must be at least one whole hour/);
+  });
+
+  it('a reopen cannot be recorded without an outcome', () =>
+    refuses12((s) => (s.delivery[3].reopened = 1), /outcome: cannot be null when a reopen was recorded/));
+
+  it('its only string is a vocabulary word, so no free text can ride in a delivery row', () =>
+    refuses12((s) => (s.delivery[0].outcome = '/Users/x'), /outcome: must be one of accepted/));
+});
+
+describe('deriveDelivery — throughput, flow and quality from the rows, never stored', () => {
+  it('counts what was delivered, its frozen points, the unestimated, the flows, first pass and rework', () => {
+    expect(deriveDelivery(validateSnapshot(v12()))).toEqual({
+      delivered: 2,
+      points: 3,
+      unestimated: 1,
+      flows: [5, 30],
+      firstPass: 1,
+      reopens: 2,
+      reopenedIssues: 2,
+      withOutcome: 3,
+    });
+  });
+
+  it('is null before method 1.2.0', () => {
+    expect(deriveDelivery(validateSnapshot(v11()))).toBeNull();
+    expect(deriveDelivery(validateSnapshot(base()))).toBeNull();
+  });
+
+  it('the lower median is an observed value, never an average', () => {
+    expect(lowerMedian([])).toBeNull();
+    expect(lowerMedian([7])).toBe(7);
+    expect(lowerMedian([2, 9])).toBe(2);
+    expect(lowerMedian([1, 4, 9])).toBe(4);
+    expect(lowerMedian([1, 4, 6, 9])).toBe(4);
+  });
+});
+
+describe('the delivery axes in the scorecard (method 1.2.0)', () => {
+  it('before 1.2.0 they are not yet instrumented; labour intensity is never anything else', () => {
+    for (const s of [base(), v11(), v12()]) expect(scorecard(validateSnapshot(s)).laborIntensity).toBe('not-yet-instrumented');
+    expect(scorecard(validateSnapshot(v11()))).toMatchObject({
+      throughput: 'not-yet-instrumented',
+      flowTime: 'not-yet-instrumented',
+      qualityYield: 'not-yet-instrumented',
+    });
+  });
+
+  it('partial when a delivered Issue lacks a frozen estimate or a recorded start; quality measured once any outcome exists', () => {
+    const s = v12();
+    s.delivery[1].flow_hours = null;
+    expect(scorecard(validateSnapshot(s))).toMatchObject({ throughput: 'partial', flowTime: 'partial', qualityYield: 'measured' });
+  });
+
+  it('measured when every delivered Issue carries both', () => {
+    const s = v12();
+    s.issues[1].sp = 2;
+    expect(scorecard(validateSnapshot(s))).toMatchObject({ throughput: 'measured', flowTime: 'measured' });
+  });
+
+  it('nothing delivered is not a zero: throughput and flow read not measured', () => {
+    const s = v12();
+    s.delivery[0] = { ...s.delivery[0], outcome: 'reopened', flow_hours: null, reopened: 1 };
+    s.delivery[1] = { ...s.delivery[1], outcome: 'cancelled', flow_hours: null };
+    expect(scorecard(validateSnapshot(s))).toMatchObject({ throughput: 'not-measured', flowTime: 'not-measured', qualityYield: 'measured' });
+  });
+
+  it('every delivered Issue unestimated or without a start reads not measured, not zero points or hours', () => {
+    const s = v12();
+    s.issues[0].sp = null;
+    s.delivery[0].flow_hours = null;
+    s.delivery[1].flow_hours = null;
+    expect(scorecard(validateSnapshot(s))).toMatchObject({ throughput: 'not-measured', flowTime: 'not-measured' });
+  });
+
+  it('with no outcome recorded at all, quality yield reads not measured', () => {
+    const s = v12();
+    for (const row of s.delivery) Object.assign(row, { outcome: null, flow_hours: null, reopened: 0 });
+    expect(scorecard(validateSnapshot(s))).toMatchObject({ throughput: 'not-measured', flowTime: 'not-measured', qualityYield: 'not-measured' });
+  });
+});
+
+describe('movement — not estimable until comparable periods exist', () => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const final = (id: string, method = v12): any => {
+    const s = method();
+    const bounds = periodBounds(id);
+    s.period = { id, start: bounds.start, end: bounds.end };
+    s.as_of = new Date(Date.parse(`${bounds.end}T00:00:00Z`) + 86400000).toISOString().slice(0, 10);
+    for (const i of [1, 2]) s.providers[i].spend = { ...s.providers[i].spend, state: 'no-subscription', evidence_ref: EVIDENCE };
+    return validateSnapshot(s);
+  };
+
+  it('needs three', () => expect(MOVEMENT_MIN_PERIODS).toBe(3));
+
+  it('counts only complete periods under the same method, up to this one', () => {
+    const nov = final('2026-11');
+    const dec = final('2026-12');
+    const pending = validateSnapshot(v12());
+    const older = final('2026-09', v11);
+    expect(deriveMovement(dec, [older, nov, dec])).toEqual({ state: 'not-estimable', comparable: 2 });
+    expect(deriveMovement(nov, [nov, dec])).toEqual({ state: 'not-estimable', comparable: 1 });
+    expect(deriveMovement(pending, [pending])).toEqual({ state: 'not-estimable', comparable: 0 });
+    expect(scorecard(dec, [older, nov, dec]).movement).toBe('not-estimable');
+  });
+
+  it('a third comparable period fails loudly until a movement rule is decided, instead of inventing one', () => {
+    const periods = [final('2026-11'), final('2026-12'), final('2027-01')];
+    expect(() => deriveMovement(periods[2], periods)).toThrow(/no movement rule is decided/);
+    expect(() => deriveScorecard(periods[2], periods)).toThrow(SnapshotError);
   });
 });

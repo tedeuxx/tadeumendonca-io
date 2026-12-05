@@ -21,13 +21,14 @@
 
 export const SCHEMA_VERSION = 1;
 /** The method the producer writes today. */
-export const METHOD_VERSION = '1.1.0';
+export const METHOD_VERSION = '1.2.0';
 /**
  * Every method a committed snapshot may carry. A published period is immutable, so a snapshot written under an
  * earlier method stays valid under the contract it was written to: 1.0.0 has no Issue table (October 2026);
- * 1.1.0 adds the Issue table, the per-Issue allocation and the coverage threshold (#823).
+ * 1.1.0 adds the Issue table, the per-Issue allocation and the coverage threshold (#823); 1.2.0 adds the per-Issue
+ * delivery rows that throughput, flow time and quality yield are derived from (#824).
  */
-export const METHOD_VERSIONS = ['1.0.0', '1.1.0'] as const;
+export const METHOD_VERSIONS = ['1.0.0', '1.1.0', '1.2.0'] as const;
 export type MethodVersion = (typeof METHOD_VERSIONS)[number];
 
 /**
@@ -40,6 +41,16 @@ export const COVERAGE_THRESHOLD_BP = 8000;
 /** The tracker's routing labels, the only values an Issue's declared type may take. */
 export const ISSUE_TYPES = ['product', 'loop', 'content'] as const;
 export type IssueType = (typeof ISSUE_TYPES)[number];
+
+/** The worklog contract's outcome vocabulary (method 1.2.0). */
+export const OUTCOMES = ['accepted', 'reopened', 'cancelled', 'superseded', 'no_longer_relevant'] as const;
+export type Outcome = (typeof OUTCOMES)[number];
+
+/**
+ * How many comparable complete periods movement needs before it may be stated (ADR-0055: one period is a baseline,
+ * and no trend before three comparable complete periods).
+ */
+export const MOVEMENT_MIN_PERIODS = 3;
 
 /** The public repositories whose Issues may be counted. Anything else is refused, never filtered. */
 export const ALLOWED_REPOSITORIES = ['tedeuxx/mhw', 'tedeuxx/tadeumendonca-io'] as const;
@@ -147,7 +158,7 @@ export interface Allocation {
   allocated_minor: number | null;
   shared_unallocated_minor: number | null;
   rounding_minor: number | null;
-  /** Method 1.1.0 only. */
+  /** Method 1.1.0 and later. */
   issues?: IssueAllocation[];
 }
 
@@ -156,6 +167,17 @@ export interface IssueEntry {
   ref: string;
   type: IssueType | null;
   sp: number | null;
+}
+
+/**
+ * One Issue's delivery in the period (method 1.2.0, #824): its latest outcome inside the period, the elapsed flow
+ * hours when that outcome is `accepted`, and how many reopens were recorded on it inside the period.
+ */
+export interface DeliveryRow {
+  ref: string;
+  outcome: Outcome | null;
+  flow_hours: number | null;
+  reopened: number;
 }
 
 export interface ProviderCard {
@@ -188,10 +210,12 @@ export interface Snapshot {
   period: { id: string; start: string; end: string };
   as_of: string;
   coverage_source: CoverageSource;
-  /** Method 1.1.0 only. */
+  /** Method 1.1.0 and later. */
   coverage_threshold_bp?: number;
-  /** Method 1.1.0 only. */
+  /** Method 1.1.0 and later. */
   issues?: IssueEntry[];
+  /** Method 1.2.0 and later. */
+  delivery?: DeliveryRow[];
   providers: ProviderCard[];
 }
 
@@ -518,6 +542,27 @@ function validateIssues(value: unknown, where: string): Set<string> {
   return refs;
 }
 
+/**
+ * The delivery rows (method 1.2.0): exactly one per period Issue, in the Issue list's order. A flow time exists only
+ * for an Issue delivered in the period, and a reopen cannot be recorded without an outcome to show for it.
+ */
+function validateDelivery(value: unknown, refs: string[], where: string): void {
+  if (!Array.isArray(value)) fail(where, 'must be an array');
+  const rows = value as unknown[];
+  if (rows.length !== refs.length) fail(where, 'must carry one row per period Issue');
+  rows.forEach((item, index) => {
+    const at = `${where}[${index}]`;
+    const row = object(item, ['ref', 'outcome', 'flow_hours', 'reopened'], at);
+    if (row.ref !== refs[index]) fail(`${at}.ref`, `must be ${refs[index]} at this position`);
+    const outcome = row.outcome === null ? null : member(row.outcome, OUTCOMES, `${at}.outcome`);
+    const reopened = count(row.reopened, `${at}.reopened`);
+    if (reopened > 0 && outcome === null) fail(`${at}.outcome`, 'cannot be null when a reopen was recorded');
+    const flow = nullableCount(row.flow_hours, `${at}.flow_hours`);
+    if (flow !== null && outcome !== 'accepted') fail(`${at}.flow_hours`, 'must be null unless the Issue was delivered');
+    if (flow === 0) fail(`${at}.flow_hours`, 'must be at least one whole hour');
+  });
+}
+
 function validateCoverageSource(value: unknown, where: string): void {
   const s = object(
     value,
@@ -551,7 +596,12 @@ export function validateSnapshot(value: unknown, where = 'snapshot'): Snapshot {
   const raw = typeof value === 'object' && value !== null ? (value as Obj).method_version : undefined;
   const method = member(raw, METHOD_VERSIONS, `${where}.method_version`);
   const top = ['schema_version', 'method_version', 'period', 'as_of', 'coverage_source', 'providers'];
-  const s = object(value, method === '1.0.0' ? top : [...top, 'coverage_threshold_bp', 'issues'], where);
+  const keys: Record<MethodVersion, string[]> = {
+    '1.0.0': top,
+    '1.1.0': [...top, 'coverage_threshold_bp', 'issues'],
+    '1.2.0': [...top, 'coverage_threshold_bp', 'issues', 'delivery'],
+  };
+  const s = object(value, keys[method], where);
   if (s.schema_version !== SCHEMA_VERSION) fail(`${where}.schema_version`, `must be ${SCHEMA_VERSION}`);
   const period = object(s.period, ['id', 'start', 'end'], `${where}.period`);
   const bounds = periodBounds(str(period.id, PERIOD_ID, `${where}.period.id`));
@@ -564,6 +614,7 @@ export function validateSnapshot(value: unknown, where = 'snapshot'): Snapshot {
     if (s.coverage_threshold_bp !== COVERAGE_THRESHOLD_BP) fail(`${where}.coverage_threshold_bp`, `must be ${COVERAGE_THRESHOLD_BP} under method ${method}`);
     issueRefs = validateIssues(s.issues, `${where}.issues`);
   }
+  if (method === '1.2.0') validateDelivery(s.delivery, [...issueRefs], `${where}.delivery`);
   if (!Array.isArray(s.providers) || s.providers.length !== PROVIDERS.length) fail(`${where}.providers`, 'must list every provider');
   (s.providers as unknown[]).forEach((item, index) => {
     const at = `${where}.providers[${index}]`;
@@ -585,9 +636,13 @@ export function validateSnapshot(value: unknown, where = 'snapshot'): Snapshot {
  * two could disagree; deriving it means a snapshot cannot claim `measured` for an axis its own numbers do not
  * support. What a method cannot measure is fixed here and nowhere else: when an axis gains an instrument
  * (#823, #824) this function changes in the same merge request as the method version. Method 1.1.0 (#823) gave
- * delivery mix an instrument, the declared Issue types, and only a snapshot that carries them reads it.
+ * delivery mix an instrument, the declared Issue types, and only a snapshot that carries them reads it. Method
+ * 1.2.0 (#824) gave throughput, flow time and quality yield one, the delivery rows.
+ *
+ * `history` is every committed period; movement reads it (see `deriveMovement`). Observed human labour intensity
+ * has no instrument in any method and stays `not-yet-instrumented`: no labour interval enters the snapshot.
  */
-export function deriveScorecard(snapshot: Snapshot): ScorecardEntry[] {
+export function deriveScorecard(snapshot: Snapshot, history: Snapshot[] = [snapshot]): ScorecardEntry[] {
   const cards = snapshot.providers;
   const native = cards.reduce((n, c) => n + c.consumption.native_runs, 0);
   const runs = cards.reduce((n, c) => n + c.consumption.runs, 0);
@@ -600,24 +655,109 @@ export function deriveScorecard(snapshot: Snapshot): ScorecardEntry[] {
   const estimable = attested.filter((c) => c.allocation.state === 'estimable').length;
   let allocated: AxisState = 'not-estimable';
   if (estimable > 0) allocated = estimable === attested.length ? 'measured' : 'partial';
+  const delivery = deliveryStates(deriveDelivery(snapshot));
   const state: Record<Axis, AxisState> = {
-    throughput: 'not-yet-instrumented',
+    throughput: delivery.throughput,
     laborIntensity: 'not-yet-instrumented',
     aiConsumption: consumption,
     allocatedCost: allocated,
     aiConsumptionIntensity: 'not-yet-instrumented',
     costIntensity: 'not-yet-instrumented',
-    flowTime: 'not-yet-instrumented',
-    qualityYield: 'not-yet-instrumented',
+    flowTime: delivery.flowTime,
+    qualityYield: delivery.qualityYield,
     // One period is a baseline: there is nothing yet to change from or move against.
     baselineChange: 'not-estimable',
     deliveryMix: deliveryMixState(snapshot),
     regime,
     coverage: 'measured',
     sharedUnallocated: pending ? 'pending' : 'measured',
-    movement: 'not-estimable',
+    movement: deriveMovement(snapshot, history).state,
   };
   return AXES.map((axis) => ({ axis, state: state[axis] }));
+}
+
+/**
+ * What the period delivered, DERIVED from the delivery rows and the frozen points (method 1.2.0), never stored.
+ *
+ *   delivered        Issues whose latest outcome inside the period is `accepted`;
+ *   points           the sum of their frozen story points: planned-scope weight, never value;
+ *   unestimated      how many of them carry no frozen estimate, so the sum is never read as complete;
+ *   flows            their flow hours where a start was recorded, ascending;
+ *   firstPass        delivered Issues with no reopen recorded inside the period;
+ *   reopens          reopen outcomes recorded inside the period, over every period Issue;
+ *   reopenedIssues   how many period Issues carry at least one;
+ *   withOutcome      how many period Issues recorded any outcome inside the period.
+ *
+ * `null` before method 1.2.0, which records no delivery rows.
+ */
+export interface DeliverySummary {
+  delivered: number;
+  points: number;
+  unestimated: number;
+  flows: number[];
+  firstPass: number;
+  reopens: number;
+  reopenedIssues: number;
+  withOutcome: number;
+}
+
+export function deriveDelivery(snapshot: Snapshot): DeliverySummary | null {
+  if (!snapshot.delivery) return null;
+  const sp = new Map((snapshot.issues ?? []).map((issue) => [issue.ref, issue.sp]));
+  const delivered = snapshot.delivery.filter((row) => row.outcome === 'accepted');
+  return {
+    delivered: delivered.length,
+    points: delivered.reduce((n, row) => n + (sp.get(row.ref) ?? 0), 0),
+    unestimated: delivered.filter((row) => (sp.get(row.ref) ?? null) === null).length,
+    flows: delivered.flatMap((row) => (row.flow_hours === null ? [] : [row.flow_hours])).sort((a, b) => a - b),
+    firstPass: delivered.filter((row) => row.reopened === 0).length,
+    reopens: snapshot.delivery.reduce((n, row) => n + row.reopened, 0),
+    reopenedIssues: snapshot.delivery.filter((row) => row.reopened > 0).length,
+    withOutcome: snapshot.delivery.filter((row) => row.outcome !== null).length,
+  };
+}
+
+/** Measured when every one of `total` carries the value, partial when some do, not measured when none do. */
+function shareState(have: number, total: number): AxisState {
+  if (have === 0) return 'not-measured';
+  return have === total ? 'measured' : 'partial';
+}
+
+/**
+ * The three delivery axes. NOTHING DELIVERED IS NOT A ZERO: a period with no accepted outcome cannot tell "delivered
+ * nothing" from "recorded no outcome", so throughput and flow time read `not-measured` rather than 0.
+ */
+function deliveryStates(d: DeliverySummary | null): Record<'throughput' | 'flowTime' | 'qualityYield', AxisState> {
+  if (!d) return { throughput: 'not-yet-instrumented', flowTime: 'not-yet-instrumented', qualityYield: 'not-yet-instrumented' };
+  return {
+    throughput: shareState(d.delivered - d.unestimated, d.delivered),
+    flowTime: shareState(d.flows.length, d.delivered),
+    qualityYield: d.withOutcome === 0 ? 'not-measured' : 'measured',
+  };
+}
+
+/** The lower median of an ascending list: an observed value, never an average of two (the builder's choice). */
+export const lowerMedian = (sorted: number[]): number | null => (sorted.length ? sorted[(sorted.length - 1) >> 1] : null);
+
+/**
+ * System movement. Comparable periods are the committed ones up to this one, written under the same method, with
+ * no spend pending. Below MOVEMENT_MIN_PERIODS it is `not-estimable`, with the count so the page can say why.
+ *
+ * AT OR ABOVE IT THIS THROWS, on purpose. Which axis moving which way reads as improved, mixed or deteriorated is not
+ * decided by any ruling, so a third comparable period fails the build until ADR-0055 is amended with that rule,
+ * rather than rendering a movement nobody decided.
+ */
+export function deriveMovement(snapshot: Snapshot, history: Snapshot[]): { state: AxisState; comparable: number } {
+  const comparable = history.filter(
+    (s) =>
+      s.method_version === snapshot.method_version &&
+      s.period.id <= snapshot.period.id &&
+      s.providers.every((card) => card.spend.state !== 'pending-attestation'),
+  ).length;
+  if (comparable >= MOVEMENT_MIN_PERIODS) {
+    throw new SnapshotError(`movement: ${comparable} comparable periods exist and no movement rule is decided; amend ADR-0055`);
+  }
+  return { state: 'not-estimable', comparable };
 }
 
 /** Delivery mix is an instrument from method 1.1.0: measured when every Issue's type is declared. */

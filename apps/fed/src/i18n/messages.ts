@@ -493,6 +493,33 @@ const strings = {
     statePending: { pt: 'Atestação pendente', en: 'Pending attestation' },
     stateNotEstimable: { pt: 'Não estimável', en: 'Not estimable' },
     stateNotYetInstrumented: { pt: 'Ainda sem instrumento', en: 'Not yet instrumented' },
+    // The figures behind the delivery axes (#824, method 1.2.0), shown only beside a measured or partial state.
+    // Read from worklog outcome events on public Issues; story points stay a planned-scope weight, and flow time is
+    // elapsed time between two public timestamps, never time worked.
+    throughputValue: {
+      pt: 'Story points congelados entregues (peso de escopo planejado): {points} · issues aceitas no período: {delivered}',
+      en: 'Frozen story points delivered (planned-scope weight): {points} · Issues accepted in the period: {delivered}',
+    },
+    throughputUnestimated: {
+      pt: 'Aceitas sem estimativa congelada, fora da soma: {count}',
+      en: 'Accepted without a frozen estimate, left out of the sum: {count}',
+    },
+    flowValue: {
+      pt: 'Do início da implementação ao aceite, em horas corridas: mediana {median} · mínimo {min} · máximo {max} · issues com início registrado: {measured} de {delivered}',
+      en: 'Implementation start to acceptance, in elapsed hours: median {median} · minimum {min} · maximum {max} · Issues with a recorded start: {measured} of {delivered}',
+    },
+    yieldValue: {
+      pt: 'Aceitas sem reabertura no período: {firstPass} de {delivered}',
+      en: 'Accepted with no reopen in the period: {firstPass} of {delivered}',
+    },
+    reworkValue: {
+      pt: 'Reaberturas registradas no período: {reopens} · issues reabertas: {issues}',
+      en: 'Reopens recorded in the period: {reopens} · Issues reopened: {issues}',
+    },
+    movementBaseline: {
+      pt: 'Um período é uma linha de base. Períodos completos comparáveis, pelo mesmo método: {comparable} de {needed} necessários',
+      en: 'One period is a baseline. Comparable complete periods, under the same method: {comparable} of {needed} needed',
+    },
     // The Issue table and the delivery mix (#823, method 1.1.0). Story points are labelled as a planned-scope
     // weight wherever they appear, so a column of them never reads as a measure of value.
     thresholdLine: {

@@ -22,6 +22,7 @@ const EDITIONS = {
     coverage: 'Consumo nativo informado: 0 de 4 execuções registradas',
     issues: 'Alocação por issue',
     legacy: 'Este período foi publicado pelo método 1.0.0, que não registra tabela de issues.',
+    movement: 'Um período é uma linha de base. Períodos completos comparáveis, pelo mesmo método: 1 de 3 necessários',
     other: 'Not yet instrumented',
   },
   en: {
@@ -33,6 +34,7 @@ const EDITIONS = {
     coverage: 'Native usage reported: 0 of 4 recorded runs',
     issues: 'Allocation per Issue',
     legacy: 'This period was published under method 1.0.0, which records no Issue table.',
+    movement: 'One period is a baseline. Comparable complete periods, under the same method: 1 of 3 needed',
     other: 'Ainda sem instrumento',
   },
 } as const;
@@ -74,6 +76,12 @@ test.describe('/architecture — the delivery-economics section is in the served
       // Fourteen axes, each rendered as a state.
       const scorecard = html.slice(html.indexOf('data-economics-scorecard'));
       expect(scorecard.match(/data-economics-state="/g)?.length).toBe(14);
+      // The delivery axes (#824) arrived with method 1.2.0: October shows none of their figures, and movement says
+      // why it cannot move yet, with the count of comparable periods against the three it needs.
+      expect(scorecard).toContain(e.movement);
+      for (const axis of ['throughput', 'flowTime', 'qualityYield']) {
+        expect(scorecard).not.toContain(`data-economics-axis-value="${axis}"`);
+      }
     });
   }
 });

@@ -23,7 +23,8 @@ import { existsSync, realpathSync } from 'node:fs';
 import { resolve, sep } from 'node:path';
 
 export const SCHEMA_VERSION = 1;
-export const METHOD_VERSION = '1.1.0';
+/** 1.1.0 added the Issue table and the allocation (#823); 1.2.0 adds the per-Issue delivery rows (#824). */
+export const METHOD_VERSION = '1.2.0';
 /**
  * The coverage a provider's period must reach before its spend is allocated to Issues (#823, ADR-0055), in basis
  * points of the provider's recorded runs that carried a native usage report. THE BUILDER'S REVERSIBLE CHOICE, not
@@ -450,6 +451,57 @@ export function declaredTypes(list, refs) {
   return types;
 }
 
+/** The worklog contract's outcome vocabulary (tedeuxx/mhw worklog-contract). */
+export const OUTCOMES = ['accepted', 'reopened', 'cancelled', 'superseded', 'no_longer_relevant'];
+const HOUR_MS = 3_600_000;
+
+/** Effective order of two events: by timestamp, then by event id, as the worklog report orders them. */
+const byTime = (a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp) || String(a.event_id).localeCompare(String(b.event_id));
+
+/**
+ * The elapsed flow time of a delivered Issue, in WHOLE HOURS ROUNDED UP (at least 1): from its earliest
+ * `implementation_start` to the accepting outcome. Null when it has no start at or before the acceptance.
+ *
+ * ELAPSED, NOT LABOUR. It is two public timestamps on the Issue subtracted, waiting included; no checkpoint, handoff
+ * or session interval is read, so nothing here measures how long anyone worked. Rounded up so a measured flow never
+ * prints as 0 (the builder's reversible choice, ADR-0055 amendment for #824).
+ */
+export function flowHours(own, accepted) {
+  const acceptedAt = Date.parse(accepted.timestamp);
+  const starts = own
+    .filter((e) => e.event_type === 'implementation_start' && Date.parse(e.timestamp) <= acceptedAt)
+    .toSorted(byTime);
+  if (starts.length === 0) return null;
+  return Math.max(1, Math.ceil((acceptedAt - Date.parse(starts[0].timestamp)) / HOUR_MS));
+}
+
+/**
+ * One Issue's delivery in the period (method 1.2.0, #824), from the worklog outcome events posted on it.
+ *
+ *   outcome     the latest outcome event INSIDE the period, or null when none was recorded there;
+ *   flow_hours  only when that outcome is `accepted` (the Issue was delivered in the period), else null;
+ *   reopened    how many `reopened` outcomes were recorded on it inside the period.
+ *
+ * Read from the one instrument the period already uses, so no second source enters (ADR-0055, "one instrument per
+ * period"). An outcome a correction supersedes is refused rather than guessed around, as `frozenPoints` refuses.
+ */
+export function deliveryOf(events, ref, period) {
+  const own = events.filter((e) => e.issue === ref && e.event_type !== 'correction');
+  const superseded = new Set(events.filter((e) => e.event_type === 'correction').map((e) => e.supersedes_event_id));
+  const outcomes = own.filter((e) => e.event_type === 'outcome' && inPeriod(e.timestamp, period)).toSorted(byTime);
+  for (const o of outcomes) {
+    if (!OUTCOMES.includes(o.outcome)) fail(`${ref}: outcome ${o.outcome} is not in the worklog vocabulary`);
+    if (superseded.has(o.event_id)) fail(`${ref}: a correction supersedes an outcome in this period`);
+  }
+  const latest = outcomes.at(-1) ?? null;
+  return {
+    ref,
+    outcome: latest?.outcome ?? null,
+    flow_hours: latest?.outcome === 'accepted' ? flowHours(own, latest) : null,
+    reopened: outcomes.filter((o) => o.outcome === 'reopened').length,
+  };
+}
+
 export const commandFor = (periodId) =>
   `npm --prefix apps/fed run gen-economics -- --period ${periodId} --export <worklog-export.json> ` +
   '--attestation <issue-691-capture.json> --refused <Issues the worklog export refused> ' +
@@ -520,6 +572,7 @@ export function buildSnapshot({ periodId, exportData, exportText, attestationCap
     },
     coverage_threshold_bp: COVERAGE_THRESHOLD_BP,
     issues,
+    delivery: refs.map((ref) => deliveryOf(events, ref, period)),
     providers,
   };
 }

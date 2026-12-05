@@ -20,12 +20,17 @@
 // prerendered HTML is the same for every visitor and no `window.__PRERENDER__` exemption is needed.
 import type { ReactNode } from 'react';
 import { dateLocale, useLocale, type MessageKey } from '../i18n';
-import { latestSnapshot } from '../data/economics';
+import { latestSnapshot, snapshots } from '../data/economics';
 import {
   CURRENCY_MINOR_DIGITS,
+  MOVEMENT_MIN_PERIODS,
   PROVIDER_METRICS,
+  deriveDelivery,
   deriveDeliveryMix,
+  deriveMovement,
   deriveScorecard,
+  lowerMedian,
+  type DeliverySummary,
   type IssueAllocation,
   type IssueEntry,
   type Axis,
@@ -431,7 +436,44 @@ function IssuesSection({ snapshot, f }: Readonly<{ snapshot: Snapshot; f: Format
   );
 }
 
-export function DeliveryEconomics({ snapshot = latestSnapshot() }: Readonly<{ snapshot?: Snapshot }>) {
+/** The measured figure behind a delivery axis (method 1.2.0), shown only beside a measured or partial state. */
+function deliveryValue(axis: Axis, d: DeliverySummary, f: Format): string[] {
+  if (axis === 'throughput') {
+    const line = fill(f.t('economics.throughputValue'), { points: f.int(d.points), delivered: f.int(d.delivered) });
+    return d.unestimated > 0 ? [line, fill(f.t('economics.throughputUnestimated'), { count: f.int(d.unestimated) })] : [line];
+  }
+  if (axis === 'flowTime') {
+    return [
+      fill(f.t('economics.flowValue'), {
+        median: f.int(lowerMedian(d.flows) as number),
+        min: f.int(d.flows[0]),
+        max: f.int(d.flows.at(-1) as number),
+        measured: f.int(d.flows.length),
+        delivered: f.int(d.delivered),
+      }),
+    ];
+  }
+  const rework = fill(f.t('economics.reworkValue'), { reopens: f.int(d.reopens), issues: f.int(d.reopenedIssues) });
+  if (d.delivered === 0) return [rework];
+  return [fill(f.t('economics.yieldValue'), { firstPass: f.int(d.firstPass), delivered: f.int(d.delivered) }), rework];
+}
+
+/** What a scorecard row shows under its state: a figure for a measured delivery axis, the reason for movement. */
+function axisDetail(axis: Axis, state: AxisState, snapshot: Snapshot, history: Snapshot[], f: Format): string[] {
+  if (axis === 'movement') {
+    const { comparable } = deriveMovement(snapshot, history);
+    return [fill(f.t('economics.movementBaseline'), { comparable: f.int(comparable), needed: f.int(MOVEMENT_MIN_PERIODS) })];
+  }
+  const d = deriveDelivery(snapshot);
+  const shown = state === 'measured' || state === 'partial';
+  if (!d || !shown || !['throughput', 'flowTime', 'qualityYield'].includes(axis)) return [];
+  return deliveryValue(axis, d, f);
+}
+
+export function DeliveryEconomics({
+  snapshot = latestSnapshot(),
+  history = snapshots,
+}: Readonly<{ snapshot?: Snapshot; history?: Snapshot[] }>) {
   const f = useFormat();
   return (
     <div data-economics className="my-8 space-y-6">
@@ -448,9 +490,14 @@ export function DeliveryEconomics({ snapshot = latestSnapshot() }: Readonly<{ sn
       <section data-economics-scorecard className="border border-border">
         <h3 className="border-b border-border p-3 font-mono text-sm uppercase tracking-wider">{f.t('economics.scorecardHeading')}</h3>
         <dl>
-          {deriveScorecard(snapshot).map((entry) => (
+          {deriveScorecard(snapshot, history).map((entry) => (
             <Row key={entry.axis} label={f.t(AXIS_KEY[entry.axis])}>
               <State state={entry.state}>{f.t(STATE_KEY[entry.state])}</State>
+              {axisDetail(entry.axis, entry.state, snapshot, history, f).map((line) => (
+                <p key={line} data-economics-axis-value={entry.axis} className="mt-1 text-sm">
+                  {line}
+                </p>
+              ))}
             </Row>
           ))}
         </dl>
