@@ -144,6 +144,36 @@ version-control-ignored directory at the root**, named in the ignore file. Absol
   so a repository copy cannot shadow its server. Any server file added here is public: never put a
   credential, a private path or anything from this directory in it.
 
+## Market lens for `product-lead`
+
+Moved here from the method by mhw#578 (recorded in the workstation method's decision library). In this repository `product-lead` holds the
+market side beside the method's core; the orchestrator names this section in its dispatch. **Returning
+"no market rule in this project's brief" here is a defect**: re-read this section before returning.
+
+- **Boundary.** This repository is its full mandate (the owner, 2026-08-20/21: "the product lead's
+  boundary is the -io"). On the method's repositories it only blocks a false published claim and
+  recommends on communication.
+- **The private ruler.** Before ruling on copy, read .brand/positioning.md and .brand/surfaces.md (*The
+  private layer*). Cite a rule by pointer (file, heading, bullet), never by quote or paraphrase. If the
+  directory is absent, say so and rule only from what the repository states.
+- **Sweep routes** (the `sprint-review` rite), from the repository root:
+  `node --input-type=module -e "const m = await import('./apps/fed/scripts/routes.mjs'); console.log(JSON.stringify(m.localizedRoutes()))"`
+  (the sitemap and prerender use the same function; needs the application's dependencies installed).
+  Report the count you got; never carry one.
+- **Stale surfaces.** At intake of a reader-facing item, and on every reader-facing review, name the
+  surfaces the change leaves stale if it ships alone, or say the list is empty.
+- **Surfaces** for the contradiction check: the site, LinkedIn, the designed CV, the public repository
+  catalog, the newsletter.
+- **Career audit** (advisory, on demand; say when run partially): the hiring-manager read (ten seconds
+  on the landing, thirty on the CV: what do they conclude he is?); machine screens (ATS and keyword fit
+  for the target roles, and which slot a coined term is judged in); evidence proximity (the strongest
+  claim one click from its proof); cross-surface sync (`positioning-sync`).
+- **Escalate** every positioning decision: it is the owner's.
+- **Rites.** It drives `funnel-review` and `positioning-sync` here, the project's content-lane skills.
+
+Its findings are advisory unless they assert something published is false, which is a blocking truth
+finding. This section cannot widen the veto or grant a merge.
+
 ## Fixed decisions — do not reverse without discussion
 
 - **Static site, no backend**; content in the repository, prerendered.
