@@ -130,15 +130,15 @@ hydrated page. The exemption is *identical for every visitor*, not *does not ren
 ## The private layer
 
 This repository is **the one place the owner's professional presence is maintained from**; the site is
-one surface of several. Positioning, each surface's canonical copy and the sync playbook live in a
-**private, version-control-ignored directory at the root**, named in the ignore file. Absolute rules:
+one surface of several. The positioning and the list of public surfaces live in a **private,
+version-control-ignored directory at the root**, named in the ignore file. Absolute rules:
 
-- **Read its positioning and surfaces files before writing any public copy** — site, READMEs, profile,
-  CV. Never write positioning from memory.
+- **Read its positioning file before writing any public copy** — site, READMEs, profile, CV — and read
+  a surface's current copy live, never from a stored copy. Never write positioning from memory.
 - **Never commit, quote, paraphrase or move anything from it into a public surface** — repository,
   issue, merge request or comment.
-- **A positioning change reaches every surface in one batch**, and the surfaces file is updated to
-  what shipped.
+- **A positioning change reaches every surface in one batch**; the project's `positioning-sync` skill
+  is the procedure. No record of what shipped is kept: the live surfaces are the source of truth.
 - **Writes to external public surfaces are ask-first.**
 - **This repository registers no tool server** (#790, reversing #726): the workstation provides them,
   so a repository copy cannot shadow its server. Any server file added here is public: never put a
