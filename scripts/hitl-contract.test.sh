@@ -14,7 +14,7 @@
 #           the brief, which every harness loads always-on, is sent to where the rules now live;
 #   arm 2 — the brief does NOT carry the removed wording or its fence markers, so a second copy that
 #           re-enters verbatim reddens;
-#   arm 3 — `.workstation-version`'s lower bound is at least 5.8, the first release carrying the skill,
+#   arm 3 — `.workstation-version`'s lower bound is at least 11.2, the first release carrying the skill,
 #           so the pointer cannot be satisfied by a range that admits a method without its target;
 #   arm 4 — the brief workflow executes this suite (reachability).
 #
@@ -24,8 +24,11 @@
 # rules were not re-entered into the brief in DIFFERENT words. Arm 2 matches the removed text and is
 # blind to a paraphrase, which review holds.
 #
+# REPOINTED (#864): mhw merged the `orchestration` skill into `workflow` (tedeuxx/mhw#698, first
+# released in v11.2.0), so arm 1's needle is the `workflow` skill and arm 3's floor is 11.2.
+#
 # MUTATION-CHECKED against the SUBJECTS, not this checker: dropping the skill name from the brief, re-
-# inserting one removed commitment, re-inserting a fence marker, lowering the range floor to 5.6 or
+# inserting one removed commitment, re-inserting a fence marker, lowering the range floor below 11.2 or
 # dropping it, and commenting out the workflow step each make one arm red; restoring each makes it green. Run: bash scripts/hitl-contract.test.sh
 
 set -uo pipefail
@@ -40,8 +43,8 @@ AGENTS="$ROOT/AGENTS.md"
 RANGE_FILE="$ROOT/.workstation-version"
 WORKFLOW="$ROOT/.github/workflows/brief.yml"
 SECTION="## Review routing, the loop mode and how to ask"
-FLOOR_MAJOR=5
-FLOOR_MINOR=8
+FLOOR_MAJOR=11
+FLOOR_MINOR=2
 
 pass=0
 fail=0
@@ -64,15 +67,15 @@ else
     [ -n "$needle" ] || continue
     printf '%s' "$section" | grep -Fq -- "$needle" || missing="$missing\n  $needle"
   done <<'EOF'
-`orchestration` skill
+`workflow` skill
 *Review is routed by type*
 *The loop-mode contract*
 *How to ask the owner*
 EOF
   if [ -n "$missing" ]; then
-    bad "arm 1 — AGENTS.md does not point the three method rules at the orchestration skill; missing:$(printf '%b' "$missing")"
+    bad "arm 1 — AGENTS.md does not point the three method rules at the workflow skill; missing:$(printf '%b' "$missing")"
   else
-    ok "arm 1 — AGENTS.md names the orchestration skill and its three section headings"
+    ok "arm 1 — AGENTS.md names the workflow skill and its three section headings"
   fi
 
   # ── ARM 2 · NO SECOND COPY OF THE REMOVED WORDING ───────────────────────────────────────────────
@@ -94,7 +97,7 @@ EOF
 <!-- loop-mode-contract -->
 EOF
   if [ -n "$present" ]; then
-    bad "arm 2 — AGENTS.md restates wording the orchestration skill owns (#715); replace it with the pointer:$(printf '%b' "$present")"
+    bad "arm 2 — AGENTS.md restates wording the workflow skill owns (#715, #864); replace it with the pointer:$(printf '%b' "$present")"
   else
     ok "arm 2 — AGENTS.md carries none of the removed routing, loop-mode or ask wording"
   fi
@@ -108,7 +111,7 @@ else
   lower="$(printf '%s\n' "$range" | grep -oE '>=[[:space:]]*[0-9]+(\.[0-9]+)?' | head -1 | tr -d '>= ')"
   if [ -z "$lower" ]; then
     bad "arm 3 — .workstation-version range '$range' has no '>=' lower bound; a range with none admits a
-      method release without the orchestration skill"
+      method release without the workflow skill"
   else
     maj="${lower%%.*}"
     min="0"
@@ -117,7 +120,7 @@ else
       ok "arm 3 — .workstation-version lower bound $lower is at or above $FLOOR_MAJOR.$FLOOR_MINOR"
     else
       bad "arm 3 — .workstation-version lower bound $lower is below $FLOOR_MAJOR.$FLOOR_MINOR, the first
-      release carrying the orchestration skill the brief points at"
+      release carrying the workflow skill the brief points at"
     fi
   fi
 fi
