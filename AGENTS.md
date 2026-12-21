@@ -137,8 +137,9 @@ one surface of several. Positioning, each surface's canonical copy and the sync 
   CV. Never write positioning from memory.
 - **Never commit, quote, paraphrase or move anything from it into a public surface** — repository,
   issue, merge request or comment.
-- **A positioning change reaches every surface in one batch**, and the surfaces file is updated to
-  what shipped.
+- **A positioning change reaches every surface in one batch**, through the directory's sync playbook,
+  and its coherence checklist closes the batch. The surfaces file is then updated to what shipped: it
+  records the published state, never the intended one.
 - **Writes to external public surfaces are ask-first.**
 - **This repository registers no tool server** (#790, reversing #726): the workstation provides them,
   so a repository copy cannot shadow its server. Any server file added here is public: never put a
