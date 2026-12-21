@@ -146,7 +146,7 @@ one surface of several. Positioning, each surface's canonical copy and the sync 
 
 ## Market lens for `product-lead`
 
-Moved here from the method by mhw#578 (ADR-0065 there). In this repository `product-lead` holds the
+Moved here from the method by mhw#578 (recorded in the workstation method's decision library). In this repository `product-lead` holds the
 market side beside the method's core; the orchestrator names this section in its dispatch. **Returning
 "no market rule in this project's brief" here is a defect**: re-read this section before returning.
 
