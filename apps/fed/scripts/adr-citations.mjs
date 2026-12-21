@@ -166,6 +166,37 @@ export const SELF_EXCLUDED = [
   'apps/fed/scripts/adr-citations.test.mjs',
 ];
 
+/**
+ * Files whose text belongs to the WORKSTATION METHOD (`tedeuxx/mhw`), not to this repository (#855).
+ *
+ * The project content lane ships here as method text: its sources under `.mhw/method/`, and the copies
+ * the installer renders from them into each harness's own directory. That text cites the METHOD's
+ * decision library (its ADR-0061, 0058, 0049, …), which shares this library's `ADR-NNNN` spelling and
+ * not its records. Resolving it against `docs/adr/` is a category error: 86 citations failed the first
+ * time the lane landed, and none of them was a defect in this repository.
+ *
+ * WHY A RULE ON THE TEXT AND NOT A DIRECTORY GLOB. The rendered copies sit in `.claude/`, `.agents/`,
+ * `.codex/` and `.kiro/` beside files that ARE this repository's own — its `.claude/settings.json`,
+ * its `.claude/skills/backend/` and `cloud-infrastructure/` — and a glob over those directories would
+ * stop the gate reading them too. So a file is method-owned when it lives under `.mhw/method/`, or when
+ * its HEAD carries the installer's render stamp naming a `.mhw/method/` source. The stamp is what the
+ * installer writes on every copy it renders (`do not edit, re-run the installer`), so it identifies
+ * exactly the rendered set and nothing hand-written.
+ *
+ * Read from the first lines only: a stamp quoted in the body of some other document is not a render
+ * stamp, and must not excuse that document. The set this rule selects is REPORTED (`methodOwnedFiles`)
+ * and pinned as exact contents in the test, so a file joining it has to be looked at by a person.
+ */
+export const METHOD_SOURCE_DIR = '.mhw/method/';
+const METHOD_STAMP_RE =
+  /managed-by: personal-multi-harness-workstation-configuration; source: \.mhw\/method\//;
+const STAMP_HEAD_LINES = 10;
+
+export function isMethodOwned(file, text) {
+  if (file.startsWith(METHOD_SOURCE_DIR)) return true;
+  return METHOD_STAMP_RE.test(text.split('\n', STAMP_HEAD_LINES).join('\n'));
+}
+
 /** Extensions with no text to scan. Kept as a denylist, so a new text extension is scanned by default. */
 const BINARY_RE = /\.(?:png|jpe?g|gif|ico|webp|avif|woff2?|ttf|otf|eot|pdf|mp4|webm|zip)$/i;
 
@@ -389,6 +420,7 @@ export function manufacturedSelfCitations(selfCites, baseline = PRE_FOLD_SELF_CI
 export function auditFiles(repoRoot, files, adrDir) {
   const index = libraryIndex(adrDir);
 
+  const methodOwnedFiles = [];
   const citations = files.flatMap((rel) => {
     let text;
     try {
@@ -396,24 +428,33 @@ export function auditFiles(repoRoot, files, adrDir) {
     } catch {
       return []; // a tracked path that is not readable text — nothing to cite from
     }
-    return scanText(text, rel);
+    const methodOwned = isMethodOwned(rel, text);
+    if (methodOwned) methodOwnedFiles.push(rel);
+    return scanText(text, rel).map((c) => ({ ...c, methodOwned }));
   });
 
   // Order matters and is the argument, not an implementation detail: a citation is only ever EXCUSED
   // after it has failed to resolve, and each excuse is returned as its own list. Nothing is dropped
-  // on the floor — `dangling` is what is left once both excuses have been named, so widening an
+  // on the floor — `dangling` is what is left once every excuse has been named, so widening an
   // excuse moves citations between reported lists rather than out of the report.
+  //
+  // Method-owned text is checked FIRST and exclusively: its citations name another library entirely,
+  // so the markdown excuses below (struck, quoted, cross-repo) say nothing about them.
   const unresolved = citations.filter((c) => !resolves(c, index));
+  const local = unresolved.filter((c) => !c.methodOwned);
   const isCrossRepo = (c) => c.kind === 'token' && CROSS_REPO_RE.test(c.lead);
   const excused = (c) => isCrossRepo(c) || c.struck || c.quoted;
 
   return {
     citations,
     // What is left once every excuse has been named. This is the only fatal list.
-    dangling: unresolved.filter((c) => !excused(c)),
-    crossRepo: unresolved.filter(isCrossRepo),
-    struck: unresolved.filter((c) => c.struck && !isCrossRepo(c)),
-    quoted: unresolved.filter((c) => c.quoted && !c.struck && !isCrossRepo(c)),
+    dangling: local.filter((c) => !excused(c)),
+    // Out of this library's scope (#855): reported, never resolved against `docs/adr/`.
+    methodOwned: unresolved.filter((c) => c.methodOwned),
+    methodOwnedFiles,
+    crossRepo: local.filter(isCrossRepo),
+    struck: local.filter((c) => c.struck && !isCrossRepo(c)),
+    quoted: local.filter((c) => c.quoted && !c.struck && !isCrossRepo(c)),
     selfCitations: selfCitations(citations),
     selfCitationArm: manufacturedSelfCitations(selfCitations(citations)),
   };
