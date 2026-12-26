@@ -121,7 +121,8 @@ hydrated page. The exemption is *identical for every visitor*, not *does not ren
   follows what a file is, not its directory (ADR-0003).
 - **`docs/adr/`** — the decision library and **the architecture documentation**. Its README is the
   index and the count; write no count elsewhere. **Read the relevant record before changing anything
-  it decides.** Also `docs/catalog-ready.md` and `docs/iac-deploy-policy.md`.
+  it decides.** Also `docs/catalog-ready.md`, `docs/iac-deploy-policy.md` and
+  `docs/iac-plan-role.md`.
 - **`.github/workflows/README.md`** — the pipeline map. **Read it before changing a workflow.**
 - **`VERSION`** — numeric SemVer, no suffix. The deploy's first job bumps the patch on every merge,
   tags and releases, because the footer renders it. A deliberate minor or major is the same job run by

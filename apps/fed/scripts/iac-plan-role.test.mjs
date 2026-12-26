@@ -18,9 +18,16 @@ describe('the plan role', () => {
     expect(Statement.some((s) => 'NotAction' in s || 'NotResource' in s)).toBe(false);
   });
 
+  it('reads only the services that iac/ manages', () => {
+    const services = read('iac-plan-policy.json').Statement.flatMap((s) => s.Action).map((a) => a.split(':')[0]);
+    expect([...new Set(services)].sort()).toEqual(
+      ['acm', 'budgets', 'cloudfront', 'iam', 'route53', 's3', 'ssm', 'sts'],
+    );
+  });
+
   it('cannot read the objects in the site bucket', () => {
     const actions = read('iac-plan-policy.json').Statement.flatMap((s) => s.Action);
-    expect(actions.filter((a) => /^s3:Get(Object|\*)/.test(a))).toEqual([]);
+    expect(actions.filter((a) => /^s3:Get(O|\*)/.test(a))).toEqual([]);
   });
 
   it('trusts one exact subject: this repository, in the staging environment', () => {

@@ -8,7 +8,7 @@
 // It reads the workflow from disk, like `spa-rewrite.test.mjs` reads the CloudFront function it tests
 // (#205): the artifact under test is the committed file, not a copy of it restated here.
 //
-// ⚠️ IT ONLY RUNS BECAUSE `.github/workflows/deploy.yml` IS IN `app.yml`'s `code` FILTER. A guard whose
+// ⚠️ IT ONLY RUNS BECAUSE `.github/workflows/deploy.yml` IS IN `app.yml`'s `test` FILTER. A guard whose
 // own trigger is missing from the gate's filter is correct and never runs — see the note beside that
 // entry, which is the fourth time this repo has paid for it.
 import { readFileSync } from 'node:fs';
