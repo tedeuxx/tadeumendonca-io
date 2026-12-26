@@ -149,6 +149,9 @@ jobs:
               # Environment the plan runs in and that `IAC_ENV_NAME` matches the Terraform value.
               - '.github/workflows/iac.yml'
               - 'iac/env/**'
+              # Same argument: `apps/fed/scripts/iac-plan-role.test.mjs` reads the plan role's two documents.
+              - 'docs/iac-plan-policy.json'
+              - 'docs/iac-plan-trust.json'
               # #821, same argument: `apps/fed/scripts/narration.test.mjs` reads `.github/workflows/video.yml`
               # and asserts it is dispatch-only, least-privilege and SHA-pinned, with the voice credential
               # reaching one step. Without this line a video.yml-only PR would skip the only guard on it.
@@ -732,7 +735,7 @@ jobs:
             exit 0
           fi
           if [ "$TEST" = "true" ] && [ "$CODE" != "true" ] && [ "$VERSION_ONLY" != "true" ]; then
-            echo "::notice::test-guard-source-only change (docs/adr, deploy.yml, iac.yml, video.yml, iac/env) — npm-audit, vitest and sonarqube-scan ran; lint, typecheck, build and Playwright had nothing to look at and did NOT run"
+            echo "::notice::test-guard-source-only change (docs/adr, deploy.yml, iac.yml, video.yml, iac/env, docs/iac-plan-*.json) — npm-audit, vitest and sonarqube-scan ran; lint, typecheck, build and Playwright had nothing to look at and did NOT run"
             exit 0
           fi
           if [ "$CODE" != "true" ] && [ "$VERSION_ONLY" = "true" ]; then
