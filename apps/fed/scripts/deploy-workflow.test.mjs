@@ -40,12 +40,12 @@ describe('the GitHub Environment and the Terraform environment name', () => {
   const read = (path) => readFileSync(resolve(import.meta.dirname, '../../..', path), 'utf8');
   const plan = yaml.load(read('.github/workflows/iac.yml')).jobs['terraform-plan'];
 
-  it('runs every job that reaches AWS in the production environment', () => {
-    // An environment secret is blank in a job that names another environment, and actionlint accepts
-    // any name, so a job left behind would fail only when it tries to assume its role.
+  it('applies and publishes in production, and plans pull requests in staging', () => {
+    // actionlint accepts any environment name, and a wrong one shows up only as blank secrets when the
+    // job runs. The plan runs on pull request refs, so it must stay out of the environment that deploys.
     expect(terraformApply.environment).toBe('production');
     expect(workflow.jobs['deploy-app'].environment).toBe('production');
-    expect(plan.environment).toBe('production');
+    expect(plan.environment).toBe('staging');
   });
 
   it('reads the SSM paths Terraform writes, which keep their own name (ADR-0003)', () => {

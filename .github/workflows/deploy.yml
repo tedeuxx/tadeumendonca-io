@@ -129,7 +129,7 @@ permissions:
 env:
   AWS_REGION: us-east-1
   NODE_VERSION: "22"
-  # NOT the GitHub Environment (that is `production`). This is Terraform's `var.environment`, the first
+  # NOT the GitHub Environment (here, `production`). This is Terraform's `var.environment`, the first
   # segment of the SSM paths `deploy-app` reads. It still says `staging` because it is baked into live
   # AWS names, and renaming those would replace the bucket that serves the site (ADR-0003, amendment
   # 2026-12-26). Change it only together with `iac/env/stg.tfvars`.

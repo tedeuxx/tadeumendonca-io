@@ -9,7 +9,7 @@
   merge*, *Version parts: major and minor are deliberate* and *Observability scoped to a static site*;
   every decision is unchanged, #456) · **amended 2026-11-22** (folds the reversed GitFlow record it
   superseded, 0028, into a new `## What this replaced`; no decision changes, #456) · **amended 2026-12-26**
-  (the GitHub Environment is named `production`; the Terraform name stays)
+  (the jobs that apply and publish run in the GitHub Environment `production`)
 - **Capability:** `delivery-and-gates`
 - **Date:** 2026-07-22
 - **Deciders:** the owner
@@ -487,21 +487,23 @@ The under-scoped main-only refusal inside `release` is **left alone on purpose**
 than a reader would guess; this change makes its gap harmless, and widening it would mean touching the
 release path, which #402 was scoped not to do.
 
-## Amendment, 2026-12-26 — the GitHub Environment is `production`; the Terraform name stays `staging`
+## Amendment, 2026-12-26 — the jobs that change production run in the GitHub Environment `production`
 
-**Two different things carried the name `staging`, and only one of them can be renamed cheaply.** Both
-are left over from GitFlow (*What this replaced* below): when it was retired on 2026-07-22, commit
-`0dfdca4f` kept the `staging` environment only to scope the OIDC secret.
+**The jobs that apply infrastructure and publish the site declared `environment: staging`, and what they
+change is production.** The name is left over from GitFlow (*What this replaced* below): when that was
+retired on 2026-07-22, commit `0dfdca4f` kept the `staging` environment only to scope the OIDC secret.
 
-- **The GitHub Environment becomes `production`.** It holds the secrets of the three jobs that reach
-  AWS, and the site those jobs publish is production. Nothing in AWS is named after it.
+- **`terraform-apply` and `deploy-app` declare `production`.** It is a credential scope, not a second
+  deployed environment: there is still one site.
+- **`terraform-plan` stays in `staging`.** It runs on pull requests and changes nothing.
 - **`var.environment` stays `staging`**, and with it `iac/env/stg.tfvars`, the bucket, the CloudFront
   functions, the deploy policy and the `/staging/*` SSM paths. Renaming it replaces live resources, as
   the 2026-07-31 amendment above measured. `deploy.yml` reads those paths through `IAC_ENV_NAME`, named
   so that it is not mistaken for the GitHub Environment.
 
-**Accepted cost:** the two names now differ. A reader of `deploy.yml` sees `environment: production` and
-`IAC_ENV_NAME: staging` for the same single environment. `deploy-workflow.test.mjs` holds the pair.
+**Accepted cost:** `AWS_INFRA_OIDC_ROLE_ARN` and `BUDGET_ALERT_EMAIL` now exist in both environments, so
+a green plan no longer proves the values the apply will read. `deploy-workflow.test.mjs` holds which job
+runs where.
 
 ## The release job writes to `main` as a GitHub App, under a ruleset that only that App bypasses (2026-11-01)
 
