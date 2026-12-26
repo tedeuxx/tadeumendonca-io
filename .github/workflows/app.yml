@@ -145,6 +145,10 @@ jobs:
               # sharper: `.github/workflows/deploy.yml` is ALREADY in both of that gate's pathspecs, so
               # there is nothing to widen there.
               - '.github/workflows/deploy.yml'
+              # Same argument: that test also reads these two, to assert that the plan runs in the same
+              # GitHub Environment as the apply and that `IAC_ENV_NAME` matches the Terraform value.
+              - '.github/workflows/iac.yml'
+              - 'iac/env/**'
               # #821, same argument: `apps/fed/scripts/narration.test.mjs` reads `.github/workflows/video.yml`
               # and asserts it is dispatch-only, least-privilege and SHA-pinned, with the voice credential
               # reaching one step. Without this line a video.yml-only PR would skip the only guard on it.

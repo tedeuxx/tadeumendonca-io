@@ -115,7 +115,7 @@ narrows the consequence above that reads as a safeguard, *"the plan on the PR mu
 
 **On a Dependabot-triggered PR there is no plan to read.** GitHub gives such a run its own secret store,
 and this repository has not populated it, so `AWS_INFRA_OIDC_ROLE_ARN` (an environment secret under
-`staging`), `TFC_API_TOKEN` and `BUDGET_ALERT_EMAIL` are all empty and `configure-aws-credentials` fails
+`production`), `TFC_API_TOKEN` and `BUDGET_ALERT_EMAIL` are all empty and `configure-aws-credentials` fails
 client-side with *"Could not load credentials from any providers"* **before any
 `AssumeRoleWithWebIdentity` call is ever made** — so this was never an OIDC-trust or IAM defect. The
 runner declares the store itself, in one line of its own log, and that is the falsifier to use rather

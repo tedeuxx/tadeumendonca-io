@@ -158,7 +158,7 @@ rather than a standing fact, which is the framing the number needs and this tabl
 
 Read out of the workflows rather than from memory — `grep -o 'secrets\.[A-Z_]*' .github/workflows/*.yml`
 prints seventeen lines: sixteen name **nine distinct secrets**, and one is a bare `secrets.` inside a
-comment in `iac.yml`. Exactly three jobs declare `environment: staging`
+comment in `iac.yml`. Exactly three jobs declare `environment: production`
 (`iac` → `terraform-plan`, `deploy` → `terraform-apply`, `deploy` → `deploy-app`), and one declares
 `environment: narration` (`video` → `gen-video`). One **variable** is read, by that same job:
 `ELEVENLABS_VOICE_ID`, the id of the owner's cloned voice, an identifier rather than a credential
@@ -166,9 +166,9 @@ comment in `iac.yml`. Exactly three jobs declare `environment: staging`
 
 | secret | scope | consumed by | what it gates |
 |---|---|---|---|
-| `AWS_FED_OIDC_ROLE_ARN` | **environment** (`staging`) | `deploy` → `deploy-app` | the role that publishes the site; without it nothing reaches S3 or CloudFront |
-| `AWS_INFRA_OIDC_ROLE_ARN` | **environment** (`staging`) | `iac` → `terraform-plan`, `deploy` → `terraform-apply` | the role that runs Terraform — no plan on PRs, no apply on merge |
-| `BUDGET_ALERT_EMAIL` | **environment** (`staging`) | `iac` → `terraform-plan`, `deploy` → `terraform-apply` | the recipient of the account cost alert, passed to Terraform as a variable |
+| `AWS_FED_OIDC_ROLE_ARN` | **environment** (`production`) | `deploy` → `deploy-app` | the role that publishes the site; without it nothing reaches S3 or CloudFront |
+| `AWS_INFRA_OIDC_ROLE_ARN` | **environment** (`production`) | `iac` → `terraform-plan`, `deploy` → `terraform-apply` | the role that runs Terraform — no plan on PRs, no apply on merge |
+| `BUDGET_ALERT_EMAIL` | **environment** (`production`) | `iac` → `terraform-plan`, `deploy` → `terraform-apply` | the recipient of the account cost alert, passed to Terraform as a variable |
 | `TFC_API_TOKEN` | repository | `iac`, `deploy` | Terraform's access to its own state |
 | `SONAR_TOKEN` | repository | `app` → `sonarqube-scan` | the quality gate's authentication |
 | `RELEASE_APP_ID` | repository | `deploy` → `release` | the ID of the GitHub App the release job authenticates as (#783). With the key below, the job mints a one-hour token per run that pushes the bump commit and tag and **creates the GitHub Release** — which the site's own footer links to, so without it that link 404s. It replaced a personal access token that expired on a calendar and stopped the job for six days |
@@ -178,16 +178,16 @@ comment in `iac.yml`. Exactly three jobs declare `environment: staging`
 
 **The scope column is what the job can read, not a preference.** An **environment**-scoped secret is
 invisible to a job that does not declare that environment, so putting one of the AWS ARNs at repository
-scope is not the failure — omitting `environment: staging` from the job that needs it is. Repository
+scope is not the failure — omitting `environment: production` from the job that needs it is. Repository
 secrets *are* readable from environment jobs, which is why `TFC_API_TOKEN` works in `terraform-plan`
-despite that job declaring `staging`.
+despite that job declaring `production`.
 
 **The split has a reason worth keeping:** anything naming AWS is environment-scoped; tooling tokens are
 repository-scoped, except the one that spends money per run (`ELEVENLABS_API_TOKEN`), which is meant
 to sit behind an environment the owner configures (see its row). That is what stops a token that lints code from reaching anything in the cloud account.
 
 **Two of these are easy to miss.** `CLAUDE_CODE_OAUTH_TOKEN` produces no error anywhere — `@claude`
-simply never replies. And the `staging` **environment must exist in repository settings before an
+simply never replies. And the `production` **environment must exist in repository settings before an
 environment-scoped secret can be created at all**, which is invisible until it is missing.
 
 ### What is deliberately not here yet
@@ -258,7 +258,7 @@ amount of preparation makes faster. Everything in
    [GitHub secrets and variables](#github-secrets-and-variables) above, with the scope each one takes and
    the job that reads it — **that table, not a second copy of it here.** The one thing to carry forward
    while you work through it: anything naming AWS is **environment**-scoped, tooling tokens are
-   **repository**-scoped, and the `staging` environment has to exist in repository settings before an
+   **repository**-scoped, and the `production` environment has to exist in repository settings before an
    environment secret can be created at all. The two `RELEASE_APP_*` secrets need a GitHub App to exist
    first, and `main` needs a ruleset naming that App as its only bypass actor, or the release job cannot
    push its bump: [the pipeline map](./.github/workflows/README.md#rules-the-design-has-to-obey) has the

@@ -1,7 +1,7 @@
 import { defineConfig, devices } from '@playwright/test';
 
 // E2E config (/frontend/playwright). The target is EXPLICIT: PLAYWRIGHT_BASE_URL, or E2E_ENV
-// (local | staging | production) mapped below. There is NO default — a bare default silently pointed
+// (local | production) mapped below. There is NO default — a bare default silently pointed
 // at the live apex and cost a debugging session (the suite asserted code that wasn't deployed yet, #88).
 // The SAME specs run anywhere: locally / on the PR gate against a `vite preview` of the built app, or
 // against the deployed site post-deploy (the single environment serves at the apex). `npm run e2e:local`
@@ -9,9 +9,6 @@ import { defineConfig, devices } from '@playwright/test';
 const ENV = process.env.E2E_ENV;
 const URLS: Record<string, string> = {
   local: 'http://localhost:4173', // vite preview
-  // Both remote targets are the SAME live apex — there is one environment. 'staging' names no real
-  // tier here; the rename/removal is #120. Until then it stays so the deploy smoke's E2E_ENV resolves.
-  staging: 'https://tadeumendonca.io',
   production: 'https://tadeumendonca.io',
 };
 const baseURL = process.env.PLAYWRIGHT_BASE_URL ?? (ENV ? URLS[ENV] : undefined);
@@ -20,7 +17,7 @@ if (!baseURL) {
     'E2E target not set — refusing to default (a bare default here silently drives the live apex, #88). ' +
       'Use `npm run e2e:local` (pre-merge gate — builds, then runs against a local preview) · ' +
       '`npm run e2e:local:built` (dist/ already current) · `npm run e2e:production` (the live apex, on purpose) · ' +
-      'or pass E2E_ENV=local|staging|production / PLAYWRIGHT_BASE_URL explicitly.',
+      'or pass E2E_ENV=local|production / PLAYWRIGHT_BASE_URL explicitly.',
   );
 }
 
@@ -33,7 +30,7 @@ export default defineConfig({
   use: { baseURL, trace: 'on-first-retry' },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   // Only the local target needs a server booted: it points at a `vite preview` of the built app.
-  // The staging/production targets hit the live apex, so no webServer.
+  // The production target hits the live apex, so no webServer.
   //
   // dist/ must exist AND be current. Staleness is the failure that actually happens — a suite run
   // against a previous build passes for the wrong reason, which cost a false 26/26 green during the

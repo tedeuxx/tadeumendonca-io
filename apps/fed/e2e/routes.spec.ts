@@ -143,7 +143,7 @@ test.describe('routes', () => {
     // Recorded from before the navigation, because the defect this guards is a request the page makes
     // ON RENDER — by the time an assertion could query the DOM, it has already gone out.
     // Every URL, filtered AFTER the navigation against the host the page actually loaded from, so the
-    // spec needs no hardcoded base and works against local, staging and the live apex alike.
+    // spec needs no hardcoded base and works against local and the live apex alike.
     const requested: string[] = [];
     page.on('request', (req) => requested.push(req.url()));
 

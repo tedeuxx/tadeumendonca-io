@@ -36,6 +36,27 @@ const step = (job, namePart) => {
   return found[0];
 };
 
+describe('the GitHub Environment and the Terraform environment name', () => {
+  const read = (path) => readFileSync(resolve(import.meta.dirname, '../../..', path), 'utf8');
+  const plan = yaml.load(read('.github/workflows/iac.yml')).jobs['terraform-plan'];
+
+  it('runs every job that reaches AWS in the production environment', () => {
+    // An environment secret is blank in a job that names another environment, and actionlint accepts
+    // any name, so a job left behind would fail only when it tries to assume its role.
+    expect(terraformApply.environment).toBe('production');
+    expect(workflow.jobs['deploy-app'].environment).toBe('production');
+    expect(plan.environment).toBe('production');
+  });
+
+  it('reads the SSM paths Terraform writes, which keep their own name (ADR-0003)', () => {
+    const [, name] = read('iac/env/stg.tfvars').match(/^environment\s*=\s*"([^"]+)"/m);
+    expect(workflow.env.IAC_ENV_NAME).toBe(name);
+    const run = step(workflow.jobs['deploy-app'], 'Resolve config from SSM').run;
+    expect(run).toContain('"/$IAC_ENV_NAME/frontend/s3-bucket-name"');
+    expect(run).toContain('"/$IAC_ENV_NAME/frontend/cloudfront-distribution-id"');
+  });
+});
+
 describe('deploy.yml — the deliberate version path', () => {
   it('offers every SemVer part on the dispatch, so 1.0.0 can be produced at all', () => {
     // The defect this repo shipped for every tag cut before this input existed: there was no input, and

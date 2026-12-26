@@ -122,7 +122,7 @@ jobs:
   # DEPENDABOT (#639): GitHub gives a Dependabot-triggered run its OWN secret store, and this repository
   # has nothing in it — `gh secret list --repo tedeuxx/tadeumendonca-io --app dependabot` returns empty, while the
   # same command with `--app actions` returns 4. So `secrets.AWS_INFRA_OIDC_ROLE_ARN` (an environment
-  # secret under `staging`), `secrets.TFC_API_TOKEN` and `secrets.BUDGET_ALERT_EMAIL` are all blank on
+  # secret under `production`), `secrets.TFC_API_TOKEN` and `secrets.BUDGET_ALERT_EMAIL` are all blank on
   # such a run, and the credentials step fails with "Could not load credentials from any providers"
   # before any STS call is ever made — so this is NOT an OIDC trust or IAM problem. The runner says so
   # itself, in one line of its own log: `Secret source: Dependabot`, against `Secret source: Actions` on
@@ -200,9 +200,9 @@ jobs:
     needs: [changes, checkov, terraform-fmt]
     if: always()
     runs-on: ubuntu-latest
-    # The `staging` GitHub Environment only scopes AWS_INFRA_OIDC_ROLE_ARN (an environment secret) — it
+    # The `production` GitHub Environment only scopes AWS_INFRA_OIDC_ROLE_ARN (an environment secret) — it
     # has no required reviewers, so it is not an approval gate.
-    environment: staging
+    environment: production
     permissions:
       contents: read
       pull-requests: write # the plan comment

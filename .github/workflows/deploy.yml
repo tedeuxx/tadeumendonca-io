@@ -129,7 +129,11 @@ permissions:
 env:
   AWS_REGION: us-east-1
   NODE_VERSION: "22"
-  ENV_NAME: staging
+  # NOT the GitHub Environment (that is `production`). This is Terraform's `var.environment`, the first
+  # segment of the SSM paths `deploy-app` reads. It still says `staging` because it is baked into live
+  # AWS names, and renaming those would replace the bucket that serves the site (ADR-0003, amendment
+  # 2026-12-26). Change it only together with `iac/env/stg.tfvars`.
+  IAC_ENV_NAME: staging
 
 jobs:
   # ---------------------------------------------------------------------------------------------
@@ -506,12 +510,12 @@ jobs:
     # wrong. The rule it encodes is flat and has no exception: infrastructure applies on a merge to main.
     if: needs.gate.outputs.iac == 'true' && github.event_name == 'push'
     runs-on: ubuntu-latest
-    environment: staging
+    environment: production
     permissions:
       contents: read
       id-token: write # OIDC → AWS. The infra role, which is strictly more powerful than the deploy role.
     concurrency:
-      group: infra-apply-staging
+      group: infra-apply-production
       cancel-in-progress: false
     defaults:
       run:
@@ -640,7 +644,7 @@ jobs:
       needs.terraform-apply.result != 'failure' &&
       needs.terraform-apply.result != 'cancelled'
     runs-on: ubuntu-latest
-    environment: staging
+    environment: production
     permissions:
       contents: read
       id-token: write # OIDC → AWS, only in the job that touches AWS
@@ -799,8 +803,8 @@ jobs:
         run: |
           ssm() { aws ssm get-parameter --name "$1" --query 'Parameter.Value' --output text; }
           {
-            echo "bucket=$(ssm "/$ENV_NAME/frontend/s3-bucket-name")"
-            echo "distribution_id=$(ssm "/$ENV_NAME/frontend/cloudfront-distribution-id")"
+            echo "bucket=$(ssm "/$IAC_ENV_NAME/frontend/s3-bucket-name")"
+            echo "distribution_id=$(ssm "/$IAC_ENV_NAME/frontend/cloudfront-distribution-id")"
           } >> "$GITHUB_OUTPUT"
 
       - name: Build (static — prerendered)
@@ -835,7 +839,7 @@ jobs:
           aws cloudfront create-invalidation \
             --distribution-id "$DISTRIBUTION_ID" \
             --paths "/*" >/dev/null
-          echo "deployed v$VERSION to $ENV_NAME"
+          echo "deployed v$VERSION to production"
 
   # ---------------------------------------------------------------------------------------------
   # Post-deploy smoke against the real apex. NOT A GATE — it runs after the publish and cannot revert

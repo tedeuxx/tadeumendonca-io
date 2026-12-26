@@ -69,7 +69,7 @@ variable "budget_alert_email" {
     the safe default rather than a useful one.
     DELIVERED VIA A GITHUB ACTIONS SECRET, never in env/*.tfvars: those files are committed to a PUBLIC
     repo, and a personal address in one is a permanent harvestable artifact (the same reason role ARNs
-    live in environment secrets). CI maps the BUDGET_ALERT_EMAIL staging-environment secret onto
+    live in environment secrets). CI maps the BUDGET_ALERT_EMAIL secret of the `production` GitHub Environment onto
     TF_VAR_budget_alert_email on the terraform plan/apply steps. A Terraform Cloud workspace variable
     would be INERT here: the workspace runs in Local execution mode, where TFC does not inject workspace
     variables. `sensitive` keeps the address out of the (public) plan output and apply logs.
