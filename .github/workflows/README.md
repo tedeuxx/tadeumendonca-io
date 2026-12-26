@@ -377,7 +377,10 @@ whatever `deploy_app` said, and the gate's tag/tree assert now keys off `needs.r
 than `github.event_name` — the old spelling meant "did this run bump?" only while a push was the sole
 bumping path, and would have skipped the assert on the one deliberate release of the year.
 `apps/fed/scripts/deploy-workflow.test.mjs` holds these as unit tests, which is why
-`.github/workflows/deploy.yml` is in `app`'s `code` filter.
+`.github/workflows/deploy.yml` is in `app`'s `test` filter. The same test reads
+`.github/workflows/iac.yml` and `iac/env/stg.tfvars`, to hold which GitHub Environment each job runs in
+and that `IAC_ENV_NAME` matches the Terraform value, so `iac.yml` and `iac/env/**` are in the `test`
+filter too.
 
 **`terraform-apply` runs before `deploy-app`, and that is a data dependency, not caution.**
 `deploy-app` resolves `/{env}/frontend/s3-bucket-name` and `/{env}/frontend/cloudfront-distribution-id`

@@ -502,7 +502,9 @@ retired on 2026-07-22, commit `0dfdca4f` kept the `staging` environment only to 
   so that it is not mistaken for the GitHub Environment.
 
 **Accepted cost:** `AWS_INFRA_OIDC_ROLE_ARN` and `BUDGET_ALERT_EMAIL` now exist in both environments, so
-a green plan no longer proves the values the apply will read. `deploy-workflow.test.mjs` holds which job
+a green plan no longer proves the values the apply will read. And if `production` is later restricted to
+`main`, as #875 proposes, `deploy-app` is restricted with it: a manual republish from any other ref is
+then refused. `deploy-workflow.test.mjs` holds which job
 runs where.
 
 ## The release job writes to `main` as a GitHub App, under a ruleset that only that App bypasses (2026-11-01)

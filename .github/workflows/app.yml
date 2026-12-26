@@ -732,7 +732,7 @@ jobs:
             exit 0
           fi
           if [ "$TEST" = "true" ] && [ "$CODE" != "true" ] && [ "$VERSION_ONLY" != "true" ]; then
-            echo "::notice::docs/adr or deploy.yml-only change — npm-audit, vitest and sonarqube-scan ran; lint, typecheck, build and Playwright had nothing to look at and did NOT run"
+            echo "::notice::test-guard-source-only change (docs/adr, deploy.yml, iac.yml, video.yml, iac/env) — npm-audit, vitest and sonarqube-scan ran; lint, typecheck, build and Playwright had nothing to look at and did NOT run"
             exit 0
           fi
           if [ "$CODE" != "true" ] && [ "$VERSION_ONLY" = "true" ]; then

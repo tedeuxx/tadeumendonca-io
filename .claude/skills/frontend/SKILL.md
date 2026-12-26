@@ -487,8 +487,8 @@ the live apex. Part of the quality gate (`/quality-gates`).
   apex** (`https://<apex-domain>`). `trace: 'on-first-retry'`, `retries` in CI, chromium project. The
   **same specs run anywhere** — only the base URL changes.
 - `package.json` scripts: `e2e:local` (against `vite preview`) is the **pre-merge gate**; the
-  apex-targeted run is the **deploy smoke**. (There is one environment; any `staging`/`production`
-  script names are aliases for the same apex — a leftover, not a second tier.)
+  apex-targeted run is the **deploy smoke**. (There is one environment, so `e2e:production` drives
+  the live apex.)
 - Tests under `e2e/*.spec.ts`; browsers via `npx playwright install --with-deps`.
 
 **STANDARD — every user-facing feature ships its E2E.** A new user-facing feature MUST add/update
