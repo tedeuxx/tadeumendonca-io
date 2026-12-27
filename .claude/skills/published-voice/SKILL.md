@@ -1,5 +1,4 @@
 ---
-# managed-by: personal-multi-harness-workstation-configuration; source: .mhw/method/skills/published-voice/SKILL.md; release: v11.4.0; commit: 9075fcc64b2d4400d73e431dd291304403ef1cc9; do not edit, re-run the installer
 name: "published-voice"
 description: "Judge or draft anything published in the owner's voice — articles, site copy, and LinkedIn/X posts — against the calibration he ratified: the goal, the filter, the subject bound, the corpus evidence, the ranked title criteria, the digest arc, the catalog of social-post formats (F1, F2, F3a/b/c), the ongoing-book mission with its terminal `THIS IS WHAT I THOUGHT` signature, and the cover-and-footer visual pair. Use when a piece is being drafted, or when a draft is being reviewed before it reaches him."
 metadata:
@@ -2318,7 +2317,7 @@ choose still says so, and rule 22 is what makes choosing rare rather than free.
 It is a shape rule and no layer reads a draft — `Write` and `Edit` are observed by nothing. **It also cannot tell a LAYER
 from a GAP.** A piece with an accessible surface and no depth underneath reads, at the surface, exactly
 like one with depth a reader declined to open — the difference is whether the references are there, and
-that is a reviewer's read of the links rather than of the prose. The gate asserts this rule is WRITTEN.
+that is a reviewer's read of the links rather than of the prose. No test asserts that this rule is written.
 
 ### Rule 23 — the audience is PLURAL in gender and age, and the clause is written PER EDITION
 
@@ -2725,7 +2724,7 @@ third-party implication is absent, whether symbolism lands, whether the owner ap
 social network displayed.** Those are editorial reads against the source, the owner's read at the held
 preview, and surface evidence after posting.
 
-**Nothing fires them.** No layer reads a draft. The method test asserts that these clauses are WRITTEN
-and reach every agent harness carrier; **presence is not proof that a draft obeyed them.** The asset,
+**Nothing fires them.** No layer reads a draft. No test asserts that these clauses are written, and
+**their presence is not proof that a draft obeyed them.** The asset,
 prerender and rendered-page checks that could prove an image exists, has its dimensions and carries its
 localized text are product-side work, tracked in the consuming product and not claimed here.
