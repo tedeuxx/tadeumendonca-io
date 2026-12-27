@@ -12,12 +12,21 @@ subject, a job in the GitHub Environment `production`, and that environment acce
 current trust first: it is the way back.
 
 ```
-aws iam get-role --role-name <infra-role> --query Role.AssumeRolePolicyDocument > previous-trust.json
-aws iam update-assume-role-policy --role-name <infra-role> --policy-document file://docs/iac-deploy-trust.json
+aws iam get-role --role-name github-actions-tadeumendonca-io-infra \
+  --query Role.AssumeRolePolicyDocument --output json > ~/previous-trust.json
+aws iam update-assume-role-policy --role-name github-actions-tadeumendonca-io-infra \
+  --policy-document file://docs/iac-deploy-trust.json
 ```
 
-The next `terraform-apply` proves it. If AWS refuses that job, `deploy-app` does not run after it and the site stays
-as it was; apply `previous-trust.json` the same way to go back.
+Two different facts need two proofs:
+
+- **Nothing else gets in.** Run `get-role` again and compare it with `docs/iac-deploy-trust.json`. A green apply does
+  not show this, because a wider trust also accepts `production`.
+- **`production` still gets in.** The next `terraform-apply` shows it.
+
+If AWS refuses that apply, `deploy-app` does not run after it and the site stays as it was. Apply
+`~/previous-trust.json` the same way, then re-run the failed jobs of that same run: the version is already tagged,
+and the next merge compares only with that tag.
 
 ## Why it is applied out-of-band (not in `iac/`)
 

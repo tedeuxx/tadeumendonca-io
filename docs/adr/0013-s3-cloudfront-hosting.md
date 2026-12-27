@@ -6,7 +6,7 @@
   infrastructure security posture*; every decision is unchanged, #456) · **amended 2026-11-22** (folds the
   reversed shared-regional-WAF record, 0031, into *The minimal infrastructure security posture*; no
   decision changes, #456) · **amended 2026-12-27** (the pull request plan assumes a read-only role of its
-  own, *Pipeline credentials by OIDC*; #875)
+  own, and each of the two trusts one subject, *Pipeline credentials by OIDC*; #875)
 - **Capability:** `hosting-and-trust`
 - **Date:** 2026-07-22
 - **Deciders:** the owner
@@ -465,7 +465,7 @@ No in-repo test refuses any of these, so the reasoning stays.
   is that it happens once, at t = 0, and the credentials are removed afterwards — but **nothing mechanical
   enforces that removal**, nothing in CI can observe whether those credentials still exist, and the person
   who would notice is the person who created them.
-- The hand path reopens whenever `tadeumendonca-iac-deploy` changes, so the wide-credential surface is
+- The hand path reopens whenever a policy or a trust of these roles changes, so the wide-credential surface is
   periodic rather than one-shot.
 - **Terraform detects no drift on the trust root.** If the provider's thumbprint or the infra role's trust
   policy is edited in the console, no `plan` objects. AWS is the source of truth for what is attached; the
