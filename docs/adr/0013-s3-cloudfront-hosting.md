@@ -346,7 +346,7 @@ The plan role is outside Terraform for the reason the infra role is. Its documen
 **The plan declares no environment.** The first form of this decision kept it in a `staging` environment, whose
 subject any branch could take by declaring it. A job with no environment, on a pull request, has a subject that
 ends in `pull_request`, so a pushed branch with no pull request is refused. That is a small
-gain, because whoever can push can also open one: what contains such a job is that the role only reads. `staging` then had no use, and the
+gain, because whoever can push can also open one: what limits this role is that it only reads. `staging` then had no use, and the
 owner asked for it to go.
 
 **Accepted costs.**

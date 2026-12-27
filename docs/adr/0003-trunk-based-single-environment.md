@@ -9,7 +9,8 @@
   merge*, *Version parts: major and minor are deliberate* and *Observability scoped to a static site*;
   every decision is unchanged, #456) · **amended 2026-11-22** (folds the reversed GitFlow record it
   superseded, 0028, into a new `## What this replaced`; no decision changes, #456) · **amended 2026-12-26**
-  (the jobs that apply and publish run in the GitHub Environment `production`)
+  (the jobs that apply and publish run in the GitHub Environment `production`) · **amended 2026-12-27**
+  (the plan declares no GitHub Environment, and the `staging` one is retired, #875)
 - **Capability:** `delivery-and-gates`
 - **Date:** 2026-07-22
 - **Deciders:** the owner
