@@ -192,8 +192,8 @@ not prove that.
 |---|---|
 | `eslint`, `tsc` | `apps/**` (**including `e2e/**`**), `packages/shared/**`, root TS + lint config |
 | `vitest`, `sonarqube-scan` | the above + `vitest.config.ts`, `sonar-project.properties`, **`docs/adr/**`**, **`AGENTS.md`**, and the files a script test reads: `deploy.yml`, `iac.yml`, `video.yml`, `iac/env/**`, `docs/iac-plan-*.json` |
-| `build-static` | the above + **`VERSION`** |
-| `playwright` | the above — **never only when `e2e/**` changes**, because it drives the build |
+| `build-static` | the `eslint` row + **`VERSION`** |
+| `playwright` | the same as `build-static` — **never only when `e2e/**` changes**, because it drives the build |
 | `harness-drift` | the `code` filter — but see below: its real trigger is **in another repository** |
 | `checkov`, `terraform-fmt`, `terraform-plan`, `terraform-apply` | `iac/**` — **all of it, `cloudfront-functions/` included** |
 | `actionlint` | `.github/**` |
@@ -378,7 +378,7 @@ than `github.event_name` — the old spelling meant "did this run bump?" only wh
 bumping path, and would have skipped the assert on the one deliberate release of the year.
 `apps/fed/scripts/deploy-workflow.test.mjs` holds these as unit tests, which is why
 `.github/workflows/deploy.yml` is in `app`'s `test` filter. The same test reads
-`.github/workflows/iac.yml` and `iac/env/stg.tfvars`, to hold which GitHub Environment each job runs in
+`.github/workflows/iac.yml` and `iac/env/stg.tfvars`, to hold which GitHub Environment and which role each job runs in
 and that `IAC_ENV_NAME` matches the Terraform value, so `iac.yml` and `iac/env/**` are in the `test`
 filter too. So are `docs/iac-plan-policy.json` and `docs/iac-plan-trust.json`, which
 `apps/fed/scripts/iac-plan-role.test.mjs` reads to hold that the plan role stays read-only.

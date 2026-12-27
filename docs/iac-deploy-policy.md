@@ -2,7 +2,8 @@
 
 `iac-deploy-policy.json` is the desired document for the managed policy
 `arn:aws:iam::858049036700:policy/tadeumendonca-iac-deploy`, attached to the infra OIDC role
-(`AWS_INFRA_OIDC_ROLE_ARN`) that GitHub Actions assumes to run `iac`'s `terraform-plan` and the deploy's `terraform-apply`.
+(`AWS_INFRA_OIDC_ROLE_ARN`) that GitHub Actions assumes to run the deploy's `terraform-apply`. The
+pull request plan has a role of its own, with reads only: [`iac-plan-role.md`](./iac-plan-role.md).
 
 ## Why it is applied out-of-band (not in `iac/`)
 

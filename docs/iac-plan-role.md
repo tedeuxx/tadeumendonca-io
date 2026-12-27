@@ -1,8 +1,7 @@
 # The plan role (`github-actions-tadeumendonca-io-plan`)
 
-The read-only role that `iac`'s `terraform-plan` is to assume on pull requests (#875). It is separate from
-the infra role, which can write and will be for `terraform-apply` only once the workflows change. Until then
-the plan still uses the infra role.
+The read-only role that `iac`'s `terraform-plan` assumes on pull requests (#875). It is separate from the
+infra role, which can write and which `terraform-apply` assumes.
 
 - `iac-plan-policy.json` is the desired permission policy, `tadeumendonca-iac-plan`: the reads Terraform's
   refresh makes over `iac/`, and no write.
@@ -12,8 +11,8 @@ the plan still uses the infra role.
 Both are part of the trust root outside Terraform (ADR-0013): the owner applies them by hand, so the
 pipeline cannot widen its own access. AWS is the source of truth for what is attached.
 
-**Not proven yet:** that a plan completes with these permissions. The first pull request that uses the role
-proves it; an `AccessDenied` names the missing read.
+Every plan proves the permissions again: an `AccessDenied` names the missing read. A module or provider
+upgrade can add one.
 
 ## Creating it (owner)
 
@@ -38,8 +37,7 @@ aws iam attach-role-policy --role-name github-actions-tadeumendonca-io-plan \
   --policy-arn arn:aws:iam::858049036700:policy/tadeumendonca-iac-plan
 ```
 
-Store the role ARN in the `staging` GitHub Environment as `AWS_INFRA_PLAN_OIDC_ROLE_ARN`. It is a new name on
-purpose: until the workflows change, the plan still reads `AWS_INFRA_OIDC_ROLE_ARN`.
+Store the role ARN in the `staging` GitHub Environment as `AWS_INFRA_PLAN_OIDC_ROLE_ARN`.
 
 ## Changing the policy later
 
@@ -48,5 +46,5 @@ If a plan stops on an `AccessDenied`, add the read it names to `iac-plan-policy.
 
 ## Removing it
 
-Nothing uses the role until a workflow reads that secret. Before then, `detach-role-policy`, `delete-role` and
+First point `iac.yml` at another role, or every plan fails. Then `detach-role-policy`, `delete-role` and
 `delete-policy` undo the steps above.

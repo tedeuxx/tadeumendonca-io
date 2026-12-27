@@ -27,7 +27,7 @@ describe('the plan role', () => {
 
   it('cannot read the objects in the site bucket', () => {
     const actions = read('iac-plan-policy.json').Statement.flatMap((s) => s.Action);
-    expect(actions.filter((a) => /^s3:Get(O|\*)/.test(a))).toEqual([]);
+    expect(actions.filter((a) => /^s3:Get(O|\*)/i.test(a))).toEqual([]);
   });
 
   it('trusts one exact subject: this repository, in the staging environment', () => {

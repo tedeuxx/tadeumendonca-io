@@ -501,8 +501,8 @@ retired on 2026-07-22, commit `0dfdca4f` kept the `staging` environment only to 
   the 2026-07-31 amendment above measured. `deploy.yml` reads those paths through `IAC_ENV_NAME`, named
   so that it is not mistaken for the GitHub Environment.
 
-**Accepted cost:** `AWS_INFRA_OIDC_ROLE_ARN` and `BUDGET_ALERT_EMAIL` now exist in both environments, so
-a green plan no longer proves the values the apply will read. And if `production` is later restricted to
+**Accepted cost:** `BUDGET_ALERT_EMAIL` now exists in both environments, and the plan assumes a role of its
+own (#875, ADR-0013), so a green plan no longer proves the values the apply will read. And if `production` is later restricted to
 `main`, as #875 proposes, `deploy-app` is restricted with it: a manual republish from any other ref is
 then refused. `deploy-workflow.test.mjs` holds which job
 runs where.

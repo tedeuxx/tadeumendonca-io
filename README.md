@@ -157,7 +157,7 @@ rather than a standing fact, which is the framing the number needs and this tabl
 ### GitHub secrets and variables
 
 Read out of the workflows rather than from memory — `grep -o 'secrets\.[A-Z_]*' .github/workflows/*.yml`
-prints seventeen lines: sixteen name **nine distinct secrets**, and one is a bare `secrets.` inside a
+prints seventeen lines: sixteen name **ten distinct secrets**, and one is a bare `secrets.` inside a
 comment in `iac.yml`. Two jobs declare `environment: production`
 (`deploy` → `terraform-apply`, `deploy` → `deploy-app`), one declares `environment: staging`
 (`iac` → `terraform-plan`), and one declares
@@ -168,7 +168,8 @@ comment in `iac.yml`. Two jobs declare `environment: production`
 | secret | scope | consumed by | what it gates |
 |---|---|---|---|
 | `AWS_FED_OIDC_ROLE_ARN` | **environment** (`production`) | `deploy` → `deploy-app` | the role that publishes the site; without it nothing reaches S3 or CloudFront |
-| `AWS_INFRA_OIDC_ROLE_ARN` | **environment** (`staging` and `production`) | `iac` → `terraform-plan`, `deploy` → `terraform-apply` | the role that runs Terraform — no plan on PRs, no apply on merge |
+| `AWS_INFRA_OIDC_ROLE_ARN` | **environment** (`production`) | `deploy` → `terraform-apply` | the infra role, which can write — no apply on merge without it |
+| `AWS_INFRA_PLAN_OIDC_ROLE_ARN` | **environment** (`staging`) | `iac` → `terraform-plan` | the plan role, which only reads — no plan on PRs without it |
 | `BUDGET_ALERT_EMAIL` | **environment** (`staging` and `production`) | `iac` → `terraform-plan`, `deploy` → `terraform-apply` | the recipient of the account cost alert, passed to Terraform as a variable |
 | `TFC_API_TOKEN` | repository | `iac`, `deploy` | Terraform's access to its own state |
 | `SONAR_TOKEN` | repository | `app` → `sonarqube-scan` | the quality gate's authentication |
@@ -236,10 +237,10 @@ amount of preparation makes faster. Everything in
    places infrastructure can change from.
 4. **Create the trust root by hand, before the first CI run.** Terraform creates the **fed deploy** role
    that publishes the site. It does **not** create the GitHub OIDC provider, the **infra** role that CI
-   assumes to run Terraform, or that role's `tadeumendonca-iac-deploy` policy — those three are created
-   out of band with the AWS CLI and stay outside Terraform permanently. So before your first CI run the
-   account must already hold **five** things: the hosted zone and the `us-east-1` certificate from step 2,
-   plus the provider, the infra role and its policy. Miss any of the last three and the failure is opaque
+   assumes to apply, the read-only **plan** role that pull requests assume, or the policy of either — those
+   five are created out of band with the AWS CLI and stay outside Terraform permanently. So before your first CI run the
+   account must already hold **seven** things: the hosted zone and the `us-east-1` certificate from step 2,
+   plus the provider, the two roles and their policies. Miss the provider or a role and the failure is opaque
    — `Not authorized to perform sts:AssumeRoleWithWebIdentity`, which reads exactly like the
    immutable-subject trap in the next paragraph.
 
@@ -251,11 +252,12 @@ amount of preparation makes faster. Everything in
    changes** rather than being a one-time act.
    [`docs/iac-deploy-policy.md`](./docs/iac-deploy-policy.md) is the standing runbook for exactly that,
    and [`docs/iac-deploy-policy.json`](./docs/iac-deploy-policy.json) is the desired document to apply.
+   [`docs/iac-plan-role.md`](./docs/iac-plan-role.md) is the same for the plan role.
    *Why the role's trust names an **immutable** subject* — `repo:<org>@<org_id>/<repo>@<repo_id>:*`, by
    numeric ID rather than by name, since a name can be transferred and the IDs cannot — is
    [ADR-0013 — *Pipeline credentials by OIDC*](./docs/adr/0013-s3-cloudfront-hosting.md#pipeline-credentials-by-oidc). Its cost is that the safer form
    is not copy-pasteable: you have to look your own IDs up.
-5. **Wire the GitHub secrets.** All nine are in
+5. **Wire the GitHub secrets.** All ten are in
    [GitHub secrets and variables](#github-secrets-and-variables) above, with the scope each one takes and
    the job that reads it — **that table, not a second copy of it here.** The one thing to carry forward
    while you work through it: anything naming AWS is **environment**-scoped, tooling tokens are

@@ -8,9 +8,8 @@
 // It reads the workflow from disk, like `spa-rewrite.test.mjs` reads the CloudFront function it tests
 // (#205): the artifact under test is the committed file, not a copy of it restated here.
 //
-// ⚠️ IT ONLY RUNS BECAUSE `.github/workflows/deploy.yml` IS IN `app.yml`'s `test` FILTER. A guard whose
-// own trigger is missing from the gate's filter is correct and never runs — see the note beside that
-// entry, which is the fourth time this repo has paid for it.
+// `.github/workflows/deploy.yml` is in `app.yml`'s `test` filter so that this guard runs on its own
+// trigger — see the note beside that entry.
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -46,6 +45,14 @@ describe('the GitHub Environment and the Terraform environment name', () => {
     expect(terraformApply.environment).toBe('production');
     expect(workflow.jobs['deploy-app'].environment).toBe('production');
     expect(plan.environment).toBe('staging');
+  });
+
+  it('gives the plan a role of its own, never the one that applies (#875)', () => {
+    const role = (job) => step(job, 'Configure AWS credentials (OIDC)').with['role-to-assume'];
+    expect(role(plan)).toBe('${{ secrets.AWS_INFRA_PLAN_OIDC_ROLE_ARN }}');
+    expect(role(terraformApply)).toBe('${{ secrets.AWS_INFRA_OIDC_ROLE_ARN }}');
+    // Not only that step: a second mention anywhere in the job would hand a pull request the apply role.
+    expect(JSON.stringify(plan)).not.toContain('secrets.AWS_INFRA_OIDC_ROLE_ARN');
   });
 
   it('reads the SSM paths Terraform writes, which keep their own name (ADR-0003)', () => {
