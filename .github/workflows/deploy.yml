@@ -207,7 +207,7 @@ jobs:
       # the owner's act.
       - name: Mint the release App token
         id: app-token
-        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           app-id: ${{ secrets.RELEASE_APP_ID }}
           private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
@@ -549,21 +549,24 @@ jobs:
         #
         # The conclusion stands on better evidence anyway, and it is evidence from THIS file: the flag
         # is gone everywhere (#89's own closing commit adopted v6 and deleted it here — `git show
-        # 237df83 -- .github/workflows/deploy.yml`), and the PREVIOUS pin — v6.2.3, SHA e6de0542 —
+        # 237df83 -- .github/workflows/deploy.yml`), and the pin before #713 — v6.2.3, SHA e6de0542 —
         # assumed a role cleanly in this workflow's own `deploy-app` job on run 34636689611
         # (2026-09-11), whose `Resolve config from SSM` and `Publish to S3` steps then succeeded — so
         # the credentials were real, not merely a step that exited 0. BOUND IT HONESTLY, twice over:
-        # that run used v6.2.3, NOT the v6.3.0 pin below (#713 moved it), so it says nothing about
-        # v6.3.0; and it was the FED role, not this step's INFRA role. ~~`terraform-apply` is skipped
+        # that run used v6.2.3, NOT the pin below (#713 and #853 moved it), so it says nothing about
+        # the pin below; and it was the FED role, not this step's INFRA role. ~~`terraform-apply` is skipped
         # on every recent run because no recent slice has touched `iac/`, so THIS step has no success
         # of its own at ANY v6 pin to point at.~~ — struck: false. THIS call site's own v6.2.3 evidence
         # is deploy run 34897560518 (2026-09-14, commit 069b761e, pin e6de0542), where
         # `terraform-apply` ran under the INFRA role and this step, `Init` and `Apply` all succeeded —
         # `gh run view 34897560518 --repo tedeuxx/tadeumendonca-io --json jobs`. v6.2.3 is exonerated
-        # at both call sites; NOTHING yet attests v6.3.0 here, and a reader deciding whether to trust
+        # at both call sites. ~~NOTHING yet attests v6.3.0 here, and a reader deciding whether to trust
         # it should know which of the two they are being shown. Running it is the next `iac/` merge's
-        # business, not a comment's. v6 ran clean at v6.2.3 (#89).
-        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        # business, not a comment's.~~ — struck: false. Deploy run 52111821573 (2026-12-27) assumed the
+        # INFRA role at this step with v6.3.0 and applied with no changes (0 added, 0 changed, 0
+        # destroyed). v6.3.3 (#853) has no run at this step before #853's own deploy, which runs
+        # `terraform-apply` because that pull request edits this file. v6 ran clean at v6.2.3 (#89).
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
           role-to-assume: ${{ secrets.AWS_INFRA_OIDC_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
@@ -668,7 +671,7 @@ jobs:
           ref: ${{ needs.gate.outputs.sha }}
 
       - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
@@ -798,7 +801,7 @@ jobs:
           echo "::notice::plugin version $version — resolved from the DEPLOY-TIME checkout of tedeuxx/tadeumendonca-skills (overrides the committed default)"
 
       - name: Configure AWS credentials (OIDC)
-        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
           role-to-assume: ${{ secrets.AWS_FED_OIDC_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
@@ -904,7 +907,7 @@ jobs:
 
       - name: Setup Node
         id: setup-node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
@@ -969,7 +972,7 @@ jobs:
           ref: ${{ needs.gate.outputs.sha }}
 
       - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
