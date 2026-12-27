@@ -76,8 +76,9 @@ jobs:
 
       # Since #715 the review routing, the loop-mode contract and the ask rules live in the workstation
       # method's `workflow` skill (the `orchestration` skill until tedeuxx/mhw#698), not in AGENTS.md.
-      # This step asserts the brief POINTS at that skill without restating the removed wording. Until #715
-      # it asserted the five ask commitments were IN the brief.
+      # Since phw v12.0.0 the ask rules are in its `escalation` skill. This step asserts the brief POINTS at
+      # both skills without restating the removed wording. Until #715 it asserted the five ask commitments
+      # were IN the brief.
       - name: Assert the brief points the method rules at the workflow skill
         if: steps.changes.outputs.brief == 'true'
         run: bash scripts/hitl-contract.test.sh
@@ -96,4 +97,4 @@ jobs:
             echo "::notice::the brief gate did NOT complete — read the failing step, not this line."
             exit 0
           fi
-          echo "::notice::AGENTS.md mechanical properties and its pointer at the workflow skill were checked. This says NOTHING about whether the briefs are true, or neutral rather than merely token-free."
+          echo "::notice::AGENTS.md mechanical properties and its pointer at the workflow and escalation skills were checked. This says NOTHING about whether the briefs are true, or neutral rather than merely token-free."

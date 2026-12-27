@@ -311,10 +311,8 @@ Each is true on a harness with no hooks. Mode values are in `docs/loop-mode.md`.
 
 ### Loop mode and the serial gate
 
-22. **The loop-mode contract is the `workflow` skill's**, parallel development and the serial
-    gate included: one merge request in review at a time, rebased onto the current trunk before the
-    gate, with no count on development (floor rule 10). This repository's mode value, enum and pool
-    predicates are in `docs/loop-mode.md`.
+22. **The loop-mode contract is the `workflow` skill's**, parallel development and the turn to merge included;
+    read it there. This repository's mode value, enum and pool predicates are in `docs/loop-mode.md`.
 23. **A gate dispatch names the merge request by number, positionally** (`gh pr merge <number> --merge`);
     with no reference it resolves to the current checkout's branch, possibly another slice's.
 24. **A harness diff needs a `harness-engineer` verdict marker (`harness-lead-verdict`) whose commit
@@ -345,7 +343,7 @@ in the post-deploy smoke. **`main` is the working branch**: no tooling may block
 A gate asserts this file is **tracked**, **under the byte budget**, **free of declared single-harness
 tokens outside the labelled section**, that **its repository-relative paths exist**, that **no
 competing root brief is tracked**, and that it **points the three method rules at the `workflow`
-skill without restating the removed wording**. **No check
+and `escalation` skills without restating the removed wording**. **No check
 can assert the brief is TRUE, or that a sentence is neutral rather than token-free** — nor that text
 inside a harness subsection belongs to that harness; review holds those. Test: *would this sentence be
 true on a harness with no hooks?* Counts age; derive them.
