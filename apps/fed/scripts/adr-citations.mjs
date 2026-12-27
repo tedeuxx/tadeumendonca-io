@@ -170,17 +170,17 @@ export const SELF_EXCLUDED = [
  * Files whose text belongs to the WORKSTATION METHOD (`tedeuxx/mhw`), not to this repository (#855).
  *
  * The project content lane ships here as method text: its sources under `.mhw/method/`, and the copies
- * the installer renders from them into each harness's own directory. That text cites the METHOD's
+ * the installer rendered from them into `.claude/`. That text cites the METHOD's
  * decision library (its ADR-0061, 0058, 0049, …), which shares this library's `ADR-NNNN` spelling and
  * not its records. Resolving it against `docs/adr/` is a category error: 86 citations failed the first
  * time the lane landed, and none of them was a defect in this repository.
  *
- * WHY A RULE ON THE TEXT AND NOT A DIRECTORY GLOB. The rendered copies sit in `.claude/`, `.agents/`,
- * `.codex/` and `.kiro/` beside files that ARE this repository's own — its `.claude/settings.json`,
- * its `.claude/skills/backend/` and `cloud-infrastructure/` — and a glob over those directories would
- * stop the gate reading them too. So a file is method-owned when it lives under `.mhw/method/`, or when
+ * WHY A RULE ON THE TEXT AND NOT A DIRECTORY GLOB. The rendered copies sit in `.claude/` beside files
+ * that ARE this repository's own — its `.claude/settings.json`, its `.claude/skills/backend/` and
+ * `cloud-infrastructure/` — and a glob over that directory would stop the gate reading them too.
+ * So a file is method-owned when it lives under `.mhw/method/`, or when
  * its HEAD carries the installer's render stamp naming a `.mhw/method/` source. The stamp is what the
- * installer writes on every copy it renders (`do not edit, re-run the installer`), so it identifies
+ * installer wrote on every copy it rendered (`do not edit, re-run the installer`), so it identifies
  * exactly the rendered set and nothing hand-written.
  *
  * Read from the first lines only: a stamp quoted in the body of some other document is not a render

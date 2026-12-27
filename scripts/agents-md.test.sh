@@ -9,13 +9,10 @@
 # sibling repository's copy byte for byte — the sync obligation described below is broken on purpose,
 # because that sibling is to be generated from the workstation repository rather than edited by hand.
 #
-# WHY THIS EXISTS. `AGENTS.md` is read as always-on steering by at least one agent harness that never
-# reads this repository's other root brief — measured against Kiro 1.0.437, whose bundle resolves
-# `AGENTS.md` at the workspace root with `inclusion:"always"` and contains zero references to the other
-# filename. For that harness this file is not a courtesy copy; it is the ENTIRE brief. So a defect in
-# it is not cosmetic, and until #411 the file was UNTRACKED in both repositories of this workspace —
-# invisible to every merge request, every reviewer and every gate, while being a month stale and
-# telling its reader it described a different product than it does.
+# WHY THIS EXISTS. `AGENTS.md` is this repository's ENTIRE brief: no second root brief is tracked (arm
+# 5). So a defect in it is not cosmetic, and until #411 the file was UNTRACKED in both repositories of
+# this workspace — invisible to every merge request, every reviewer and every gate, while being a month
+# stale and telling its reader it described a different product than it does.
 #
 # WHY THE CHECK IS SHAPED THIS WAY, AND WHAT WAS REJECTED. The obvious arm — "assert no untracked root
 # brief shadows the tracked one" — CANNOT FAIL. This suite runs in CI on a fresh checkout, and a
@@ -33,9 +30,9 @@
 #     denies this", "the session hook injects that" — is exactly as harness-bound as one that does,
 #     and passes. The test that catches it is a human one: WOULD THIS SENTENCE STILL BE TRUE ON A
 #     HARNESS WITH NO HOOKS? If it is only true because something fires, it is not neutral.
-#   * THAT THE BUDGET IS RIGHT. 50,000 is ONE consumer's measured floor, read out of a shipped bundle
-#     on a machine where that tool has never authenticated. Every other harness's budget is unmeasured,
-#     and this arm is not evidence that any of them is larger.
+#   * THAT THE BUDGET IS RIGHT. 32,768 is the smallest cap measured while several harnesses read this
+#     file, and that reader is retired here (#855). The cap of the harness that works here has not been
+#     measured, and this arm is not evidence that it is larger.
 #
 # WHAT IS SHARED IS THE BODY, NEVER THE FILE. Its origin is `hooks/scripts/agents-md.test.sh` in
 # `tadeumendonca-skills`, which carries the same artifact under the same rule and needs the same four
@@ -75,15 +72,17 @@ if [ -z "$ROOT" ]; then
 fi
 
 BRIEF="AGENTS.md"
-# The budget is the SMALLEST measured consumer's cap; the LIMIT is deliberately lower so growth reddens
-# BEFORE it truncates. A gate that fires exactly at the cliff edge tells you at the moment content is
-# already being lost, which is one merge too late.
+# The budget is the SMALLEST cap measured on any reader of this file; the LIMIT is deliberately lower so
+# growth reddens BEFORE it truncates. A gate that fires exactly at the cliff edge tells you at the moment
+# content is already being lost, which is one merge too late.
 #
 # BYTES, since #721's review. Codex 0.155.0-alpha.16.3 defaults `project_doc_max_bytes` to 32768 and
 # truncates the rest — measured live 2026-10-11 with `codex exec --ephemeral -s read-only` on a throwaway
 # repository: a nonce before the offset came back, one after it did not, and a short control returned
 # both. That is lower than Kiro 1.0.437's 50,000 CHARACTERS, which set this arm until then, and a byte
 # count is never smaller than a character count, so counting bytes against 32768 also covers Kiro.
+# SINCE #855 NEITHER HARNESS IS USED HERE. The numbers stay as the measured floor: retiring a reader is
+# not a measurement that lets the limit rise.
 BUDGET=32768
 LIMIT=30000
 
@@ -117,10 +116,10 @@ else
     bad "arm 2 — could not measure $BRIEF; the length assertion did NOT run"
   elif [ "$chars" -ge "$LIMIT" ]; then
     bad "arm 2 — $BRIEF is $chars bytes, at or past the $LIMIT headroom limit (smallest measured
-      consumer cap $BUDGET bytes, Codex 0.155.0-alpha.16.3, which silently drops everything after
+      cap $BUDGET bytes, on a reader since retired here, which silently dropped everything after
       it). Cut content; do not raise the limit without re-measuring every consumer."
   else
-    ok "arm 2 — $BRIEF is $chars bytes, under the $LIMIT limit ($((LIMIT - chars)) to spare; smallest consumer cap $BUDGET bytes)"
+    ok "arm 2 — $BRIEF is $chars bytes, under the $LIMIT limit ($((LIMIT - chars)) to spare; smallest measured cap $BUDGET bytes)"
   fi
 fi
 

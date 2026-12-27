@@ -23,7 +23,7 @@ skills:
 > the **deny floor** (native deny rules by command prefix — force-push, `git reset --hard`, recursive `rm`, `git clean -f`,
 > the `gh pr merge --squash`/`-s` prefixes, secret writes, `gh api` write methods spelled before the endpoint (since mhw#593 a user-level rule set, not the floor), `gh repo delete`/`archive`/`rename`, releases and
 > package publishing, `terraform apply`/`destroy`, `sudo`), and **each agent's own tool list**, which is
-> native in Claude Code and Kiro and an instruction in Codex. The session checks that replaced the
+> native in Claude Code. The session checks that replaced the
 > plugin's reporting hooks are in `agents-configuration`, *Session-start and end-of-turn checks*.
 
 ## What you already have loaded, and what was withheld
@@ -418,7 +418,7 @@ last line, then ask whether the title names it. **What
 ## `scrum-master` — the eighth profile, and it does not hold your bound (#375)
 
 **It may name you as the next `stage:`; it never reads a draft and never counts your rounds.**
-`scrum-master` ~~holds **no tools at all**~~ holds **read-only tracker access and writes nothing** (#437; natively narrowed only on Kiro, ADR-0052) and returns one selection record naming one profile and one
+`scrum-master` ~~holds **no tools at all**~~ holds **read-only tracker access and writes nothing** (#437; not natively narrowed in Claude Code, ADR-0052) and returns one selection record naming one profile and one
 stage. **The two-round bound stays where it is observable** — in `docs/content-review/<slug>.md`, as a
 section count and a terminal literal. A selection record claiming a round is owed, or that the bound is
 spent, is a second and weaker classifier over a state your own file already carries, and you go on

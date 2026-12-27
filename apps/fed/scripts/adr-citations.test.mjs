@@ -159,33 +159,21 @@ describe('adr citations — the gate', () => {
   });
 
   // THE SCOPE RULE FOR METHOD TEXT (#855), pinned as exact contents. The project content lane ships the
-  // workstation method's text — its sources under `.mhw/method/` and the copies the installer renders
-  // into each harness directory — and that text cites the METHOD's decision library, not this one. The
+  // workstation method's text — its sources under `.mhw/method/` and the copies the installer rendered
+  // into `.claude/` — and that text cites the METHOD's decision library, not this one. The
   // rule excludes those files from resolution; this list is what it selected, so a file that starts
   // carrying the render stamp (or lands under `.mhw/method/`) reddens here and has to be looked at by a
   // person. Note what is NOT here: this repository's own `.claude/settings.json` and its own
-  // `.claude/skills/backend/` and `cloud-infrastructure/`, which share the directories and are still
+  // `.claude/skills/backend/` and `cloud-infrastructure/`, which share that directory and are still
   // scanned (the cross-repo list above names two of them).
   it('scopes out exactly the method-owned files, and still reports what they cite', () => {
     expect([...audit.methodOwnedFiles].sort()).toEqual([
-      '.agents/skills/content-publishing/SKILL.md',
-      '.agents/skills/funnel-review/SKILL.md',
-      '.agents/skills/positioning-sync/SKILL.md',
-      '.agents/skills/published-voice/SKILL.md',
       '.claude/agents/content-reviewer.md',
       '.claude/agents/content-writer.md',
       '.claude/skills/content-publishing/SKILL.md',
       '.claude/skills/funnel-review/SKILL.md',
       '.claude/skills/positioning-sync/SKILL.md',
       '.claude/skills/published-voice/SKILL.md',
-      '.codex/agents/content-reviewer.toml',
-      '.codex/agents/content-writer.toml',
-      '.kiro/agents/content-reviewer.json',
-      '.kiro/agents/content-writer.json',
-      '.kiro/skills/content-publishing/SKILL.md',
-      '.kiro/skills/funnel-review/SKILL.md',
-      '.kiro/skills/positioning-sync/SKILL.md',
-      '.kiro/skills/published-voice/SKILL.md',
       '.mhw/method/agents/content-reviewer.md',
       '.mhw/method/agents/content-writer.md',
       '.mhw/method/skills/content-publishing/SKILL.md',
@@ -413,7 +401,7 @@ describe('isMethodOwned', () => {
 
   it('selects a rendered copy whose head carries the render stamp, in any carrier format', () => {
     expect(isMethodOwned('.claude/skills/x/SKILL.md', `---\n${stamp}\nname: x`)).toBe(true);
-    expect(isMethodOwned('.kiro/agents/x.json', `{\n\n\n  "_": "${stamp.slice(2)}"`)).toBe(true);
+    expect(isMethodOwned('.claude/agents/x.json', `{\n\n\n  "_": "${stamp.slice(2)}"`)).toBe(true);
   });
 
   // The rule is narrow by design: this repository's own files share the carrier directories.

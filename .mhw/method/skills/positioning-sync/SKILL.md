@@ -1,7 +1,7 @@
 ---
 name: "positioning-sync"
 description: "Propagate a change to the owner's positioning (headline, stack, target role) to every public surface the consuming project lists, in one batch: the gated, revertible changes (site profile data, READMEs) merge first, the browser writes (profiles, newsletter) follow; then the cross-surface coherence check reads every surface live. Use when the positioning changes, when a surface is found out of sync with it, or when asking which of these writes waits on the owner."
-purpose: "give the positioning-sync procedure one written home that every agent harness loads, so a rule that lived only in a private, untracked note becomes the same steps on Claude Code, Codex and Kiro"
+purpose: "give the positioning-sync procedure one written home that Claude Code loads, so a rule that lived only in a private, untracked note becomes the same steps in every session"
 ---
 
 # Positioning sync — one change, every public surface, one batch

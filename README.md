@@ -32,18 +32,24 @@ page — it was retired, and `/blog` redirects to the landing's `#artigos`.
 ## Where the method comes from
 
 **The strategy: harness behaviour comes from the managed workstation, at the release range named in
-[`.workstation-version`](./.workstation-version), and the plugin is not used (#715).** The working
-method — agents, skills and commands — is installed at user level by
-[`tedeuxx/mhw`](https://github.com/tedeuxx/mhw) (`mhw install --method`), so that one copy serves every
-project on the machine, and every agent harness that works here (Claude Code, Codex, Kiro) reads it from
-there. **This repository keeps only its own skills**: `backend`, `frontend` and `cloud-infrastructure` in
-[`.claude/skills/`](./.claude/skills/), because they describe this stack and the method stays generic
-(mhw#64). The [`tadeumendonca-skills`](https://github.com/tedeuxx/tadeumendonca-skills) plugin is
-disabled in this project (mhw#130). The plugin is still published, but it is deprecated as a source,
-and its README points to [`tedeuxx/mhw`](https://github.com/tedeuxx/mhw). Its
-guard no longer runs here, and merges are held by instruction alone. Two reads of that public repository
-remain, and neither is harness consumption: `deploy` checks it out for the version on the `/portfolio`
-card, and the `app` workflow's `harness-drift` job compares what `/architecture` publishes about it.
+[`.workstation-version`](./.workstation-version), and the plugin is not used (#715).** The working method —
+agents, skills and commands — is installed at user level by [`tedeuxx/mhw`](https://github.com/tedeuxx/mhw)
+(`mhw install --method`), so that one copy serves every project on the machine, and Claude Code, the agent
+harness that works here, reads it from there. **This repository keeps only what is its own**, in
+[`.claude/`](./.claude/). The skills `backend`, `frontend` and `cloud-infrastructure` live here because the
+method stays generic (mhw#64). They are reference patterns that go beyond this site: nothing in `backend` is
+live here, since there is no backend, and the other two also cover authentication, databases and other parts
+this site does not have. The content lane lives here too. The method stopped shipping it (tedeuxx/mhw#577) and
+it arrived with #855: the skills `content-publishing`, `funnel-review`, `positioning-sync` and
+`published-voice`, and the agents `content-writer` and `content-reviewer`, with a second copy in
+[`.mhw/method/`](./.mhw/method/). The
+[`tadeumendonca-skills`](https://github.com/tedeuxx/tadeumendonca-skills) plugin is disabled in this project
+(mhw#130). The plugin is still published, but it is deprecated as a source, and its README points to
+[`tedeuxx/mhw`](https://github.com/tedeuxx/mhw). Its guard no longer runs here. The ruleset on `main` requires
+a pull request and three checks (`build-test`, `actionlint`, `terraform-plan`); who may merge, and the review
+verdict, rest on instruction. Two reads of the plugin's public repository remain, and neither is harness
+consumption: `deploy` checks it out for the version on the `/portfolio` card, and the `app` workflow's
+`harness-drift` job compares what `/architecture` publishes about it.
 
 ## Stack
 
