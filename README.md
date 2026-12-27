@@ -270,7 +270,8 @@ amount of preparation makes faster. Everything in
    the job that reads it — **that table, not a second copy of it here.** The one thing to carry forward
    while you work through it: a credential that can change AWS or the Terraform state is
    **environment**-scoped; the plan's role and token are **repository**-scoped, and so are the tooling tokens except
-   `ELEVENLABS_API_TOKEN`. In the wrong scope the apply still passes, so nothing shows the mistake. The `production` environment has to exist in repository settings
+   `ELEVENLABS_API_TOKEN`. If a credential that can write is left in the
+   repository scope, the apply still passes, so nothing shows the mistake. The `production` environment has to exist in repository settings
    before an environment secret can be created at all. Restrict it to `main`, so that no other branch can read its secrets. The two `RELEASE_APP_*` secrets need a GitHub App to exist
    first, and `main` needs a ruleset naming that App as its only bypass actor, or the release job cannot
    push its bump: [the pipeline map](./.github/workflows/README.md#rules-the-design-has-to-obey) has the
