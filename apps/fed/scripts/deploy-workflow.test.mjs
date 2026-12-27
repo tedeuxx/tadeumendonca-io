@@ -8,9 +8,8 @@
 // It reads the workflow from disk, like `spa-rewrite.test.mjs` reads the CloudFront function it tests
 // (#205): the artifact under test is the committed file, not a copy of it restated here.
 //
-// ⚠️ IT ONLY RUNS BECAUSE `.github/workflows/deploy.yml` IS IN `app.yml`'s `test` FILTER. A guard whose
-// own trigger is missing from the gate's filter is correct and never runs — see the note beside that
-// entry, which is the fourth time this repo has paid for it.
+// `.github/workflows/deploy.yml` is in `app.yml`'s `test` filter so that this guard runs on its own
+// trigger — see the note beside that entry.
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -38,7 +37,8 @@ const step = (job, namePart) => {
 
 describe('the GitHub Environment and the Terraform environment name', () => {
   const read = (path) => readFileSync(resolve(import.meta.dirname, '../../..', path), 'utf8');
-  const plan = yaml.load(read('.github/workflows/iac.yml')).jobs['terraform-plan'];
+  const iac = yaml.load(read('.github/workflows/iac.yml'));
+  const plan = iac.jobs['terraform-plan'];
 
   it('applies and publishes in production, and plans pull requests in staging', () => {
     // actionlint accepts any environment name, and a wrong one shows up only as blank secrets when the
@@ -46,6 +46,15 @@ describe('the GitHub Environment and the Terraform environment name', () => {
     expect(terraformApply.environment).toBe('production');
     expect(workflow.jobs['deploy-app'].environment).toBe('production');
     expect(plan.environment).toBe('staging');
+  });
+
+  it('gives the plan a role of its own, never the one that applies (#875)', () => {
+    const role = (job) => step(job, 'Configure AWS credentials (OIDC)').with['role-to-assume'];
+    expect(role(plan)).toBe('${{ secrets.AWS_INFRA_PLAN_OIDC_ROLE_ARN }}');
+    expect(role(terraformApply)).toBe('${{ secrets.AWS_INFRA_OIDC_ROLE_ARN }}');
+    // Not only that step: any other mention in this workflow would hand a pull request the apply role.
+    // Secret names ignore case. `toJSON(secrets)` would still pass.
+    expect(JSON.stringify(iac)).not.toMatch(/AWS_INFRA_OIDC_ROLE_ARN/i);
   });
 
   it('reads the SSM paths Terraform writes, which keep their own name (ADR-0003)', () => {
