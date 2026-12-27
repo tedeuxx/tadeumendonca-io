@@ -305,3 +305,35 @@ describe('deploy.yml — the post-deploy smoke is sharded and still runs every s
     expect(run.env.R_E2E).toBe('${{ needs.e2e.result }}');
   });
 });
+
+describe('a workflow comment that names the pin below names the pinned version (#853)', () => {
+  // A Dependabot bump rewrites the `uses:` line and leaves the comment above it naming the old pin.
+  // A row is one sentence that states the CURRENT version; history (`#713 moved it to v6.3.0`) is not
+  // one. A sentence reworded to name no current version needs no row: delete it.
+  it.each([
+    {
+      file: 'deploy.yml',
+      action: 'aws-actions/configure-aws-credentials',
+      claim: /(v\d+\.\d+\.\d+), the pin below,/,
+    },
+    {
+      file: 'iac.yml',
+      action: 'aws-actions/configure-aws-credentials',
+      claim: /#853 to (v\d+\.\d+\.\d+)\)/,
+    },
+  ])('$file: the comment above $action', ({ file, action, claim }) => {
+    const lines = readFileSync(resolve(WORKFLOW_PATH, '..', file), 'utf8').split('\n');
+    const claims = lines.flatMap((line, at) => {
+      const pin = line.match(new RegExp(`^\\s*uses: ${action}@[0-9a-f]{40} # (v\\S+)$`));
+      if (!pin) return [];
+      // The unbroken run of comment lines above the `uses:` line, unwrapped.
+      let from = at;
+      while (from > 0 && lines[from - 1].trim().startsWith('#')) from -= 1;
+      const comment = lines.slice(from, at).map((l) => l.trim().replace(/^#\s*/, '')).join(' ');
+      const found = comment.match(claim);
+      return found ? [{ named: found[1], pinned: pin[1] }] : [];
+    });
+    expect(claims, 'the sentence this row reads is gone').toHaveLength(1);
+    expect(claims[0].named).toBe(claims[0].pinned);
+  });
+});
