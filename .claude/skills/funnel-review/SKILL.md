@@ -30,7 +30,7 @@ metadata:
 > unchanged by that.
 
 Run the funnel review for the period the owner named after this skill's name (default: the active
-iteration, derived from the pool per `/workflow`, *The loop-mode contract*, rule 1 — **enumerate, never type a milestone name**).
+iteration, derived from the pool per `/github-milestones`, *The active sprint* — **enumerate, never type a milestone name**).
 
 **This rite exists because it already ran once, by hand, and found something nothing else would
 have.** On 2026-09-04 one session read the site's acquisition and landing-page reports, read the post
@@ -769,7 +769,7 @@ Nothing here files an Issue and nothing here changes anything. **Only the owner 
 ~~(rule 5c), and denies this rite's driver three subcommands by name (rule 5e). Read that as three subcommands, not as *"every public surface"*: `gh pr create`, `gh pr edit`~~
 ~~and a `git push` are untouched by it.~~ *(Struck 2026-10-16, #128: that guard is the plugin's and
 does not run here.)* In this method it is an **instruction**, the one `workflow` states
-under *Review does not open work*: a dispatched agent other than `developer` does not run
+under *Review does not open work*: a dispatched agent other than `software-engineer` does not run
 `gh issue create`. No method layer holds it. The deny floor carries no `gh issue` prefix, and an agent's
 tool list cannot split `Bash` by subcommand, so nothing in this rite's driver's tool list, which
 grants `Bash`, keeps it from the command; it is told not to run it.
