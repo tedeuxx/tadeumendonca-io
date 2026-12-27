@@ -337,3 +337,35 @@ describe('a workflow comment that names the pin below names the pinned version (
     expect(claims[0].named).toBe(claims[0].pinned);
   });
 });
+
+describe('ADR-0003 names the App token pin that deploy.yml runs (#853)', () => {
+  // Same rule as above: a row is one sentence about the CURRENT pin. Once someone reads the pinned
+  // version's `action.yml`, reword that sentence in the record and change or delete its row.
+  const adr = readFileSync(
+    resolve(import.meta.dirname, '../../../docs/adr/0003-trunk-based-single-environment.md'),
+    'utf8',
+  )
+    .replace(/~~[^~]*~~/g, '')
+    .replace(/\s+/g, ' ');
+
+  it.each([
+    {
+      site: 'the pinned commit and its version',
+      claim: /`actions\/create-github-app-token`, pinned to `([0-9a-f]{40})` \((v\d+\.\d+\.\d+);/,
+      want: ({ sha, version }) => [sha, version],
+    },
+    {
+      site: 'the version whose `action.yml` is unread',
+      claim: /(v\d+\.\d+\.\d+)'s `action\.yml` has not been read/,
+      want: ({ version }) => [version],
+    },
+  ])('$site', ({ claim, want }) => {
+    const pin = source.match(
+      /uses: actions\/create-github-app-token@(?<sha>[0-9a-f]{40}) # (?<version>v\S+)/,
+    );
+    expect(pin, 'deploy.yml no longer pins the App token action').not.toBeNull();
+    const found = adr.match(claim);
+    expect(found, 'the sentence this row reads is gone').not.toBeNull();
+    expect(found.slice(1)).toEqual(want(pin.groups));
+  });
+});

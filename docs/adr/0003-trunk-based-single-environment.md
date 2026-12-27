@@ -676,14 +676,20 @@ sentence did not travel; the section states the required context as read.
   Rotation is by hand: generate a new key in the App's settings, store it, delete the old key. Nothing
   reminds anyone to do it, and nothing detects a leaked key.
 - **A new third-party action enters the pipeline.** It is `actions/create-github-app-token`, pinned to
-  `64ab729a6294000f5aa4a4bc0b73d1f32bc45510` (v3.3.0; `git ls-remote` on the action's repository
-  resolves the tag to that commit). It handles the private key directly, so a compromise of the action
+  ~~`64ab729a6294000f5aa4a4bc0b73d1f32bc45510` (v3.3.0; `git ls-remote` on the action's repository
+  resolves the tag to that commit)~~ `acaece7d8da19e4b5d04e168913c70a76932682e` (v3.5.0; #853 moved the
+  pin, and `git ls-remote --tags` on the action's repository, reported on 2026-12-27, resolves the tag
+  to that commit). It handles the private key directly, so a compromise of the action
   at a future pin is a compromise of the bypass. The pin is the control, and moving it is a reviewed
   change like any other dependency bump.
 - **The action's `app-id` input is deprecated.** v3.3.0's `action.yml` marks it with
   *"Use 'client-id' instead."* The stored secret is the numeric App ID, so the workflow uses `app-id`.
+  v3.5.0's `action.yml` has not been read, so whether it still accepts `app-id` is unverified. The
+  `release` job of #853's own deploy is the first run that shows it; if minting the token fails there,
+  that run releases and publishes nothing.
   Moving to `client-id` needs a new secret holding the App's client ID, which is the owner's act. Until
-  then every run logs a deprecation warning, and a future major version may drop the input.
+  then ~~every run logs a deprecation warning~~ every run is expected to log a deprecation warning (not
+  yet seen at v3.5.0), and a future major version may drop the input.
 - **From section C of #783 on, administrators no longer skip the rules.** Any merge or push made with
   the owner's credential, the gate's `gh pr merge` included, then needs the three checks green. Until
   section C an administrator still skips them. This is stricter than before and
