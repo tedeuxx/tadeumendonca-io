@@ -42,7 +42,8 @@ Store the role ARN in the `staging` GitHub Environment as `AWS_INFRA_PLAN_OIDC_R
 ## Changing the policy later
 
 If a plan stops on an `AccessDenied`, add the read it names to `iac-plan-policy.json`, merge, then follow
-*Applying a new version* in `iac-deploy-policy.md` with this policy's name and file.
+the commands of *Applying a new version* in `iac-deploy-policy.md` with this policy's name and file. For this
+policy the proof is the plan itself: re-run it on the pull request that failed.
 
 ## Removing it
 

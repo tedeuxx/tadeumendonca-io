@@ -283,7 +283,8 @@ repository rename.
 
 **Each workflow job assumes a scoped role through GitHub OIDC, and every role's trust is pinned to the
 immutable numeric-ID subject**, `repo:<org>@<org_id>/<repo>@<repo_id>:*` — the ID-embedded subject
-GitHub now emits. Role ARNs are environment-scoped secrets; tooling tokens are repository secrets. No AWS
+GitHub now emits. The plan role narrows it to one environment (*The plan and the apply assume different roles*
+below). Role ARNs are environment-scoped secrets; tooling tokens are repository secrets. No AWS
 keys live in the repository. The provider this trust points at, and the two roles that run Terraform, are created
 outside Terraform (*The trust root outside Terraform* below).
 
@@ -346,8 +347,8 @@ The plan role is outside Terraform for the reason the infra role is. Its documen
 - **A branch can still write Terraform state.** `TFC_API_TOKEN` is a repository secret and can write state, so
   a job on any pushed branch can read it. #875 carries the fix: a read-only token for the plan, and the write
   token in `production` only.
-- **A green plan no longer proves the apply's credentials.** The infra role is used for the first time on the
-  merge.
+- **A green plan no longer proves the apply's credentials or its policy.** The infra role is used for the first
+  time on the merge.
 - **The plan policy has to follow `iac/`.** A new resource type or a provider upgrade can need a read it does
   not grant, and the owner adds it by hand.
 - **The site deploy role keeps the repository-wide subject.** Narrowing it could refuse a manual republish, so
@@ -369,7 +370,7 @@ record as owed. `git log --diff-filter=D -- 'docs/adr/0042-*'` names the commit 
 OIDC* says the pipeline gets its credentials by assuming an OIDC role rather than by holding a key. Both
 **presuppose something neither creates**: a GitHub OIDC identity provider in the account, and an *infra*
 role (`AWS_INFRA_OIDC_ROLE_ARN`) that CI assumes in order to run Terraform at all. Since #875 the pull
-request plan has a second, read-only role, and everything this section says of the infra role holds for it.
+request plan has a second, read-only role, and it is created by hand and kept out of Terraform for the same reasons.
 
 What `iac/` actually manages, verified in the code rather than inferred:
 
@@ -461,9 +462,9 @@ No in-repo test refuses any of these, so the reasoning stays.
 - **Terraform detects no drift on the trust root.** If the provider's thumbprint or the infra role's trust
   policy is edited in the console, no `plan` objects. AWS is the source of truth for what is attached; the
   JSON in `docs/` is the source of truth for what should be, and reconciling them is a human act.
-- The write path of the infra policy is exercised only by a real `terraform-apply` that mutates a fed IAM
-  resource, so a green `terraform-plan` proves the read scoping only — the proof asymmetry recorded in
-  `docs/iac-deploy-policy.md`.
+- No pull request exercises the infra policy. Since #875 the plan assumes its own role, so the infra policy's
+  reads are first proved by the next `terraform-apply`, and its write path only by one that mutates a fed IAM
+  resource — the proof asymmetry recorded in `docs/iac-deploy-policy.md`.
 - A fork cannot skip this. Before its first CI run it must create the provider, the two roles and their
   policies by hand — on top of the hosted zone and the `us-east-1` ACM certificate that `data.tf` reads as
   pre-existing. The failure mode if it does not is opaque: `Not authorized to perform

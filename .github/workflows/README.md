@@ -194,8 +194,9 @@ not prove that.
 | `vitest`, `sonarqube-scan` | the above + `vitest.config.ts`, `sonar-project.properties`, **`docs/adr/**`**, **`AGENTS.md`**, and the files a script test reads: `deploy.yml`, `iac.yml`, `video.yml`, `iac/env/**`, `docs/iac-plan-*.json` |
 | `build-static` | the `eslint` row + **`VERSION`** |
 | `playwright` | the same as `build-static` — **never only when `e2e/**` changes**, because it drives the build |
-| `harness-drift` | the `code` filter — but see below: its real trigger is **in another repository** |
-| `checkov`, `terraform-fmt`, `terraform-plan`, `terraform-apply` | `iac/**` — **all of it, `cloudfront-functions/` included** |
+| `harness-drift` | the `harness` filter — but see below: its real trigger is **in another repository** |
+| `checkov`, `terraform-fmt`, `terraform-plan` | `iac/**` — **all of it, `cloudfront-functions/` included** — plus `iac.yml` and `deploy.yml` |
+| `terraform-apply` | `iac/**` and `deploy.yml`, on a push to `main` |
 | `actionlint` | `.github/**` |
 
 **Four entries carry the whole rule, and they are the same rule four times: a gate belongs to what a

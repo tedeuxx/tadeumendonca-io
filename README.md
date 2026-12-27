@@ -168,7 +168,7 @@ comment in `iac.yml`. Two jobs declare `environment: production`
 | secret | scope | consumed by | what it gates |
 |---|---|---|---|
 | `AWS_FED_OIDC_ROLE_ARN` | **environment** (`production`) | `deploy` → `deploy-app` | the role that publishes the site; without it nothing reaches S3 or CloudFront |
-| `AWS_INFRA_OIDC_ROLE_ARN` | **environment** (`production`) | `deploy` → `terraform-apply` | the infra role, which can write — no apply on merge without it |
+| `AWS_INFRA_OIDC_ROLE_ARN` | **environment** (`production`; a copy stays in `staging` until the owner removes it, #875) | `deploy` → `terraform-apply` | the infra role, which can write — no apply on merge without it |
 | `AWS_INFRA_PLAN_OIDC_ROLE_ARN` | **environment** (`staging`) | `iac` → `terraform-plan` | the plan role, which only reads — no plan on PRs without it |
 | `BUDGET_ALERT_EMAIL` | **environment** (`staging` and `production`) | `iac` → `terraform-plan`, `deploy` → `terraform-apply` | the recipient of the account cost alert, passed to Terraform as a variable |
 | `TFC_API_TOKEN` | repository | `iac`, `deploy` | Terraform's access to its own state |

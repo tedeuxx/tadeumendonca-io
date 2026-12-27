@@ -37,7 +37,8 @@ const step = (job, namePart) => {
 
 describe('the GitHub Environment and the Terraform environment name', () => {
   const read = (path) => readFileSync(resolve(import.meta.dirname, '../../..', path), 'utf8');
-  const plan = yaml.load(read('.github/workflows/iac.yml')).jobs['terraform-plan'];
+  const iac = yaml.load(read('.github/workflows/iac.yml'));
+  const plan = iac.jobs['terraform-plan'];
 
   it('applies and publishes in production, and plans pull requests in staging', () => {
     // actionlint accepts any environment name, and a wrong one shows up only as blank secrets when the
@@ -51,8 +52,9 @@ describe('the GitHub Environment and the Terraform environment name', () => {
     const role = (job) => step(job, 'Configure AWS credentials (OIDC)').with['role-to-assume'];
     expect(role(plan)).toBe('${{ secrets.AWS_INFRA_PLAN_OIDC_ROLE_ARN }}');
     expect(role(terraformApply)).toBe('${{ secrets.AWS_INFRA_OIDC_ROLE_ARN }}');
-    // Not only that step: a second mention anywhere in the job would hand a pull request the apply role.
-    expect(JSON.stringify(plan)).not.toContain('secrets.AWS_INFRA_OIDC_ROLE_ARN');
+    // Not only that step: any other mention in this workflow would hand a pull request the apply role.
+    // Secret names ignore case. `toJSON(secrets)` would still pass.
+    expect(JSON.stringify(iac)).not.toMatch(/AWS_INFRA_OIDC_ROLE_ARN/i);
   });
 
   it('reads the SSM paths Terraform writes, which keep their own name (ADR-0003)', () => {
