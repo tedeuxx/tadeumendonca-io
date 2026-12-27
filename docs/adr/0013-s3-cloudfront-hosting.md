@@ -6,7 +6,8 @@
   infrastructure security posture*; every decision is unchanged, #456) · **amended 2026-11-22** (folds the
   reversed shared-regional-WAF record, 0031, into *The minimal infrastructure security posture*; no
   decision changes, #456) · **amended 2026-12-27** (the pull request plan assumes a read-only role of its
-  own, and each of the two trusts one subject, *Pipeline credentials by OIDC*; #875)
+  own, each of the two trusts one subject, and each job has a Terraform Cloud token of its own, *Pipeline
+  credentials by OIDC*; #875)
 - **Capability:** `hosting-and-trust`
 - **Date:** 2026-07-22
 - **Deciders:** the owner
@@ -116,7 +117,7 @@ narrows the consequence above that reads as a safeguard, *"the plan on the PR mu
 
 **On a Dependabot-triggered PR there is no plan to read.** GitHub gives such a run its own secret store,
 and this repository has not populated it, so the infra role's ARN (then an environment secret under
-`staging`; since #875 the repository secret `AWS_INFRA_PLAN_OIDC_ROLE_ARN`), `TFC_API_TOKEN` and `BUDGET_ALERT_EMAIL` are all empty and `configure-aws-credentials` fails
+`staging`; since #875 the repository secret `AWS_INFRA_PLAN_OIDC_ROLE_ARN`), the Terraform Cloud token (then `TFC_API_TOKEN`, now `TFC_PLAN_API_TOKEN`) and `BUDGET_ALERT_EMAIL` are all empty and `configure-aws-credentials` fails
 client-side with *"Could not load credentials from any providers"* **before any
 `AssumeRoleWithWebIdentity` call is ever made** — so this was never an OIDC-trust or IAM defect. The
 runner declares the store itself, in one line of its own log, and that is the falsifier to use rather
@@ -284,7 +285,9 @@ repository rename.
 **Each workflow job assumes a scoped role through GitHub OIDC, and every role's trust is pinned to the
 immutable numeric-ID subject**, `repo:<org>@<org_id>/<repo>@<repo_id>:*` — the ID-embedded subject
 GitHub now emits. The plan and infra roles narrow it to one context each (*The plan and the apply assume different
-roles* below). The ARNs of the roles that can change AWS are environment-scoped secrets; tooling tokens are repository secrets. No AWS
+roles* below). The ARNs of the roles that can change AWS, and the token that writes Terraform state, are
+environment-scoped secrets; the plan's ARN and token, which only read, and the tooling tokens except
+`ELEVENLABS_API_TOKEN` are repository secrets. No AWS
 keys live in the repository. The provider this trust points at, and the two roles that run Terraform, are created
 outside Terraform (*The trust root outside Terraform* below).
 
@@ -329,12 +332,18 @@ applies. It takes push access; a fork does not get it.
 | GitHub Environment | none | `production`, which accepts only `main` |
 | Secret | `AWS_INFRA_PLAN_OIDC_ROLE_ARN`, repository | `AWS_INFRA_OIDC_ROLE_ARN`, environment |
 | Trust subject | `pull_request`, exactly | `environment:production`, exactly |
+| Terraform Cloud token | `TFC_PLAN_API_TOKEN`, repository | `TFC_APPLY_API_TOKEN`, environment |
+| Its team's workspace permission | `Read` | `Write` |
 
 The plan role is outside Terraform for the reason the infra role is. Its documents and runbook are
 `docs/iac-plan-role.md`, `docs/iac-plan-policy.json` and `docs/iac-plan-trust.json`; the infra role's trust is
 `docs/iac-deploy-trust.json`. `iac-plan-role.test.mjs` holds that the plan policy only reads and that both
 trusts are exact;
 `deploy-workflow.test.mjs` holds which role each job reads.
+
+**The state has the same split.** One token that could write state was readable from any branch, so each job now
+has a token of its own, from its own Terraform Cloud team. On 2026-12-27 Terraform Cloud reported that the plan's
+token can read state versions and cannot create one, lock or unlock (run 52109850398), and the plan completed with it.
 
 **Two settings close the hole, and no test here can see either:**
 
@@ -353,9 +362,14 @@ then had no use, and the owner deleted it.
 
 **Accepted costs.**
 
-- **A branch can still write Terraform state.** `TFC_API_TOKEN` is a repository secret and can write state, so
-  a job on any pushed branch can read it. #875 carries the fix: a read-only token for the plan, and the write
-  token in `production` only.
+- **A branch can still read Terraform state.** `TFC_PLAN_API_TOKEN` is a repository secret, so a job on any
+  pushed branch can read the state with it. It cannot write or lock it.
+- **The old `TFC_API_TOKEN` can write state until it is deleted**, which had not happened on 2026-12-27. The apply has to pass with its new token first;
+  then the owner deletes the repository secret and revokes the token in Terraform Cloud. #875 closes after that.
+- **The plan takes no lock** (`-lock=false`), because its token cannot. A plan that runs during an apply can
+  show the state from before it. The apply still locks.
+- **Two team tokens can expire**, each on its own date, and the plan or the apply stops until the owner replaces
+  that one.
 - **A green plan no longer proves the apply's credentials or its policy.** The infra role is used for the first
   time on the merge.
 - **The plan policy has to follow `iac/`.** A new resource type or a provider upgrade can need a read it does

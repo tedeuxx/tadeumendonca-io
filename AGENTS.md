@@ -185,8 +185,9 @@ finding. This section cannot widen the veto or grant a merge.
   `#FF5A00`; a self-hosted display face and monospace face; **zero radius, no shadow, no gradient**,
   enforced in the styling scale. The one exception, a round portrait, has its own named utility.
 - **Pipeline identity is pinned to the repository's immutable subject**, never its name. The
-  identifiers of roles that can change AWS are environment secrets; the read-only plan role's identifier and
-  the tooling tokens are repository secrets (ADR-0013).
+  identifiers of roles that can change AWS, and the token that writes Terraform state, are environment secrets;
+  the plan's role identifier and token, which only read, and the tooling tokens except
+  `ELEVENLABS_API_TOKEN` are repository secrets (ADR-0013).
 - **The practice's vocabulary lives in the private positioning file**; read it before naming the
   practice. *agent-driven* is retired from reader-facing copy.
 
