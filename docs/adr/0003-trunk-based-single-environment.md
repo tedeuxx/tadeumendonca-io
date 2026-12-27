@@ -495,17 +495,18 @@ retired on 2026-07-22, commit `0dfdca4f` kept the `staging` environment only to 
 
 - **`terraform-apply` and `deploy-app` declare `production`.** It is a credential scope, not a second
   deployed environment: there is still one site.
-- **`terraform-plan` stays in `staging`.** It runs on pull requests and changes nothing.
+- ~~**`terraform-plan` stays in `staging`.** It runs on pull requests and changes nothing.~~ **Struck
+  2026-12-27 (#875):** it declares no environment, and the `staging` GitHub Environment is retired.
 - **`var.environment` stays `staging`**, and with it `iac/env/stg.tfvars`, the bucket, the CloudFront
   functions, the deploy policy and the `/staging/*` SSM paths. Renaming it replaces live resources, as
   the 2026-07-31 amendment above measured. `deploy.yml` reads those paths through `IAC_ENV_NAME`, named
   so that it is not mistaken for the GitHub Environment.
 
-**Accepted cost:** `BUDGET_ALERT_EMAIL` now exists in both environments, and the plan assumes a role of its
-own (#875, ADR-0013), so a green plan no longer proves the values the apply will read. And if `production` is later restricted to
-`main`, as #875 proposes, `deploy-app` is restricted with it: a manual republish from any other ref is
-then refused. `deploy-workflow.test.mjs` holds which job
-runs where.
+**Accepted cost:** `BUDGET_ALERT_EMAIL` exists twice, in `production` for the apply and as a repository secret
+for the plan, and the plan assumes a role of its own (#875, ADR-0013), so a green plan no longer proves the
+values the apply will read. `production` accepts only `main` since 2026-12-27 (#875), and `deploy-app` is
+restricted with it: a manual republish from any other ref is refused. `deploy-workflow.test.mjs` holds which
+job runs where.
 
 ## The release job writes to `main` as a GitHub App, under a ruleset that only that App bypasses (2026-11-01)
 

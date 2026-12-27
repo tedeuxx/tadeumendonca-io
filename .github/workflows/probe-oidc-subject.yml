@@ -1,0 +1,14 @@
+# Temporary (#875): prints the OIDC subject of a pull request job with no environment. Removed before review.
+name: probe-oidc-subject
+on:
+  pull_request:
+permissions:
+  id-token: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Print the subject claim only
+        run: |
+          curl -sSf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=sts.amazonaws.com" \
+            | python3 -c "import sys,json,base64; p=json.load(sys.stdin)['value'].split('.')[1]; print('SUBJECT', json.loads(base64.urlsafe_b64decode(p+'='*(-len(p)%4)))['sub'])"

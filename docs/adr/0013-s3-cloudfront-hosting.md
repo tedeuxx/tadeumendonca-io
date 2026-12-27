@@ -115,8 +115,8 @@ Amended 2026-09-14 (#639). The decision is unchanged: `apply`/`destroy` still ru
 narrows the consequence above that reads as a safeguard, *"the plan on the PR must be read"*.
 
 **On a Dependabot-triggered PR there is no plan to read.** GitHub gives such a run its own secret store,
-and this repository has not populated it, so the infra role's ARN (an environment secret under
-`staging`; since #875, `AWS_INFRA_PLAN_OIDC_ROLE_ARN`), `TFC_API_TOKEN` and `BUDGET_ALERT_EMAIL` are all empty and `configure-aws-credentials` fails
+and this repository has not populated it, so the infra role's ARN (then an environment secret under
+`staging`; since #875 the repository secret `AWS_INFRA_PLAN_OIDC_ROLE_ARN`), `TFC_API_TOKEN` and `BUDGET_ALERT_EMAIL` are all empty and `configure-aws-credentials` fails
 client-side with *"Could not load credentials from any providers"* **before any
 `AssumeRoleWithWebIdentity` call is ever made** — so this was never an OIDC-trust or IAM defect. The
 runner declares the store itself, in one line of its own log, and that is the falsifier to use rather
@@ -283,8 +283,8 @@ repository rename.
 
 **Each workflow job assumes a scoped role through GitHub OIDC, and every role's trust is pinned to the
 immutable numeric-ID subject**, `repo:<org>@<org_id>/<repo>@<repo_id>:*` — the ID-embedded subject
-GitHub now emits. The plan role narrows it to one environment (*The plan and the apply assume different roles*
-below). Role ARNs are environment-scoped secrets; tooling tokens are repository secrets. No AWS
+GitHub now emits. The plan role narrows it to pull request jobs (*The plan and the apply assume different
+roles* below). The ARNs of the roles that can change AWS are environment-scoped secrets; tooling tokens are repository secrets. No AWS
 keys live in the repository. The provider this trust points at, and the two roles that run Terraform, are created
 outside Terraform (*The trust root outside Terraform* below).
 
@@ -326,21 +326,27 @@ applies. It takes push access; a fork does not get it.
 | | Plan | Apply |
 |---|---|---|
 | Role | `github-actions-tadeumendonca-io-plan`, reads only | the infra role |
-| GitHub Environment | `staging` | `production` |
-| Secret | `AWS_INFRA_PLAN_OIDC_ROLE_ARN` | `AWS_INFRA_OIDC_ROLE_ARN` |
-| Trust subject | `environment:staging`, exactly | any subject of the repository, until the owner's step below |
+| GitHub Environment | none | `production`, which accepts only `main` |
+| Secret | `AWS_INFRA_PLAN_OIDC_ROLE_ARN`, repository | `AWS_INFRA_OIDC_ROLE_ARN`, environment |
+| Trust subject | `pull_request`, exactly | any subject of the repository, until the owner's step below |
 
 The plan role is outside Terraform for the reason the infra role is. Its documents and runbook are
 `docs/iac-plan-role.md`, `docs/iac-plan-policy.json` and `docs/iac-plan-trust.json`.
 `iac-plan-role.test.mjs` holds that the policy only reads and that the trust is exact;
 `deploy-workflow.test.mjs` holds which role each job reads.
 
-**This change alone does not close the hole.** Three owner acts do, and no test here can see them:
+**Two settings close the hole, and no test here can see either. The second is still open:**
 
-1. Restrict the `production` environment to `main`. With an environment, the OIDC subject does not carry the
-   branch, so only that setting enforces it.
-2. After a green apply, narrow the infra role's trust to `environment:production`.
-3. Delete `AWS_INFRA_OIDC_ROLE_ARN` from `staging`.
+1. The `production` environment accepts only `main`. With an environment, the OIDC subject does not carry the
+   branch, so only that setting enforces it. Checked on 2026-12-27: GitHub refused a branch job that declared
+   it (run 52092308792).
+2. The infra role's trust has to narrow to `environment:production`. Until the owner does it, a branch job can
+   still assume that role.
+
+**The plan declares no environment.** The first form of this decision kept it in a `staging` environment, whose
+subject any branch could take by declaring it. A job with no environment, on a pull request, has a subject that
+ends in `pull_request`, so a pushed branch with no pull request is refused. `staging` then had no use, and the
+owner asked for it to go.
 
 **Accepted costs.**
 
