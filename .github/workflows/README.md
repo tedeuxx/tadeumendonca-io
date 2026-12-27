@@ -191,7 +191,7 @@ not prove that.
 | job | runs when these change |
 |---|---|
 | `eslint`, `tsc` | `apps/**` (**including `e2e/**`**), `packages/shared/**`, root TS + lint config |
-| `vitest`, `sonarqube-scan` | the above + `vitest.config.ts`, `sonar-project.properties`, **`docs/adr/**`**, **`AGENTS.md`**, and the files a script test reads: `deploy.yml`, `iac.yml`, `video.yml`, `iac/env/**`, `docs/iac-plan-*.json` |
+| `vitest`, `sonarqube-scan` | the above + `vitest.config.ts`, `sonar-project.properties`, **`docs/adr/**`**, **`AGENTS.md`**, and the files a script test reads: `deploy.yml`, `iac.yml`, `video.yml`, `iac/env/**`, `docs/iac-plan-*.json`, `docs/iac-deploy-trust.json` |
 | `build-static` | the `eslint` row + **`VERSION`** |
 | `playwright` | the same as `build-static` — **never only when `e2e/**` changes**, because it drives the build |
 | `harness-drift` | the `harness` filter — but see below: its real trigger is **in another repository** |
@@ -381,8 +381,9 @@ bumping path, and would have skipped the assert on the one deliberate release of
 `.github/workflows/deploy.yml` is in `app`'s `test` filter. The same test reads
 `.github/workflows/iac.yml` and `iac/env/stg.tfvars`, to hold which GitHub Environment and which role each job runs in
 and that `IAC_ENV_NAME` matches the Terraform value, so `iac.yml` and `iac/env/**` are in the `test`
-filter too. So are `docs/iac-plan-policy.json` and `docs/iac-plan-trust.json`, which
-`apps/fed/scripts/iac-plan-role.test.mjs` reads to hold that the plan role stays read-only.
+filter too. So are `docs/iac-plan-policy.json`, `docs/iac-plan-trust.json` and `docs/iac-deploy-trust.json`,
+which `apps/fed/scripts/iac-plan-role.test.mjs` reads to hold that the plan role stays read-only and that each
+role trusts one subject.
 
 **`terraform-apply` runs before `deploy-app`, and that is a data dependency, not caution.**
 `deploy-app` resolves `/{env}/frontend/s3-bucket-name` and `/{env}/frontend/cloudfront-distribution-id`

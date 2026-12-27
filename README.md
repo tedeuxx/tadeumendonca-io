@@ -254,13 +254,14 @@ amount of preparation makes faster. Everything in
    permanently out of band* — bootstrap circularity, and the permanent one, that a role able to rewrite
    its own trust policy has no ceiling — is
    [ADR-0013 — *The trust root outside Terraform*](./docs/adr/0013-s3-cloudfront-hosting.md#the-trust-root-outside-terraform), which also states its accepted
-   costs: no `plan` detects drift on any of it, and the hand path **reopens every time that policy
-   changes** rather than being a one-time act.
+   costs: no `plan` detects drift on any of it, and the hand path **reopens every time that policy or
+   a trust changes** rather than being a one-time act.
    [`docs/iac-deploy-policy.md`](./docs/iac-deploy-policy.md) is the standing runbook for exactly that,
-   and [`docs/iac-deploy-policy.json`](./docs/iac-deploy-policy.json) is the desired document to apply.
+   and [`docs/iac-deploy-policy.json`](./docs/iac-deploy-policy.json) is the desired document to apply, with
+   [`docs/iac-deploy-trust.json`](./docs/iac-deploy-trust.json) as the role's trust.
    [`docs/iac-plan-role.md`](./docs/iac-plan-role.md) is the same for the plan role.
-   *Why the role's trust names an **immutable** subject* — `repo:<org>@<org_id>/<repo>@<repo_id>:*`, by
-   numeric ID rather than by name, since a name can be transferred and the IDs cannot — is
+   *Why the role's trust names an **immutable** subject* — `repo:<org>@<org_id>/<repo>@<repo_id>:<context>`, where the
+   context is `environment:production` for the infra role and `pull_request` for the plan role, by numeric ID rather than by name, since a name can be transferred and the IDs cannot — is
    [ADR-0013 — *Pipeline credentials by OIDC*](./docs/adr/0013-s3-cloudfront-hosting.md#pipeline-credentials-by-oidc). Its cost is that the safer form
    is not copy-pasteable: you have to look your own IDs up.
 5. **Wire the GitHub secrets.** All ten are in
