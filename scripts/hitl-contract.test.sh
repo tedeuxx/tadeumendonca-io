@@ -10,8 +10,8 @@
 # owns, which is the drift the move was made to end. So the subject of the contract moved, and this
 # suite follows it rather than being deleted:
 #
-#   arm 1 — the brief's pointer section NAMES the skill and its three section headings, so a reader of
-#           the brief, which every harness loads always-on, is sent to where the rules now live;
+#   arm 1 — the brief's pointer section NAMES the two skills and the three section headings, so a reader of
+#           the brief is sent to where the rules now live;
 #   arm 2 — the brief does NOT carry the removed wording or its fence markers, so a second copy that
 #           re-enters verbatim reddens;
 #   arm 3 — the brief workflow executes this suite (reachability).
@@ -23,11 +23,13 @@
 # blind to a paraphrase, which review holds.
 #
 # REPOINTED (#864): mhw merged the `orchestration` skill into `workflow` (tedeuxx/mhw#698, first
-# released in v11.2.0), so arm 1's needle is the `workflow` skill. The arm that read the floor of
+# released in v11.2.0), so arm 1's needle became the `workflow` skill. Since phw
+# v12.0.0 *How to ask the owner* is in the `escalation` skill, so arm 1 looks for both names (#883). It
+# cannot check which heading sits beside which skill; review holds that. The arm that read the floor of
 # `.workstation-version` left with that file: phw, as mhw is now called, no longer reads the key.
 #
-# MUTATION-CHECKED against the SUBJECTS, not this checker: dropping the skill name from the brief, re-
-# inserting one removed commitment, re-inserting a fence marker, and commenting out the workflow step
+# MUTATION-CHECKED against the SUBJECTS, not this checker: dropping either skill name from the brief,
+# re-inserting one removed commitment, re-inserting a fence marker, and commenting out the workflow step
 # each make one arm red; restoring each makes it green. Run: bash scripts/hitl-contract.test.sh
 
 set -uo pipefail
@@ -52,8 +54,8 @@ if [ ! -f "$AGENTS" ]; then
 else
   # ── ARM 1 · THE POINTER ─────────────────────────────────────────────────────────────────────────
   # Read inside the pointer SECTION only, joined to one line so a wrapped heading still matches. The
-  # skill's name appears in several other rules too, so a file-wide search stays green when the pointer
-  # section itself loses it (measured while calibrating this arm).
+  # skills' names appear in several other rules too, so a file-wide search stays green when the pointer
+  # section itself loses one (measured while calibrating this arm).
   section="$(awk -v h="$SECTION" '$0 == h { on = 1; next } on && /^## / { exit } on { print }' "$AGENTS" | tr '\n' ' ')"
   missing=""
   if [ -z "$section" ]; then
@@ -64,14 +66,15 @@ else
     printf '%s' "$section" | grep -Fq -- "$needle" || missing="$missing\n  $needle"
   done <<'EOF'
 `workflow` skill
+`escalation` skill
 *Review is routed by type*
 *The loop-mode contract*
 *How to ask the owner*
 EOF
   if [ -n "$missing" ]; then
-    bad "arm 1 — AGENTS.md does not point the three method rules at the workflow skill; missing:$(printf '%b' "$missing")"
+    bad "arm 1 — AGENTS.md does not point the three method rules at the workflow and escalation skills; missing:$(printf '%b' "$missing")"
   else
-    ok "arm 1 — AGENTS.md names the workflow skill and its three section headings"
+    ok "arm 1 — AGENTS.md names the workflow and escalation skills and the three section headings"
   fi
 
   # ── ARM 2 · NO SECOND COPY OF THE REMOVED WORDING ───────────────────────────────────────────────
@@ -93,7 +96,7 @@ EOF
 <!-- loop-mode-contract -->
 EOF
   if [ -n "$present" ]; then
-    bad "arm 2 — AGENTS.md restates wording the workflow skill owns (#715, #864); replace it with the pointer:$(printf '%b' "$present")"
+    bad "arm 2 — AGENTS.md restates wording those skills own (#715, #864); replace it with the pointer:$(printf '%b' "$present")"
   else
     ok "arm 2 — AGENTS.md carries none of the removed routing, loop-mode or ask wording"
   fi

@@ -216,12 +216,13 @@ already-shared post. Bounded and accepted.
 
 ## Review routing, the loop mode and how to ask
 
-**These three rules live in phw's `workflow` skill**, under *Review is routed
-by type*, *The loop-mode contract* and *How to ask the owner* (source:
-https://github.com/tedeuxx/phw/blob/main/method/skills/workflow/SKILL.md, first released in 11.2.0
-(tedeuxx/mhw#698), which merged the former `orchestration` skill into it; owner ruling on #715,
-2026-10-13: *"Mover pro mhw"*). **Load that skill before you route a review,
-before the first pool query of a drain or rite, and before you put anything to the owner.** This file
+**These three rules live in two of phw's skills** (owner ruling on #715, 2026-10-13: *"Mover pro mhw"*).
+*Review is routed by type* and *The loop-mode contract* are in the `workflow` skill
+(https://github.com/tedeuxx/phw/blob/main/method/skills/workflow/SKILL.md). *How to ask the owner* is in the
+`escalation` skill, since 12.0.0
+(https://github.com/tedeuxx/phw/blob/main/method/skills/escalation/SKILL.md). **Load `workflow` before you
+route a review and before the first pool query of a drain or rite, and `escalation` before you put anything
+to the owner.** This file
 does not restate them: one rule in two wordings is how the operative copy ends up where nobody reads
 it. What stays here is this repository's own: the mode and its pool predicates are recorded in
 `docs/loop-mode.md`, and the user-level brief's escalation rules remain the floor for any ask. **No
@@ -270,7 +271,7 @@ Each is true on a harness with no hooks. Mode values are in `docs/loop-mode.md`.
    the gate's verdict at head leaves only his act. Before that, report in prose by number. A link is
    the browser address, never a command for him to run.
 8. **A failed check is yours to fix**: send it back to the builder with the job and cause until green,
-   unless only he can decide it (then the `workflow` skill's ask rules).
+   unless only he can decide it (then the `escalation` skill's ask rules).
 9. **What you need from him goes first, labelled as a request.**
 10. **His decision lands on the item it decides when he makes it** — a comment carrying his words.
     Relaying it into a dispatch is not recording it.
@@ -302,7 +303,7 @@ Each is true on a harness with no hooks. Mode values are in `docs/loop-mode.md`.
     to verify; mark any justification briefing-only. **Do not ask a dispatched profile to re-read a
     file it already carries, nor re-read one yourself**; if stale, read only the section and say why.
     **Evaluate a machinery change against every harness that runs sessions here.** Secret scope and
-    name follow the devops skill's single standard (the ci skill's, once the method is installed).
+    name follow the `github-actions` skill's single standard.
 21. **The orchestrator — the main session the owner talks to — only dispatches and never edits a
     repository file.** On the `loop` lane **he decides `ready` and the orchestrator applies it once
     aligned**, his words recorded on the item; no dispatched profile applies it. Elsewhere `ready`
@@ -362,16 +363,17 @@ Each subsection applies only to the harness it names and relaxes nothing above.
   file or an ancestor file is invisible to it, so never create one here or above this checkout. On
   `2.1.263` (#409) a skill body did not reach the main session (only name and description) and an
   added working directory did not bring its root brief; the second is unmeasured for this filename.
-- **The plugin is disabled here.** `.claude/settings.json` and `apps/fed/.claude/settings.json` set
-  `tadeumendonca-skills` to `false`; the method (agents, skills, commands) comes from phw, at user level: the
+- **The old plugin, `tadeumendonca-skills`, is disabled here.** `.claude/settings.json` and `apps/fed/.claude/settings.json` set
+  it to `false`; the method (agents, skills, commands) comes from phw, at user level: the
   account's `phw` plugin in a cloud session, `phw install` on a workstation. The old plugin's guard no longer
   runs here, so **who may merge and the review verdict rest on instruction**; what is still mechanical is the
   ruleset on `main` (a pull request and three checks) and phw's deny list (the plugin's hooks in a cloud
   session, native deny rules on a workstation). Never use `--dangerously-skip-permissions`. Nothing bounds work in progress or the serial
   gate: opening a merge request is allowlisted. Project skills: `.claude/skills/`.
-- **The `workflow` skill is not preloaded into the main session**: per the measurement above, only
-  its name and description are; invoke it (/workflow) before routing, a pool query or an ask.
-- **Pickers.** That skill's ask rule 3 means `AskUserQuestion`, never prose numbering; headless (`claude
+- **The `workflow` and `escalation` skills are not preloaded into the main session**: per the measurement
+  above, only their names and descriptions are; invoke `workflow` before routing or a pool query, and
+  `escalation` before an ask.
+- **Pickers.** The `escalation` skill's ask rule 3 means `AskUserQuestion`, never prose numbering; headless (`claude
   -p`) lacks it and degrades to prose silently, so escalate only from interactive sessions. The
   retired plugin's one-question guard and link detectors no longer run: one question per call, and
   *whether* a merge-request link may go, are instructions; its rule 4 decides the form.
