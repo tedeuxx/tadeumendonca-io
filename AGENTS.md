@@ -363,10 +363,11 @@ Each subsection applies only to the harness it names and relaxes nothing above.
   added working directory did not bring its root brief; the second is unmeasured for this filename.
 - **The plugin is disabled here.** `.claude/settings.json` and `apps/fed/.claude/settings.json` set
   `tadeumendonca-skills` to `false`; the method (agents, skills, commands) comes from the workstation at
-  user level (`mhw install --method`, mhw#130). Its `PreToolUse` guard no longer runs here, so **merges
-  here are held by instruction alone**; what is still mechanical is the workstation's deny floor (native
-  deny rules by command prefix). Never use `--dangerously-skip-permissions`. Nothing bounds work in
-  progress or the serial gate: opening a merge request is allowlisted. Project skills: `.claude/skills/`.
+  user level (`mhw install --method`, mhw#130). Its `PreToolUse` guard no longer runs here, so **who may
+  merge and the review verdict rest on instruction**; what is still mechanical is the ruleset on `main`
+  (a pull request and three checks) and the workstation's deny floor (native deny rules by command
+  prefix). Never use `--dangerously-skip-permissions`. Nothing bounds work in progress or the serial
+  gate: opening a merge request is allowlisted. Project skills: `.claude/skills/`.
 - **The `workflow` skill is not preloaded into the main session**: per the measurement above, only
   its name and description are; invoke it (/workflow) before routing, a pool query or an ask.
 - **Pickers.** That skill's ask rule 3 means `AskUserQuestion`, never prose numbering; headless (`claude
