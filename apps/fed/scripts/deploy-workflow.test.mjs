@@ -339,8 +339,8 @@ describe('a workflow comment that names the pin below names the pinned version (
 });
 
 describe('ADR-0003 names the App token pin that deploy.yml runs (#853)', () => {
-  // Same rule as above: a row is one sentence about the CURRENT pin. Once someone reads the pinned
-  // version's `action.yml`, reword that sentence in the record and change or delete its row.
+  // Same rule as above: a row is one sentence about the CURRENT pin. After a bump, read `action.yml` at
+  // the new commit before you move the version in the record: the second row cannot tell that you did.
   const adr = readFileSync(
     resolve(import.meta.dirname, '../../../docs/adr/0003-trunk-based-single-environment.md'),
     'utf8',
@@ -355,8 +355,8 @@ describe('ADR-0003 names the App token pin that deploy.yml runs (#853)', () => {
       want: ({ sha, version }) => [sha, version],
     },
     {
-      site: 'the version whose `action.yml` is unread',
-      claim: /(v\d+\.\d+\.\d+)'s `action\.yml` has not been read/,
+      site: 'the version whose `action.yml` was read',
+      claim: /(v\d+\.\d+\.\d+)'s `action\.yml`, read at the pinned commit/,
       want: ({ version }) => [version],
     },
   ])('$site', ({ claim, want }) => {

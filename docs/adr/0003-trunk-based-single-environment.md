@@ -684,9 +684,11 @@ sentence did not travel; the section states the required context as read.
   change like any other dependency bump.
 - **The action's `app-id` input is deprecated.** v3.3.0's `action.yml` marks it with
   *"Use 'client-id' instead."* The stored secret is the numeric App ID, so the workflow uses `app-id`.
-  v3.5.0's `action.yml` has not been read, so whether it still accepts `app-id` is unverified. The
-  `release` job of #853's own deploy is the first run that shows it; if minting the token fails there,
-  that run releases and publishes nothing.
+  v3.5.0's `action.yml`, read at the pinned commit on 2026-12-27, still declares `app-id` with the same
+  message, and `main.js` there supports it when `private-key` is given, as the `release` job does. That
+  is the source: the `dist/main.cjs` that the runner executes was not read. The `release` job of #853's
+  own deploy is the first run of this pin; if minting the token fails there, that run releases and
+  publishes nothing.
   Moving to `client-id` needs a new secret holding the App's client ID, which is the owner's act. Until
   then ~~every run logs a deprecation warning~~ every run is expected to log a deprecation warning (not
   yet seen at v3.5.0), and a future major version may drop the input.
