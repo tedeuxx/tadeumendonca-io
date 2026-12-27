@@ -30,14 +30,14 @@ describe('the plan role', () => {
     expect(actions.filter((a) => /^s3:Get(O|\*)/i.test(a))).toEqual([]);
   });
 
-  it('trusts one exact subject: this repository, in the staging environment', () => {
+  it('trusts one exact subject: a pull request job of this repository, in no environment', () => {
     const { Statement } = read('iac-plan-trust.json');
     expect(Statement).toHaveLength(1);
     expect(Statement[0].Condition).toEqual({
       StringEquals: {
         'token.actions.githubusercontent.com:aud': 'sts.amazonaws.com',
         'token.actions.githubusercontent.com:sub':
-          'repo:tedeuxx@29521634/tadeumendonca-io@1271693722:environment:staging',
+          'repo:tedeuxx@29521634/tadeumendonca-io@1271693722:pull_request',
       },
     });
   });
