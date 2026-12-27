@@ -342,7 +342,8 @@ trusts are exact;
    branch, so only that setting enforces it. Checked on 2026-12-27: GitHub refused a branch job that declared
    it (run 52092308792).
 2. The trust attached to the infra role in AWS is the one in `docs/iac-deploy-trust.json`. The owner applied it
-   on 2026-12-27.
+   on 2026-12-27, and AWS then refused that role to a job on a pushed branch (run 52098096236) and to a pull
+   request job (run 52098103680).
 
 **The plan declares no environment.** The first form of this decision kept it in a `staging` environment, whose
 subject any branch could take by declaring it. A job with no environment, on a pull request, has a subject that
