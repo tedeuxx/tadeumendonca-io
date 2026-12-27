@@ -261,8 +261,8 @@ amount of preparation makes faster. Everything in
    [GitHub secrets and variables](#github-secrets-and-variables) above, with the scope each one takes and
    the job that reads it — **that table, not a second copy of it here.** The one thing to carry forward
    while you work through it: a role that can change AWS is **environment**-scoped, the plan role and
-   the tooling tokens are **repository**-scoped, and the `production` environment has to exist in repository settings,
-   restricted to `main`, before an environment secret can be created at all. The two `RELEASE_APP_*` secrets need a GitHub App to exist
+   the tooling tokens are **repository**-scoped, and the `production` environment has to exist in repository settings
+   before an environment secret can be created at all. Restrict it to `main`: that is what keeps a branch out. The two `RELEASE_APP_*` secrets need a GitHub App to exist
    first, and `main` needs a ruleset naming that App as its only bypass actor, or the release job cannot
    push its bump: [the pipeline map](./.github/workflows/README.md#rules-the-design-has-to-obey) has the
    ruleset.

@@ -345,7 +345,8 @@ The plan role is outside Terraform for the reason the infra role is. Its documen
 
 **The plan declares no environment.** The first form of this decision kept it in a `staging` environment, whose
 subject any branch could take by declaring it. A job with no environment, on a pull request, has a subject that
-ends in `pull_request`, so a pushed branch with no pull request is refused. `staging` then had no use, and the
+ends in `pull_request`, so a pushed branch with no pull request is refused. That is a small
+gain, because whoever can push can also open one: what contains such a job is that the role only reads. `staging` then had no use, and the
 owner asked for it to go.
 
 **Accepted costs.**
@@ -357,11 +358,11 @@ owner asked for it to go.
   time on the merge.
 - **The plan policy has to follow `iac/`.** A new resource type or a provider upgrade can need a read it does
   not grant, and the owner adds it by hand.
-- **The site deploy role keeps the repository-wide subject.** Narrowing it could refuse a manual republish, so
-  it needs its own decision.
+- **The site deploy role keeps the repository-wide subject.** It is outside this decision and needs its own.
 
 **Rejected: narrowing the infra role's trust and keeping one role.** The plan has to run on pull request
-refs, so whatever subject lets it in lets in every branch.
+refs, and whoever can push a branch can also open a pull request. One shared role would hand that job the power
+to apply.
 
 ## The trust root outside Terraform
 

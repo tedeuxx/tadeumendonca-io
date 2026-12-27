@@ -41,7 +41,12 @@ aws iam attach-role-policy --role-name github-actions-tadeumendonca-io-plan \
 Store the role ARN as the repository secret `AWS_INFRA_PLAN_OIDC_ROLE_ARN`. The job declares no environment, so
 an environment secret would never reach it.
 
-To change the trust of an existing role, use `aws iam update-assume-role-policy` with the same file.
+To change the trust of an existing role:
+
+```
+aws iam update-assume-role-policy --role-name github-actions-tadeumendonca-io-plan \
+  --policy-document file://docs/iac-plan-trust.json
+```
 
 ## Changing the policy later
 
