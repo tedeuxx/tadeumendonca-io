@@ -525,7 +525,8 @@ jobs:
       run:
         working-directory: iac
     env:
-      TF_TOKEN_app_terraform_io: ${{ secrets.TFC_API_TOKEN }}
+      # The token that can write state. A `production` secret, so only a job on `main` reads it (#875).
+      TF_TOKEN_app_terraform_io: ${{ secrets.TFC_APPLY_API_TOKEN }}
       TF_WORKSPACE: tadeumendonca-io
     steps:
       - name: Checkout

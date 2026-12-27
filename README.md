@@ -162,7 +162,7 @@ rather than a standing fact, which is the framing the number needs and this tabl
 ### GitHub secrets and variables
 
 Read out of the workflows rather than from memory — `grep -o 'secrets\.[A-Z_]*' .github/workflows/*.yml`
-prints seventeen lines: sixteen name **ten distinct secrets**, and one is a bare `secrets.` inside a
+prints seventeen lines: sixteen name **eleven distinct secrets**, and one is a bare `secrets.` inside a
 comment in `iac.yml`. Two jobs declare `environment: production`
 (`deploy` → `terraform-apply`, `deploy` → `deploy-app`), and one declares
 `environment: narration` (`video` → `gen-video`). One **variable** is read, by that same job:
@@ -175,7 +175,8 @@ comment in `iac.yml`. Two jobs declare `environment: production`
 | `AWS_INFRA_OIDC_ROLE_ARN` | **environment** (`production`) | `deploy` → `terraform-apply` | the infra role, which can write — no apply on merge without it |
 | `AWS_INFRA_PLAN_OIDC_ROLE_ARN` | repository | `iac` → `terraform-plan` | the plan role, which only reads — no plan on PRs without it |
 | `BUDGET_ALERT_EMAIL` | repository, and **environment** (`production`) | `iac` → `terraform-plan`, `deploy` → `terraform-apply` | the recipient of the account cost alert, passed to Terraform as a variable |
-| `TFC_API_TOKEN` | repository | `iac`, `deploy` | Terraform's access to its own state |
+| `TFC_PLAN_API_TOKEN` | repository | `iac` → `terraform-plan` | a Terraform Cloud team token that reads state and cannot write or lock it |
+| `TFC_APPLY_API_TOKEN` | **environment** (`production`) | `deploy` → `terraform-apply` | the team token that writes state — no apply on merge without it |
 | `SONAR_TOKEN` | repository | `app` → `sonarqube-scan` | the quality gate's authentication |
 | `RELEASE_APP_ID` | repository | `deploy` → `release` | the ID of the GitHub App the release job authenticates as (#783). With the key below, the job mints a one-hour token per run that pushes the bump commit and tag and **creates the GitHub Release** — which the site's own footer links to, so without it that link 404s. It replaced a personal access token that expired on a calendar and stopped the job for six days |
 | `RELEASE_APP_PRIVATE_KEY` | repository | `deploy` → `release` | that App's private key. The App holds **Contents: read and write** and Metadata read, nothing else, is installed on this repository only, and is the **only** actor on the `main` ruleset's bypass list — which is why it can push the bump and `GITHUB_TOKEN` cannot. The key does not expire, so it is a standing credential: rotate it by generating a new key in the App settings, storing it here, and deleting the old one |
@@ -185,11 +186,10 @@ comment in `iac.yml`. Two jobs declare `environment: production`
 **The scope column is what the job can read, not a preference.** An **environment**-scoped secret is
 invisible to a job that does not declare that environment, so putting one of the AWS ARNs at repository
 scope is not the failure — omitting `environment:` from the job that needs it is. Repository
-secrets *are* readable from environment jobs, which is why `TFC_API_TOKEN` works in `terraform-apply`
-despite that job declaring `production`.
+secrets *are* readable from environment jobs, and from a job on any pushed branch.
 
-**The split has a reason worth keeping:** a role that can change AWS is environment-scoped; the read-only
-plan role is not, because AWS trusts it only for pull request jobs that declare no environment (ADR-0013). Tooling
+**The split has a reason worth keeping:** a credential that can change AWS or the Terraform state is
+environment-scoped; the plan's role and token only read, and its job declares no environment (ADR-0013). Tooling
 tokens are repository-scoped, except the one that spends money per run (`ELEVENLABS_API_TOKEN`), which is meant
 to sit behind an environment the owner configures (see its row). That is what stops a token that lints code from reaching anything in the cloud account.
 
@@ -240,6 +240,8 @@ amount of preparation makes faster. Everything in
    recommendation:** state lives in TFC, but `plan` and `apply` run in CI, where the credentials are
    short-lived OIDC roles. Remote mode would keep credentials in the workspace, and then there are two
    places infrastructure can change from.
+   Then create **two teams** with access to that workspace, one with `Read` and one with `Write`, and a token for
+   each: `TFC_PLAN_API_TOKEN` and `TFC_APPLY_API_TOKEN` in [the table below](#github-secrets-and-variables).
 4. **Create the trust root by hand, before the first CI run.** Terraform creates the **fed deploy** role
    that publishes the site. It does **not** create the GitHub OIDC provider, the **infra** role that CI
    assumes to apply, the read-only **plan** role that pull requests assume, or the policy of either — those

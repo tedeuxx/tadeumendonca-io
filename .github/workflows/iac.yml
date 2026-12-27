@@ -122,7 +122,7 @@ jobs:
   # DEPENDABOT (#639): GitHub gives a Dependabot-triggered run its OWN secret store, and this repository
   # has nothing in it — `gh secret list --repo tedeuxx/tadeumendonca-io --app dependabot` returns empty, while the
   # same command with `--app actions` returns 4. So `secrets.AWS_INFRA_PLAN_OIDC_ROLE_ARN` (a repository
-  # secret since #875), `secrets.TFC_API_TOKEN` and `secrets.BUDGET_ALERT_EMAIL` are all blank on
+  # secret since #875), `secrets.TFC_PLAN_API_TOKEN` and `secrets.BUDGET_ALERT_EMAIL` are all blank on
   # such a run, and the credentials step fails with "Could not load credentials from any providers"
   # before any STS call is ever made — so this is NOT an OIDC trust or IAM problem. The runner says so
   # itself, in one line of its own log: `Secret source: Dependabot`, against `Secret source: Actions` on
@@ -212,6 +212,7 @@ jobs:
       run:
         working-directory: iac
     env:
+      # A team token with `Read` on the workspace: it reads state, and cannot write or lock it (#875).
       TF_TOKEN_app_terraform_io: ${{ secrets.TFC_PLAN_API_TOKEN }}
       TF_WORKSPACE: tadeumendonca-io
       VAR_FILE: env/stg.tfvars
@@ -269,6 +270,9 @@ jobs:
         id: plan
         if: needs.changes.outputs.iac == 'true' && github.actor != 'dependabot[bot]'
         shell: bash
+        # `-lock=false` because the token cannot lock, and a plan writes no state. A plan that runs during
+        # an apply can therefore read the state from before it.
+        #
         # Same value as apply, so the plan preview matches what apply will do. The variable is
         # `sensitive`, so terraform renders it as "(sensitive value)" in plan.txt — which is posted as a
         # public PR comment — never the address in cleartext.
@@ -313,7 +317,7 @@ jobs:
                 "",
                 "**No plan was produced, and none could be.** A Dependabot-triggered run reads its secrets",
                 "from a separate store (`Secret source: Dependabot`) which this repository has not populated,",
-                "so `AWS_INFRA_PLAN_OIDC_ROLE_ARN`, `TFC_API_TOKEN` and `BUDGET_ALERT_EMAIL` are all empty.",
+                "so `AWS_INFRA_PLAN_OIDC_ROLE_ARN`, `TFC_PLAN_API_TOKEN` and `BUDGET_ALERT_EMAIL` are all empty.",
                 "`terraform init`, `validate` and `plan` were skipped deliberately (#639); `checkov` and",
                 "`terraform fmt` DID run and their verdicts are real.",
                 "",

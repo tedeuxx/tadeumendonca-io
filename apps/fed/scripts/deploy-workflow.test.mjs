@@ -58,6 +58,14 @@ describe('the GitHub Environment and the Terraform environment name', () => {
     expect(JSON.stringify(iac)).not.toMatch(/AWS_INFRA_OIDC_ROLE_ARN/i);
   });
 
+  it('gives the plan a Terraform Cloud token of its own, never the one that writes state (#875)', () => {
+    expect(plan.env.TF_TOKEN_app_terraform_io).toBe('${{ secrets.TFC_PLAN_API_TOKEN }}');
+    expect(terraformApply.env.TF_TOKEN_app_terraform_io).toBe('${{ secrets.TFC_APPLY_API_TOKEN }}');
+    expect(JSON.stringify(iac)).not.toMatch(/TFC_(APPLY_)?API_TOKEN/i);
+    // The plan's token cannot lock, so a plan that asks for the lock fails.
+    expect(step(plan, 'Plan').run).toContain('terraform plan -input=false -lock=false ');
+  });
+
   it('reads the SSM paths Terraform writes, which keep their own name (ADR-0003)', () => {
     const [, name] = read('iac/env/stg.tfvars').match(/^environment\s*=\s*"([^"]+)"/m);
     expect(workflow.env.IAC_ENV_NAME).toBe(name);
