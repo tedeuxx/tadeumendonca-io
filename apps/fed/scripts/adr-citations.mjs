@@ -167,35 +167,31 @@ export const SELF_EXCLUDED = [
 ];
 
 /**
- * Files whose text belongs to the WORKSTATION METHOD (`tedeuxx/mhw`), not to this repository (#855).
+ * Files whose citations name the WORKSTATION METHOD's decision library, not this repository's (#855).
  *
- * The project content lane ships here as method text: its sources under `.mhw/method/`, and the copies
- * the installer renders from them into each harness's own directory. That text cites the METHOD's
- * decision library (its ADR-0061, 0058, 0049, …), which shares this library's `ADR-NNNN` spelling and
- * not its records. Resolving it against `docs/adr/` is a category error: 86 citations failed the first
- * time the lane landed, and none of them was a defect in this repository.
+ * The content lane's two agents and four skills live in `.claude/`, which is their source. Their text
+ * was copied from `tedeuxx/mhw` and still cites that project's records (its ADR-0061, 0058, 0049, …),
+ * which share this library's `ADR-NNNN` spelling and not its records. Resolving them against
+ * `docs/adr/` is a category error: 86 citations failed the first time the lane landed, and none of
+ * them was a defect in this repository.
  *
- * WHY A RULE ON THE TEXT AND NOT A DIRECTORY GLOB. The rendered copies sit in `.claude/`, `.agents/`,
- * `.codex/` and `.kiro/` beside files that ARE this repository's own — its `.claude/settings.json`,
- * its `.claude/skills/backend/` and `cloud-infrastructure/` — and a glob over those directories would
- * stop the gate reading them too. So a file is method-owned when it lives under `.mhw/method/`, or when
- * its HEAD carries the installer's render stamp naming a `.mhw/method/` source. The stamp is what the
- * installer writes on every copy it renders (`do not edit, re-run the installer`), so it identifies
- * exactly the rendered set and nothing hand-written.
+ * AN EXPLICIT LIST, NOT A GLOB OR A MARKER. These files sit beside files that ARE this repository's
+ * own — `.claude/skills/backend/`, `cloud-infrastructure/`, `frontend/` — which the gate must keep
+ * reading. A marker could be pasted into any file and excuse it; a line here is added in review. The
+ * test pins the list and requires every entry to be scanned, so a renamed or deleted file reddens.
  *
- * Read from the first lines only: a stamp quoted in the body of some other document is not a render
- * stamp, and must not excuse that document. The set this rule selects is REPORTED (`methodOwnedFiles`)
- * and pinned as exact contents in the test, so a file joining it has to be looked at by a person.
+ * The cost: a citation of THIS library added to one of these files is not resolved either.
  */
-export const METHOD_SOURCE_DIR = '.mhw/method/';
-const METHOD_STAMP_RE =
-  /managed-by: personal-multi-harness-workstation-configuration; source: \.mhw\/method\//;
-const STAMP_HEAD_LINES = 10;
+export const METHOD_OWNED_FILES = [
+  '.claude/agents/content-reviewer.md',
+  '.claude/agents/content-writer.md',
+  '.claude/skills/content-publishing/SKILL.md',
+  '.claude/skills/funnel-review/SKILL.md',
+  '.claude/skills/positioning-sync/SKILL.md',
+  '.claude/skills/published-voice/SKILL.md',
+];
 
-export function isMethodOwned(file, text) {
-  if (file.startsWith(METHOD_SOURCE_DIR)) return true;
-  return METHOD_STAMP_RE.test(text.split('\n', STAMP_HEAD_LINES).join('\n'));
-}
+export const isMethodOwned = (file) => METHOD_OWNED_FILES.includes(file);
 
 /** Extensions with no text to scan. Kept as a denylist, so a new text extension is scanned by default. */
 const BINARY_RE = /\.(?:png|jpe?g|gif|ico|webp|avif|woff2?|ttf|otf|eot|pdf|mp4|webm|zip)$/i;
@@ -428,7 +424,7 @@ export function auditFiles(repoRoot, files, adrDir) {
     } catch {
       return []; // a tracked path that is not readable text — nothing to cite from
     }
-    const methodOwned = isMethodOwned(rel, text);
+    const methodOwned = isMethodOwned(rel);
     if (methodOwned) methodOwnedFiles.push(rel);
     return scanText(text, rel).map((c) => ({ ...c, methodOwned }));
   });

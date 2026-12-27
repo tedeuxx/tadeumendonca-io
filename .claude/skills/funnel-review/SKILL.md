@@ -1,5 +1,4 @@
 ---
-# managed-by: personal-multi-harness-workstation-configuration; source: .mhw/method/skills/funnel-review/SKILL.md; release: v11.4.0; commit: 9075fcc64b2d4400d73e431dd291304403ef1cc9; do not edit, re-run the installer
 name: "funnel-review"
 description: "Read the content funnel end to end for one period — the site's own analytics and the post metrics for what was published — and return at most two findings about where the funnel breaks. Use when the retrospective runs at the close of an iteration, or when the owner types it against a period worked by hand. It returns observations for the owner, never a ruling, and it gates nothing. It takes an optional period as its argument, typed after its name; without one it uses the active iteration."
 metadata:
@@ -7,15 +6,15 @@ metadata:
 ---
 
 > **Read this first: hooks named below are the plugin mirror's, not controls you have (#61).** The
-> source of this text is this repository's `.mhw/method/`, copied from `tedeuxx/mhw` at
+> source of this text is this repository's `.claude/`; it was copied from `tedeuxx/mhw` at
 > `01982aadb947af7abe24061745cce90777773546` (mhw#577); the method and its plugin mirror no longer ship it, a harness plugin that carries as much of what mhw maintains as it can
 > (the workstation repository's ADR-0061). This rite came from the mirror's `main` at `4882b911` (#130). Where
 > it names a plugin hook, guard rule or test (`hooks/…`, `permission-guard.sh` and its numbered rules,
 > `mcp-guard.sh`, `inventory-counts.test.sh` and the like), it describes that plugin; **none of those runs
 > in this method**. Read any rule they held as an **instruction you follow**. What is still mechanical,
 > where the workstation installed it: the **deny floor** (native deny rules by command prefix), and
-> **each agent's own tool list**, which is native in Claude Code and Kiro and an instruction in Codex. The
-> session checks that replaced the plugin's reporting hooks are in `agents-configuration`, *Session-start
+> **each agent's own tool list**, which is native in Claude Code. The
+> session checks that replaced the plugin's reporting hooks are in `workflow`, *Session-start
 > and end-of-turn checks*.
 >
 > ~~**The scripts this rite runs ship with the method (#170).** the method's scripts directory in this text is the
@@ -26,12 +25,12 @@ metadata:
 > rite names no installed document; the collection file's contract is in step 1.)*
 
 > **A skill, not a command, since 2026-10-26** (the owner: *"para mim sao skills"*). Invoke it by name:
-> Claude Code `/funnel-review`, Codex `$funnel-review`, Kiro `/funnel-review`. Any agent harness may also load it
+> in Claude Code, `/funnel-review`. Claude Code may also load it
 > on its own when the task matches its description; the rite's steps and its owner acts are
 > unchanged by that.
 
 Run the funnel review for the period the owner named after this skill's name (default: the active
-iteration, derived from the pool per `/agents-configuration` rule 1 — **enumerate, never type a milestone name**).
+iteration, derived from the pool per `/github-milestones`, *The active sprint* — **enumerate, never type a milestone name**).
 
 **This rite exists because it already ran once, by hand, and found something nothing else would
 have.** On 2026-09-04 one session read the site's acquisition and landing-page reports, read the post
@@ -112,7 +111,7 @@ above stays true of the plugin, and its rule, that only a file carrying the mark
 by session check 3 below. The original wording is in the plugin's `commands/funnel-review.md` at
 `4882b911`.)*
 
-**In this method the clock is session check 3** in `agents-configuration`, *Session-start and
+**In this method the clock is session check 3** in `workflow`, *Session-start and
 end-of-turn checks*. It is an instruction the session follows, not a hook. The check runs
 ~~`mhw rite-cadence --repo <repo> docs/funnel-review FUNNEL-REVIEW-RAN` (a Python script until mhw#477), which
 considers only the files under the store whose committed content at `HEAD` carries
@@ -209,9 +208,8 @@ Step 0 states, per host, what is established.
 
    **A rite that quietly does nothing is indistinguishable from one that ran and found nothing.** That
    is this repository's own named worst shape and it is the whole reason the two literals exist.
-   Step 2's two report templates carry one literal each, and mhw's `test/method/funnel-review.test.js`
-   asserts that each template carries its own literal and **not** the other's (a check of the text, not
-   of a report a session wrote).
+   Step 2's two report templates carry one literal each, and no test in this repository checks that
+   each template carries its own literal and **not** the other's.
 
 ## The containment is STATED, not implied — ~~measured, at head~~ at this method's real level
 
@@ -254,7 +252,7 @@ shape, only the `agent_type` varying: `product-lead` + `navigate_page` draws no 
 **What limits a different surface, and it is each agent's own tool list.** `product-lead` is the
 only agent whose `tools:` line names the shipped `chrome-devtools` server (`grep -n '^tools:'
 agents/*.md` in the method), and its brief records that the input-carrying tools are excluded
-natively in Claude Code and Kiro and by instruction in Codex. That list limits the shipped server;
+natively in Claude Code. That list limits the shipped server;
 ~~it is **not** what contains this rite's route, which is the host's authenticated browser, and the
 root session that usually holds that browser is bound by no agent's tool list.~~ *(Struck 2026-12-08,
 mhw#626: since mhw ADR-0058 the shipped server is this rite's route.)* For `product-lead` it is now the
@@ -317,7 +315,7 @@ asked on this host.
 
 | host | the route | the check, and how settled it is |
 |---|---|---|
-| **Claude Code, Codex, Kiro** (since mhw#626) | the `chrome-devtools` server, rendered by the workstation to the three agent harnesses and attached to the owner's own running Chrome | **one read-only read of the analytics surface's content** through the server (a snapshot or the page text of the authenticated analytics tab, never a form, a click or a script). **It passes when that read returns the surface's content**, and then the rite continues to step 1; otherwise the route is not reachable here and the picker below is asked. No such read is recorded on any host yet, so the first run is the measurement, and its outcome is said in the report |
+| **Claude Code** (since mhw#626) | the `chrome-devtools` server, rendered by the workstation and attached to the owner's own running Chrome | **one read-only read of the analytics surface's content** through the server (a snapshot or the page text of the authenticated analytics tab, never a form, a click or a script). **It passes when that read returns the surface's content**, and then the rite continues to step 1; otherwise the route is not reachable here and the picker below is asked. No such read is recorded on any host yet, so the first run is the measurement, and its outcome is said in the report |
 | ~~**Claude Code**~~ (before mhw#626; Claude Code's built-in server for it is switched off under a declared MCP active set) | the Claude in Chrome extension, driven by the session that holds it | one read-only call to the extension. **Measured failure form:** *"Browser extension is not connected"* — the exact text ~~`docs/funnel-review/collected/sprint-04.tsv` records~~ the plugin's store records in `docs/funnel-review/collected/sprint-04.tsv`. **One collection file declares a read** from the root session through this extension: the plugin's store, `collected/sprint-05.tsv`, reported as `FUNNEL-REVIEW-RAN` in `docs/funnel-review/sprint-05.md`, committed 2026-10-10. No collection file in that store declares a read by a dispatched persona (`collected/sprint-02.tsv`, written by one, collected nothing) |
 | ~~**Codex**~~ (before mhw#626; replaced by the first row) | its native Chrome carrier. The probe of 2026-09-30 ([#128, probe](https://github.com/tedeuxx/mhw/issues/128#issuecomment-6099743491); [#128, correction](https://github.com/tedeuxx/mhw/issues/128#issuecomment-6099743514)), from the **root session**: carrier reachable, **observed**; the authenticated analytics tab discovered, **observed**; its content read, **not observed** (each bounded read timed out). From a **dispatched persona**: **not observed**, per the correction, which supersedes the probe's dispatched-persona lines | none that has passed — treat the route as **not reachable** until one attempt reads an analytics surface's content and says so. The probe proves only its bounded failures, not that the page is unreadable from Codex; the probe records that a clean attempt must let the collector own the tab first |
 | ~~**Kiro**~~ (before mhw#626; replaced by the first row) | not measured | treat as not reachable |
@@ -666,7 +664,7 @@ about that n**, and its evidence line shows the n precisely so the owner can wei
 **When the rite has finished, once the report is committed and pushed, record the run in the description of
 the milestone of the iteration whose retrospective this rite runs beside.**
 This line is what proves the rite ran (owner, 2026-11-23: «Seção no milestone»), and session check 3 of
-`agents-configuration` reads it. The section is `## Rites ran`, one line per rite,
+`workflow` reads it. The section is `## Rites ran`, one line per rite,
 `- funnel-review <YYYY-MM-DD> <report link>`; a second run for the same iteration replaces this rite's line.
 **Only a report carrying `FUNNEL-REVIEW-RAN` is a run.** A `FUNNEL-REVIEW-NOT-COLLECTED` report
 writes no line.
@@ -756,8 +754,8 @@ As of 2026-10-10 the plugin's store held three reports: two `FUNNEL-REVIEW-NOT-C
 sprint-04) and one `FUNNEL-REVIEW-RAN` (sprint-05) with no `Candidate rule:` line, so that command
 still printed nothing there. As of 2026-10-16 the consuming repository's `main` holds no file under
 `docs/funnel-review/`, so its store has not run. The zero is real, not a dead pattern:
-the `candidate queue` test of mhw's `test/method/funnel-review.test.js` runs the selector over a
-synthetic report with a column-0 candidate and asserts it finds it.
+when this text was copied, the `candidate queue` test of mhw's `test/method/funnel-review.test.js` ran
+the selector over a synthetic report with a column-0 candidate and found it. No test here does.
 
 **`held` keeps the candidate open.** It is his explicit *"ask me again next planning"*, and the next
 planning's count includes it. **`adopted` does not edit the ruler either.** An adopted candidate is
@@ -770,8 +768,8 @@ Nothing here files an Issue and nothing here changes anything. **Only the owner 
 ~~`PreToolUse` against the `Bash` matcher, denies `gh issue create` to every subagent but `developer`~~
 ~~(rule 5c), and denies this rite's driver three subcommands by name (rule 5e). Read that as three subcommands, not as *"every public surface"*: `gh pr create`, `gh pr edit`~~
 ~~and a `git push` are untouched by it.~~ *(Struck 2026-10-16, #128: that guard is the plugin's and
-does not run here.)* In this method it is an **instruction**, the one `agents-configuration` states
-under *Review does not open work*: a dispatched agent other than `developer` does not run
+does not run here.)* In this method it is an **instruction**, the one `workflow` states
+under *Review does not open work*: a dispatched agent other than `software-engineer` does not run
 `gh issue create`. No method layer holds it. The deny floor carries no `gh issue` prefix, and an agent's
 tool list cannot split `Bash` by subcommand, so nothing in this rite's driver's tool list, which
 grants `Bash`, keeps it from the command; it is told not to run it.
@@ -845,13 +843,13 @@ refuses to print a figure that arrived without one.
   figure that shows the exclusion is working.
 - ~~**`hooks/scripts/inventory-counts.test.sh` asserts this file's rules are WRITTEN.** It cannot~~
   ~~assert that a session obeyed any of them, and no arm anywhere claims otherwise.~~ *(Struck
-  2026-10-16, #128: that suite is the plugin's.)* **What reads this file's text in the method's source
-  repository is narrow, and it reads strings.** ~~`global/method/method_commands_test.py`~~ `test/render/method-commands.test.js` (#489) asserts that
-  it carries the headings `## The steps` and `## What this rite cannot see`. mhw's `test/method/funnel-review.test.js`
-  asserts that it carries no verdict literal and no decision field, that it publishes the
-  candidate-queue selector verbatim, and that it carries the collection file's shape, both report
-  templates and the source citation. Other suites there check
-  every method file for pointers, mentions and rendering. None asserts that a session obeyed any rule
+  2026-10-16, #128: that suite is the plugin's.)* **When this text was copied from the method, what read it
+  there was narrow, and it read strings.** ~~`global/method/method_commands_test.py`~~ `test/render/method-commands.test.js` (#489) asserted that
+  it carried the headings `## The steps` and `## What this rite cannot see`. mhw's `test/method/funnel-review.test.js`
+  asserted that it carried no verdict literal and no decision field, that it published the
+  candidate-queue selector verbatim, and that it carried the collection file's shape, both report
+  templates and the source citation. Those suites are the method's, which no longer ships this file,
+  and no test in this repository makes those checks. None asserted that a session obeyed any rule
   here.
 
 **By this loop's own test — *would something stop me, or only my memory?* — this rite is an

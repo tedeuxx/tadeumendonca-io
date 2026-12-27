@@ -5,6 +5,29 @@
 (`AWS_INFRA_OIDC_ROLE_ARN`) that GitHub Actions assumes to run the deploy's `terraform-apply`. The
 pull request plan has a role of its own, with reads only: [`iac-plan-role.md`](./iac-plan-role.md).
 
+## Who can assume it
+
+`iac-deploy-trust.json` is the desired trust of the infra role, applied by hand like the policy. It accepts one
+subject, a job in the GitHub Environment `production`, and that environment accepts only `main`. Save the
+current trust first: it is the way back.
+
+```
+aws iam get-role --role-name github-actions-tadeumendonca-io-infra \
+  --query Role.AssumeRolePolicyDocument --output json > ~/previous-trust.json
+aws iam update-assume-role-policy --role-name github-actions-tadeumendonca-io-infra \
+  --policy-document file://docs/iac-deploy-trust.json
+```
+
+Two different facts need two proofs:
+
+- **Nothing else gets in.** Run `get-role` again and compare it with `docs/iac-deploy-trust.json`. A green apply does
+  not show this, because a wider trust also accepts `production`.
+- **`production` still gets in.** The next `terraform-apply` shows it.
+
+If AWS refuses that apply, `deploy-app` does not run after it and the site stays as it was. Apply
+`~/previous-trust.json` the same way, then re-run the failed jobs of that same run: the version is already tagged,
+and the next merge compares only with that tag.
+
 ## Why it is applied out-of-band (not in `iac/`)
 
 This is the policy of the role that *runs* Terraform. Terraform cannot bootstrap its own permissions —

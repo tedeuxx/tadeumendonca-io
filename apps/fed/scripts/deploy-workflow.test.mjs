@@ -40,12 +40,13 @@ describe('the GitHub Environment and the Terraform environment name', () => {
   const iac = yaml.load(read('.github/workflows/iac.yml'));
   const plan = iac.jobs['terraform-plan'];
 
-  it('applies and publishes in production, and plans pull requests in staging', () => {
+  it('applies and publishes in production, and plans pull requests in no environment', () => {
     // actionlint accepts any environment name, and a wrong one shows up only as blank secrets when the
-    // job runs. The plan runs on pull request refs, so it must stay out of the environment that deploys.
+    // job runs. The plan role trusts the `pull_request` subject, which a job has only with no environment.
     expect(terraformApply.environment).toBe('production');
     expect(workflow.jobs['deploy-app'].environment).toBe('production');
-    expect(plan.environment).toBe('staging');
+    expect(plan).not.toHaveProperty('environment');
+    expect(Object.keys(iac.on)).toEqual(['pull_request']);
   });
 
   it('gives the plan a role of its own, never the one that applies (#875)', () => {
@@ -55,6 +56,14 @@ describe('the GitHub Environment and the Terraform environment name', () => {
     // Not only that step: any other mention in this workflow would hand a pull request the apply role.
     // Secret names ignore case. `toJSON(secrets)` would still pass.
     expect(JSON.stringify(iac)).not.toMatch(/AWS_INFRA_OIDC_ROLE_ARN/i);
+  });
+
+  it('gives the plan a Terraform Cloud token of its own, never the one that writes state (#875)', () => {
+    expect(plan.env.TF_TOKEN_app_terraform_io).toBe('${{ secrets.TFC_PLAN_API_TOKEN }}');
+    expect(terraformApply.env.TF_TOKEN_app_terraform_io).toBe('${{ secrets.TFC_APPLY_API_TOKEN }}');
+    expect(JSON.stringify(iac)).not.toMatch(/TFC_(APPLY_)?API_TOKEN/i);
+    // The plan's token cannot lock, so a plan that asks for the lock fails.
+    expect(step(plan, 'Plan').run).toContain('terraform plan -input=false -lock=false ');
   });
 
   it('reads the SSM paths Terraform writes, which keep their own name (ADR-0003)', () => {

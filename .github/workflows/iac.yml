@@ -121,8 +121,8 @@ jobs:
   #
   # DEPENDABOT (#639): GitHub gives a Dependabot-triggered run its OWN secret store, and this repository
   # has nothing in it — `gh secret list --repo tedeuxx/tadeumendonca-io --app dependabot` returns empty, while the
-  # same command with `--app actions` returns 4. So `secrets.AWS_INFRA_PLAN_OIDC_ROLE_ARN` (an environment
-  # secret under `staging`), `secrets.TFC_API_TOKEN` and `secrets.BUDGET_ALERT_EMAIL` are all blank on
+  # same command with `--app actions` returns 4. So `secrets.AWS_INFRA_PLAN_OIDC_ROLE_ARN` (a repository
+  # secret since #875), `secrets.TFC_PLAN_API_TOKEN` and `secrets.BUDGET_ALERT_EMAIL` are all blank on
   # such a run, and the credentials step fails with "Could not load credentials from any providers"
   # before any STS call is ever made — so this is NOT an OIDC trust or IAM problem. The runner says so
   # itself, in one line of its own log: `Secret source: Dependabot`, against `Secret source: Actions` on
@@ -200,11 +200,10 @@ jobs:
     needs: [changes, checkov, terraform-fmt]
     if: always()
     runs-on: ubuntu-latest
-    # The `staging` GitHub Environment only scopes AWS_INFRA_PLAN_OIDC_ROLE_ARN (an environment secret) —
-    # it has no required reviewers, so it is not an approval gate. That role is READ-ONLY on purpose
-    # (#875): this job runs on pull request refs, and a branch carries its own copy of this file.
-    # `docs/iac-plan-role.md` says what it may read; an AccessDenied in Plan names a missing read.
-    environment: staging
+    # NO `environment:`, ON PURPOSE (#875). Without one, the OIDC subject ends in `pull_request`, which is
+    # the only subject the plan role trusts; add an environment and every plan is refused by AWS. The role
+    # is READ-ONLY because this job runs on pull request refs, and a branch carries its own copy of this
+    # file. `docs/iac-plan-role.md` says what it may read; an AccessDenied in Plan names a missing read.
     permissions:
       contents: read
       pull-requests: write # the plan comment
@@ -213,7 +212,8 @@ jobs:
       run:
         working-directory: iac
     env:
-      TF_TOKEN_app_terraform_io: ${{ secrets.TFC_API_TOKEN }}
+      # A team token with `Read` on the workspace: it reads state, and cannot write or lock it (#875).
+      TF_TOKEN_app_terraform_io: ${{ secrets.TFC_PLAN_API_TOKEN }}
       TF_WORKSPACE: tadeumendonca-io
       VAR_FILE: env/stg.tfvars
     steps:
@@ -270,6 +270,9 @@ jobs:
         id: plan
         if: needs.changes.outputs.iac == 'true' && github.actor != 'dependabot[bot]'
         shell: bash
+        # `-lock=false` because the token cannot lock, and a plan writes no state. A plan that runs during
+        # an apply can therefore read the state from before it.
+        #
         # Same value as apply, so the plan preview matches what apply will do. The variable is
         # `sensitive`, so terraform renders it as "(sensitive value)" in plan.txt — which is posted as a
         # public PR comment — never the address in cleartext.
@@ -277,7 +280,7 @@ jobs:
           TF_VAR_budget_alert_email: ${{ secrets.BUDGET_ALERT_EMAIL }}
         run: |
           set -o pipefail
-          terraform plan -input=false -no-color -var-file="$VAR_FILE" 2>&1 | tee plan.txt
+          terraform plan -input=false -lock=false -no-color -var-file="$VAR_FILE" 2>&1 | tee plan.txt
 
       # NOT gated on the actor: on a Dependabot run this step is REPURPOSED rather than skipped, and it
       # posts under the SAME marker the update logic already keys on, so it replaces rather than
@@ -314,7 +317,7 @@ jobs:
                 "",
                 "**No plan was produced, and none could be.** A Dependabot-triggered run reads its secrets",
                 "from a separate store (`Secret source: Dependabot`) which this repository has not populated,",
-                "so `AWS_INFRA_PLAN_OIDC_ROLE_ARN`, `TFC_API_TOKEN` and `BUDGET_ALERT_EMAIL` are all empty.",
+                "so `AWS_INFRA_PLAN_OIDC_ROLE_ARN`, `TFC_PLAN_API_TOKEN` and `BUDGET_ALERT_EMAIL` are all empty.",
                 "`terraform init`, `validate` and `plan` were skipped deliberately (#639); `checkov` and",
                 "`terraform fmt` DID run and their verdicts are real.",
                 "",

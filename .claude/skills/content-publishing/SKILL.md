@@ -1,5 +1,4 @@
 ---
-# managed-by: personal-multi-harness-workstation-configuration; source: .mhw/method/skills/content-publishing/SKILL.md; release: v11.4.0; commit: 9075fcc64b2d4400d73e431dd291304403ef1cc9; do not edit, re-run the installer
 name: "content-publishing"
 description: "Move a finished piece through its whole lane — the owner's selection, the drafting pair and its two-round bound, the visual pair (cover, reflective footer, the card they source), the reviewer that REPAIRS a copy defect in place, the held preview, release, the social pair — and say what the owner reads before a content merge: the preview mode (held preview or pending revision), never a Claude Artifact. Use when taking a piece from a ready Issue to live, correcting a published piece, or asking which step runs unattended and which waits on the owner."
 metadata:
@@ -7,7 +6,7 @@ metadata:
 ---
 
 > **Read this first: hooks named below are the plugin mirror's, not controls you have (#61).** The
-> source of this text is this repository's `.mhw/method/`, copied from `tedeuxx/mhw` at
+> source of this text is this repository's `.claude/`; it was copied from `tedeuxx/mhw` at
 > `01982aadb947af7abe24061745cce90777773546` (mhw#577); the method and its plugin mirror no longer ship it, a harness plugin that carries as much of what mhw maintains as it can
 > (the workstation repository's ADR-0061). Where it names a plugin hook, guard rule or test
 > (`hooks/…`, `permission-guard.sh` and its numbered rules, `mcp-guard.sh`, `inventory-counts.test.sh`
@@ -18,8 +17,8 @@ metadata:
 > the **deny floor** (native deny rules by command prefix — force-push, `git reset --hard`, recursive `rm`, `git clean -f`,
 > the `gh pr merge --squash`/`-s` prefixes, secret writes, `gh api` write methods spelled before the endpoint (since mhw#593 a user-level rule set, not the floor), `gh repo delete`/`archive`/`rename`, releases and
 > package publishing, `terraform apply`/`destroy`, `sudo`), and **each agent's own tool list**, which is
-> native in Claude Code and Kiro and an instruction in Codex. The session checks that replaced the
-> plugin's reporting hooks are in `agents-configuration`, *Session-start and end-of-turn checks*.
+> native in Claude Code. The session checks that replaced the
+> plugin's reporting hooks are in `workflow`, *Session-start and end-of-turn checks*.
 
 # Content publishing — the lane a piece travels from selection to live, and who waits at each step
 
@@ -667,8 +666,8 @@ waiting on the revision mechanism, and stop that item. The same holds for any ca
 not cover, such as a change to the front matter rather than the body: name the case and wait.
 
 **What nothing enforces.** No layer can tell a correction from a new piece, see whether a link was sent,
-or read his comment before a merge. A test in the repository that renders this method asserts that
-this section and the canonical sentence are *written*; nothing asserts that a session followed them.
+or read his comment before a merge. No test asserts that this section or the canonical sentence is *written*,
+and nothing asserts that a session followed them.
 
 ### 10 · The social pair, in the same batch · **AFK to draft · the post is the HARNESS's, in an attended session**
 
@@ -718,8 +717,7 @@ reversed is worse than no rule — it reads as a live constraint.
    to paste. In this method (#61) the alternatives are closed as follows. **Connector access is the
    agent's own tool list:** no persona's list names a publishing connector, and `product-lead`'s browser
    grant excludes the input-carrying tools. That is native in Claude Code (measured for built-in tools
-   on 2.1.289) and Kiro (documented); **Codex custom agents carry no tool list and inherit the parent's
-   MCP servers, so there it is an instruction.** The public comment routes (`gh pr comment`,
+   on 2.1.289). The public comment routes (`gh pr comment`,
    `gh issue comment`) are kept from `content-writer`, `content-reviewer` and `product-lead` by their
    briefs, an instruction. The plugin's `mcp-guard.sh` and rule 5e, which held both mechanically on
    Claude Code, do not run in this method.
@@ -738,7 +736,7 @@ reversed is worse than no rule — it reads as a live constraint.
    rather than paraphrased: *"The only accountability is the census's `W` arm — which reports **after**
    the act and blocks nothing. The whole containment becomes **a URL pattern plus a human in the
    chair**."* That census was the plugin's `orchestrator-tool-census.sh`; it does not run in this method (#61), and its place
-   is `agents-configuration`'s end-of-turn check 9, an instruction that lists what the orchestrator did
+   is `workflow`'s end-of-turn check 9, an instruction that lists what the orchestrator did
    with its own hands. **There is no layer
    anywhere that refuses a bad post.**
 
@@ -881,15 +879,15 @@ is hand-voiced after generation, and regenerating over it at this cadence buys n
 
 | decision | what actually holds it |
 |---|---|
-| the orchestrator is the only publisher | **the agents' tool lists** keep publishing connectors from every persona in Claude Code and Kiro (an instruction in Codex); **nothing** holds the orchestrator itself, and the browser-extension route has no matcher at all |
+| the orchestrator is the only publisher | **the agents' tool lists** keep publishing connectors from every persona in Claude Code; **nothing** holds the orchestrator itself, and the browser-extension route has no matcher at all |
 | a post is preceded by the OG-card check | **an instruction.** No layer sees page state |
 | a post attaches the article's illustrations and its prose anticipates them | **an instruction** (mhw#129). Nothing reads a post; the per-surface evidence is observed after posting |
 | the share URL carries its campaign | **an instruction**, measurable after the fact as a lower bound only |
 | both halves of the pair shipped | **nothing at post time.** Unchanged by any of this. After the fact, the Issue's closing comment carries both post URLs (mhw#238), and that is **an instruction**: nothing refuses a close without it |
 | a piece is reported as published only once both post URLs exist, and the pair is drafted before the release merge | **an instruction** (mhw#238). No check reads a reply, a close line or a worklog event, and nothing reads the order of the acts |
-| a bilingual post carries its two language hints, and sits under the length target | **an instruction** (`published-voice` rules 19–20, 2026-09-19). The gate arm asserts the clauses are WRITTEN; nothing reads a draft, and no copy hold reaches this lane to refuse a post that dropped them |
+| a bilingual post carries its two language hints, and sits under the length target | **an instruction** (`published-voice` rules 19–20, 2026-09-19). No test asserts the clauses are written; nothing reads a draft, and no copy hold reaches this lane to refuse a post that dropped them |
 | the share URL is locale-neutral | **an instruction** (rule 21, 2026-09-19), and it is **inert until the neutral form resolves** — so today what holds it is the precondition the rule states first. An MCP call carries the typed URL, which made a detector conceivable on that route; none exists in this method, and the route that has actually published is the browser extension no matcher sees |
-| the publish act is accounted for | **an instruction**: `agents-configuration`'s end-of-turn check 9, after the act, gating nothing |
+| the publish act is accounted for | **an instruction**: `workflow`'s end-of-turn check 9, after the act, gating nothing |
 | each post's text is scanned before it is posted, and a finding is rewritten rather than masked | **an instruction** (mhw#34). ~~`mhw scan --file` reports and never blocks~~ since mhw#600 the agent reads the text itself, and the outbound scan script runs only from a checkout of mhw; nothing checks that either ran, or that the posted text is the scanned file |
 
 **By this loop's own test — *would something stop me, or only my memory?* — nothing on this step is
@@ -1026,6 +1024,6 @@ waiting, not a checklist to tick. Before handing anything to the owner, be able 
 are at** and **whether the next one is yours or his**.
 
 See also: `published-voice` (the ruler the drafting pair judges the text against — this file never
-restates it), `agents-configuration` (the state machine this lane's rows sit in, and who acts at each
+restates it), `workflow` (the state machine this lane's rows sit in, and who acts at each
 transition), `definition-of-ready` (what a closed description asserts before selection is possible), and
 `documentation-standard` (where the decision behind a step like the hold gets recorded).

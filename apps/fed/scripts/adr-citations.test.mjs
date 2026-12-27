@@ -10,6 +10,7 @@ import {
   describeCitation,
   gitBinary,
   isMethodOwned,
+  METHOD_OWNED_FILES,
   libraryIndex,
   lineFree,
   manufacturedSelfCitations,
@@ -158,41 +159,25 @@ describe('adr citations — the gate', () => {
     ]);
   });
 
-  // THE SCOPE RULE FOR METHOD TEXT (#855), pinned as exact contents. The project content lane ships the
-  // workstation method's text — its sources under `.mhw/method/` and the copies the installer renders
-  // into each harness directory — and that text cites the METHOD's decision library, not this one. The
-  // rule excludes those files from resolution; this list is what it selected, so a file that starts
-  // carrying the render stamp (or lands under `.mhw/method/`) reddens here and has to be looked at by a
-  // person. Note what is NOT here: this repository's own `.claude/settings.json` and its own
-  // `.claude/skills/backend/` and `cloud-infrastructure/`, which share the directories and are still
+  // THE SCOPE RULE FOR METHOD TEXT (#855), pinned as exact contents. The content lane's files cite the
+  // METHOD's decision library, not this one, so an explicit list keeps them out of resolution. The pin
+  // is written out here rather than imported, so widening the list takes two edits a reviewer sees.
+  // Note what is NOT on it: this repository's own `.claude/settings.json` and its own
+  // `.claude/skills/backend/` and `cloud-infrastructure/`, which share that directory and are still
   // scanned (the cross-repo list above names two of them).
-  it('scopes out exactly the method-owned files, and still reports what they cite', () => {
-    expect([...audit.methodOwnedFiles].sort()).toEqual([
-      '.agents/skills/content-publishing/SKILL.md',
-      '.agents/skills/funnel-review/SKILL.md',
-      '.agents/skills/positioning-sync/SKILL.md',
-      '.agents/skills/published-voice/SKILL.md',
+  it('scopes out exactly the listed method-owned files, and still reports what they cite', () => {
+    const listed = [
       '.claude/agents/content-reviewer.md',
       '.claude/agents/content-writer.md',
       '.claude/skills/content-publishing/SKILL.md',
       '.claude/skills/funnel-review/SKILL.md',
       '.claude/skills/positioning-sync/SKILL.md',
       '.claude/skills/published-voice/SKILL.md',
-      '.codex/agents/content-reviewer.toml',
-      '.codex/agents/content-writer.toml',
-      '.kiro/agents/content-reviewer.json',
-      '.kiro/agents/content-writer.json',
-      '.kiro/skills/content-publishing/SKILL.md',
-      '.kiro/skills/funnel-review/SKILL.md',
-      '.kiro/skills/positioning-sync/SKILL.md',
-      '.kiro/skills/published-voice/SKILL.md',
-      '.mhw/method/agents/content-reviewer.md',
-      '.mhw/method/agents/content-writer.md',
-      '.mhw/method/skills/content-publishing/SKILL.md',
-      '.mhw/method/skills/funnel-review/SKILL.md',
-      '.mhw/method/skills/positioning-sync/SKILL.md',
-      '.mhw/method/skills/published-voice/SKILL.md',
-    ]);
+    ];
+    expect(METHOD_OWNED_FILES).toEqual(listed);
+    // A listed file that is renamed or deleted is missing here, so the list cannot go stale.
+    for (const p of listed) expect(existsSync(join(repoRoot, p)), p).toBe(true);
+    expect([...audit.methodOwnedFiles].sort()).toEqual(listed);
     // Reported, not dropped: the unresolved citations of that text are their own list, every one of
     // them from a method-owned file, and none of them leaks into any other list.
     expect(audit.methodOwned.length).toBeGreaterThan(0);
@@ -404,39 +389,15 @@ describe('auditFiles', () => {
 });
 
 describe('isMethodOwned', () => {
-  const stamp =
-    '# managed-by: personal-multi-harness-workstation-configuration; source: .mhw/method/skills/x/SKILL.md; release: v1';
-
-  it('selects a source under .mhw/method/, whatever its text', () => {
-    expect(isMethodOwned('.mhw/method/skills/x/SKILL.md', 'cites ADR-9999')).toBe(true);
+  it('selects a listed file by its path', () => {
+    expect(isMethodOwned('.claude/agents/content-writer.md')).toBe(true);
   });
 
-  it('selects a rendered copy whose head carries the render stamp, in any carrier format', () => {
-    expect(isMethodOwned('.claude/skills/x/SKILL.md', `---\n${stamp}\nname: x`)).toBe(true);
-    expect(isMethodOwned('.kiro/agents/x.json', `{\n\n\n  "_": "${stamp.slice(2)}"`)).toBe(true);
-  });
-
-  // The rule is narrow by design: this repository's own files share the carrier directories.
-  it("does not select this repository's own file in the same directory", () => {
-    expect(isMethodOwned('.claude/skills/backend/SKILL.md', '---\nname: backend\nADR-9999')).toBe(
-      false,
-    );
-  });
-
-  // A stamp QUOTED in the body of a document is not a render stamp, and must not excuse it.
-  it('does not select a file that only quotes the stamp below its head', () => {
-    const body = `${'line\n'.repeat(20)}${stamp}\nADR-9999`;
-    expect(isMethodOwned('docs/notes.md', body)).toBe(false);
-  });
-
-  // A stamp naming a source outside .mhw/method/ is not project content-lane text, so it is not selected.
-  it('does not select a stamp whose source is not .mhw/method/', () => {
-    expect(
-      isMethodOwned(
-        'x.md',
-        '# managed-by: personal-multi-harness-workstation-configuration; source: method/skills/x',
-      ),
-    ).toBe(false);
+  // The rule is narrow by design: this repository's own files share the directories.
+  it("does not select this repository's own files, or a copy of a listed one elsewhere", () => {
+    expect(isMethodOwned('.claude/skills/backend/SKILL.md')).toBe(false);
+    expect(isMethodOwned('.claude/skills/content-publishing/notes.md')).toBe(false);
+    expect(isMethodOwned('docs/.claude/agents/content-writer.md')).toBe(false);
   });
 });
 

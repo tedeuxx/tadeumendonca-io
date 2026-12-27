@@ -5,8 +5,9 @@ infra role, which can write and which `terraform-apply` assumes.
 
 - `iac-plan-policy.json` is the desired permission policy, `tadeumendonca-iac-plan`: the reads Terraform's
   refresh makes over `iac/`, and no write.
-- `iac-plan-trust.json` is the desired trust policy. It accepts one subject, a job of this repository in the
-  GitHub Environment `staging`, by the immutable IDs ADR-0013 requires.
+- `iac-plan-trust.json` is the desired trust policy. It accepts one subject, a pull request job of this
+  repository that declares no GitHub Environment, by the immutable IDs ADR-0013 requires. A job on a pushed
+  branch with no pull request is refused.
 
 Both are part of the trust root outside Terraform (ADR-0013): the owner applies them by hand, so the
 pipeline cannot widen its own access. AWS is the source of truth for what is attached.
@@ -37,7 +38,15 @@ aws iam attach-role-policy --role-name github-actions-tadeumendonca-io-plan \
   --policy-arn arn:aws:iam::858049036700:policy/tadeumendonca-iac-plan
 ```
 
-Store the role ARN in the `staging` GitHub Environment as `AWS_INFRA_PLAN_OIDC_ROLE_ARN`.
+Store the role ARN as the repository secret `AWS_INFRA_PLAN_OIDC_ROLE_ARN`. The job declares no environment, so
+an environment secret would never reach it.
+
+To change the trust of an existing role:
+
+```
+aws iam update-assume-role-policy --role-name github-actions-tadeumendonca-io-plan \
+  --policy-document file://docs/iac-plan-trust.json
+```
 
 ## Changing the policy later
 
