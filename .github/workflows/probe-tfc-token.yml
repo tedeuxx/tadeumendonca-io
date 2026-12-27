@@ -1,0 +1,18 @@
+# Temporary (#875): prints what the plan's Terraform Cloud token may do on the workspace. Removed before review.
+name: probe-tfc-token
+on:
+  pull_request:
+permissions: {}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    env:
+      T: ${{ secrets.TFC_PLAN_API_TOKEN }}
+    steps:
+      - name: Read the token's permissions, print nothing else
+        run: |
+          [ -n "$T" ] && echo "SECRET present" || echo "SECRET empty"
+          curl -s -H "Authorization: Bearer $T" https://app.terraform.io/api/v2/organizations/tadeumendonca-io/workspaces/tadeumendonca-io -o w.json -w 'HTTP %{http_code}\n'
+          jq -c '.data.attributes | {"execution-mode", permissions}' w.json
+          curl -s -H "Authorization: Bearer $T" https://app.terraform.io/api/v2/organizations/tadeumendonca-io -o o.json -w 'HTTP %{http_code}\n'
+          jq -c '.data.attributes.permissions | to_entries | map(select(.value==true).key)' o.json

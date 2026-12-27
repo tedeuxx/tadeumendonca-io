@@ -212,7 +212,7 @@ jobs:
       run:
         working-directory: iac
     env:
-      TF_TOKEN_app_terraform_io: ${{ secrets.TFC_API_TOKEN }}
+      TF_TOKEN_app_terraform_io: ${{ secrets.TFC_PLAN_API_TOKEN }}
       TF_WORKSPACE: tadeumendonca-io
       VAR_FILE: env/stg.tfvars
     steps:
@@ -276,7 +276,7 @@ jobs:
           TF_VAR_budget_alert_email: ${{ secrets.BUDGET_ALERT_EMAIL }}
         run: |
           set -o pipefail
-          terraform plan -input=false -no-color -var-file="$VAR_FILE" 2>&1 | tee plan.txt
+          terraform plan -input=false -lock=false -no-color -var-file="$VAR_FILE" 2>&1 | tee plan.txt
 
       # NOT gated on the actor: on a Dependabot run this step is REPURPOSED rather than skipped, and it
       # posts under the SAME marker the update logic already keys on, so it replaces rather than
