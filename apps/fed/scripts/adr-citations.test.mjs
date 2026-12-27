@@ -9,6 +9,8 @@ import {
   auditRepo,
   describeCitation,
   gitBinary,
+  isMethodOwned,
+  METHOD_OWNED_FILES,
   libraryIndex,
   lineFree,
   manufacturedSelfCitations,
@@ -157,6 +159,34 @@ describe('adr citations — the gate', () => {
     ]);
   });
 
+  // THE SCOPE RULE FOR METHOD TEXT (#855), pinned as exact contents. The content lane's files cite the
+  // METHOD's decision library, not this one, so an explicit list keeps them out of resolution. The pin
+  // is written out here rather than imported, so widening the list takes two edits a reviewer sees.
+  // Note what is NOT on it: this repository's own `.claude/settings.json` and its own
+  // `.claude/skills/backend/` and `cloud-infrastructure/`, which share that directory and are still
+  // scanned (the cross-repo list above names two of them).
+  it('scopes out exactly the listed method-owned files, and still reports what they cite', () => {
+    const listed = [
+      '.claude/agents/content-reviewer.md',
+      '.claude/agents/content-writer.md',
+      '.claude/skills/content-publishing/SKILL.md',
+      '.claude/skills/funnel-review/SKILL.md',
+      '.claude/skills/positioning-sync/SKILL.md',
+      '.claude/skills/published-voice/SKILL.md',
+    ];
+    expect(METHOD_OWNED_FILES).toEqual(listed);
+    // A listed file that is renamed or deleted is missing here, so the list cannot go stale.
+    for (const p of listed) expect(existsSync(join(repoRoot, p)), p).toBe(true);
+    expect([...audit.methodOwnedFiles].sort()).toEqual(listed);
+    // Reported, not dropped: the unresolved citations of that text are their own list, every one of
+    // them from a method-owned file, and none of them leaks into any other list.
+    expect(audit.methodOwned.length).toBeGreaterThan(0);
+    expect(audit.methodOwned.every((c) => audit.methodOwnedFiles.includes(c.file))).toBe(true);
+    for (const list of [audit.dangling, audit.crossRepo, audit.struck, audit.quoted]) {
+      expect(list.some((c) => c.methodOwned)).toBe(false);
+    }
+  });
+
   // The exclusion is the one hole in a scan that otherwise covers every tracked text file, so it is
   // asserted to be exactly two real paths. A rename does not widen it — the renamed file gets scanned,
   // its fixtures do not resolve, and the gate goes red — but a path that has silently stopped existing
@@ -303,7 +333,11 @@ describe('auditFiles', () => {
     const index = libraryIndex(adrDir);
     const unresolved = audit.citations.filter((c) => !resolves(c, index));
     expect(unresolved.length).toBe(
-      audit.dangling.length + audit.crossRepo.length + audit.struck.length + audit.quoted.length,
+      audit.dangling.length +
+        audit.methodOwned.length +
+        audit.crossRepo.length +
+        audit.struck.length +
+        audit.quoted.length,
     );
     // …and the sum is not zero, or the equality above is 0 === 0. The struck ADR-0044 pointer in
     // `0043-…md` is what makes it non-vacuous today; if the library ever holds no unresolved citation
@@ -351,6 +385,19 @@ describe('auditFiles', () => {
     expect(
       /\b(?:methodology|skills|plugin'?s?|dev-loop)\b[^.!?\n]{0,40}$/i.test(notExcused.lead),
     ).toBe(false);
+  });
+});
+
+describe('isMethodOwned', () => {
+  it('selects a listed file by its path', () => {
+    expect(isMethodOwned('.claude/agents/content-writer.md')).toBe(true);
+  });
+
+  // The rule is narrow by design: this repository's own files share the directories.
+  it("does not select this repository's own files, or a copy of a listed one elsewhere", () => {
+    expect(isMethodOwned('.claude/skills/backend/SKILL.md')).toBe(false);
+    expect(isMethodOwned('.claude/skills/content-publishing/notes.md')).toBe(false);
+    expect(isMethodOwned('docs/.claude/agents/content-writer.md')).toBe(false);
   });
 });
 

@@ -31,19 +31,24 @@ page — it was retired, and `/blog` redirects to the landing's `#artigos`.
 
 ## Where the method comes from
 
-**The strategy: harness behaviour comes from the managed workstation, at the release range named in
-[`.workstation-version`](./.workstation-version), and the plugin is not used (#715).** The working
-method — agents, skills and commands — is installed at user level by
-[`tedeuxx/mhw`](https://github.com/tedeuxx/mhw) (`mhw install --method`), so that one copy serves every
-project on the machine, and every agent harness that works here (Claude Code, Codex, Kiro) reads it from
-there. **This repository keeps only its own skills**: `backend`, `frontend` and `cloud-infrastructure` in
-[`.claude/skills/`](./.claude/skills/), because they describe this stack and the method stays generic
-(mhw#64). The [`tadeumendonca-skills`](https://github.com/tedeuxx/tadeumendonca-skills) plugin is
-disabled in this project (mhw#130). The plugin is still published, but it is deprecated as a source,
-and its README points to [`tedeuxx/mhw`](https://github.com/tedeuxx/mhw). Its
-guard no longer runs here, and merges are held by instruction alone. Two reads of that public repository
-remain, and neither is harness consumption: `deploy` checks it out for the version on the `/portfolio`
-card, and the `app` workflow's `harness-drift` job compares what `/architecture` publishes about it.
+**The strategy: harness behaviour comes from [`tedeuxx/phw`](https://github.com/tedeuxx/phw), called `mhw`
+until 2026-12-26, and the old plugin is not used (#715).** The working method — agents, skills and commands —
+reaches Claude Code, the agent harness that works here, at user level, so that one copy serves every project:
+a cloud session loads the `phw` plugin from the owner's claude.ai account, and a workstation has it installed.
+This repository declares no release range. **This repository keeps only what is its own**, in
+[`.claude/`](./.claude/). The skills `backend`, `frontend` and `cloud-infrastructure` live here because the
+method stays generic (mhw#64). They are reference patterns that go beyond this site: nothing in `backend` is
+live here, since there is no backend, and the other two also cover authentication, databases and other parts
+this site does not have. The content lane lives here too. The method stopped shipping it (tedeuxx/mhw#577) and
+it arrived with #855: the skills `content-publishing`, `funnel-review`, `positioning-sync` and
+`published-voice`, and the agents `content-writer` and `content-reviewer`. `.claude/` is their source, and
+their only copy. The [`tadeumendonca-skills`](https://github.com/tedeuxx/tadeumendonca-skills) plugin is
+disabled in this project (mhw#130). The plugin is still published, but it is deprecated as a source, and its
+README points to [`tedeuxx/mhw`](https://github.com/tedeuxx/mhw). Its guard no longer runs here. The ruleset
+on `main` requires a pull request and three checks (`build-test`, `actionlint`, `terraform-plan`); who may
+merge, and the review verdict, rest on instruction. Two reads of the plugin's public repository remain, and
+neither is harness consumption: `deploy` checks it out for the version on the `/portfolio` card, and the `app`
+workflow's `harness-drift` job compares what `/architecture` publishes about it.
 
 ## Stack
 
@@ -76,9 +81,9 @@ and deployed by merging.
 | **AWS account** | **no** — see the cost below | S3, CloudFront, Route 53, ACM |
 | **A registered domain** | **no** — the largest single line in this site's bill | the site serves at an apex you own |
 | **GitHub account** | yes — **because this repo is public**; Actions minutes are metered on a private one | the repo, and CI is GitHub Actions |
-| **Terraform Cloud org** | yes — this workspace is small enough for the free tier | Terraform state. Execution mode is **Local**, so TFC holds state and CI runs the plan |
+| **Terraform Cloud org** | yes — this workspace is small enough for the free tier, but check that your plan lets you create teams (fork step 3) | Terraform state. Execution mode is **Local**, so TFC holds state and CI runs the plan |
 | **SonarCloud account** | yes — **because this repo is public** | the quality gate on `app` |
-| **Claude Code** | **no** — a paid Anthropic plan | only if you want the *loop*. See [`mhw`](https://github.com/tedeuxx/mhw), which installs the method |
+| **Claude Code** | **no** — a paid Anthropic plan | only if you want the *loop*. See [`phw`](https://github.com/tedeuxx/phw), which installs the method |
 
 **Each cell states its own condition, and none of these vendors is something this file can keep true.**
 They set their own tiers and change them without telling a README, so check the pricing yourself —
@@ -157,19 +162,21 @@ rather than a standing fact, which is the framing the number needs and this tabl
 ### GitHub secrets and variables
 
 Read out of the workflows rather than from memory — `grep -o 'secrets\.[A-Z_]*' .github/workflows/*.yml`
-prints seventeen lines: sixteen name **nine distinct secrets**, and one is a bare `secrets.` inside a
-comment in `iac.yml`. Exactly three jobs declare `environment: staging`
-(`iac` → `terraform-plan`, `deploy` → `terraform-apply`, `deploy` → `deploy-app`), and one declares
+prints seventeen lines: sixteen name **eleven distinct secrets**, and one is a bare `secrets.` inside a
+comment in `iac.yml`. Two jobs declare `environment: production`
+(`deploy` → `terraform-apply`, `deploy` → `deploy-app`), and one declares
 `environment: narration` (`video` → `gen-video`). One **variable** is read, by that same job:
 `ELEVENLABS_VOICE_ID`, the id of the owner's cloned voice, an identifier rather than a credential
 (`grep -o 'vars\.[A-Z_]*' .github/workflows/*.yml`).
 
 | secret | scope | consumed by | what it gates |
 |---|---|---|---|
-| `AWS_FED_OIDC_ROLE_ARN` | **environment** (`staging`) | `deploy` → `deploy-app` | the role that publishes the site; without it nothing reaches S3 or CloudFront |
-| `AWS_INFRA_OIDC_ROLE_ARN` | **environment** (`staging`) | `iac` → `terraform-plan`, `deploy` → `terraform-apply` | the role that runs Terraform — no plan on PRs, no apply on merge |
-| `BUDGET_ALERT_EMAIL` | **environment** (`staging`) | `iac` → `terraform-plan`, `deploy` → `terraform-apply` | the recipient of the account cost alert, passed to Terraform as a variable |
-| `TFC_API_TOKEN` | repository | `iac`, `deploy` | Terraform's access to its own state |
+| `AWS_FED_OIDC_ROLE_ARN` | **environment** (`production`) | `deploy` → `deploy-app` | the role that publishes the site; without it nothing reaches S3 or CloudFront |
+| `AWS_INFRA_OIDC_ROLE_ARN` | **environment** (`production`) | `deploy` → `terraform-apply` | the infra role, which can write — no apply on merge without it |
+| `AWS_INFRA_PLAN_OIDC_ROLE_ARN` | repository | `iac` → `terraform-plan` | the plan role, which only reads — no plan on PRs without it |
+| `BUDGET_ALERT_EMAIL` | repository, and **environment** (`production`) | `iac` → `terraform-plan`, `deploy` → `terraform-apply` | the recipient of the account cost alert, passed to Terraform as a variable |
+| `TFC_PLAN_API_TOKEN` | repository | `iac` → `terraform-plan` | a Terraform Cloud team token that reads state and cannot write or lock it |
+| `TFC_APPLY_API_TOKEN` | **environment** (`production`) | `deploy` → `terraform-apply` | the team token that writes state — no apply on merge without it |
 | `SONAR_TOKEN` | repository | `app` → `sonarqube-scan` | the quality gate's authentication |
 | `RELEASE_APP_ID` | repository | `deploy` → `release` | the ID of the GitHub App the release job authenticates as (#783). With the key below, the job mints a one-hour token per run that pushes the bump commit and tag and **creates the GitHub Release** — which the site's own footer links to, so without it that link 404s. It replaced a personal access token that expired on a calendar and stopped the job for six days |
 | `RELEASE_APP_PRIVATE_KEY` | repository | `deploy` → `release` | that App's private key. The App holds **Contents: read and write** and Metadata read, nothing else, is installed on this repository only, and is the **only** actor on the `main` ruleset's bypass list — which is why it can push the bump and `GITHUB_TOKEN` cannot. The key does not expire, so it is a standing credential: rotate it by generating a new key in the App settings, storing it here, and deleting the old one |
@@ -178,16 +185,16 @@ comment in `iac.yml`. Exactly three jobs declare `environment: staging`
 
 **The scope column is what the job can read, not a preference.** An **environment**-scoped secret is
 invisible to a job that does not declare that environment, so putting one of the AWS ARNs at repository
-scope is not the failure — omitting `environment: staging` from the job that needs it is. Repository
-secrets *are* readable from environment jobs, which is why `TFC_API_TOKEN` works in `terraform-plan`
-despite that job declaring `staging`.
+scope is not the failure — omitting `environment:` from the job that needs it is. Repository
+secrets *are* readable from environment jobs, and from a job on any pushed branch.
 
-**The split has a reason worth keeping:** anything naming AWS is environment-scoped; tooling tokens are
-repository-scoped, except the one that spends money per run (`ELEVENLABS_API_TOKEN`), which is meant
+**The split has a reason worth keeping:** a credential that can change AWS or the Terraform state is
+environment-scoped; the plan's role and token only read, and its job declares no environment (ADR-0013). Tooling
+tokens are repository-scoped, except the one that spends money per run (`ELEVENLABS_API_TOKEN`), which is meant
 to sit behind an environment the owner configures (see its row). That is what stops a token that lints code from reaching anything in the cloud account.
 
 **Two of these are easy to miss.** `CLAUDE_CODE_OAUTH_TOKEN` produces no error anywhere — `@claude`
-simply never replies. And the `staging` **environment must exist in repository settings before an
+simply never replies. And each **environment must exist in repository settings before an
 environment-scoped secret can be created at all**, which is invisible until it is missing.
 
 ### What is deliberately not here yet
@@ -215,7 +222,7 @@ amount of preparation makes faster. Everything in
    [0053](./docs/adr/0053-this-library-records-presence-and-site-architecture-one-document-per-capability.md), which says what the library records and holds its keystone, *lean by
    design* — the decisions are the part worth
    taking, and several of them will not fit your context. If you only want the loop, stop after
-   [`mhw`](https://github.com/tedeuxx/mhw): it installs the method with no cloud account, no domain and
+   [`phw`](https://github.com/tedeuxx/phw): it installs the method with no cloud account, no domain and
    nothing to deploy, and its README is self-contained.
 2. **Register the domain and create its Route 53 hosted zone.** Then request an ACM certificate **in
    `us-east-1`** — CloudFront reads certificates from that region only, wherever the rest of your stack
@@ -233,12 +240,14 @@ amount of preparation makes faster. Everything in
    recommendation:** state lives in TFC, but `plan` and `apply` run in CI, where the credentials are
    short-lived OIDC roles. Remote mode would keep credentials in the workspace, and then there are two
    places infrastructure can change from.
+   Then create **two teams** with access to that workspace, one with `Read` and one with `Write`, and a token for
+   each: `TFC_PLAN_API_TOKEN` and `TFC_APPLY_API_TOKEN` in [the table above](#github-secrets-and-variables).
 4. **Create the trust root by hand, before the first CI run.** Terraform creates the **fed deploy** role
    that publishes the site. It does **not** create the GitHub OIDC provider, the **infra** role that CI
-   assumes to run Terraform, or that role's `tadeumendonca-iac-deploy` policy — those three are created
-   out of band with the AWS CLI and stay outside Terraform permanently. So before your first CI run the
-   account must already hold **five** things: the hosted zone and the `us-east-1` certificate from step 2,
-   plus the provider, the infra role and its policy. Miss any of the last three and the failure is opaque
+   assumes to apply, the read-only **plan** role that pull requests assume, or the policy of either — those
+   five are created out of band with the AWS CLI and stay outside Terraform permanently. So before your first CI run the
+   account must already hold **seven** things: the hosted zone and the `us-east-1` certificate from step 2,
+   plus the provider, the two roles and their policies. Miss the provider or a role and the failure is opaque
    — `Not authorized to perform sts:AssumeRoleWithWebIdentity`, which reads exactly like the
    immutable-subject trap in the next paragraph.
 
@@ -246,20 +255,24 @@ amount of preparation makes faster. Everything in
    permanently out of band* — bootstrap circularity, and the permanent one, that a role able to rewrite
    its own trust policy has no ceiling — is
    [ADR-0013 — *The trust root outside Terraform*](./docs/adr/0013-s3-cloudfront-hosting.md#the-trust-root-outside-terraform), which also states its accepted
-   costs: no `plan` detects drift on any of it, and the hand path **reopens every time that policy
-   changes** rather than being a one-time act.
+   costs: no `plan` detects drift on any of it, and the hand path **reopens every time that policy or
+   a trust changes** rather than being a one-time act.
    [`docs/iac-deploy-policy.md`](./docs/iac-deploy-policy.md) is the standing runbook for exactly that,
-   and [`docs/iac-deploy-policy.json`](./docs/iac-deploy-policy.json) is the desired document to apply.
-   *Why the role's trust names an **immutable** subject* — `repo:<org>@<org_id>/<repo>@<repo_id>:*`, by
-   numeric ID rather than by name, since a name can be transferred and the IDs cannot — is
+   and [`docs/iac-deploy-policy.json`](./docs/iac-deploy-policy.json) is the desired document to apply, with
+   [`docs/iac-deploy-trust.json`](./docs/iac-deploy-trust.json) as the role's trust.
+   [`docs/iac-plan-role.md`](./docs/iac-plan-role.md) is the same for the plan role.
+   *Why the role's trust names an **immutable** subject* — `repo:<org>@<org_id>/<repo>@<repo_id>:<context>`, where the
+   context is `environment:production` for the infra role and `pull_request` for the plan role, by numeric ID rather than by name, since a name can be transferred and the IDs cannot — is
    [ADR-0013 — *Pipeline credentials by OIDC*](./docs/adr/0013-s3-cloudfront-hosting.md#pipeline-credentials-by-oidc). Its cost is that the safer form
    is not copy-pasteable: you have to look your own IDs up.
-5. **Wire the GitHub secrets.** All nine are in
+5. **Wire the GitHub secrets.** All eleven are in
    [GitHub secrets and variables](#github-secrets-and-variables) above, with the scope each one takes and
    the job that reads it — **that table, not a second copy of it here.** The one thing to carry forward
-   while you work through it: anything naming AWS is **environment**-scoped, tooling tokens are
-   **repository**-scoped, and the `staging` environment has to exist in repository settings before an
-   environment secret can be created at all. The two `RELEASE_APP_*` secrets need a GitHub App to exist
+   while you work through it: a credential that can change AWS or the Terraform state is
+   **environment**-scoped; the plan's role and token are **repository**-scoped, and so are the tooling tokens except
+   `ELEVENLABS_API_TOKEN`. If a credential that can write is left in the
+   repository scope, the apply still passes, so nothing shows the mistake. The `production` environment has to exist in repository settings
+   before an environment secret can be created at all. Restrict it to `main`, so that no other branch can read its secrets. The two `RELEASE_APP_*` secrets need a GitHub App to exist
    first, and `main` needs a ruleset naming that App as its only bypass actor, or the release job cannot
    push its bump: [the pipeline map](./.github/workflows/README.md#rules-the-design-has-to-obey) has the
    ruleset.
@@ -325,5 +338,5 @@ skipped, failed part-way, or ran in full — a check that matched nothing must n
 
 ## Related repos
 
-- [`mhw`](https://github.com/tedeuxx/mhw) — the workstation configuration that installs the working method at user level; this repo consumes its method at user level (mhw#130).
+- [`phw`](https://github.com/tedeuxx/phw) — the personal harness workstation, called `mhw` until 2026-12-26; this repo consumes its method at user level (mhw#130).
 - [`tadeumendonca-skills`](https://github.com/tedeuxx/tadeumendonca-skills) — the former Claude Code plugin, still published but deprecated as a source; its README points to [`tedeuxx/mhw`](https://github.com/tedeuxx/mhw). Disabled here (mhw#130).

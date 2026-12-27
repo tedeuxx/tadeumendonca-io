@@ -8,9 +8,8 @@
 // It reads the workflow from disk, like `spa-rewrite.test.mjs` reads the CloudFront function it tests
 // (#205): the artifact under test is the committed file, not a copy of it restated here.
 //
-// ⚠️ IT ONLY RUNS BECAUSE `.github/workflows/deploy.yml` IS IN `app.yml`'s `code` FILTER. A guard whose
-// own trigger is missing from the gate's filter is correct and never runs — see the note beside that
-// entry, which is the fourth time this repo has paid for it.
+// `.github/workflows/deploy.yml` is in `app.yml`'s `test` filter so that this guard runs on its own
+// trigger — see the note beside that entry.
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -35,6 +34,46 @@ const step = (job, namePart) => {
   expect(found, `no step named like "${namePart}"`).toHaveLength(1);
   return found[0];
 };
+
+describe('the GitHub Environment and the Terraform environment name', () => {
+  const read = (path) => readFileSync(resolve(import.meta.dirname, '../../..', path), 'utf8');
+  const iac = yaml.load(read('.github/workflows/iac.yml'));
+  const plan = iac.jobs['terraform-plan'];
+
+  it('applies and publishes in production, and plans pull requests in no environment', () => {
+    // actionlint accepts any environment name, and a wrong one shows up only as blank secrets when the
+    // job runs. The plan role trusts the `pull_request` subject, which a job has only with no environment.
+    expect(terraformApply.environment).toBe('production');
+    expect(workflow.jobs['deploy-app'].environment).toBe('production');
+    expect(plan).not.toHaveProperty('environment');
+    expect(Object.keys(iac.on)).toEqual(['pull_request']);
+  });
+
+  it('gives the plan a role of its own, never the one that applies (#875)', () => {
+    const role = (job) => step(job, 'Configure AWS credentials (OIDC)').with['role-to-assume'];
+    expect(role(plan)).toBe('${{ secrets.AWS_INFRA_PLAN_OIDC_ROLE_ARN }}');
+    expect(role(terraformApply)).toBe('${{ secrets.AWS_INFRA_OIDC_ROLE_ARN }}');
+    // Not only that step: any other mention in this workflow would hand a pull request the apply role.
+    // Secret names ignore case. `toJSON(secrets)` would still pass.
+    expect(JSON.stringify(iac)).not.toMatch(/AWS_INFRA_OIDC_ROLE_ARN/i);
+  });
+
+  it('gives the plan a Terraform Cloud token of its own, never the one that writes state (#875)', () => {
+    expect(plan.env.TF_TOKEN_app_terraform_io).toBe('${{ secrets.TFC_PLAN_API_TOKEN }}');
+    expect(terraformApply.env.TF_TOKEN_app_terraform_io).toBe('${{ secrets.TFC_APPLY_API_TOKEN }}');
+    expect(JSON.stringify(iac)).not.toMatch(/TFC_(APPLY_)?API_TOKEN/i);
+    // The plan's token cannot lock, so a plan that asks for the lock fails.
+    expect(step(plan, 'Plan').run).toContain('terraform plan -input=false -lock=false ');
+  });
+
+  it('reads the SSM paths Terraform writes, which keep their own name (ADR-0003)', () => {
+    const [, name] = read('iac/env/stg.tfvars').match(/^environment\s*=\s*"([^"]+)"/m);
+    expect(workflow.env.IAC_ENV_NAME).toBe(name);
+    const run = step(workflow.jobs['deploy-app'], 'Resolve config from SSM').run;
+    expect(run).toContain('"/$IAC_ENV_NAME/frontend/s3-bucket-name"');
+    expect(run).toContain('"/$IAC_ENV_NAME/frontend/cloudfront-distribution-id"');
+  });
+});
 
 describe('deploy.yml — the deliberate version path', () => {
   it('offers every SemVer part on the dispatch, so 1.0.0 can be produced at all', () => {

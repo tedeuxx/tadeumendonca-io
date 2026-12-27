@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Asserts that `AGENTS.md` points the three method rules at their canonical home and does not restate
-# them, and that this project's workstation range admits only releases carrying that home.
+# them.
 #
 # WHAT CHANGED, AND WHY (#715, step 3 of the owner ruling of 2026-10-13, "Mover pro mhw"). Until #715
 # this suite asserted that `AGENTS.md` CARRIED the five one-owner-ask commitments of its *How to ask*
@@ -10,13 +10,11 @@
 # owns, which is the drift the move was made to end. So the subject of the contract moved, and this
 # suite follows it rather than being deleted:
 #
-#   arm 1 — the brief's pointer section NAMES the skill and its three section headings, so a reader of
-#           the brief, which every harness loads always-on, is sent to where the rules now live;
+#   arm 1 — the brief's pointer section NAMES the two skills and the three section headings, so a reader of
+#           the brief is sent to where the rules now live;
 #   arm 2 — the brief does NOT carry the removed wording or its fence markers, so a second copy that
 #           re-enters verbatim reddens;
-#   arm 3 — `.workstation-version`'s lower bound is at least 5.8, the first release carrying the skill,
-#           so the pointer cannot be satisfied by a range that admits a method without its target;
-#   arm 4 — the brief workflow executes this suite (reachability).
+#   arm 3 — the brief workflow executes this suite (reachability).
 #
 # WHAT IT CANNOT ASSERT, said here rather than inferred from a green: that the installed method on any
 # machine actually carries the skill (CI has no workstation); that a session loads the skill before it
@@ -24,9 +22,15 @@
 # rules were not re-entered into the brief in DIFFERENT words. Arm 2 matches the removed text and is
 # blind to a paraphrase, which review holds.
 #
-# MUTATION-CHECKED against the SUBJECTS, not this checker: dropping the skill name from the brief, re-
-# inserting one removed commitment, re-inserting a fence marker, lowering the range floor to 5.6 or
-# dropping it, and commenting out the workflow step each make one arm red; restoring each makes it green. Run: bash scripts/hitl-contract.test.sh
+# REPOINTED (#864): mhw merged the `orchestration` skill into `workflow` (tedeuxx/mhw#698, first
+# released in v11.2.0), so arm 1's needle became the `workflow` skill. Since phw
+# v12.0.0 *How to ask the owner* is in the `escalation` skill, so arm 1 looks for both names (#883). It
+# cannot check which heading sits beside which skill; review holds that. The arm that read the floor of
+# `.workstation-version` left with that file: phw, as mhw is now called, no longer reads the key.
+#
+# MUTATION-CHECKED against the SUBJECTS, not this checker: dropping either skill name from the brief,
+# re-inserting one removed commitment, re-inserting a fence marker, and commenting out the workflow step
+# each make one arm red; restoring each makes it green. Run: bash scripts/hitl-contract.test.sh
 
 set -uo pipefail
 
@@ -37,11 +41,8 @@ if [ -z "$ROOT" ]; then
 fi
 
 AGENTS="$ROOT/AGENTS.md"
-RANGE_FILE="$ROOT/.workstation-version"
 WORKFLOW="$ROOT/.github/workflows/brief.yml"
 SECTION="## Review routing, the loop mode and how to ask"
-FLOOR_MAJOR=5
-FLOOR_MINOR=8
 
 pass=0
 fail=0
@@ -53,8 +54,8 @@ if [ ! -f "$AGENTS" ]; then
 else
   # ── ARM 1 · THE POINTER ─────────────────────────────────────────────────────────────────────────
   # Read inside the pointer SECTION only, joined to one line so a wrapped heading still matches. The
-  # skill's name appears in several other rules too, so a file-wide search stays green when the pointer
-  # section itself loses it (measured while calibrating this arm).
+  # skills' names appear in several other rules too, so a file-wide search stays green when the pointer
+  # section itself loses one (measured while calibrating this arm).
   section="$(awk -v h="$SECTION" '$0 == h { on = 1; next } on && /^## / { exit } on { print }' "$AGENTS" | tr '\n' ' ')"
   missing=""
   if [ -z "$section" ]; then
@@ -64,15 +65,16 @@ else
     [ -n "$needle" ] || continue
     printf '%s' "$section" | grep -Fq -- "$needle" || missing="$missing\n  $needle"
   done <<'EOF'
-`orchestration` skill
+`workflow` skill
+`escalation` skill
 *Review is routed by type*
 *The loop-mode contract*
 *How to ask the owner*
 EOF
   if [ -n "$missing" ]; then
-    bad "arm 1 — AGENTS.md does not point the three method rules at the orchestration skill; missing:$(printf '%b' "$missing")"
+    bad "arm 1 — AGENTS.md does not point the three method rules at the workflow and escalation skills; missing:$(printf '%b' "$missing")"
   else
-    ok "arm 1 — AGENTS.md names the orchestration skill and its three section headings"
+    ok "arm 1 — AGENTS.md names the workflow and escalation skills and the three section headings"
   fi
 
   # ── ARM 2 · NO SECOND COPY OF THE REMOVED WORDING ───────────────────────────────────────────────
@@ -94,41 +96,19 @@ EOF
 <!-- loop-mode-contract -->
 EOF
   if [ -n "$present" ]; then
-    bad "arm 2 — AGENTS.md restates wording the orchestration skill owns (#715); replace it with the pointer:$(printf '%b' "$present")"
+    bad "arm 2 — AGENTS.md restates wording those skills own (#715, #864); replace it with the pointer:$(printf '%b' "$present")"
   else
     ok "arm 2 — AGENTS.md carries none of the removed routing, loop-mode or ask wording"
   fi
 fi
 
-# ── ARM 3 · THE RANGE ADMITS ONLY RELEASES THAT CARRY THE SKILL ─────────────────────────────────────
-if [ ! -f "$RANGE_FILE" ]; then
-  bad "arm 3 — .workstation-version does not exist; the range assertion did NOT run"
-else
-  range="$(grep -vE '^[[:space:]]*(#|$)' "$RANGE_FILE" | head -1)"
-  lower="$(printf '%s\n' "$range" | grep -oE '>=[[:space:]]*[0-9]+(\.[0-9]+)?' | head -1 | tr -d '>= ')"
-  if [ -z "$lower" ]; then
-    bad "arm 3 — .workstation-version range '$range' has no '>=' lower bound; a range with none admits a
-      method release without the orchestration skill"
-  else
-    maj="${lower%%.*}"
-    min="0"
-    case "$lower" in *.*) min="${lower#*.}" ;; esac
-    if [ "$maj" -gt "$FLOOR_MAJOR" ] || { [ "$maj" -eq "$FLOOR_MAJOR" ] && [ "$min" -ge "$FLOOR_MINOR" ]; }; then
-      ok "arm 3 — .workstation-version lower bound $lower is at or above $FLOOR_MAJOR.$FLOOR_MINOR"
-    else
-      bad "arm 3 — .workstation-version lower bound $lower is below $FLOOR_MAJOR.$FLOOR_MINOR, the first
-      release carrying the orchestration skill the brief points at"
-    fi
-  fi
-fi
-
-# ── ARM 4 · REACHABILITY ────────────────────────────────────────────────────────────────────────────
+# ── ARM 3 · REACHABILITY ────────────────────────────────────────────────────────────────────────────
 # Anchored to a whole, uncommented line: a substring search stayed green with the step commented out
 # or pointed at a renamed file (measured while calibrating this arm in #715).
 if grep -Eq '^[[:space:]]+run: bash scripts/hitl-contract\.test\.sh[[:space:]]*$' "$WORKFLOW"; then
-  ok "arm 4 — brief workflow executes this contract test"
+  ok "arm 3 — brief workflow executes this contract test"
 else
-  bad "arm 4 — brief workflow does not execute scripts/hitl-contract.test.sh"
+  bad "arm 3 — brief workflow does not execute scripts/hitl-contract.test.sh"
 fi
 
 printf '\n%d passed, %d failed\n' "$pass" "$fail"

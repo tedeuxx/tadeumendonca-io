@@ -5,7 +5,9 @@
   credentials by OIDC*, *The trust root outside Terraform*, *Custom-domain email* and *The minimal
   infrastructure security posture*; every decision is unchanged, #456) · **amended 2026-11-22** (folds the
   reversed shared-regional-WAF record, 0031, into *The minimal infrastructure security posture*; no
-  decision changes, #456)
+  decision changes, #456) · **amended 2026-12-27** (the pull request plan assumes a read-only role of its
+  own, each of the two trusts one subject, and each job has a Terraform Cloud token of its own, *Pipeline
+  credentials by OIDC*; #875)
 - **Capability:** `hosting-and-trust`
 - **Date:** 2026-07-22
 - **Deciders:** the owner
@@ -85,8 +87,8 @@ reviewed `plan` goes on the PR and `apply` runs on merge. `fmt`, `validate` and 
 fine locally; `apply` and `destroy` are not. Cloud mutation is an outer-loop, human-gated act.
 
 **It is total for Terraform and narrower for the account** (the 2026-08-03 narrowing). No
-`terraform apply` has ever run outside CI. But the GitHub OIDC provider, the infra role CI assumes to run
-Terraform, and that role's managed policy are created by hand with the AWS CLI. So there is
+`terraform apply` has ever run outside CI. But the GitHub OIDC provider, the two roles CI assumes to run
+Terraform, and their managed policies are created by hand with the AWS CLI. So there is
 human-performed, irreversible-class cloud mutation at t = 0, and again whenever that policy is revised.
 Why, and the scope of that exception, is *The trust root outside Terraform* below. A reader who takes
 "pipeline-only" as total has read a narrower statement than it looks.
@@ -114,8 +116,8 @@ Amended 2026-09-14 (#639). The decision is unchanged: `apply`/`destroy` still ru
 narrows the consequence above that reads as a safeguard, *"the plan on the PR must be read"*.
 
 **On a Dependabot-triggered PR there is no plan to read.** GitHub gives such a run its own secret store,
-and this repository has not populated it, so `AWS_INFRA_OIDC_ROLE_ARN` (an environment secret under
-`staging`), `TFC_API_TOKEN` and `BUDGET_ALERT_EMAIL` are all empty and `configure-aws-credentials` fails
+and this repository has not populated it, so the infra role's ARN (then an environment secret under
+`staging`; since #875 the repository secret `AWS_INFRA_PLAN_OIDC_ROLE_ARN`), the Terraform Cloud token (then `TFC_API_TOKEN`, now `TFC_PLAN_API_TOKEN`) and `BUDGET_ALERT_EMAIL` are all empty and `configure-aws-credentials` fails
 client-side with *"Could not load credentials from any providers"* **before any
 `AssumeRoleWithWebIdentity` call is ever made** — so this was never an OIDC-trust or IAM defect. The
 runner declares the store itself, in one line of its own log, and that is the falsifier to use rather
@@ -282,8 +284,11 @@ repository rename.
 
 **Each workflow job assumes a scoped role through GitHub OIDC, and every role's trust is pinned to the
 immutable numeric-ID subject**, `repo:<org>@<org_id>/<repo>@<repo_id>:*` — the ID-embedded subject
-GitHub now emits. Role ARNs are environment-scoped secrets; tooling tokens are repository secrets. No AWS
-keys live in the repository. The provider this trust points at, and the infra role itself, are created
+GitHub now emits. The plan and infra roles narrow it to one context each (*The plan and the apply assume different
+roles* below). The ARNs of the roles that can change AWS, and the token that writes Terraform state, are
+environment-scoped secrets; the plan's ARN and token, which only read, and the tooling tokens except
+`ELEVENLABS_API_TOKEN` are repository secrets. No AWS
+keys live in the repository. The provider this trust points at, and the two roles that run Terraform, are created
 outside Terraform (*The trust root outside Terraform* below).
 
 ### Rejected options that are still live
@@ -303,10 +308,77 @@ No in-repo test refuses these, so the reasoning stays.
 - The immutable subject is a **trap for the unwary**: a rename that does not update the trust, or a trust
   written with the plain name, silently breaks every deploy with `Not authorized to perform
   sts:AssumeRoleWithWebIdentity`.
-- Role and trust changes are pipeline-only (*Pipeline-only apply* above), so fixing a broken trust is
-  itself a gated change.
+- Changes to the site deploy role and its trust are pipeline-only (*Pipeline-only apply* above), so fixing
+  a broken trust there is itself a gated change. The infra and plan roles are the exception: the owner
+  changes them by hand (*The trust root outside Terraform* below). *(Corrected 2026-12-27, #875: this line
+  said that every role and trust change is pipeline-only.)*
 - The same reasoning keeps OIDC-credentialed jobs off path filters that would widen the credential
   surface; `app.yml`, `deploy.yml` and ADR-0043 apply it to a CI path filter.
+
+### The plan and the apply assume different roles
+
+Amended 2026-12-27 (#875).
+
+**The hole.** `terraform-plan` and `terraform-apply` assumed the same infra role, whose trust accepted any
+subject of this repository. `deploy.yml` applies only on a push to `main`, but that guard lives in the
+workflow file, and a branch carries its own copy. So a job on any pushed branch could assume the role that
+applies. It takes push access; a fork does not get it.
+
+**The decision.**
+
+| | Plan | Apply |
+|---|---|---|
+| Role | `github-actions-tadeumendonca-io-plan`, reads only | the infra role |
+| GitHub Environment | none | `production`, which accepts only `main` |
+| Secret | `AWS_INFRA_PLAN_OIDC_ROLE_ARN`, repository | `AWS_INFRA_OIDC_ROLE_ARN`, environment |
+| Trust subject | `pull_request`, exactly | `environment:production`, exactly |
+| Terraform Cloud token | `TFC_PLAN_API_TOKEN`, repository | `TFC_APPLY_API_TOKEN`, environment |
+| Its team's workspace permission | `Read` | `Write` |
+
+The plan role is outside Terraform for the reason the infra role is. Its documents and runbook are
+`docs/iac-plan-role.md`, `docs/iac-plan-policy.json` and `docs/iac-plan-trust.json`; the infra role's trust is
+`docs/iac-deploy-trust.json`. `iac-plan-role.test.mjs` holds that the plan policy only reads and that both
+trusts are exact;
+`deploy-workflow.test.mjs` holds which role each job reads.
+
+**The state has the same split.** One token that could write state was readable from any branch, so each job now
+has a token of its own, from its own Terraform Cloud team. On 2026-12-27 Terraform Cloud reported that the plan's
+token can read state versions and cannot create one, lock or unlock (run 52109850398), and the plan completed with it.
+The apply passed with its own token on the same day (run 52111821573); it had nothing to change. The owner then
+deleted the shared `TFC_API_TOKEN` from the repository and revoked it in Terraform Cloud.
+
+**Two settings close the hole, and no test here can see either:**
+
+1. The `production` environment accepts only `main`. With an environment, the OIDC subject does not carry the
+   branch, so only that setting enforces it. Checked on 2026-12-27: GitHub refused a branch job that declared
+   it (run 52092308792).
+2. The trust attached to the infra role in AWS is the one in `docs/iac-deploy-trust.json`. The owner applied it
+   on 2026-12-27, and AWS then refused that role to a job on a pushed branch (run 52098096236) and to a pull
+   request job (run 52098103680).
+
+**The plan declares no environment.** The first form of this decision kept it in a `staging` environment, whose
+subject any branch could take by declaring it. A job with no environment, on a pull request, has a subject that
+ends in `pull_request`, so a pushed branch with no pull request is refused. That is a
+small gain, because whoever can push can also open one: what limits this role is that it only reads. `staging`
+then had no use, and the owner deleted it.
+
+**Accepted costs.**
+
+- **A branch can still read Terraform state.** `TFC_PLAN_API_TOKEN` is a repository secret, so a job on any
+  pushed branch can read the state with it. It cannot write or lock it.
+- **The plan takes no lock** (`-lock=false`), because its token cannot. A plan that runs during an apply can
+  show the state from before it. The apply still locks.
+- **Two team tokens can expire**, each on its own date, and the plan or the apply stops until the owner replaces
+  that one.
+- **A green plan no longer proves the apply's credentials or its policy.** The infra role is used for the first
+  time on the merge.
+- **The plan policy has to follow `iac/`.** A new resource type or a provider upgrade can need a read it does
+  not grant, and the owner adds it by hand.
+- **The site deploy role keeps the repository-wide subject.** It is outside this decision and needs its own.
+
+**Rejected: narrowing the infra role's trust and keeping one role.** The plan has to run on pull request
+refs, and whoever can push a branch can also open a pull request. One shared role would hand that job the power
+to apply.
 
 ## The trust root outside Terraform
 
@@ -320,7 +392,8 @@ record as owed. `git log --diff-filter=D -- 'docs/adr/0042-*'` names the commit 
 *Pipeline-only apply* puts `apply`/`destroy` in the pipeline and nowhere else. *Pipeline credentials by
 OIDC* says the pipeline gets its credentials by assuming an OIDC role rather than by holding a key. Both
 **presuppose something neither creates**: a GitHub OIDC identity provider in the account, and an *infra*
-role (`AWS_INFRA_OIDC_ROLE_ARN`) that CI assumes in order to run Terraform at all.
+role (`AWS_INFRA_OIDC_ROLE_ARN`) that CI assumes in order to run Terraform at all. Since #875 the pull
+request plan has a second, read-only role, and it is created by hand and kept out of Terraform for the same reasons.
 
 What `iac/` actually manages, verified in the code rather than inferred:
 
@@ -333,9 +406,9 @@ What `iac/` actually manages, verified in the code rather than inferred:
   the role's trust policy to reference anything real.
 - There is **no** resource for the infra role or for its managed policy `tadeumendonca-iac-deploy`. That
   policy exists in this repository only as a desired-state document, `docs/iac-deploy-policy.{md,json}`,
-  applied by hand via the AWS CLI.
+  applied by hand via the AWS CLI. The plan role is the same, in `docs/iac-plan-role.md`.
 
-So the account has a small **trust root** — provider, infra role, infra policy — that is deliberately
+So the account has a small **trust root** — provider, infra role, plan role and the policy of each — that is deliberately
 outside Terraform. Drivers: any exception to the pipeline-only floor must be bounded and written down; no
 long-lived AWS credentials anywhere in the delivery path; the first `apply` of a config that creates the
 CI credential would need that credential to run; the role that holds the most privilege needs a ceiling;
@@ -343,8 +416,8 @@ and what Terraform does not manage must be documented and auditable, since `plan
 
 ### The decision, as it binds
 
-**The OIDC provider, the infra role and `tadeumendonca-iac-deploy` are created by the owner with the AWS
-CLI, once, before the first CI run, and stay out of Terraform permanently.** `iac/` manages everything
+**The OIDC provider, the infra role, the plan role and the policy of each are created by the owner with the
+AWS CLI, once, before the first CI run, and stay out of Terraform permanently.** `iac/` manages everything
 downstream of them, including the fed deploy role. Not "until we get to it": the second reason below does
 not expire, so this is the end state.
 
@@ -407,16 +480,16 @@ No in-repo test refuses any of these, so the reasoning stays.
   is that it happens once, at t = 0, and the credentials are removed afterwards — but **nothing mechanical
   enforces that removal**, nothing in CI can observe whether those credentials still exist, and the person
   who would notice is the person who created them.
-- The hand path reopens whenever `tadeumendonca-iac-deploy` changes, so the wide-credential surface is
+- The hand path reopens whenever a policy or a trust of these roles changes, so the wide-credential surface is
   periodic rather than one-shot.
 - **Terraform detects no drift on the trust root.** If the provider's thumbprint or the infra role's trust
   policy is edited in the console, no `plan` objects. AWS is the source of truth for what is attached; the
   JSON in `docs/` is the source of truth for what should be, and reconciling them is a human act.
-- The write path of the infra policy is exercised only by a real `terraform-apply` that mutates a fed IAM
-  resource, so a green `terraform-plan` proves the read scoping only — the proof asymmetry recorded in
-  `docs/iac-deploy-policy.md`.
-- A fork cannot skip this. Before its first CI run it must create the provider, the infra role and the
-  policy by hand — on top of the hosted zone and the `us-east-1` ACM certificate that `data.tf` reads as
+- No pull request exercises the infra policy. Since #875 the plan assumes its own role, so the infra policy's
+  reads are first proved by the next `terraform-apply`, and its write path only by one that mutates a fed IAM
+  resource — the proof asymmetry recorded in `docs/iac-deploy-policy.md`.
+- A fork cannot skip this. Before its first CI run it must create the provider, the two roles and their
+  policies by hand — on top of the hosted zone and the `us-east-1` ACM certificate that `data.tf` reads as
   pre-existing. The failure mode if it does not is opaque: `Not authorized to perform
   sts:AssumeRoleWithWebIdentity`, which reads identically to the immutable-subject trap above.
 

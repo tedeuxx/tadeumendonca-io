@@ -11,10 +11,11 @@ This is a declaration only, recorded as decision record 0035 in the [workstation
 
 ## The budget
 
-**Keep this file under 30,000 bytes; the gate fails at 30,000.** The smallest measured consumer reads
-only the first 32,768 bytes and silently drops the rest, so a rule past that point does not exist for
-it. Which harnesses were measured, and how, is in the harness-specific section. Carry rules and the
-minimum reason for each; measurements and struck wording live in git history and the decision records.
+**Keep this file under 30,000 bytes; the gate fails at 30,000.** The limit was set under the smallest
+reader cap measured when several harnesses read this file: 32,768 bytes, with the rest silently
+dropped. That reader is retired here (#855) and the limit stays: every session pays for each byte, and
+the cap of the reader that works here has not been measured. Carry rules and the minimum reason for
+each; measurements and struck wording live in git history and the decision records.
 
 ## What this repository is
 
@@ -121,7 +122,8 @@ hydrated page. The exemption is *identical for every visitor*, not *does not ren
   follows what a file is, not its directory (ADR-0003).
 - **`docs/adr/`** — the decision library and **the architecture documentation**. Its README is the
   index and the count; write no count elsewhere. **Read the relevant record before changing anything
-  it decides.** Also `docs/catalog-ready.md` and `docs/iac-deploy-policy.md`.
+  it decides.** Also `docs/catalog-ready.md`, `docs/iac-deploy-policy.md` and
+  `docs/iac-plan-role.md`.
 - **`.github/workflows/README.md`** — the pipeline map. **Read it before changing a workflow.**
 - **`VERSION`** — numeric SemVer, no suffix. The deploy's first job bumps the patch on every merge,
   tags and releases, because the footer renders it. A deliberate minor or major is the same job run by
@@ -130,19 +132,49 @@ hydrated page. The exemption is *identical for every visitor*, not *does not ren
 ## The private layer
 
 This repository is **the one place the owner's professional presence is maintained from**; the site is
-one surface of several. Positioning, each surface's canonical copy and the sync playbook live in a
-**private, version-control-ignored directory at the root**, named in the ignore file. Absolute rules:
+one surface of several. The positioning and the list of public surfaces live in a **private,
+version-control-ignored directory at the root**, named in the ignore file. Absolute rules:
 
-- **Read its positioning and surfaces files before writing any public copy** — site, READMEs, profile,
-  CV. Never write positioning from memory.
+- **Read its positioning file before writing any public copy** — site, READMEs, profile, CV — and read
+  a surface's current copy live, never from a stored copy. Never write positioning from memory.
 - **Never commit, quote, paraphrase or move anything from it into a public surface** — repository,
   issue, merge request or comment.
-- **A positioning change reaches every surface in one batch**, and the surfaces file is updated to
-  what shipped.
+- **A positioning change reaches every surface in one batch**; the project's `positioning-sync` skill
+  is the procedure. No record of what shipped is kept: the live surfaces are the source of truth.
 - **Writes to external public surfaces are ask-first.**
 - **This repository registers no tool server** (#790, reversing #726): the workstation provides them,
   so a repository copy cannot shadow its server. Any server file added here is public: never put a
   credential, a private path or anything from this directory in it.
+
+## Market lens for `product-lead`
+
+Moved here from the method by mhw#578 (recorded in the workstation method's decision library). In this repository `product-lead` holds the
+market side beside the method's core; the orchestrator names this section in its dispatch. **Returning
+"no market rule in this project's brief" here is a defect**: re-read this section before returning.
+
+- **Boundary.** This repository is its full mandate (the owner, 2026-08-20/21: "the product lead's
+  boundary is the -io"). On the method's repositories it only blocks a false published claim and
+  recommends on communication.
+- **The private ruler.** Before ruling on copy, read .brand/positioning.md and .brand/surfaces.md (*The
+  private layer*). Cite a rule by pointer (file, heading, bullet), never by quote or paraphrase. If the
+  directory is absent, say so and rule only from what the repository states.
+- **Sweep routes** (the `sprint-review` rite), from the repository root:
+  `node --input-type=module -e "const m = await import('./apps/fed/scripts/routes.mjs'); console.log(JSON.stringify(m.localizedRoutes()))"`
+  (the sitemap and prerender use the same function; needs the application's dependencies installed).
+  Report the count you got; never carry one.
+- **Stale surfaces.** At intake of a reader-facing item, and on every reader-facing review, name the
+  surfaces the change leaves stale if it ships alone, or say the list is empty.
+- **Surfaces** for the contradiction check: the site, LinkedIn, the designed CV, the public repository
+  catalog, the newsletter.
+- **Career audit** (advisory, on demand; say when run partially): the hiring-manager read (ten seconds
+  on the landing, thirty on the CV: what do they conclude he is?); machine screens (ATS and keyword fit
+  for the target roles, and which slot a coined term is judged in); evidence proximity (the strongest
+  claim one click from its proof); cross-surface sync (`positioning-sync`).
+- **Escalate** every positioning decision: it is the owner's.
+- **Rites.** It drives `funnel-review` and `positioning-sync` here, the project's content-lane skills.
+
+Its findings are advisory unless they assert something published is false, which is a blocking truth
+finding. This section cannot widen the veto or grant a merge.
 
 ## Fixed decisions — do not reverse without discussion
 
@@ -152,8 +184,10 @@ one surface of several. Positioning, each surface's canonical copy and the sync 
   light/dark toggle**; near-black `#0A0A0A`, off-white `#F5F4EF` and **one** accent, safety orange
   `#FF5A00`; a self-hosted display face and monospace face; **zero radius, no shadow, no gradient**,
   enforced in the styling scale. The one exception, a round portrait, has its own named utility.
-- **Pipeline identity is pinned to the repository's immutable subject**, never its name. Role
-  identifiers are environment secrets; tooling tokens are repository secrets.
+- **Pipeline identity is pinned to the repository's immutable subject**, never its name. The
+  identifiers of roles that can change AWS, and the token that writes Terraform state, are environment secrets;
+  the plan's role identifier and token, which only read, and the tooling tokens except
+  `ELEVENLABS_API_TOKEN` are repository secrets (ADR-0013).
 - **The practice's vocabulary lives in the private positioning file**; read it before naming the
   practice. *agent-driven* is retired from reader-facing copy.
 
@@ -183,11 +217,13 @@ already-shared post. Bounded and accepted.
 
 ## Review routing, the loop mode and how to ask
 
-**These three rules live in the workstation method's `orchestration` skill**, under *Review is routed
-by type*, *The loop-mode contract* and *How to ask the owner* (source:
-https://github.com/tedeuxx/mhw/blob/main/method/skills/orchestration/SKILL.md, first released in 5.8.0;
-owner ruling on #715, 2026-10-13: *"Mover pro mhw"*). **Load that skill before you route a review,
-before the first pool query of a drain or rite, and before you put anything to the owner.** This file
+**These three rules live in two of phw's skills** (owner ruling on #715, 2026-10-13: *"Mover pro mhw"*).
+*Review is routed by type* and *The loop-mode contract* are in the `workflow` skill
+(https://github.com/tedeuxx/phw/blob/main/method/skills/workflow/SKILL.md). *How to ask the owner* is in the
+`escalation` skill, since 12.0.0
+(https://github.com/tedeuxx/phw/blob/main/method/skills/escalation/SKILL.md). **Load `workflow` before you
+route a review and before the first pool query of a drain or rite, and `escalation` before you put anything
+to the owner.** This file
 does not restate them: one rule in two wordings is how the operative copy ends up where nobody reads
 it. What stays here is this repository's own: the mode and its pool predicates are recorded in
 `docs/loop-mode.md`, and the user-level brief's escalation rules remain the floor for any ask. **No
@@ -196,14 +232,15 @@ development ceiling applies** (owner ruling 2026-10-19, #771): a method release 
 
 ## How work is dispatched
 
-The main session hands each piece of work to the profile that owns it. **The profiles are the
-workstation method's** (`mhw install --method`, at the release range in `.workstation-version`); the
-agent definitions it installs are the live roster, and no list here restates them (#715). Retired names
-(security reviewer, harness reviewer or lead, plain writer, plan reviewer, principles guide) fail when
-invoked.
+The main session hands each piece of work to the profile that owns it. **The profiles are those of
+phw** (https://github.com/tedeuxx/phw, called mhw until 2026-12-26), at the release the session has: a cloud
+session loads the owner's account copy, and a workstation has its own install. No release range is declared
+here. The agent definitions that phw ships are the live roster, and no list here restates them (#715). Retired names
+(security reviewer, harness reviewer or lead, agents lead, plain writer, plan reviewer, principles guide)
+fail when invoked.
 
 **Every dispatch is a fresh instance.** Never carry an instance across issues, nor the builder's
-instance into review; proposing and building are separate dispatches too. The agents lead may both
+instance into review; proposing and building are separate dispatches too. The `harness-engineer` may both
 build and review a `loop` item, but in two contexts, because a verdict attests the diff the reviewing
 context holds.
 
@@ -235,7 +272,7 @@ Each is true on a harness with no hooks. Mode values are in `docs/loop-mode.md`.
    the gate's verdict at head leaves only his act. Before that, report in prose by number. A link is
    the browser address, never a command for him to run.
 8. **A failed check is yours to fix**: send it back to the builder with the job and cause until green,
-   unless only he can decide it (then the `orchestration` skill's ask rules).
+   unless only he can decide it (then the `escalation` skill's ask rules).
 9. **What you need from him goes first, labelled as a request.**
 10. **His decision lands on the item it decides when he makes it** — a comment carrying his words.
     Relaying it into a dispatch is not recording it.
@@ -250,9 +287,9 @@ Each is true on a harness with no hooks. Mode values are in `docs/loop-mode.md`.
 14. **`content` is selected by him one piece at a time, never drained.** Its intake interviews him, in
     his words, one question at a time, without options.
 15. **The pool spans both repositories.** Read each repository's mode record before any pool query, as
-    the `orchestration` skill's loop-mode contract requires. At drain entry, compare both
+    the `workflow` skill's loop-mode contract requires. At drain entry, compare both
     repositories' mode records and stop on a disagreement.
-16. **Review is routed by type, as the `orchestration` skill states.**
+16. **Review is routed by type, as the `workflow` skill states.**
 17. **A read-only dispatch gets its own worktree whenever a build may be running.**
 
 ### Building, investigating, acting
@@ -267,7 +304,7 @@ Each is true on a harness with no hooks. Mode values are in `docs/loop-mode.md`.
     to verify; mark any justification briefing-only. **Do not ask a dispatched profile to re-read a
     file it already carries, nor re-read one yourself**; if stale, read only the section and say why.
     **Evaluate a machinery change against every harness that runs sessions here.** Secret scope and
-    name follow the devops skill's single standard (the ci skill's, once the method is installed).
+    name follow the `github-actions` skill's single standard.
 21. **The orchestrator — the main session the owner talks to — only dispatches and never edits a
     repository file.** On the `loop` lane **he decides `ready` and the orchestrator applies it once
     aligned**, his words recorded on the item; no dispatched profile applies it. Elsewhere `ready`
@@ -275,14 +312,12 @@ Each is true on a harness with no hooks. Mode values are in `docs/loop-mode.md`.
 
 ### Loop mode and the serial gate
 
-22. **The loop-mode contract is the `orchestration` skill's**, parallel development and the serial
-    gate included: one merge request in review at a time, rebased onto the current trunk before the
-    gate, with no count on development (floor rule 10). This repository's mode value, enum and pool
-    predicates are in `docs/loop-mode.md`.
+22. **The loop-mode contract is the `workflow` skill's**, parallel development and the turn to merge included;
+    read it there. This repository's mode value, enum and pool predicates are in `docs/loop-mode.md`.
 23. **A gate dispatch names the merge request by number, positionally** (`gh pr merge <number> --merge`);
     with no reference it resolves to the current checkout's branch, possibly another slice's.
-24. **A harness diff needs an agents-lead verdict marker whose commit line names the merged head in
-    full forty characters**; an older head's marker attests a diff it never read. The gate checks it.
+24. **A harness diff needs a `harness-engineer` verdict marker (`harness-lead-verdict`) whose commit
+    line names the merged head in full forty characters**; an older head's marker attests a diff it never read. The gate checks it.
 
 ## The pipelines
 
@@ -308,9 +343,8 @@ in the post-deploy smoke. **`main` is the working branch**: no tooling may block
 
 A gate asserts this file is **tracked**, **under the byte budget**, **free of declared single-harness
 tokens outside the labelled section**, that **its repository-relative paths exist**, that **no
-competing root brief is tracked**, that it **points the three method rules at the `orchestration`
-skill without restating the removed wording**, and that **`.workstation-version` admits no release
-older than the one carrying that skill**. **No check
+competing root brief is tracked**, and that it **points the three method rules at the `workflow`
+and `escalation` skills without restating the removed wording**. **No check
 can assert the brief is TRUE, or that a sentence is neutral rather than token-free** — nor that text
 inside a harness subsection belongs to that harness; review holds those. Test: *would this sentence be
 true on a harness with no hooks?* Counts age; derive them.
@@ -328,15 +362,17 @@ Each subsection applies only to the harness it names and relaxes nothing above.
   file or an ancestor file is invisible to it, so never create one here or above this checkout. On
   `2.1.263` (#409) a skill body did not reach the main session (only name and description) and an
   added working directory did not bring its root brief; the second is unmeasured for this filename.
-- **The plugin is disabled here.** `.claude/settings.json` and `apps/fed/.claude/settings.json` set
-  `tadeumendonca-skills` to `false`; the method (agents, skills, commands) comes from the workstation at
-  user level (`mhw install --method`, mhw#130). Its `PreToolUse` guard no longer runs here, so **merges
-  here are held by instruction alone**; what is still mechanical is the workstation's deny floor (native
-  deny rules by command prefix). Never use `--dangerously-skip-permissions`. Nothing bounds work in
-  progress or the serial gate: opening a merge request is allowlisted. Project skills: `.claude/skills/`.
-- **The `orchestration` skill is not preloaded into the main session**: per the measurement above, only
-  its name and description are; invoke it (/orchestration) before routing, a pool query or an ask.
-- **Pickers.** That skill's ask rule 3 means `AskUserQuestion`, never prose numbering; headless (`claude
+- **The old plugin, `tadeumendonca-skills`, is disabled here.** `.claude/settings.json` and `apps/fed/.claude/settings.json` set
+  it to `false`; the method (agents, skills, commands) comes from phw, at user level: the
+  account's `phw` plugin in a cloud session, `phw install` on a workstation. The old plugin's guard no longer
+  runs here, so **who may merge and the review verdict rest on instruction**; what is still mechanical is the
+  ruleset on `main` (a pull request and three checks) and phw's deny list (the plugin's hooks in a cloud
+  session, native deny rules on a workstation). Never use `--dangerously-skip-permissions`. Nothing bounds work in progress or the serial
+  gate: opening a merge request is allowlisted. Project skills: `.claude/skills/`.
+- **The `workflow` and `escalation` skills are not preloaded into the main session**: per the measurement
+  above, only their names and descriptions are; invoke `workflow` before routing or a pool query, and
+  `escalation` before an ask.
+- **Pickers.** The `escalation` skill's ask rule 3 means `AskUserQuestion`, never prose numbering; headless (`claude
   -p`) lacks it and degrades to prose silently, so escalate only from interactive sessions. The
   retired plugin's one-question guard and link detectors no longer run: one question per call, and
   *whether* a merge-request link may go, are instructions; its rule 4 decides the form.
@@ -353,19 +389,4 @@ Each subsection applies only to the harness it names and relaxes nothing above.
 - **The `claude` workflow** answers explicit mentions; the review gate is the quality-assurance
   profile, and the automatic app review is retired.
 - **`apps/fed/CLAUDE.md`** is a per-directory guide only this harness reads; outside #721.
-
-### Codex
-
-- **The budget's smallest measured consumer.** `0.155.0-alpha.16.3` defaults `project_doc_max_bytes`
-  to 32768 and truncates the rest; measured live 2026-10-11 with nonces before and after that offset.
-- **The `orchestration` skill** is installed at `~/.agents/skills/orchestration/`, which `0.160.0` lists
-  in the model-visible skill list (measured in the workstation repository's enforcement matrix); its body
-  loads when chosen, so invoke `$orchestration` before routing, a pool query or an ask.
-
-### Kiro
-
-- `1.0.437` loads this file as always-on steering and truncates at 50,000 characters, logging the loss
-  only on a debug channel (read from the shipped bundle, never run authenticated).
-- **The `orchestration` skill** is installed at `~/.kiro/skills/orchestration/`; Kiro's loading of it is
-  documented, not measured. Invoke /orchestration before routing, a pool query or an ask.
 <!-- /harness-specific -->

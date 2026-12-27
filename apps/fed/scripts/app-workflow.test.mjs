@@ -154,7 +154,7 @@ const SHAPES = [
   // `docs/adr/\d{4}-….md` string as a CITATION and fails when the record does not exist. A made-up
   // `0001-example.md` fixture here turned that gate red — correctly. This path matches `docs/adr/**`
   // for the filter, is a real file, and is invisible to that regex. Do not "simplify" it back.
-  { marker: 'docs/adr or deploy.yml-only change', files: ['docs/adr/README.md'] },
+  { marker: 'test-guard-source-only change', files: ['docs/adr/README.md'] },
   { marker: 'VERSION-only change', files: ['VERSION'] },
   { marker: 'no gated changes', files: ['LICENSE'] },
 ];

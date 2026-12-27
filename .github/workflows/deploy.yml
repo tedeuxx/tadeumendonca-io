@@ -129,7 +129,11 @@ permissions:
 env:
   AWS_REGION: us-east-1
   NODE_VERSION: "22"
-  ENV_NAME: staging
+  # NOT the GitHub Environment (here, `production`). This is Terraform's `var.environment`, the first
+  # segment of the SSM paths `deploy-app` reads. It still says `staging` because it is baked into live
+  # AWS names, and renaming those would replace the bucket that serves the site (ADR-0003, amendment
+  # 2026-12-26). Change it only together with `iac/env/stg.tfvars`.
+  IAC_ENV_NAME: staging
 
 jobs:
   # ---------------------------------------------------------------------------------------------
@@ -495,6 +499,10 @@ jobs:
   # `iac=false` on every dispatch, and the `if:` below additionally requires a push. This job holds the
   # infra role and applies whatever `iac/` is in the tree it checks out, so "which trees can reach it" is
   # the whole security property — and a `workflow_dispatch` ref is chosen by the caller.
+  #
+  # BOTH LIVE IN THIS FILE, AND A BRANCH CARRIES ITS OWN COPY. What stops a branch that rewrites them is
+  # outside it (#875): the `production` environment accepts only `main`, and the infra role trusts only
+  # that environment (`docs/iac-deploy-trust.json`). Remove `environment:` below and AWS refuses the apply.
   # ---------------------------------------------------------------------------------------------
   terraform-apply:
     needs: gate
@@ -506,18 +514,19 @@ jobs:
     # wrong. The rule it encodes is flat and has no exception: infrastructure applies on a merge to main.
     if: needs.gate.outputs.iac == 'true' && github.event_name == 'push'
     runs-on: ubuntu-latest
-    environment: staging
+    environment: production
     permissions:
       contents: read
       id-token: write # OIDC → AWS. The infra role, which is strictly more powerful than the deploy role.
     concurrency:
-      group: infra-apply-staging
+      group: infra-apply-production
       cancel-in-progress: false
     defaults:
       run:
         working-directory: iac
     env:
-      TF_TOKEN_app_terraform_io: ${{ secrets.TFC_API_TOKEN }}
+      # The token that can write state. A `production` secret, so only a job on `main` reads it (#875).
+      TF_TOKEN_app_terraform_io: ${{ secrets.TFC_APPLY_API_TOKEN }}
       TF_WORKSPACE: tadeumendonca-io
     steps:
       - name: Checkout
@@ -640,7 +649,7 @@ jobs:
       needs.terraform-apply.result != 'failure' &&
       needs.terraform-apply.result != 'cancelled'
     runs-on: ubuntu-latest
-    environment: staging
+    environment: production
     permissions:
       contents: read
       id-token: write # OIDC → AWS, only in the job that touches AWS
@@ -799,8 +808,8 @@ jobs:
         run: |
           ssm() { aws ssm get-parameter --name "$1" --query 'Parameter.Value' --output text; }
           {
-            echo "bucket=$(ssm "/$ENV_NAME/frontend/s3-bucket-name")"
-            echo "distribution_id=$(ssm "/$ENV_NAME/frontend/cloudfront-distribution-id")"
+            echo "bucket=$(ssm "/$IAC_ENV_NAME/frontend/s3-bucket-name")"
+            echo "distribution_id=$(ssm "/$IAC_ENV_NAME/frontend/cloudfront-distribution-id")"
           } >> "$GITHUB_OUTPUT"
 
       - name: Build (static — prerendered)
@@ -835,7 +844,7 @@ jobs:
           aws cloudfront create-invalidation \
             --distribution-id "$DISTRIBUTION_ID" \
             --paths "/*" >/dev/null
-          echo "deployed v$VERSION to $ENV_NAME"
+          echo "deployed v$VERSION to production"
 
   # ---------------------------------------------------------------------------------------------
   # Post-deploy smoke against the real apex. NOT A GATE — it runs after the publish and cannot revert

@@ -166,6 +166,33 @@ export const SELF_EXCLUDED = [
   'apps/fed/scripts/adr-citations.test.mjs',
 ];
 
+/**
+ * Files whose citations name the WORKSTATION METHOD's decision library, not this repository's (#855).
+ *
+ * The content lane's two agents and four skills live in `.claude/`, which is their source. Their text
+ * was copied from `tedeuxx/mhw` and still cites that project's records (its ADR-0061, 0058, 0049, …),
+ * which share this library's `ADR-NNNN` spelling and not its records. Resolving them against
+ * `docs/adr/` is a category error: 86 citations failed the first time the lane landed, and none of
+ * them was a defect in this repository.
+ *
+ * AN EXPLICIT LIST, NOT A GLOB OR A MARKER. These files sit beside files that ARE this repository's
+ * own — `.claude/skills/backend/`, `cloud-infrastructure/`, `frontend/` — which the gate must keep
+ * reading. A marker could be pasted into any file and excuse it; a line here is added in review. The
+ * test pins the list and requires every entry to be scanned, so a renamed or deleted file reddens.
+ *
+ * The cost: a citation of THIS library added to one of these files is not resolved either.
+ */
+export const METHOD_OWNED_FILES = [
+  '.claude/agents/content-reviewer.md',
+  '.claude/agents/content-writer.md',
+  '.claude/skills/content-publishing/SKILL.md',
+  '.claude/skills/funnel-review/SKILL.md',
+  '.claude/skills/positioning-sync/SKILL.md',
+  '.claude/skills/published-voice/SKILL.md',
+];
+
+export const isMethodOwned = (file) => METHOD_OWNED_FILES.includes(file);
+
 /** Extensions with no text to scan. Kept as a denylist, so a new text extension is scanned by default. */
 const BINARY_RE = /\.(?:png|jpe?g|gif|ico|webp|avif|woff2?|ttf|otf|eot|pdf|mp4|webm|zip)$/i;
 
@@ -389,6 +416,7 @@ export function manufacturedSelfCitations(selfCites, baseline = PRE_FOLD_SELF_CI
 export function auditFiles(repoRoot, files, adrDir) {
   const index = libraryIndex(adrDir);
 
+  const methodOwnedFiles = [];
   const citations = files.flatMap((rel) => {
     let text;
     try {
@@ -396,24 +424,33 @@ export function auditFiles(repoRoot, files, adrDir) {
     } catch {
       return []; // a tracked path that is not readable text — nothing to cite from
     }
-    return scanText(text, rel);
+    const methodOwned = isMethodOwned(rel);
+    if (methodOwned) methodOwnedFiles.push(rel);
+    return scanText(text, rel).map((c) => ({ ...c, methodOwned }));
   });
 
   // Order matters and is the argument, not an implementation detail: a citation is only ever EXCUSED
   // after it has failed to resolve, and each excuse is returned as its own list. Nothing is dropped
-  // on the floor — `dangling` is what is left once both excuses have been named, so widening an
+  // on the floor — `dangling` is what is left once every excuse has been named, so widening an
   // excuse moves citations between reported lists rather than out of the report.
+  //
+  // Method-owned text is checked FIRST and exclusively: its citations name another library entirely,
+  // so the markdown excuses below (struck, quoted, cross-repo) say nothing about them.
   const unresolved = citations.filter((c) => !resolves(c, index));
+  const local = unresolved.filter((c) => !c.methodOwned);
   const isCrossRepo = (c) => c.kind === 'token' && CROSS_REPO_RE.test(c.lead);
   const excused = (c) => isCrossRepo(c) || c.struck || c.quoted;
 
   return {
     citations,
     // What is left once every excuse has been named. This is the only fatal list.
-    dangling: unresolved.filter((c) => !excused(c)),
-    crossRepo: unresolved.filter(isCrossRepo),
-    struck: unresolved.filter((c) => c.struck && !isCrossRepo(c)),
-    quoted: unresolved.filter((c) => c.quoted && !c.struck && !isCrossRepo(c)),
+    dangling: local.filter((c) => !excused(c)),
+    // Out of this library's scope (#855): reported, never resolved against `docs/adr/`.
+    methodOwned: unresolved.filter((c) => c.methodOwned),
+    methodOwnedFiles,
+    crossRepo: local.filter(isCrossRepo),
+    struck: local.filter((c) => c.struck && !isCrossRepo(c)),
+    quoted: local.filter((c) => c.quoted && !c.struck && !isCrossRepo(c)),
     selfCitations: selfCitations(citations),
     selfCitationArm: manufacturedSelfCitations(selfCitations(citations)),
   };
