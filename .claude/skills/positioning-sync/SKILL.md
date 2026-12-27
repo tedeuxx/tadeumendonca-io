@@ -1,5 +1,4 @@
 ---
-# managed-by: personal-multi-harness-workstation-configuration; source: .mhw/method/skills/positioning-sync/SKILL.md; release: v11.4.0; commit: 9075fcc64b2d4400d73e431dd291304403ef1cc9; do not edit, re-run the installer
 name: "positioning-sync"
 description: "Propagate a change to the owner's positioning (headline, stack, target role) to every public surface the consuming project lists, in one batch: the gated, revertible changes (site profile data, READMEs) merge first, the browser writes (profiles, newsletter) follow; then the cross-surface coherence check reads every surface live. Use when the positioning changes, when a surface is found out of sync with it, or when asking which of these writes waits on the owner."
 metadata:
@@ -150,7 +149,6 @@ A failed line is a finding for the same batch: fix it, re-run the check, then cl
 ## What nothing enforces
 
 **All of this is an instruction.** No hook, permission rule or check observes a positioning change, a
-batch, its order, the owner's ok or a browser write. A test in the repository that renders
-this method asserts that this skill carries its key clauses and names no consumer; it asserts the
-procedure is written, never that a session followed it. Whether every surface the consuming project has
+batch, its order, the owner's ok or a browser write. No test asserts that this skill carries its key clauses, and
+nothing asserts that a session followed it. Whether every surface the consuming project has
 is in the batch depends on its surfaces list, which only an agent that reads `<private-dir>` can see.

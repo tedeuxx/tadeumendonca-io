@@ -41,15 +41,14 @@ method stays generic (mhw#64). They are reference patterns that go beyond this s
 live here, since there is no backend, and the other two also cover authentication, databases and other parts
 this site does not have. The content lane lives here too. The method stopped shipping it (tedeuxx/mhw#577) and
 it arrived with #855: the skills `content-publishing`, `funnel-review`, `positioning-sync` and
-`published-voice`, and the agents `content-writer` and `content-reviewer`, with a second copy in
-[`.mhw/method/`](./.mhw/method/). The
-[`tadeumendonca-skills`](https://github.com/tedeuxx/tadeumendonca-skills) plugin is disabled in this project
-(mhw#130). The plugin is still published, but it is deprecated as a source, and its README points to
-[`tedeuxx/mhw`](https://github.com/tedeuxx/mhw). Its guard no longer runs here. The ruleset on `main` requires
-a pull request and three checks (`build-test`, `actionlint`, `terraform-plan`); who may merge, and the review
-verdict, rest on instruction. Two reads of the plugin's public repository remain, and neither is harness
-consumption: `deploy` checks it out for the version on the `/portfolio` card, and the `app` workflow's
-`harness-drift` job compares what `/architecture` publishes about it.
+`published-voice`, and the agents `content-writer` and `content-reviewer`. `.claude/` is their source, and
+their only copy. The [`tadeumendonca-skills`](https://github.com/tedeuxx/tadeumendonca-skills) plugin is
+disabled in this project (mhw#130). The plugin is still published, but it is deprecated as a source, and its
+README points to [`tedeuxx/mhw`](https://github.com/tedeuxx/mhw). Its guard no longer runs here. The ruleset
+on `main` requires a pull request and three checks (`build-test`, `actionlint`, `terraform-plan`); who may
+merge, and the review verdict, rest on instruction. Two reads of the plugin's public repository remain, and
+neither is harness consumption: `deploy` checks it out for the version on the `/portfolio` card, and the `app`
+workflow's `harness-drift` job compares what `/architecture` publishes about it.
 
 ## Stack
 
