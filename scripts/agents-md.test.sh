@@ -11,8 +11,8 @@
 #
 # WHY THIS EXISTS. `AGENTS.md` is this repository's ENTIRE brief: no second root brief is tracked (arm
 # 5). So a defect in it is not cosmetic, and until #411 the file was UNTRACKED in both repositories of
-# this workspace — invisible to
-# every merge request, every reviewer and every gate, while being a month stale and telling its reader it described a different product than it does.
+# this workspace — invisible to every merge request, every reviewer and every gate, while being a month
+# stale and telling its reader it described a different product than it does.
 #
 # WHY THE CHECK IS SHAPED THIS WAY, AND WHAT WAS REJECTED. The obvious arm — "assert no untracked root
 # brief shadows the tracked one" — CANNOT FAIL. This suite runs in CI on a fresh checkout, and a

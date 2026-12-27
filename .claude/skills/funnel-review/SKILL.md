@@ -14,7 +14,7 @@ metadata:
 > `mcp-guard.sh`, `inventory-counts.test.sh` and the like), it describes that plugin; **none of those runs
 > in this method**. Read any rule they held as an **instruction you follow**. What is still mechanical,
 > where the workstation installed it: the **deny floor** (native deny rules by command prefix), and
-> **each agent's own tool list**, which is native in Claude Code and Kiro and an instruction in Codex. The
+> **each agent's own tool list**, which is native in Claude Code. The
 > session checks that replaced the plugin's reporting hooks are in `agents-configuration`, *Session-start
 > and end-of-turn checks*.
 >
@@ -26,7 +26,7 @@ metadata:
 > rite names no installed document; the collection file's contract is in step 1.)*
 
 > **A skill, not a command, since 2026-10-26** (the owner: *"para mim sao skills"*). Invoke it by name:
-> Claude Code `/funnel-review`, Codex `$funnel-review`, Kiro `/funnel-review`. Any agent harness may also load it
+> in Claude Code, `/funnel-review`. Claude Code may also load it
 > on its own when the task matches its description; the rite's steps and its owner acts are
 > unchanged by that.
 
@@ -254,7 +254,7 @@ shape, only the `agent_type` varying: `product-lead` + `navigate_page` draws no 
 **What limits a different surface, and it is each agent's own tool list.** `product-lead` is the
 only agent whose `tools:` line names the shipped `chrome-devtools` server (`grep -n '^tools:'
 agents/*.md` in the method), and its brief records that the input-carrying tools are excluded
-natively in Claude Code and Kiro and by instruction in Codex. That list limits the shipped server;
+natively in Claude Code. That list limits the shipped server;
 ~~it is **not** what contains this rite's route, which is the host's authenticated browser, and the
 root session that usually holds that browser is bound by no agent's tool list.~~ *(Struck 2026-12-08,
 mhw#626: since mhw ADR-0058 the shipped server is this rite's route.)* For `product-lead` it is now the
@@ -317,7 +317,7 @@ asked on this host.
 
 | host | the route | the check, and how settled it is |
 |---|---|---|
-| **Claude Code, Codex, Kiro** (since mhw#626) | the `chrome-devtools` server, rendered by the workstation to the three agent harnesses and attached to the owner's own running Chrome | **one read-only read of the analytics surface's content** through the server (a snapshot or the page text of the authenticated analytics tab, never a form, a click or a script). **It passes when that read returns the surface's content**, and then the rite continues to step 1; otherwise the route is not reachable here and the picker below is asked. No such read is recorded on any host yet, so the first run is the measurement, and its outcome is said in the report |
+| **Claude Code** (since mhw#626) | the `chrome-devtools` server, rendered by the workstation and attached to the owner's own running Chrome | **one read-only read of the analytics surface's content** through the server (a snapshot or the page text of the authenticated analytics tab, never a form, a click or a script). **It passes when that read returns the surface's content**, and then the rite continues to step 1; otherwise the route is not reachable here and the picker below is asked. No such read is recorded on any host yet, so the first run is the measurement, and its outcome is said in the report |
 | ~~**Claude Code**~~ (before mhw#626; Claude Code's built-in server for it is switched off under a declared MCP active set) | the Claude in Chrome extension, driven by the session that holds it | one read-only call to the extension. **Measured failure form:** *"Browser extension is not connected"* — the exact text ~~`docs/funnel-review/collected/sprint-04.tsv` records~~ the plugin's store records in `docs/funnel-review/collected/sprint-04.tsv`. **One collection file declares a read** from the root session through this extension: the plugin's store, `collected/sprint-05.tsv`, reported as `FUNNEL-REVIEW-RAN` in `docs/funnel-review/sprint-05.md`, committed 2026-10-10. No collection file in that store declares a read by a dispatched persona (`collected/sprint-02.tsv`, written by one, collected nothing) |
 | ~~**Codex**~~ (before mhw#626; replaced by the first row) | its native Chrome carrier. The probe of 2026-09-30 ([#128, probe](https://github.com/tedeuxx/mhw/issues/128#issuecomment-6099743491); [#128, correction](https://github.com/tedeuxx/mhw/issues/128#issuecomment-6099743514)), from the **root session**: carrier reachable, **observed**; the authenticated analytics tab discovered, **observed**; its content read, **not observed** (each bounded read timed out). From a **dispatched persona**: **not observed**, per the correction, which supersedes the probe's dispatched-persona lines | none that has passed — treat the route as **not reachable** until one attempt reads an analytics surface's content and says so. The probe proves only its bounded failures, not that the page is unreadable from Codex; the probe records that a clean attempt must let the collector own the tab first |
 | ~~**Kiro**~~ (before mhw#626; replaced by the first row) | not measured | treat as not reachable |

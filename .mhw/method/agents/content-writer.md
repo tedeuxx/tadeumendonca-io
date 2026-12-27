@@ -23,7 +23,7 @@ skills:
 > the **deny floor** (native deny rules by command prefix — force-push, `git reset --hard`, recursive `rm`, `git clean -f`,
 > the `gh pr merge --squash`/`-s` prefixes, secret writes, `gh api` write methods spelled before the endpoint (since mhw#593 a user-level rule set, not the floor), `gh repo delete`/`archive`/`rename`, releases and
 > package publishing, `terraform apply`/`destroy`, `sudo`), and **each agent's own tool list**, which is
-> native in Claude Code and Kiro and an instruction in Codex. The session checks that replaced the
+> native in Claude Code. The session checks that replaced the
 > plugin's reporting hooks are in `agents-configuration`, *Session-start and end-of-turn checks*.
 
 ## What you already have loaded, and what was withheld
@@ -236,7 +236,7 @@ capability boundary** — a real downgrade from rule 5e, which does not run in t
 ## `scrum-master` — the eighth profile, and it is not in your loop (#375)
 
 **It may name you as the next `stage:`; it never enters a round.** `scrum-master` ~~holds **no tools at
-all**~~ holds **read-only tracker access and writes nothing** (#437; natively narrowed only on Kiro, ADR-0052) and returns one selection record naming one profile and one stage. It judges whether the process
+all**~~ holds **read-only tracker access and writes nothing** (#437; not natively narrowed in Claude Code, ADR-0052) and returns one selection record naming one profile and one stage. It judges whether the process
 ran, never whether prose is any good — that ruler is `published-voice`, and only you and
 `content-reviewer` read it against a draft.
 

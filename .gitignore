@@ -38,3 +38,7 @@ crash.log
 
 # Claude Code — personal/local overrides (e.g. autoMemoryDirectory). Never committed.
 .claude/settings.local.json
+
+# Codex is retired here (#855). A leftover local config holds absolute machine paths and must not reach
+# this public repository.
+.codex/config.toml

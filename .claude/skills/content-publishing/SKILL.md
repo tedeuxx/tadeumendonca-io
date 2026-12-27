@@ -18,7 +18,7 @@ metadata:
 > the **deny floor** (native deny rules by command prefix — force-push, `git reset --hard`, recursive `rm`, `git clean -f`,
 > the `gh pr merge --squash`/`-s` prefixes, secret writes, `gh api` write methods spelled before the endpoint (since mhw#593 a user-level rule set, not the floor), `gh repo delete`/`archive`/`rename`, releases and
 > package publishing, `terraform apply`/`destroy`, `sudo`), and **each agent's own tool list**, which is
-> native in Claude Code and Kiro and an instruction in Codex. The session checks that replaced the
+> native in Claude Code. The session checks that replaced the
 > plugin's reporting hooks are in `agents-configuration`, *Session-start and end-of-turn checks*.
 
 # Content publishing — the lane a piece travels from selection to live, and who waits at each step
@@ -718,8 +718,7 @@ reversed is worse than no rule — it reads as a live constraint.
    to paste. In this method (#61) the alternatives are closed as follows. **Connector access is the
    agent's own tool list:** no persona's list names a publishing connector, and `product-lead`'s browser
    grant excludes the input-carrying tools. That is native in Claude Code (measured for built-in tools
-   on 2.1.289) and Kiro (documented); **Codex custom agents carry no tool list and inherit the parent's
-   MCP servers, so there it is an instruction.** The public comment routes (`gh pr comment`,
+   on 2.1.289). The public comment routes (`gh pr comment`,
    `gh issue comment`) are kept from `content-writer`, `content-reviewer` and `product-lead` by their
    briefs, an instruction. The plugin's `mcp-guard.sh` and rule 5e, which held both mechanically on
    Claude Code, do not run in this method.
@@ -881,7 +880,7 @@ is hand-voiced after generation, and regenerating over it at this cadence buys n
 
 | decision | what actually holds it |
 |---|---|
-| the orchestrator is the only publisher | **the agents' tool lists** keep publishing connectors from every persona in Claude Code and Kiro (an instruction in Codex); **nothing** holds the orchestrator itself, and the browser-extension route has no matcher at all |
+| the orchestrator is the only publisher | **the agents' tool lists** keep publishing connectors from every persona in Claude Code; **nothing** holds the orchestrator itself, and the browser-extension route has no matcher at all |
 | a post is preceded by the OG-card check | **an instruction.** No layer sees page state |
 | a post attaches the article's illustrations and its prose anticipates them | **an instruction** (mhw#129). Nothing reads a post; the per-surface evidence is observed after posting |
 | the share URL carries its campaign | **an instruction**, measurable after the fact as a lower bound only |

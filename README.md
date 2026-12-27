@@ -36,9 +36,12 @@ page — it was retired, and `/blog` redirects to the landing's `#artigos`.
 method — agents, skills and commands — is installed at user level by
 [`tedeuxx/mhw`](https://github.com/tedeuxx/mhw) (`mhw install --method`), so that one copy serves every
 project on the machine, and Claude Code, the agent harness that works here, reads it from
-there. **This repository keeps only its own skills**: `backend`, `frontend` and `cloud-infrastructure` in
-[`.claude/skills/`](./.claude/skills/), because they describe this stack and the method stays generic
-(mhw#64). The [`tadeumendonca-skills`](https://github.com/tedeuxx/tadeumendonca-skills) plugin is
+there. **This repository keeps only what is its own**, in [`.claude/`](./.claude/): the stack skills `backend`,
+`frontend` and `cloud-infrastructure`, because they describe this stack and the method stays generic
+(mhw#64); and the content lane, which the method no longer ships (#855): the skills
+`content-publishing`, `funnel-review`, `positioning-sync` and `published-voice`, and the agents
+`content-writer` and `content-reviewer`. The
+[`tadeumendonca-skills`](https://github.com/tedeuxx/tadeumendonca-skills) plugin is
 disabled in this project (mhw#130). The plugin is still published, but it is deprecated as a source,
 and its README points to [`tedeuxx/mhw`](https://github.com/tedeuxx/mhw). Its
 guard no longer runs here, and merges are held by instruction alone. Two reads of that public repository
