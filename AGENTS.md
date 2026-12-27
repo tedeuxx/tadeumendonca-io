@@ -11,10 +11,11 @@ This is a declaration only, recorded as decision record 0035 in the [workstation
 
 ## The budget
 
-**Keep this file under 30,000 bytes; the gate fails at 30,000.** The smallest measured consumer reads
-only the first 32,768 bytes and silently drops the rest, so a rule past that point does not exist for
-it. Which harnesses were measured, and how, is in the harness-specific section. Carry rules and the
-minimum reason for each; measurements and struck wording live in git history and the decision records.
+**Keep this file under 30,000 bytes; the gate fails at 30,000.** The limit was set under the smallest
+reader cap measured when several harnesses read this file: 32,768 bytes, with the rest silently
+dropped. That reader is retired here (#855) and the limit stays: every session pays for each byte, and
+the cap of the reader that works here has not been measured. Carry rules and the minimum reason for
+each; measurements and struck wording live in git history and the decision records.
 
 ## What this repository is
 
@@ -385,20 +386,4 @@ Each subsection applies only to the harness it names and relaxes nothing above.
 - **The `claude` workflow** answers explicit mentions; the review gate is the quality-assurance
   profile, and the automatic app review is retired.
 - **`apps/fed/CLAUDE.md`** is a per-directory guide only this harness reads; outside #721.
-
-### Codex
-
-- **The budget's smallest measured consumer.** `0.155.0-alpha.16.3` defaults `project_doc_max_bytes`
-  to 32768 and truncates the rest; measured live 2026-10-11 with nonces before and after that offset.
-- **The `workflow` skill** is installed at `~/.agents/skills/workflow/` (the path is written, not
-  measured for this name; `0.160.0` listed the former `orchestration` skill's directory in the
-  model-visible skill list, per the workstation repository's enforcement matrix); its body loads when
-  chosen, so invoke `$workflow` before routing, a pool query or an ask.
-
-### Kiro
-
-- `1.0.437` loads this file as always-on steering and truncates at 50,000 characters, logging the loss
-  only on a debug channel (read from the shipped bundle, never run authenticated).
-- **The `workflow` skill** is installed at `~/.kiro/skills/workflow/` (written, not measured for this
-  name); Kiro's loading of it is documented, not measured. Invoke /workflow before routing, a pool query or an ask.
 <!-- /harness-specific -->
