@@ -31,11 +31,11 @@ page — it was retired, and `/blog` redirects to the landing's `#artigos`.
 
 ## Where the method comes from
 
-**The strategy: harness behaviour comes from the managed workstation, at the release range named in
-[`.workstation-version`](./.workstation-version), and the plugin is not used (#715).** The working method —
-agents, skills and commands — is installed at user level by [`tedeuxx/mhw`](https://github.com/tedeuxx/mhw)
-(`mhw install --method`), so that one copy serves every project on the machine, and Claude Code, the agent
-harness that works here, reads it from there. **This repository keeps only what is its own**, in
+**The strategy: harness behaviour comes from [`tedeuxx/phw`](https://github.com/tedeuxx/phw), called `mhw`
+until 2026-12-26, and the old plugin is not used (#715).** The working method — agents, skills and commands —
+reaches Claude Code, the agent harness that works here, at user level, so that one copy serves every project:
+a cloud session loads the `phw` plugin from the owner's claude.ai account, and a workstation has it installed.
+This repository declares no release range. **This repository keeps only what is its own**, in
 [`.claude/`](./.claude/). The skills `backend`, `frontend` and `cloud-infrastructure` live here because the
 method stays generic (mhw#64). They are reference patterns that go beyond this site: nothing in `backend` is
 live here, since there is no backend, and the other two also cover authentication, databases and other parts
@@ -84,7 +84,7 @@ and deployed by merging.
 | **GitHub account** | yes — **because this repo is public**; Actions minutes are metered on a private one | the repo, and CI is GitHub Actions |
 | **Terraform Cloud org** | yes — this workspace is small enough for the free tier | Terraform state. Execution mode is **Local**, so TFC holds state and CI runs the plan |
 | **SonarCloud account** | yes — **because this repo is public** | the quality gate on `app` |
-| **Claude Code** | **no** — a paid Anthropic plan | only if you want the *loop*. See [`mhw`](https://github.com/tedeuxx/mhw), which installs the method |
+| **Claude Code** | **no** — a paid Anthropic plan | only if you want the *loop*. See [`phw`](https://github.com/tedeuxx/phw), which installs the method |
 
 **Each cell states its own condition, and none of these vendors is something this file can keep true.**
 They set their own tiers and change them without telling a README, so check the pricing yourself —
@@ -223,7 +223,7 @@ amount of preparation makes faster. Everything in
    [0053](./docs/adr/0053-this-library-records-presence-and-site-architecture-one-document-per-capability.md), which says what the library records and holds its keystone, *lean by
    design* — the decisions are the part worth
    taking, and several of them will not fit your context. If you only want the loop, stop after
-   [`mhw`](https://github.com/tedeuxx/mhw): it installs the method with no cloud account, no domain and
+   [`phw`](https://github.com/tedeuxx/phw): it installs the method with no cloud account, no domain and
    nothing to deploy, and its README is self-contained.
 2. **Register the domain and create its Route 53 hosted zone.** Then request an ACM certificate **in
    `us-east-1`** — CloudFront reads certificates from that region only, wherever the rest of your stack
@@ -335,5 +335,5 @@ skipped, failed part-way, or ran in full — a check that matched nothing must n
 
 ## Related repos
 
-- [`mhw`](https://github.com/tedeuxx/mhw) — the workstation configuration that installs the working method at user level; this repo consumes its method at user level (mhw#130).
+- [`phw`](https://github.com/tedeuxx/phw) — the personal harness workstation, called `mhw` until 2026-12-26; this repo consumes its method at user level (mhw#130).
 - [`tadeumendonca-skills`](https://github.com/tedeuxx/tadeumendonca-skills) — the former Claude Code plugin, still published but deprecated as a source; its README points to [`tedeuxx/mhw`](https://github.com/tedeuxx/mhw). Disabled here (mhw#130).
