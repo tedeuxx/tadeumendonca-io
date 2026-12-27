@@ -285,7 +285,9 @@ repository rename.
 **Each workflow job assumes a scoped role through GitHub OIDC, and every role's trust is pinned to the
 immutable numeric-ID subject**, `repo:<org>@<org_id>/<repo>@<repo_id>:*` — the ID-embedded subject
 GitHub now emits. The plan and infra roles narrow it to one context each (*The plan and the apply assume different
-roles* below). The ARNs of the roles that can change AWS are environment-scoped secrets; tooling tokens are repository secrets. No AWS
+roles* below). The ARNs of the roles that can change AWS, and the token that writes Terraform state, are
+environment-scoped secrets; the plan's ARN and token, which only read, and the tooling tokens except
+`ELEVENLABS_API_TOKEN` are repository secrets. No AWS
 keys live in the repository. The provider this trust points at, and the two roles that run Terraform, are created
 outside Terraform (*The trust root outside Terraform* below).
 
@@ -362,7 +364,7 @@ then had no use, and the owner deleted it.
 
 - **A branch can still read Terraform state.** `TFC_PLAN_API_TOKEN` is a repository secret, so a job on any
   pushed branch can read the state with it. It cannot write or lock it.
-- **The old `TFC_API_TOKEN` can write state until it is deleted.** The apply has to pass with its new token first;
+- **The old `TFC_API_TOKEN` can write state until it is deleted**, which had not happened on 2026-12-27. The apply has to pass with its new token first;
   then the owner deletes the repository secret and revokes the token in Terraform Cloud. #875 closes after that.
 - **The plan takes no lock** (`-lock=false`), because its token cannot. A plan that runs during an apply can
   show the state from before it. The apply still locks.

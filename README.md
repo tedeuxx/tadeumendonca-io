@@ -81,7 +81,7 @@ and deployed by merging.
 | **AWS account** | **no** — see the cost below | S3, CloudFront, Route 53, ACM |
 | **A registered domain** | **no** — the largest single line in this site's bill | the site serves at an apex you own |
 | **GitHub account** | yes — **because this repo is public**; Actions minutes are metered on a private one | the repo, and CI is GitHub Actions |
-| **Terraform Cloud org** | yes — this workspace is small enough for the free tier | Terraform state. Execution mode is **Local**, so TFC holds state and CI runs the plan |
+| **Terraform Cloud org** | yes — this workspace is small enough for the free tier, but check that your plan lets you create teams (fork step 3) | Terraform state. Execution mode is **Local**, so TFC holds state and CI runs the plan |
 | **SonarCloud account** | yes — **because this repo is public** | the quality gate on `app` |
 | **Claude Code** | **no** — a paid Anthropic plan | only if you want the *loop*. See [`phw`](https://github.com/tedeuxx/phw), which installs the method |
 
@@ -241,7 +241,7 @@ amount of preparation makes faster. Everything in
    short-lived OIDC roles. Remote mode would keep credentials in the workspace, and then there are two
    places infrastructure can change from.
    Then create **two teams** with access to that workspace, one with `Read` and one with `Write`, and a token for
-   each: `TFC_PLAN_API_TOKEN` and `TFC_APPLY_API_TOKEN` in [the table below](#github-secrets-and-variables).
+   each: `TFC_PLAN_API_TOKEN` and `TFC_APPLY_API_TOKEN` in [the table above](#github-secrets-and-variables).
 4. **Create the trust root by hand, before the first CI run.** Terraform creates the **fed deploy** role
    that publishes the site. It does **not** create the GitHub OIDC provider, the **infra** role that CI
    assumes to apply, the read-only **plan** role that pull requests assume, or the policy of either — those
@@ -265,11 +265,12 @@ amount of preparation makes faster. Everything in
    context is `environment:production` for the infra role and `pull_request` for the plan role, by numeric ID rather than by name, since a name can be transferred and the IDs cannot — is
    [ADR-0013 — *Pipeline credentials by OIDC*](./docs/adr/0013-s3-cloudfront-hosting.md#pipeline-credentials-by-oidc). Its cost is that the safer form
    is not copy-pasteable: you have to look your own IDs up.
-5. **Wire the GitHub secrets.** All ten are in
+5. **Wire the GitHub secrets.** All eleven are in
    [GitHub secrets and variables](#github-secrets-and-variables) above, with the scope each one takes and
    the job that reads it — **that table, not a second copy of it here.** The one thing to carry forward
-   while you work through it: a role that can change AWS is **environment**-scoped, the plan role and
-   the tooling tokens are **repository**-scoped, and the `production` environment has to exist in repository settings
+   while you work through it: a credential that can change AWS or the Terraform state is
+   **environment**-scoped; the plan's role and token are **repository**-scoped, and so are the tooling tokens except
+   `ELEVENLABS_API_TOKEN`. In the wrong scope the apply still passes, so nothing shows the mistake. The `production` environment has to exist in repository settings
    before an environment secret can be created at all. Restrict it to `main`, so that no other branch can read its secrets. The two `RELEASE_APP_*` secrets need a GitHub App to exist
    first, and `main` needs a ruleset naming that App as its only bypass actor, or the release job cannot
    push its bump: [the pipeline map](./.github/workflows/README.md#rules-the-design-has-to-obey) has the
