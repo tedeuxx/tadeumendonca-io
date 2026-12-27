@@ -499,6 +499,10 @@ jobs:
   # `iac=false` on every dispatch, and the `if:` below additionally requires a push. This job holds the
   # infra role and applies whatever `iac/` is in the tree it checks out, so "which trees can reach it" is
   # the whole security property — and a `workflow_dispatch` ref is chosen by the caller.
+  #
+  # BOTH LIVE IN THIS FILE, AND A BRANCH CARRIES ITS OWN COPY. What stops a branch that rewrites them is
+  # outside it (#875): the `production` environment accepts only `main`, and the infra role trusts only
+  # that environment (`docs/iac-deploy-trust.json`). Remove `environment:` below and AWS refuses the apply.
   # ---------------------------------------------------------------------------------------------
   terraform-apply:
     needs: gate
