@@ -344,6 +344,8 @@ trusts are exact;
 **The state has the same split.** One token that could write state was readable from any branch, so each job now
 has a token of its own, from its own Terraform Cloud team. On 2026-12-27 Terraform Cloud reported that the plan's
 token can read state versions and cannot create one, lock or unlock (run 52109850398), and the plan completed with it.
+The apply passed with its own token on the same day (run 52111821573); it had nothing to change. The owner then
+deleted the shared `TFC_API_TOKEN` from the repository and revoked it in Terraform Cloud.
 
 **Two settings close the hole, and no test here can see either:**
 
@@ -364,8 +366,6 @@ then had no use, and the owner deleted it.
 
 - **A branch can still read Terraform state.** `TFC_PLAN_API_TOKEN` is a repository secret, so a job on any
   pushed branch can read the state with it. It cannot write or lock it.
-- **The old `TFC_API_TOKEN` can write state until it is deleted**, which had not happened on 2026-12-27. The apply has to pass with its new token first;
-  then the owner deletes the repository secret and revokes the token in Terraform Cloud. #875 closes after that.
 - **The plan takes no lock** (`-lock=false`), because its token cannot. A plan that runs during an apply can
   show the state from before it. The apply still locks.
 - **Two team tokens can expire**, each on its own date, and the plan or the apply stops until the owner replaces
