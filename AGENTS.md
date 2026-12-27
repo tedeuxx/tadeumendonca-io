@@ -216,9 +216,9 @@ already-shared post. Bounded and accepted.
 
 ## Review routing, the loop mode and how to ask
 
-**These three rules live in the workstation method's `workflow` skill**, under *Review is routed
+**These three rules live in phw's `workflow` skill**, under *Review is routed
 by type*, *The loop-mode contract* and *How to ask the owner* (source:
-https://github.com/tedeuxx/mhw/blob/main/method/skills/workflow/SKILL.md, first released in 11.2.0
+https://github.com/tedeuxx/phw/blob/main/method/skills/workflow/SKILL.md, first released in 11.2.0
 (tedeuxx/mhw#698), which merged the former `orchestration` skill into it; owner ruling on #715,
 2026-10-13: *"Mover pro mhw"*). **Load that skill before you route a review,
 before the first pool query of a drain or rite, and before you put anything to the owner.** This file
@@ -230,9 +230,10 @@ development ceiling applies** (owner ruling 2026-10-19, #771): a method release 
 
 ## How work is dispatched
 
-The main session hands each piece of work to the profile that owns it. **The profiles are the
-workstation method's** (`mhw install --method`, at the release range in `.workstation-version`); the
-agent definitions it installs are the live roster, and no list here restates them (#715). Retired names
+The main session hands each piece of work to the profile that owns it. **The profiles are those of
+phw** (https://github.com/tedeuxx/phw, called mhw until 2026-12-26), at the release the session has: a cloud
+session loads the owner's account copy, and a workstation has its own install. No release range is declared
+here. The agent definitions that phw ships are the live roster, and no list here restates them (#715). Retired names
 (security reviewer, harness reviewer or lead, agents lead, plain writer, plan reviewer, principles guide)
 fail when invoked.
 
@@ -342,9 +343,8 @@ in the post-deploy smoke. **`main` is the working branch**: no tooling may block
 
 A gate asserts this file is **tracked**, **under the byte budget**, **free of declared single-harness
 tokens outside the labelled section**, that **its repository-relative paths exist**, that **no
-competing root brief is tracked**, that it **points the three method rules at the `workflow`
-skill without restating the removed wording**, and that **`.workstation-version` admits no release
-older than the one carrying that skill**. **No check
+competing root brief is tracked**, and that it **points the three method rules at the `workflow`
+skill without restating the removed wording**. **No check
 can assert the brief is TRUE, or that a sentence is neutral rather than token-free** — nor that text
 inside a harness subsection belongs to that harness; review holds those. Test: *would this sentence be
 true on a harness with no hooks?* Counts age; derive them.
@@ -363,11 +363,11 @@ Each subsection applies only to the harness it names and relaxes nothing above.
   `2.1.263` (#409) a skill body did not reach the main session (only name and description) and an
   added working directory did not bring its root brief; the second is unmeasured for this filename.
 - **The plugin is disabled here.** `.claude/settings.json` and `apps/fed/.claude/settings.json` set
-  `tadeumendonca-skills` to `false`; the method (agents, skills, commands) comes from the workstation at
-  user level (`mhw install --method`, mhw#130). Its `PreToolUse` guard no longer runs here, so **who may
-  merge and the review verdict rest on instruction**; what is still mechanical is the ruleset on `main`
-  (a pull request and three checks) and the workstation's deny floor (native deny rules by command
-  prefix). Never use `--dangerously-skip-permissions`. Nothing bounds work in progress or the serial
+  `tadeumendonca-skills` to `false`; the method (agents, skills, commands) comes from phw, at user level: the
+  account's `phw` plugin in a cloud session, `phw install` on a workstation. The old plugin's guard no longer
+  runs here, so **who may merge and the review verdict rest on instruction**; what is still mechanical is the
+  ruleset on `main` (a pull request and three checks) and phw's deny list (the plugin's hooks in a cloud
+  session, native deny rules on a workstation). Never use `--dangerously-skip-permissions`. Nothing bounds work in progress or the serial
   gate: opening a merge request is allowlisted. Project skills: `.claude/skills/`.
 - **The `workflow` skill is not preloaded into the main session**: per the measurement above, only
   its name and description are; invoke it (/workflow) before routing, a pool query or an ask.
