@@ -549,7 +549,7 @@ jobs:
         #
         # The conclusion stands on better evidence anyway, and it is evidence from THIS file: the flag
         # is gone everywhere (#89's own closing commit adopted v6 and deleted it here — `git show
-        # 237df83 -- .github/workflows/deploy.yml`), and the PREVIOUS pin — v6.2.3, SHA e6de0542 —
+        # 237df83 -- .github/workflows/deploy.yml`), and the pin before #713 — v6.2.3, SHA e6de0542 —
         # assumed a role cleanly in this workflow's own `deploy-app` job on run 34636689611
         # (2026-09-11), whose `Resolve config from SSM` and `Publish to S3` steps then succeeded — so
         # the credentials were real, not merely a step that exited 0. BOUND IT HONESTLY, twice over:
@@ -564,8 +564,8 @@ jobs:
         # it should know which of the two they are being shown. Running it is the next `iac/` merge's
         # business, not a comment's.~~ — struck: false. Deploy run 52111821573 (2026-12-27) assumed the
         # INFRA role at this step with v6.3.0 and applied with no changes (0 added, 0 changed, 0
-        # destroyed). v6.3.3, the pin below, has no run at this step before #853's own deploy, which
-        # runs `terraform-apply` because that pull request edits this file. v6 ran clean at v6.2.3 (#89).
+        # destroyed). v6.3.3 (#853) has no run at this step before #853's own deploy, which runs
+        # `terraform-apply` because that pull request edits this file. v6 ran clean at v6.2.3 (#89).
         uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
           role-to-assume: ${{ secrets.AWS_INFRA_OIDC_ROLE_ARN }}
