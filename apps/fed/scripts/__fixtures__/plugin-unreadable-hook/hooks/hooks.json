@@ -1,0 +1,1 @@
+{ "hooks": { "Stop": [], "PreToolUse": [{ "hooks": [{ "type": "command", "command": "sh -c \"echo hello\"" }] }] } }

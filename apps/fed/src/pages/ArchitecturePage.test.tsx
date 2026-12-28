@@ -125,7 +125,7 @@ describe('ArchitecturePage', () => {
     const hrefs = [...container.querySelectorAll('a')].map((a) => a.getAttribute('href') ?? '');
 
     expect(hrefs).toContain('https://github.com/tedeuxx/tadeumendonca-io');
-    expect(hrefs).toContain('https://github.com/tedeuxx/tadeumendonca-skills');
+    expect(hrefs).toContain('https://github.com/tedeuxx/phw');
     expect(hrefs).toContain('https://github.com/tedeuxx/tadeumendonca-io/blob/main/docs/catalog-ready.md');
     // And the ADR record is reachable — the record holding the keystone (ADR-0053, which absorbed record
     // 0001 in #456) plus its README index.
@@ -150,9 +150,9 @@ describe('ArchitecturePage', () => {
   //   · a mutation leaving both hrefs INTACT is invisible up there — a deleted registry row, or both
   //     paragraphs merged into one. The cards become anchors; every `toContain` still passes.
   //   · a mutation that CHANGES or REMOVES an href is caught up there for `-io`, and missed for
-  //     `-skills`.
+  //     `phw`.
   //
-  // The asymmetry is not an accident of this file: the page already links `-skills` inline in prose,
+  // The asymmetry is not an accident of this file: the page already links `phw` inline in prose,
   // higher up, so `toContain` for that URL is satisfied no matter what the closing card does.
   //
   // Asserted through the real <Markdown> rather than by pattern-matching the markdown source: a check
@@ -162,16 +162,15 @@ describe('ArchitecturePage', () => {
   // assertion on the served build, but only for `/pt/architecture`; this is what covers en. Same shape
   // as `RampUpPage.test.tsx` for the ramp-up cards (#157), and its own `it` for the same reason: a
   // failure here is about RENDERING, and reporting it under a name about reachability misdirects.
-  // #733: three cards, because the section counts three repos and the method now comes from mhw.
-  it.each(['pt', 'en'] as const)('closes with the three repos as cards, in order (%s edition)', (locale) => {
+  // Two cards, because the section counts two repos: this site and phw (#884).
+  it.each(['pt', 'en'] as const)('closes with the two repos as cards, in order (%s edition)', (locale) => {
     const { container } = renderPage(locale);
 
     expect(
       [...container.querySelectorAll('[data-testid="repo-card"]')].map((c) => c.getAttribute('href')),
     ).toEqual([
       'https://github.com/tedeuxx/tadeumendonca-io',
-      'https://github.com/tedeuxx/mhw',
-      'https://github.com/tedeuxx/tadeumendonca-skills',
+      'https://github.com/tedeuxx/phw',
     ]);
   });
 

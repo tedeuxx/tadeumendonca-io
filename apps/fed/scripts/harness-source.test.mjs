@@ -1,7 +1,7 @@
 // The pure half of the harness inventory, against FIXTURES (#318, ADR-0043).
 //
 // Fixtures rather than the real sibling repo, and that is the decision rather than convenience: `npm
-// test` must not require a contributor to have `tadeumendonca-skills` cloned beside this one. A gate that
+// test` must not require a contributor to have `phw` cloned beside this one. A gate that
 // fails for a missing sibling is a gate everyone learns to ignore, and then it guards nothing. The LIVE
 // comparison — manifest versus the real plugin tree — is check-harness-drift.mjs, run as its own job in
 // the `app` workflow with a second tokenless checkout.
@@ -27,7 +27,6 @@ import {
   declaredSkillPaths,
   skillDirsInTree,
   componentKey,
-  pluginLayout,
   diffAgainstManifest,
   driftReport,
   enforcementFor,
@@ -46,11 +45,8 @@ describe('the committed manifest is a manifest at all', () => {
   // The vacuous-pass guard, and it is the reason this describe block exists separately from the diff
   // tests. An EMPTY manifest agrees perfectly with an empty plugin read, so every comparison downstream
   // would be green while asserting nothing — the exact shape that has bitten this repo more than once.
-  // `command-family` LEFT and `skill-library` ARRIVED, and the set is updated rather than loosened.
-  // The plugin moved its knowledge library out of `commands/<family>/<name>.md` into
-  // `skills/<family>/<name>/SKILL.md`, so the committed manifest genuinely carries a different set of
-  // kinds. Rewriting this to `toContain` or dropping the sort would make it survive the NEXT such move
-  // silently, which is the one thing this assertion exists to prevent.
+  // An exact set, never `toContain`: a kind that arrives or leaves is a change of the plugin's shape, and
+  // this is where it is seen.
   it('is non-empty and carries every kind the diagram draws', () => {
     expect(manifest.length).toBeGreaterThan(10);
     expect([...new Set(manifest.map((c) => c.kind))].sort()).toEqual([
@@ -65,23 +61,11 @@ describe('the committed manifest is a manifest at all', () => {
     expect(() => manifest.forEach((c) => assertEnforcement(c.enforcement))).not.toThrow();
   });
 
-  // THE CLAIM THE DIAGRAM MAKES, pinned on the manifest rather than on the drawing. Personas advise —
-  // including quality-assurance, whose SEAT on the merge path is mechanical (permission-guard rule 7b
-  // refuses `gh pr merge` from every agent_type but that one) while the JUDGEMENT it makes there is
-  // enforced by nothing. `advises` is about the judgement. If this ever flips to `denies`, the page
-  // starts asserting a safety property nothing implements, which is the one thing ADR-0043 forbids.
-  //
-  // THE TWO NAMED PERSONAS ARE THE TWO HARD CASES, not a sample — each is a different way the drawing
-  // could start over-claiming, which is why they are pinned by name and the other three are not:
-  //   · `quality-assurance` has a mechanically enforced SEAT and an unchecked judgement;
-  //   · `product-lead` is the mirror — its truth findings BLOCK a merge, but by convention, and no
-  //     hook refuses the merge command on its behalf.
+  // THE CLAIM THE DIAGRAM MAKES, pinned on the manifest rather than on the drawing. Personas advise,
+  // including the two hard cases, which is why they are pinned by name:
+  //   · `quality-assurance` holds the merge seat by a written rule, and its judgement is checked by nothing;
+  //   · `product-lead` can hold a merge on a false published claim, by convention too.
   // If either ever reads `denies`, the page claims a floor that does not exist.
-  //
-  // ~~`security`~~ held the second slot until 2026-08-05 and was retired from the roster in the
-  // plugin's own merge, which is what turned this assertion red here — the cross-repo drift this
-  // whole manifest exists to make visible, behaving exactly as designed. It is replaced rather than
-  // dropped: a single-name assertion pins the easy case and leaves the mirror case unguarded.
   it('says personas ADVISE and PreToolUse hooks DENY, and never the other way round', () => {
     const personas = manifest.filter((c) => c.kind === 'persona');
     expect(personas.length).toBeGreaterThan(0);
@@ -95,54 +79,33 @@ describe('the committed manifest is a manifest at all', () => {
     expect([...new Set(preToolUse.map((c) => c.enforcement))]).toEqual(['denies']);
   });
 
-  // The orphans, asserted as a POSITIVE. A generator that walks only the directories drops the files
-  // sitting at the root of `commands/` without a word; the plugin's own suite asserts that root count for
-  // exactly this reason. This is the assertion that fails if an orphan is ever filtered away again — and
-  // it is an exact list rather than a count, so a SUBSTITUTED orphan (one dropped, another added) cannot
-  // pass it.
-  //
-  // `autonomy-off` and `autonomy-on` stood in this list until #580 and were never FILES: they are typed
-  // modes of one `commands/autonomy.md`, and the manifest has only ever been able to carry the file. The
-  // page published the mode names as though they were commands for the same reason — worth knowing before
-  // reading this list as a list of things a person types, which it is not quite.
-  // `funnel-review` joined on 2026-09-11, from the plugin's own #401 — and this assertion going red is
-  // the mechanism working rather than a cost of it. The exact-list form is what made the arrival visible
-  // at all: a count would have gone from 6 to 7 in the manifest and stayed green here, leaving the page
-  // to publish six commands and name none of the seven. Extending the list is the whole remedy; the
-  // page's own nodes and accDescr were corrected in the same commit, which is what the drift check's
-  // error message prescribes.
-  // `handoff`, `idea-to-issues`, `new-idea` and `what-else` joined from the plugin at 2.0.110, absorbed by
-  // #797 under the owner's 2026-09-07 ruling, with the page's nodes and accDescr in the same commit.
-  // At plugin 4.0.1 (absorbed by #456's ninth slice under the same ruling): the mirror regenerated from
-  // mhw v10.1.0 carries `funnel-review` and the three sprint rites as skills, not commands; `new-idea`
-  // and `idea-to-issues` left; `need-me`, `new-prd` and `prd-to-issues` arrived.
-  it('carries the un-namespaced commands instead of silently dropping them', () => {
+  // An exact list rather than a count, so a SUBSTITUTED command (one dropped, another added) cannot pass.
+  // The page names every one of them, and phw decides the list: a skill is typed unless its frontmatter
+  // says `user-invocable: false` (#884).
+  it('carries the skills a person types, one by one', () => {
     expect(manifest.filter((c) => c.kind === 'command').map((c) => c.id)).toEqual([
       'autonomy',
+      'backlog-grooming',
       'blueprint',
       'handoff',
       'need-me',
       'new-issue',
       'new-prd',
       'prd-to-issues',
+      'welcome',
       'what-else',
     ]);
   });
 
-  // THE ROW #580 ADDED, pinned on the manifest rather than only on the map: one SCRIPT is registered on
-  // two events and carries a different class on each. It is the grid's sharpest cell — `preflight.sh`
-  // appears in both the DENIES and the DOCUMENTS column of /architecture — and it is only true because
-  // the manifest's unit of identity is the REGISTRATION (#611 item 1), not the script.
-  //
-  // Asserted as the PAIR rather than as one row: a single-row assertion passes on a manifest that lost
-  // the other registration, which is exactly the collapse this claim would not survive.
-  it('carries a script registered twice, with a different class on each event', () => {
-    const preflight = manifest.filter((c) => c.kind === 'hook' && c.id === 'preflight.sh');
-    expect(
-      preflight.map((c) => [c.event, c.enforcement]).sort((a, b) => a[0].localeCompare(b[0])),
-    ).toEqual([
-      ['SessionStart', 'documents'],
-      ['UserPromptSubmit', 'denies'],
+  // #884. Four of phw's registrations run the same file, `scripts/run.sh`, each with its own argument, and
+  // they fall in two classes. Named after the file they would be one row four times over.
+  it('names the four checks of one runner by their argument, each with its own class', () => {
+    const run = manifest.filter((c) => c.kind === 'hook' && c.file === 'scripts/run.sh');
+    expect(run.map((c) => [c.id, c.event, c.enforcement])).toEqual([
+      ['guard', 'PreToolUse', 'denies'],
+      ['prompt', 'UserPromptSubmit', 'denies'],
+      ['push', 'PreToolUse', 'denies'],
+      ['where', 'SessionStart', 'documents'],
     ]);
   });
 });
@@ -162,8 +125,7 @@ describe('enforcementFor — a closed set that refuses what it does not know', (
     // `Stop` is the row where the event's capability and the script's behaviour diverge: Claude Code
     // lets a Stop hook block the turn, and `zombie-loop-detect.sh` deliberately does not (no `decision`
     // field, no `exit 2`, `additionalContext` only). The class follows the script, so `documents`.
-    expect(enforcementFor('hook', 'Stop')).toBe('documents');
-    expect(enforcementFor('command-family')).toBe('documents');
+    expect(enforcementFor('hook', 'SubagentStart')).toBe('documents');
     expect(enforcementFor('command')).toBe('documents');
     // The skill library documents in the strict sense this map means: it removes a re-decision. It
     // neither refuses a tool call nor produces a judgement someone has to act on.
@@ -186,6 +148,13 @@ describe('enforcementFor — a closed set that refuses what it does not know', (
   // The throw is kept rather than softened to a default (see the module's own argument), so the message
   // is the whole mitigation for a red an unrelated author will be the one to see. These assert it
   // carries what that author needs: where to edit, and how to pick the class.
+  // Both events CAN block, so their class depends on the script. The rows that answered for them described
+  // two scripts of the retired plugin; phw registers neither, and must not inherit that answer (#884).
+  it('has no class ready for an event whose answer depends on the script', () => {
+    expect(() => enforcementFor('hook', 'Stop')).toThrow(/hook:Stop/);
+    expect(() => enforcementFor('hook', 'SubagentStop')).toThrow(/hook:SubagentStop/);
+  });
+
   it('names the fix in the message rather than only the defect', () => {
     let message = '';
     try {
@@ -230,7 +199,7 @@ describe('resolvePluginDir — resolve and validate as one step', () => {
     // `/…/git-reps-elsewhere` starts with `/…/git-reps`. A containment test written as a bare
     // `startsWith(root)` lets it through; the separator is what makes it a path test rather than a
     // string test, and it is one character nobody would miss in review.
-    expect(() => resolvePluginDir(`${WORKSPACE_ROOT}-elsewhere/tadeumendonca-skills`)).toThrow(
+    expect(() => resolvePluginDir(`${WORKSPACE_ROOT}-elsewhere/phw`)).toThrow(
       /refusing to read a plugin tree/,
     );
   });
@@ -267,13 +236,13 @@ describe('resolvePluginDir — resolve and validate as one step', () => {
 describe('reading a plugin tree', () => {
   it('recognises a tree, and the absence of one', () => {
     expect(pluginPresent(fixture('plugin'))).toBe(true);
-    expect(pluginPresent(fixture('plugin-nested'))).toBe(false);
+    expect(pluginPresent(fixture('plugin-skills-empty'))).toBe(false);
   });
 
   it('reads personas from the frontmatter name', () => {
     expect(collectPersonas(fixture('plugin'))).toEqual([
-      { kind: 'persona', id: 'builder', file: 'agents/builder.md', enforcement: 'advises' },
-      { kind: 'persona', id: 'reviewer', file: 'agents/reviewer.md', enforcement: 'advises' },
+      { kind: 'persona', id: 'builder', file: 'agents/builder.md', preloads: 'typed · background', enforcement: 'advises' },
+      { kind: 'persona', id: 'reviewer', file: 'agents/reviewer.md', preloads: 'none', enforcement: 'advises' },
     ]);
   });
 
@@ -316,18 +285,22 @@ describe('reading a plugin tree', () => {
     expect(() => collectHooks(fixture('plugin-renamed'))).toThrow(/hook:PreCompact/);
   });
 
-  it('counts each family and keeps the un-namespaced command as its own kind', () => {
+  it('reads the commands from the frontmatter of the skills, and never from the body', () => {
     expect(collectCommands(fixture('plugin'))).toEqual([
-      { kind: 'command-family', id: 'alpha', file: 'commands/alpha', commands: 2, enforcement: 'documents' },
-      { kind: 'command-family', id: 'beta', file: 'commands/beta', commands: 1, enforcement: 'documents' },
-      { kind: 'command', id: 'loose', file: 'commands/loose.md', enforcement: 'documents' },
+      { kind: 'command', id: 'typed', file: 'skills/typed', enforcement: 'documents' },
     ]);
   });
 
-  // A nested directory would make the published count silently stop meaning what it says — the family
-  // would show 1 while holding 2. Loud instead.
-  it('throws on a nested command directory instead of undercounting', () => {
-    expect(() => collectCommands(fixture('plugin-nested'))).toThrow(/nested directories/);
+  it('refuses a commands/ directory instead of leaving it out of the inventory', () => {
+    expect(() => collectCommands(fixture('plugin-commands-dir'))).toThrow(/has a commands\/ directory/);
+  });
+
+  it('refuses a skill with no frontmatter, whose fields nothing can read', () => {
+    expect(() => collectCommands(fixture('plugin-skill-no-frontmatter'))).toThrow(/skills\/one\/SKILL\.md: no frontmatter/);
+  });
+
+  it('refuses a hook command it cannot name, and quotes it', () => {
+    expect(() => collectHooks(fixture('plugin-unreadable-hook'))).toThrow(/on PreToolUse that this reader cannot name: "sh -c/);
   });
 
   it('orders components by kind for a readable diff', () => {
@@ -336,52 +309,13 @@ describe('reading a plugin tree', () => {
       'hook:guard.sh:PreToolUse',
       'persona:builder',
       'persona:reviewer',
-      'command-family:alpha',
-      'command-family:beta',
-      'command:loose',
+      'skill-library:skills',
+      'command:typed',
     ]);
   });
 });
 
-// ── THE TWO LAYOUTS (`-skills`#164, step 2) ──────────────────────────────────────────────────────
-//
-// The plugin is moving its knowledge library from `commands/<family>/<name>.md` to a flat
-// `skills/<name>/SKILL.md`. This repo reads that tree with NO `ref:` (app.yml's `harness-drift` job), so
-// there is no version to gate on: the collector must read whichever layout it is handed, on whichever
-// PR happens to run next. These fixtures are the only place the second layout exists before the plugin
-// has one — asserted here rather than after the fact, which is the whole point of landing this first.
-describe('pluginLayout — which of the two shapes this tree is in', () => {
-  it('reads today’s tree as command families', () => {
-    expect(pluginLayout(fixture('plugin'))).toBe('command-families');
-  });
-
-  it('reads a skills/ tree as skill-library, with commands/ still read the same way', () => {
-    expect(pluginLayout(fixture('plugin-flat-skills'))).toBe('skill-library');
-    // No mode switch in the command reader: under the new layout `commands/` simply has no
-    // subdirectories, so the family loop yields nothing and the typed commands come through as orphans.
-    expect(collectCommands(fixture('plugin-flat-skills'))).toEqual([
-      { kind: 'command', id: 'autonomy-on', file: 'commands/autonomy-on.md', enforcement: 'documents' },
-      { kind: 'command', id: 'new-issue', file: 'commands/new-issue.md', enforcement: 'documents' },
-    ]);
-  });
-
-  // THE INVARIANT THAT REPLACES THE NESTED-DIRECTORY THROW. That one protected a family COUNT from
-  // silently under-reporting, and it goes dormant when families stop existing. The property underneath
-  // it survives: every skill is counted exactly once, in exactly one place. A tree carrying both layouts
-  // counts some of them TWICE, and it is the state a half-finished migration actually produces.
-  it('refuses a tree in BOTH layouts, naming the families still standing', () => {
-    expect(() => pluginLayout(fixture('plugin-both-layouts'))).toThrow(/BOTH layouts/);
-    expect(() => pluginLayout(fixture('plugin-both-layouts'))).toThrow(/alpha, beta/);
-  });
-
-  // The refusal has to dominate the readers, not sit beside them: by the time the rows exist the double
-  // count IS the artifact, and `gen-harness` would have written it to disk.
-  it('fails the whole collection rather than emitting a doubly-counted manifest', () => {
-    expect(() => collectComponents(fixture('plugin-both-layouts'))).toThrow(/BOTH layouts/);
-  });
-});
-
-describe('collectSkills — one library with a count, not sixty-nine rows', () => {
+describe('collectSkills — one library with a count, not a row per skill', () => {
   // The granularity decision, pinned. Today's manifest carries no row per command FILE — five families
   // with counts. The flat analogue at that same granularity is one library with a `skills` count. A row
   // per skill would be a new granularity the inventory has never had, and every rename in the plugin
@@ -404,10 +338,8 @@ describe('collectSkills — one library with a count, not sixty-nine rows', () =
     expect(collectSkills(fixture('plugin-flat-skills'))[0].skills).toBe(2);
   });
 
-  // The layout that does not exist yet is ABSENT, not empty — and absent must produce nothing rather
-  // than a zero-count row, which would publish a library of nothing on today's tree.
-  it('yields nothing at all when there is no skills/ directory', () => {
-    expect(collectSkills(fixture('plugin'))).toEqual([]);
+  it('refuses a tree with no skills/ directory, rather than answering zero', () => {
+    expect(() => collectSkills(fixture('plugin-renamed'))).toThrow(/no skills\/ directory/);
   });
 
   // Both silent options are wrong in the way ADR-0043 exists to prevent: skipping under-reports the
@@ -431,7 +363,6 @@ describe('collectSkills — one library with a count, not sixty-nine rows', () =
   // it — one answered `command-families`, the other readdir'd a file and died as an unnamed ENOTDIR.
   it('names a plain FILE called skills instead of failing as an ENOTDIR three frames down', () => {
     expect(() => collectSkills(fixture('plugin-skills-not-a-dir'))).toThrow(/is not a directory/);
-    expect(() => pluginLayout(fixture('plugin-skills-not-a-dir'))).toThrow(/is not a directory/);
   });
 
   // The vacuous-pass shape this module keeps paying for: zero agrees with every comparison downstream.
@@ -596,7 +527,7 @@ describe('collectSkills — one library with a count, not sixty-nine rows', () =
   // refusal names the real defect instead.
   it('refuses a manifest that declares skills when there is no skills/ directory', () => {
     expect(() => collectSkills(fixture('plugin-declared-no-tree'))).toThrow(
-      /declares 2 skill\(s\) and the plugin has no skills\/ directory/,
+      /no skills\/ directory/,
     );
   });
 
@@ -605,8 +536,8 @@ describe('collectSkills — one library with a count, not sixty-nine rows', () =
       'hook:guard.sh:PreToolUse',
       'persona:builder',
       'skill-library:skills',
-      'command:autonomy-on',
-      'command:new-issue',
+      'command:iam',
+      'command:vpc',
     ]);
   });
 
@@ -619,21 +550,6 @@ describe('collectSkills — one library with a count, not sixty-nine rows', () =
     expect(diffAgainstManifest(after, before).changed.map(componentKey)).toEqual(['skill-library:skills']);
   });
 
-  // The migration itself, end to end: the same repo read before and after the move reports the families
-  // gone, the library arrived, and the typed commands unchanged. This is the exact diff the drift check
-  // will print on the PR that goes red after step 3 merges — and it is red LEGIBLY, with a fix command,
-  // rather than a crash or a manifest that silently lost the library.
-  it('reports the move as orphaned families plus an arrived library, not as a silent loss', () => {
-    const diff = diffAgainstManifest(
-      collectComponents(fixture('plugin-flat-skills')),
-      collectComponents(fixture('plugin')),
-    );
-    expect(diff.missing.map(componentKey)).toContain('skill-library:skills');
-    expect(diff.orphaned.map(componentKey)).toEqual(
-      expect.arrayContaining(['command-family:alpha', 'command-family:beta']),
-    );
-    expect(driftReport(diff)).toContain('npm --prefix apps/fed run gen-harness');
-  });
 });
 
 // #345. The plugin's released version — the one value read from the sibling tree that a READER sees, as
@@ -652,7 +568,7 @@ describe('readPluginVersion — the tag the card publishes', () => {
   });
 
   it('names the missing file rather than failing as an ENOENT three frames down', () => {
-    expect(() => readPluginVersion(fixture('plugin-nested'))).toThrow(/no VERSION file at .*plugin-nested/);
+    expect(() => readPluginVersion(fixture('plugin-skills-empty'))).toThrow(/no package\.json at .*plugin-skills-empty/);
   });
 
   // Applied by the drift check to a value it did NOT read from disk — the committed artifact, which a
@@ -824,12 +740,6 @@ describe('diffAgainstManifest — three ways, because two would miss the likelie
     expect(driftReport(diff)).toContain('~ hook g.sh (PreToolUse) changed shape: matcher');
   });
 
-  it('reports a family whose command count moved', () => {
-    const before = [{ kind: 'command-family', id: 'alpha', file: 'commands/alpha', commands: 2, enforcement: 'documents' }];
-    const after = [{ ...before[0], commands: 3 }];
-    expect(diffAgainstManifest(after, before).changed.map(componentKey)).toEqual(['command-family:alpha']);
-  });
-
   // The comparison is a UNION OF KEYS, not a hand-written field list — the direct lesson from the ADR
   // index, where a "field by field" comparison skipped `file`, the one field a reader clicks. A field
   // added later by someone who never reads that comment is still compared.
@@ -841,12 +751,12 @@ describe('diffAgainstManifest — three ways, because two would miss the likelie
 
   // Two components can share a name across kinds — `architecture` is a command family today, and nothing
   // stops a persona taking that name tomorrow. Keying on id alone would compare them to each other.
-  it('does not confuse a family with a persona of the same name', () => {
+  it('does not confuse a command with a persona of the same name', () => {
     const live = [{ kind: 'persona', id: 'architecture', file: 'agents/architecture.md', enforcement: 'advises' }];
-    const committed = [{ kind: 'command-family', id: 'architecture', file: 'commands/architecture', commands: 1, enforcement: 'documents' }];
+    const committed = [{ kind: 'command', id: 'architecture', file: 'skills/architecture', enforcement: 'documents' }];
     const diff = diffAgainstManifest(live, committed);
     expect(diff.missing.map(componentKey)).toEqual(['persona:architecture']);
-    expect(diff.orphaned.map(componentKey)).toEqual(['command-family:architecture']);
+    expect(diff.orphaned.map(componentKey)).toEqual(['command:architecture']);
     expect(diff.changed).toEqual([]);
   });
 
@@ -867,7 +777,7 @@ describe('driftReport — aimed at the author who did not cause the failure', ()
   );
 
   it('names the other repository and tells the reader it is not their change', () => {
-    expect(report).toContain('tedeuxx/tadeumendonca-skills');
+    expect(report).toContain('tedeuxx/phw');
     expect(report).toMatch(/NOT your change/);
   });
 
@@ -886,18 +796,19 @@ describe('driftReport — aimed at the author who did not cause the failure', ()
 // check-harness-drift.mjs, against the plugin checkout that job already pays for.
 describe('the plugin links /architecture publishes', () => {
   const PAGE = [
-    'See [the personas](https://github.com/tedeuxx/tadeumendonca-skills/tree/main/agents) and',
-    '[hooks.json](https://github.com/tedeuxx/tadeumendonca-skills/blob/main/hooks/hooks.json).',
+    'See [the personas](https://github.com/tedeuxx/phw/tree/main/plugins/phw/agents) and',
+    '[hooks.json](https://github.com/tedeuxx/phw/blob/main/plugins/phw/hooks/hooks.json).',
     // Deliberate noise: a bare repo root, an anchored README link, and a link into the OTHER repo.
     // None of the three is a path in the plugin tree, and treating any of them as one would produce a
     // permanently red build for a link that works.
-    'Also [the repo](https://github.com/tedeuxx/tadeumendonca-skills) and',
-    '[run it](https://github.com/tedeuxx/tadeumendonca-skills#run-it) and',
+    'Also [the repo](https://github.com/tedeuxx/phw) and',
+    '[run it](https://github.com/tedeuxx/phw#install) and',
+    '[the retired plugin](https://github.com/tedeuxx/tadeumendonca-skills/blob/main/README.md) and',
     '[a budget](https://github.com/tedeuxx/tadeumendonca-io/blob/main/iac/budget.tf).',
   ].join('\n');
 
   it('extracts blob and tree paths, and nothing that is not a path', () => {
-    expect(pluginLinkTargets(PAGE)).toEqual(['agents', 'hooks/hooks.json']);
+    expect(pluginLinkTargets(PAGE)).toEqual(['plugins/phw/agents', 'plugins/phw/hooks/hooks.json']);
   });
 
   it('says nothing when every target resolves', () => {

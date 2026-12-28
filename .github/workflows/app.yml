@@ -202,7 +202,7 @@ jobs:
               # that file: the checker reads BOTH architecture editions through `pluginLinkTargets`,
               # resolves every target against the checked-out plugin tree in `pluginLinkReport`, and
               # reads `plugin-release.json` through `assertPluginVersion`, whose value `isAhead` then
-              # compares against the plugin's own VERSION as `readPluginVersion` reports it.
+              # compares against phw's `package.json` version as `readPluginVersion` reports it.
               # All three matched only `code`/`test` via `apps/**` — and neither of
               # those gates opens the plugin tree at all, which is the comparison that was absent.
               #
@@ -565,8 +565,8 @@ jobs:
   # .github/workflows/README.md because this comment is what a reader meets while looking at the job that
   # has no credential — the place the old sentence was most likely to be believed.
   #
-  # /architecture publishes an inventory of the dev-loop harness — personas, hooks, command families —
-  # whose source of truth is `tadeumendonca-skills`. The build never reads it: a committed manifest
+  # /architecture publishes an inventory of the dev-loop harness — personas, hooks, skills, commands —
+  # whose source of truth is `tedeuxx/phw` (#884; `tadeumendonca-skills` until 2026-12-27). The build never reads it: a committed manifest
   # (apps/fed/src/content/generated/harness.json) is what ships, exactly like adrs.json and diagrams.json,
   # so ADR-0002 holds and a clone of this repo alone still builds. THIS job is the only place
   # the two are compared, three ways — missing, orphaned, changed.
@@ -596,8 +596,8 @@ jobs:
       - name: Checkout the dev-loop plugin (public — no token)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: tedeuxx/tadeumendonca-skills
-          path: .skills-checkout
+          repository: tedeuxx/phw
+          path: .phw-checkout
 
       - name: Setup Node
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -607,7 +607,7 @@ jobs:
       # No `npm ci`: the script imports nothing outside node: builtins. Run directly rather than through
       # the npm script so the plugin path is an explicit argument instead of an inherited default.
       - name: Compare the published harness inventory against the plugin
-        run: node apps/fed/scripts/check-harness-drift.mjs "$GITHUB_WORKSPACE/.skills-checkout"
+        run: node apps/fed/scripts/check-harness-drift.mjs "$GITHUB_WORKSPACE/.phw-checkout"
 
   # Authoritative quality gate; `-Dsonar.qualitygate.wait=true` makes it blocking.
   #

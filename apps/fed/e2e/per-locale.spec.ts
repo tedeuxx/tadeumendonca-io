@@ -130,39 +130,29 @@ test.describe('the portfolio body is per-locale', () => {
   // defect that shipped Portuguese to /en did so for whatever entries existed at the time, and a new
   // entry gets no coverage from assertions naming the old one's strings.
   //
-  // NOT the card's NAME. `tadeumendonca-skills` is a fact, authored once and identical in both
-  // editions by design, so an assertion on it passes in either locale and cannot fail for the defect
-  // this describes. The issue asked for this explicitly and it is the trap worth naming: the most
-  // obvious string to assert on a card is the one that proves nothing about its language.
-  // Tagline · description · proof, one string each. Reframed at #736: the card now says what the plugin
-  // is today (published, deprecated as a source, disabled here) instead of "the harness that builds this
-  // site".
-  const SKILLS_CARD = {
-    en: ['my agent loop took shape in', 'it is deprecated as a source, and its README points to tedeuxx/mhw', 'the first packaged form of the loop'],
-    pt: ['meu loop de agentes tomou forma', 'está descontinuado como fonte, e o README dele aponta para o tedeuxx/mhw', 'a primeira forma empacotada do loop'],
+  // NOT the card's NAME. `phw` is a fact, authored once and identical in both editions by design, so an
+  // assertion on it passes in either locale and cannot fail for the defect this describes.
+  // Tagline · description · proof, one string each (#884).
+  const PHW_CARD = {
+    en: ['one versioned baseline that sets how AI agents work', 'what goes to production waits for me', 'run with your own rules'],
+    pt: ['uma base versionada que define como os agentes de IA trabalham', 'o que vai para produção espera por mim', 'usar com as suas próprias regras'],
   } as const;
-  // The card's copy before #736, asserted ABSENT in both editions so a revert of the card goes red here
-  // on the served HTML, not only in the unit arm. `/architecture` is not this route, so its own copy
-  // cannot satisfy or break these.
-  const SKILLS_CARD_RETIRED = [
-    'The harness that builds this site',
-    'O harness que constrói este site',
-    'what you can install into your own repo today',
-    'o que dá para instalar no seu repo hoje',
-  ] as const;
+  // The archived plugin's card, asserted ABSENT in both editions, so a revert goes red here on the served
+  // HTML and not only in the unit arm.
+  const OLD_PLUGIN = 'tadeumendonca-skills';
 
   for (const locale of ['en', 'pt'] as const) {
     const other = locale === 'en' ? 'pt' : 'en';
-    test(`/${locale}/portfolio serves the skills card in its own language`, async ({ request }) => {
+    test(`/${locale}/portfolio serves the phw card in its own language`, async ({ request }) => {
       const body = await (await request.get(`/${locale}/portfolio/`)).text();
-      for (const s of SKILLS_CARD[locale]) expect(body).toContain(s);
-      for (const s of SKILLS_CARD[other]) expect(body).not.toContain(s);
+      for (const s of PHW_CARD[locale]) expect(body).toContain(s);
+      for (const s of PHW_CARD[other]) expect(body).not.toContain(s);
     });
-    test(`/${locale}/portfolio and the landing shortlist no longer serve the retired skills card`, async ({ request }) => {
+    test(`/${locale}/portfolio and the landing shortlist do not serve the archived plugin's card`, async ({ request }) => {
       for (const path of [`/${locale}/portfolio/`, `/${locale}/`]) {
         const body = await (await request.get(path)).text();
-        expect(body, `${path} lost the reframed card`).toContain(SKILLS_CARD[locale][0]);
-        for (const s of SKILLS_CARD_RETIRED) expect(body, `${path} serves retired copy`).not.toContain(s);
+        expect(body, `${path} lost the phw card`).toContain(PHW_CARD[locale][0]);
+        expect(body, `${path} still serves the archived plugin`).not.toContain(OLD_PLUGIN);
       }
     });
   }
@@ -180,9 +170,8 @@ test.describe('the portfolio body is per-locale', () => {
   // editions equally is perfectly bilingual and still wrong, so it passes them. This asserts the CLAIM;
   // those assert the locale. Different defects, and one cannot stand in for the other.
   //
-  // Kept through #736: the reframed card scopes the hook to where the plugin is installed, and the human
-  // half still follows it, in the same words.
-  const HUMAN_HALF = { en: 'the human keeps what is theirs', pt: 'o humano fica com o que é dele' } as const;
+  // Restated by #884, when the phw card replaced the plugin's: the half is now what waits for the owner.
+  const HUMAN_HALF = { en: 'what goes to production waits for me', pt: 'o que vai para produção espera por mim' } as const;
   for (const locale of ['en', 'pt'] as const) {
     test(`/${locale}/portfolio keeps the human in the loop the card describes`, async ({ request }) => {
       const body = await (await request.get(`/${locale}/portfolio/`)).text();

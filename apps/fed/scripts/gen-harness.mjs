@@ -8,12 +8,13 @@
 // with no sibling checkout still builds and still ships. The sibling repo is read by this generator and
 // by check-harness-drift.mjs, and by nothing else.
 import { writeFileSync, mkdirSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import {
   collectComponents,
-  pluginLayout,
+  PLUGIN_REPO,
+  PLUGIN_TREE,
   pluginPresent,
   readPluginVersion,
   resolvePluginDir,
@@ -31,12 +32,12 @@ const OUT = join(FED, 'src', 'content', 'generated', 'harness.json');
 // VITE_PLUGIN_VERSION and that wins. See src/lib/version.ts for the two-level resolution.
 const VERSION_OUT = join(FED, 'src', 'content', 'generated', 'plugin-release.json');
 
-// The sibling checkout, overridable. CI passes it explicitly (the second `actions/checkout` lands the
-// plugin somewhere of its choosing); locally the default is the workspace layout — the two repos side by
-// side, which is how they are actually developed. `resolvePluginDir` resolves AND validates in one step,
-// which is the whole point of it — see its header; the caller must not resolve separately.
-export const DEFAULT_PLUGIN_DIR = resolve(FED, '..', '..', '..', 'tadeumendonca-skills');
-const pluginDir = resolvePluginDir(process.argv[2] ?? process.env.SKILLS_REPO ?? DEFAULT_PLUGIN_DIR);
+// The sibling checkout, overridable. CI passes it explicitly; locally the default is the workspace layout,
+// the two repos side by side. `resolvePluginDir` resolves AND validates in one step, which is the whole
+// point of it — see its header; the caller must not resolve separately. It runs again on the plugin tree
+// inside the checkout, so a link there cannot lead outside the workspace either.
+const repoDir = resolvePluginDir(process.argv[2] ?? process.env.PHW_REPO ?? join(FED, '..', '..', '..', 'phw'));
+const pluginDir = resolvePluginDir(join(repoDir, PLUGIN_TREE));
 
 if (!pluginPresent(pluginDir)) {
   // Loud and specific. A generator that wrote an EMPTY manifest here would be the worst possible
@@ -44,8 +45,8 @@ if (!pluginPresent(pluginDir)) {
   // nothing under a green build.
   console.error(
     `No plugin tree at ${pluginDir}.\n` +
-      'Clone tedeuxx/tadeumendonca-skills beside this repo, or pass its path:\n' +
-      '  npm --prefix apps/fed run gen-harness -- /path/to/tadeumendonca-skills',
+      `Clone ${PLUGIN_REPO} beside this repo, or pass its path:\n` +
+      '  npm --prefix apps/fed run gen-harness -- /path/to/phw',
   );
   process.exit(1);
 }
@@ -53,25 +54,19 @@ if (!pluginPresent(pluginDir)) {
 const components = collectComponents(pluginDir);
 // Read BEFORE either write, so a plugin tree that cannot produce a usable version leaves both artifacts
 // as they were rather than half-updated.
-const pluginVersion = readPluginVersion(pluginDir);
+const pluginVersion = readPluginVersion(repoDir);
 
 mkdirSync(dirname(OUT), { recursive: true });
 writeFileSync(OUT, `${JSON.stringify(components, null, 2)}\n`);
 writeFileSync(VERSION_OUT, `${JSON.stringify({ version: pluginVersion }, null, 2)}\n`);
 
 const count = (kind) => components.filter((c) => c.kind === kind).length;
-// WHICH LAYOUT IT READ, printed rather than inferred by the operator (`-skills`#164). The plugin is
-// mid-migration from `commands/<family>/` to a flat `skills/`, and the two produce manifests that differ
-// by a whole kind. A run that silently read the layout the operator did not expect is the one thing this
-// output can cheaply prevent — and it is the same tree the CI job reads, with no `ref:` to pin it.
 const library = components.find((c) => c.kind === 'skill-library');
 console.log(
   `Wrote src/content/generated/harness.json with ${components.length} component(s): ` +
     `${count('hook')} hook(s), ${count('persona')} persona(s), ` +
-    `${count('command-family')} command famil(ies), ${count('command')} un-namespaced command(s)` +
-    `${library ? `, ${library.skills} skill(s)` : ''}.`,
+    `${library.skills} skill(s), ${count('command')} of them typed as commands.`,
 );
-console.log(`Plugin layout read: ${pluginLayout(pluginDir)}.`);
 // The version itself is NOT echoed (jssecurity:S8689, log injection): it is read from the plugin tree,
 // and the owner's rule is to fix such a finding in code rather than accept it. The file it went to is
 // one `cat` away.

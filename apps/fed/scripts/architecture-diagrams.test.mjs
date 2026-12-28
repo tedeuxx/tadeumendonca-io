@@ -232,13 +232,14 @@ describe('the two editions describe the same system', () => {
 // go/no-go actually sits. A flow that shows only boxes is the corporate flowchart the page's voice is
 // arguing against."
 //
-// The falsifiable form of that used to be "there is EXACTLY ONE human node, and it sits on the edge into
-// production". The redraw makes a STRONGER claim and this block follows it: the owner appears at BOTH
-// ends — as the only origin of demand, and as the go/no-go on the boundary class — and the whole stretch
-// between them is AFK. So "exactly one" becomes "exactly two, and they are the two ends", plus the claim
-// the old fence could not express at all: a route from the `ready` label to the merge with no human on
-// it. Two human boxes is the opposite of a human at every stage only if the middle is provably empty,
-// which is why the AFK assertion is the load-bearing one here rather than the count.
+// The falsifiable form: EXACTLY TWO human nodes, and they are the two ends — the only origin of demand, and
+// the go/no-go on production — with a middle that is provably empty of humans. Two human boxes is the
+// opposite of a human at every stage only if that middle is empty, which is why the AFK assertion is the
+// load-bearing one here rather than the count.
+//
+// Since #884 the second end holds EVERY merge, not a boundary class: a merge to `main` publishes this site,
+// and phw's rule is that such a merge waits for the owner. So there is no safe-class route any more, and the
+// block asserts the opposite of what it used to: production is unreachable without the human.
 // WHAT THIS FILE CAN AND CANNOT GUARANTEE, said plainly because the first version of it overstated
 // both. Node ids are an authoring convention: the test knows a node is CALLED `H`, never that it is a
 // human. So this pins the shape the author declared — a real drift guard across edits and between the
@@ -269,7 +270,7 @@ describe('the dev-loop diagram shows where the human stands', () => {
   // not: adding `P --> H2` left every assertion green. This version fails on that mutation.
   //
   // THE `H`-PREFIX CONVENTION IS LOAD-BEARING AND IT CONSTRAINS THE AUTHOR, not just the test: no node id
-  // in this fence may start with `H` except the two human ends. That is why harness-lead is drawn as
+  // in this fence may start with `H` except the two human ends. That is why harness-engineer is drawn as
   // `LM`/`LB` and not `HL` — an `HL` node would be silently counted as a third human here, and the
   // assertion below would fail describing something that is not wrong.
   it('has exactly two human decision points, and they are the two ends', () => {
@@ -287,20 +288,25 @@ describe('the dev-loop diagram shows where the human stands', () => {
     ]);
   });
 
-  // The other half of "human-residual", and the claim the previous fence could not express: the stretch
-  // between the `ready` label and the merge is AFK. `reaches(RQ, M)` on the full graph is vacuous — it
-  // is satisfied by a path THROUGH the owner. Removing both human nodes first is what turns it into the
-  // property the name promises.
-  it('shows a path from ready to production with no human on it', () => {
+  // The other half of "human-residual": the stretch between the `ready` label and the gate's verdict is AFK.
+  // `reaches(RQ, QA)` on the full graph would accept a path THROUGH the owner, so both human nodes are
+  // removed first. The same cut graph then proves the other claim: with the owner gone, nothing reaches the
+  // merge. Without the first assertion the second would be vacuous on a graph that never parsed.
+  it('shows no human between ready and the gate, and no route to production without one', () => {
     const withoutHuman = {
       nodes: graph.nodes.filter((n) => !/^H/.test(n)),
       edges: graph.edges.filter((e) => !/(^|>)H/.test(e)),
     };
     expect(withoutHuman.nodes, 'the AFK stretch must still have nodes to walk').toContain('ORCH');
     expect(
-      reaches(withoutHuman, 'RQ', 'M'),
-      'every route from ready to production passes a human — the AFK claim is false',
+      reaches(withoutHuman, 'RQ', 'QA'),
+      'every route from ready to the gate passes a human — the AFK claim is false',
     ).toBe(true);
+    expect(reaches(graph, 'RQ', 'M'), 'ready never reaches the merge — the next check is vacuous').toBe(true);
+    expect(
+      reaches(withoutHuman, 'RQ', 'M'),
+      'something reaches production without the owner — every merge here is the owner’s',
+    ).toBe(false);
   });
 
   // A go/NO-go that only has an outgoing edge to merge is a gate that always opens. Same for a gatekeeper
@@ -453,7 +459,7 @@ describe('the dev-loop diagram draws every persona the manifest carries', () => 
 // assertion above is satisfied by a drawing with all seven names in one undifferentiated box.
 //
 // WHAT COUNTS AS THE TOPOLOGY, and it is the design question the Issue said was not obvious. The two
-// surfaces this figure is drift-checked against are deliberately NOT identical — the `-skills` README is
+// surfaces this figure is drift-checked against are deliberately NOT identical — phw's README is
 // written for someone adopting the plugin, this page is written for a reader of this site, in two
 // languages — so a checker demanding identical graphs would red on every legitimate editorial difference
 // and be disabled inside a month, which is worse than no checker because a disabled gate reads as a
@@ -474,7 +480,7 @@ describe('the dev-loop diagram draws every persona the manifest carries', () => 
 //   glossary nobody maintains; stated as a residual rather than approximated.
 //
 //   THE LANE VOCABULARY'S TRUTH. Nothing here knows that the three types are `product`, `content` and
-//   `loop`. That vocabulary lives in the plugin's `harness-engineering` skill as prose, and `harness.json`
+//   `loop`. That vocabulary lives in phw's `workflow` skill as prose, and `harness.json`
 //   — the one derived artifact this repo has from that tree — carries component kinds, not issue types.
 //   Scraping the label set out of another repository's markdown would be a FOURTH independent derivation
 //   of a rule two surfaces already state, which is the drift shape this whole mechanism exists to remove.
@@ -635,15 +641,10 @@ describe('the components diagram carries the inventory it was generated from', (
   // when a second block needed it (#431): the accessible description is the same surface for every fence
   // on this page, and a per-block copy is how two readers of one field drift apart.
 
-  // The knowledge library is a `skill-library` row now, not five `command-family` rows: the plugin moved
-  // `commands/<family>/<name>.md` to `skills/<family>/<name>/SKILL.md`. This guard follows the manifest,
-  // because its job is to prove the assertions below have something to bite on — pointing it at a kind
-  // the manifest no longer carries would make it fail for the wrong reason and teach the next reader to
-  // delete it.
   // EVERY KIND THE BLOCK BELOW ITERATES, and the omission is the whole reason this is spelled out as a
   // list rather than described. `command` was never in this guard, so `carries the typed commands`
   // looped over an empty list and passed asserting nothing — measured: strip every `kind: command` row
-  // and it stayed green. This slice edited the very line above it (`command-family` -> `skill-library`)
+  // and it stayed green. This slice edited the very line above it 
   // and walked past it, which is the third instance of this shape in one MR and the second found by
   // somebody other than its author.
   //
@@ -670,9 +671,7 @@ describe('the components diagram carries the inventory it was generated from', (
       (m) => m[1],
     );
     expect(filtered.length, 'the scan found no filters — this assertion would be vacuous').toBeGreaterThan(0);
-    // `command-family` is deliberately excluded: it is filtered only by the guard that asserts it is
-    // GONE, which is the one case where an empty list is the point rather than a defect.
-    const unguarded = [...new Set(filtered)].filter((k) => k !== 'command-family' && !guarded.includes(k));
+    const unguarded = [...new Set(filtered)].filter((k) => !guarded.includes(k));
     expect(unguarded, 'a kind is filtered for and not in the anti-vacuity guard').toEqual([]);
   });
 
@@ -710,17 +709,17 @@ describe('the components diagram carries the inventory it was generated from', (
     expect(drawn.sort()).toEqual(of('persona').map((c) => c.id).sort());
   });
 
-  // The `.sh` is stripped, deliberately: the drawing names the HOOK, and the manifest's id is its file.
-  // Said out loud because it is a weakening — a hook renamed from `wip-guard.sh` to `wip-guard.bash`
-  // would pass here. That rename is caught one link back, by the live drift check against the plugin.
+  // The `.json` is stripped: three of the hooks print a file, and the drawing names the hook without its
+  // extension. By whole word, because phw's ids are short: `where` and `push` are ordinary English, and a
+  // substring test would find them inside another word.
   it.each([
     ['en', () => enFence],
     ['pt', () => ptFence],
   ])('names every registered hook in the %s edition', (_locale, fence) => {
-    const source = fence().source;
+    const source = `${nodeLabel(fence().source, 'HKD')} ${nodeLabel(fence().source, 'HKR')}`;
     const absent = of('hook')
-      .map((c) => c.id.replace(/\.sh$/, ''))
-      .filter((name) => !source.includes(name));
+      .map((c) => c.id.replace(/\.json$/, ''))
+      .filter((name) => !new RegExp(`(?<![\\w-])${name}(?![\\w-])`).test(source));
     expect(absent, 'a hook is registered in hooks.json and not in the drawing').toEqual([]);
   });
 
@@ -758,26 +757,12 @@ describe('the components diagram carries the inventory it was generated from', (
     );
   });
 
-  // The other direction, and the one a content edit alone would leave open: the retired framing must not
-  // come back. Five command families is not merely stale, it is a claim about a directory that no longer
-  // holds them — and nothing above would fail on a drawing that re-published it beside the new count.
-  it.each([
-    ['en', () => enFence],
-    ['pt', () => ptFence],
-  ])('does not re-publish the retired command-family framing in the %s edition', (_locale, fence) => {
-    expect(of('command-family'), 'the manifest carries command families again — this guard is now wrong').toEqual([]);
-    expect(fence().source).not.toMatch(/command famil|famílias de comando/);
-  });
-
-  // The typed commands APPEAR rather than being filtered. A generator walking only the directories drops
-  // them silently, and the plugin's own suite asserts the root count for exactly this reason. They were
-  // "the commands in no family" until the split; there are no families left in `commands/`, so what makes
-  // them their own node now is what they ARE — the two files a person types, and the only two that carry
-  // an `argument-hint`.
+  // The typed commands are drawn BY NAME, on the CM node: in phw a command is a skill a person may type, so
+  // the manifest derives the list from each skill's own frontmatter and nothing else on the page names them.
   it('carries the typed commands in both editions', () => {
     for (const c of of('command')) {
-      expect(enFence.source).toContain(c.id);
-      expect(ptFence.source).toContain(c.id);
+      expect(nodeLabel(enFence.source, 'CM').split(/<br\/>| · /)).toContain(c.id);
+      expect(nodeLabel(ptFence.source, 'CM').split(/<br\/>| · /)).toContain(c.id);
     }
   });
 
@@ -815,7 +800,7 @@ describe('the components diagram carries the inventory it was generated from', (
   // and NOTHING in this suite looked at it: the old drawing carried the same claim as EDGE STYLING, and
   // styling is not comparable to a JSON field, so the picture's central assertion — hooks deny, personas
   // advise, everything else documents — was authored by hand and checked by nobody. Flip
-  // `permission-guard.sh` to `"advises"` in the manifest and every assertion in this file stayed green.
+  // `guard` to `"advises"` in the manifest and every assertion in this file stayed green.
   //
   // The redraw moves that claim onto COLUMN MEMBERSHIP, which is comparable, and this is the pass that
   // compares it. The grid is a cartesian product — 4 kinds × 3 enforcement classes — so each of the
@@ -928,7 +913,7 @@ describe('the components diagram carries the inventory it was generated from', (
     expect(label.startsWith(`${refusesNothing} hooks · `), 'the cell must open with its own total').toBe(
       true,
     );
-    expect(label).toContain(`${subagent} hooks · Subagent`);
+    expect(label).toContain(`${subagent} hook${subagent === 1 ? '' : 's'} · Subagent`);
   });
 
   // THE SAME FIGURES ON THE OTHER SURFACE — the accDescr, which for a screen-reader user IS the drawing
@@ -946,41 +931,24 @@ describe('the components diagram carries the inventory it was generated from', (
   // up. So each figure is a literal per locale, and `hookPhrase` THROWS on a missing entry rather than
   // skipping — the same contract `NUMERALS`/`word` above uses, for the same reason.
   //
-  // WHAT THIS DOES NOT COVER, because AC5 of #636 asks for it by name rather than leaving it implied.
-  // It pins the hook TOTALS in the accDescr and nothing else on that surface. Still unchecked there,
-  // each a live instance of this same class: the deny cell's `3 registrations`; the `two of the six
-  // events` pair, which is spelled in words and would need NUMERALS extended; the persona count, which
-  // the block above now pins on the PS node only; and the two matcher names. A green here means the
-  // accDescr's hook totals agree with the manifest — never that the accDescr is checked.
+  // WHAT THIS DOES NOT COVER: `two of the four events`, spelled in words; the persona count, pinned on the PS
+  // node only; and the matcher names. A green here means the accDescr's hook totals agree with the manifest,
+  // never that the accDescr is checked.
   const GRID_FENCE = { en: enFence, pt: ptFence };
 
-  // Each figure derived from the manifest, never typed. `scripts` is the one that is not a row count:
-  // a script registered on two events is two rows and one file, which is the whole reason the sentence
-  // says "written by N scripts because preflight is registered twice".
+  // Each figure derived from the manifest, never typed.
   const HOOK_FIGURE = {
     registrations: (hooks) => hooks.length,
-    scripts: (hooks) => new Set(hooks.map((c) => c.id)).size,
     documents: (hooks) => hooks.filter((c) => c.enforcement === 'documents').length,
     sessionStart: (hooks) => hooks.filter((c) => c.event === 'SessionStart').length,
     subagent: (hooks) => hooks.filter((c) => c.event.startsWith('Subagent')).length,
-    stop: (hooks) => hooks.filter((c) => c.event === 'Stop').length,
+    denies: (hooks) => hooks.filter((c) => c.enforcement === 'denies').length,
   };
 
-  // `subagent` is an AUTHORED AGGREGATION over two `event` values, not a manifest field, and it is
-  // pinned deliberately rather than by accident: the block above already derives exactly this sum for
-  // the HKR node (`startsWith('Subagent')`), so pinning the accDescr with the same derivation is what
-  // makes the two surfaces symmetric — which is the point of this whole block. What it therefore does
-  // NOT catch, said here rather than discovered later: the phrase asserts the SUM, so a manifest that
-  // moved a registration from SubagentStart to SubagentStop would leave it true while the grouping the
-  // sentence implies became misleading. The sum is pinned; the split is not.
   const HOOK_PHRASE = {
     registrations: {
       en: (n) => `the ${n} hook registrations in hooks.json`,
       pt: (n) => `os ${n} registros de hook no hooks.json`,
-    },
-    scripts: {
-      en: (n) => `written by ${n} scripts`,
-      pt: (n) => `escritos por ${n} scripts`,
     },
     documents: {
       en: (n) => `the other ${n} hook registrations`,
@@ -991,12 +959,12 @@ describe('the components diagram carries the inventory it was generated from', (
       pt: (n) => `${n} no SessionStart`,
     },
     subagent: {
-      en: (n) => `${n} on SubagentStart and SubagentStop`,
-      pt: (n) => `${n} no SubagentStart e no SubagentStop`,
+      en: (n) => `${n} on SubagentStart`,
+      pt: (n) => `${n} no SubagentStart`,
     },
-    stop: {
-      en: (n) => `${n} on Stop`,
-      pt: (n) => `${n} no Stop`,
+    denies: {
+      en: (n) => `with ${n} registrations on two events`,
+      pt: (n) => `com ${n} registros em dois eventos`,
     },
   };
 
@@ -1113,46 +1081,41 @@ describe('the components diagram distinguishes a mechanism from a convention', (
   });
 });
 
-// THE TIER FENCE'S CLAIMS ABOUT WHO DOES WHAT (#716). Three sentences on this fence went false while
-// every shape and membership assertion above stayed green, because none of those reads a claim:
+// THE TIER FENCE'S CLAIMS ABOUT WHO DOES WHAT (#716, restated for phw by #884). Every shape and membership
+// assertion above stays green on a fence whose sentences are false, because none of those reads a claim. Four
+// are pinned here, each on BOTH surfaces of BOTH editions — the node labels a sighted reader sees and the
+// accessible description a screen reader gets instead:
 //
-//   1. `ready` on a `loop` Issue is the owner's DECISION and the main session APPLIES it (ruling of
-//      2026-09-25 on `-skills` #512); the fence said the owner applied it alone.
-//   2. The orchestrator's merge is held by a rule, not a hook: the plugin whose guard refused it is
-//      switched off in this repository (#715). The fence said a hook refused it the merge and the push.
-//   3. `content-reviewer` repairs a draft in place and blocks nothing (since 2026-09-03); the fence said
-//      it blocked a draft.
+//   1. `ready` on a `loop` Issue is the owner's DECISION, and the main session APPLIES it.
+//   2. No hook holds the merge: a rule does.
+//   3. `content-reviewer` repairs a draft in place and blocks nothing.
+//   4. The gate merges nothing here: every merge publishes, so every merge is the owner's.
 //
-// Pinned on BOTH surfaces of BOTH editions — the node labels a sighted reader sees and the accessible
-// description a screen reader gets instead — because a fix landing on one surface only is exactly how a
-// stale claim survived here before. Each row carries the retired wording, which must be gone, and the
-// corrected wording, which must be present: an absence check alone passes on a fence that dropped the
-// subject entirely, which would silently remove the claim instead of correcting it.
+// Each edition also carries the retired wording, which must be gone: an absence check alone would pass on a
+// fence that dropped the subject entirely, and a presence check alone on one that kept both.
 //
 // WHAT THIS CANNOT DO: it pins wording, never truth. If the loop changes again, these rows are what goes
-// stale, and nothing here notices — the same limit the persona-membership block states for its own half.
-describe('the dev-loop diagram states who applies ready, what holds the merge and what the reviewer does (#716)', () => {
+// stale, and nothing here notices.
+describe('the dev-loop diagram states who applies ready, what holds the merge and who merges (#716, #884)', () => {
   const CLAIMS = {
     en: {
-      retired: ['mine alone to apply', 'a hook refuses it the merge', 'a hook refuses it both', 'what it blocks is a draft', 'commits, pushes', 'the gate merges none of them:'],
-      labels: ['applied by the main session', 'the merge: no hook refuses it, a rule holds it', 'and continuity'],
+      retired: ['mine alone to apply', 'a hook refuses it the merge', 'what it blocks is a draft', 'safe class', 'boundary class', 'holds no tools at all'],
+      labels: ['applied by the main session', 'the merge: no hook refuses it, a rule holds it', 'so every merge is mine', 'harness-engineer reviews it, never builds it'],
       descr: [
         'applying that label is my decision, which the main session carries out',
         'the merge is held by a rule',
         'it blocks nothing: it repairs the draft in place',
-        'the gate merges none of them before my go',
-        'the gate reads that comment itself',
+        'The gate approves, and here it does not merge',
       ],
     },
     pt: {
-      retired: ['só eu ponho', 'um hook recusa a ele', 'um hook recusa as duas', 'o que ele barra é um rascunho', 'commita, empurra', 'o gate não faz merge de nenhum deles:'],
-      labels: ['posta pela sessão principal', 'o merge: nenhum hook recusa, uma regra segura', 'e continuidade'],
+      retired: ['só eu ponho', 'um hook recusa a ele', 'o que ele barra é um rascunho', 'classe segura', 'classe de fronteira', 'não tem ferramenta nenhuma'],
+      labels: ['posta pela sessão principal', 'o merge: nenhum hook recusa, uma regra segura', 'então todo merge é meu', 'o harness-engineer revisa, nunca constrói'],
       descr: [
         'pôr esse rótulo é decisão minha, que a sessão principal executa',
         'o merge é segurado por uma regra',
         'ele não barra nada: conserta o rascunho ali mesmo',
-        'o gate não faz merge de nenhum deles antes do meu go',
-        'o gate lê esse comentário ele mesmo',
+        'O gate aprova, e aqui ele não faz o merge',
       ],
     },
   };
@@ -1166,34 +1129,61 @@ describe('the dev-loop diagram states who applies ready, what holds the merge an
   it.each(LOCALES)('carries none of the retired wording in the %s edition, on either surface', (locale) => {
     const { source } = TIER_FENCE[locale]();
     for (const phrase of CLAIMS[locale].retired) {
-      expect(labelsOf(source), `${locale} node labels still say: ${phrase}`).not.toContain(phrase);
-      expect(accDescrOf(source), `${locale} accDescr still says: ${phrase}`).not.toContain(phrase);
+      expect(source, `${locale} fence still says: ${phrase}`).not.toContain(phrase);
     }
   });
 
-  it.each(LOCALES)('states the corrected claims in the %s node labels', (locale) => {
+  it.each(LOCALES)('states the claims in the %s node labels', (locale) => {
     const labels = labelsOf(TIER_FENCE[locale]().source);
     expect(labels.length, `${locale}: no node labels parsed`).toBeGreaterThan(200);
     for (const phrase of CLAIMS[locale].labels) expect(labels).toContain(phrase);
   });
 
-  it.each(LOCALES)('states the corrected claims in the %s accessible description', (locale) => {
+  it.each(LOCALES)('states the claims in the %s accessible description', (locale) => {
     const descr = accDescrOf(TIER_FENCE[locale]().source);
     for (const phrase of CLAIMS[locale].descr) expect(descr).toContain(phrase);
   });
 });
 
-// The persona table on the same page restated the retired claim the tier fence corrected (#716, copy
-// lens round 1): it said a permission HOOK lets only quality-assurance merge. The plugin carrying that
-// hook is disabled here (#715), so the row now says a rule holds it. Pinned on the whole page because
-// the row is markdown, not a fence.
-describe('the persona table does not claim a hook holds the merge (#716)', () => {
+// THE PERSONA TABLE AGAINST THE MANIFEST (#884). Until this Issue the table was authored by hand and compared
+// with nothing, its preload column included, and it went on listing eight personas after the source had six.
+// Two of its four columns are facts the manifest holds — who, and what each preloads — so those two are
+// compared, row for row. The two in the middle say what a persona DOES, and nothing here can check that.
+describe('the persona table lists the manifest’s personas and what each one preloads (#884)', () => {
+  const personas = generated('harness.json').filter((c) => c.kind === 'persona');
+  const library = generated('harness.json').find((c) => c.kind === 'skill-library');
+
+  /** The table's body rows as cells, found by the header's first cell — the page carries other tables. */
+  const personaRows = (page, who) => {
+    const lines = page.split('\n');
+    const start = lines.findIndex((line) => line.startsWith(`| ${who} |`));
+    if (start < 0) throw new Error(`no table opens with the column "${who}"`);
+    const rows = [];
+    for (const line of lines.slice(start + 2)) {
+      if (!line.startsWith('|')) break;
+      rows.push(line.split('|').slice(1, -1).map((cell) => cell.trim()));
+    }
+    return rows;
+  };
+
   it.each([
-    ['architecture.en.md', 'the only one the permission hook lets merge', 'the only one a rule lets merge; no hook holds that here any more'],
-    ['architecture.pt.md', 'o único que o hook de permissão deixa fazer merge', 'o único que uma regra deixa fazer merge; nenhum hook segura isso aqui mais'],
-  ])('%s', (file, retired, present) => {
-    const page = read(file);
-    expect(page).not.toContain(retired);
-    expect(page).toContain(present);
+    ['architecture.en.md', 'who'],
+    ['architecture.pt.md', 'quem'],
+  ])('%s', (file, who) => {
+    expect(personas.length, 'the manifest carries no personas — this would compare nothing').toBeGreaterThan(0);
+    const drawn = personaRows(read(file), who).map((cells) => [cells[0], cells.at(-1)]);
+    const expected = personas.map((p) => [
+      `\`${p.id}\``,
+      p.preloads.split(' · ').map((skill) => `\`${skill}\``).join(' · '),
+    ]);
+    expect(drawn.sort()).toEqual(expected.sort());
+  });
+
+  it.each([
+    ['architecture.en.md', (all, some) => `Of the ${all} skills, only ${some} are preloaded by someone`],
+    ['architecture.pt.md', (all, some) => `Das ${all} skills, só ${some} são pré-carregadas por alguém`],
+  ])('%s counts the preloaded skills as the manifest does', (file, phrase) => {
+    const preloaded = new Set(personas.flatMap((p) => p.preloads.split(' · ')));
+    expect(read(file)).toContain(phrase(library.skills, preloaded.size));
   });
 });

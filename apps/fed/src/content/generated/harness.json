@@ -1,233 +1,167 @@
 [
   {
     "kind": "hook",
-    "id": "cadence-notice.sh",
-    "file": "hooks/scripts/cadence-notice.sh",
+    "id": "brief-1.json",
+    "file": "hooks/brief-1.json",
     "event": "SessionStart",
-    "matcher": null,
+    "matcher": "startup|clear|compact|fork",
     "enforcement": "documents"
   },
   {
     "kind": "hook",
-    "id": "closure-artifact-guard.sh",
-    "file": "hooks/scripts/closure-artifact-guard.sh",
-    "event": "Stop",
-    "matcher": null,
+    "id": "brief-2.json",
+    "file": "hooks/brief-2.json",
+    "event": "SessionStart",
+    "matcher": "startup|clear|compact|fork",
     "enforcement": "documents"
   },
   {
     "kind": "hook",
-    "id": "dispatch-metrics-start.sh",
-    "file": "hooks/scripts/dispatch-metrics-start.sh",
+    "id": "brief-subagent.json",
+    "file": "hooks/brief-subagent.json",
     "event": "SubagentStart",
     "matcher": null,
     "enforcement": "documents"
   },
   {
     "kind": "hook",
-    "id": "dispatch-metrics-stop.sh",
-    "file": "hooks/scripts/dispatch-metrics-stop.sh",
-    "event": "SubagentStop",
-    "matcher": null,
-    "enforcement": "documents"
-  },
-  {
-    "kind": "hook",
-    "id": "hitl-one-question-guard.sh",
-    "file": "hooks/scripts/hitl-one-question-guard.sh",
+    "id": "guard",
+    "file": "scripts/run.sh",
     "event": "PreToolUse",
-    "matcher": "AskUserQuestion",
+    "matcher": "*",
     "enforcement": "denies"
   },
   {
     "kind": "hook",
-    "id": "mcp-guard.sh",
-    "file": "hooks/scripts/mcp-guard.sh",
-    "event": "PreToolUse",
-    "matcher": "mcp__.*",
-    "enforcement": "denies"
-  },
-  {
-    "kind": "hook",
-    "id": "orchestrator-tool-census.sh",
-    "file": "hooks/scripts/orchestrator-tool-census.sh",
-    "event": "Stop",
-    "matcher": null,
-    "enforcement": "documents"
-  },
-  {
-    "kind": "hook",
-    "id": "owed-pr-link-detect.sh",
-    "file": "hooks/scripts/owed-pr-link-detect.sh",
-    "event": "Stop",
-    "matcher": null,
-    "enforcement": "documents"
-  },
-  {
-    "kind": "hook",
-    "id": "permission-guard.sh",
-    "file": "hooks/scripts/permission-guard.sh",
-    "event": "PreToolUse",
-    "matcher": "Bash",
-    "enforcement": "denies"
-  },
-  {
-    "kind": "hook",
-    "id": "preflight.sh",
-    "file": "hooks/scripts/preflight.sh",
+    "id": "prompt",
+    "file": "scripts/run.sh",
     "event": "UserPromptSubmit",
     "matcher": null,
     "enforcement": "denies"
   },
   {
     "kind": "hook",
-    "id": "preflight.sh",
-    "file": "hooks/scripts/preflight.sh",
+    "id": "push",
+    "file": "scripts/run.sh",
+    "event": "PreToolUse",
+    "matcher": "Bash",
+    "enforcement": "denies"
+  },
+  {
+    "kind": "hook",
+    "id": "where",
+    "file": "scripts/run.sh",
     "event": "SessionStart",
-    "matcher": null,
-    "enforcement": "documents"
-  },
-  {
-    "kind": "hook",
-    "id": "premature-pr-link-detect.sh",
-    "file": "hooks/scripts/premature-pr-link-detect.sh",
-    "event": "Stop",
-    "matcher": null,
-    "enforcement": "documents"
-  },
-  {
-    "kind": "hook",
-    "id": "session-plugin-version.sh",
-    "file": "hooks/scripts/session-plugin-version.sh",
-    "event": "SessionStart",
-    "matcher": null,
-    "enforcement": "documents"
-  },
-  {
-    "kind": "hook",
-    "id": "session-wip.sh",
-    "file": "hooks/scripts/session-wip.sh",
-    "event": "SessionStart",
-    "matcher": null,
-    "enforcement": "documents"
-  },
-  {
-    "kind": "hook",
-    "id": "worktree-notice.sh",
-    "file": "hooks/scripts/worktree-notice.sh",
-    "event": "SessionStart",
-    "matcher": null,
-    "enforcement": "documents"
-  },
-  {
-    "kind": "hook",
-    "id": "zombie-loop-detect.sh",
-    "file": "hooks/scripts/zombie-loop-detect.sh",
-    "event": "Stop",
-    "matcher": null,
+    "matcher": "startup|clear|compact|fork",
     "enforcement": "documents"
   },
   {
     "kind": "persona",
-    "id": "agents-lead",
-    "file": "agents/agents-lead.md",
-    "enforcement": "advises"
-  },
-  {
-    "kind": "persona",
-    "id": "content-reviewer",
-    "file": "agents/content-reviewer.md",
-    "enforcement": "advises"
-  },
-  {
-    "kind": "persona",
-    "id": "content-writer",
-    "file": "agents/content-writer.md",
-    "enforcement": "advises"
-  },
-  {
-    "kind": "persona",
-    "id": "developer",
-    "file": "agents/developer.md",
+    "id": "harness-engineer",
+    "file": "agents/harness-engineer.md",
+    "preloads": "shell",
     "enforcement": "advises"
   },
   {
     "kind": "persona",
     "id": "product-lead",
     "file": "agents/product-lead.md",
+    "preloads": "shell",
     "enforcement": "advises"
   },
   {
     "kind": "persona",
     "id": "quality-assurance",
     "file": "agents/quality-assurance.md",
+    "preloads": "quality-gate",
     "enforcement": "advises"
   },
   {
     "kind": "persona",
     "id": "scrum-master",
     "file": "agents/scrum-master.md",
+    "preloads": "escalation",
+    "enforcement": "advises"
+  },
+  {
+    "kind": "persona",
+    "id": "software-engineer",
+    "file": "agents/software-engineer.md",
+    "preloads": "shell",
     "enforcement": "advises"
   },
   {
     "kind": "persona",
     "id": "tech-lead",
     "file": "agents/tech-lead.md",
+    "preloads": "shell",
     "enforcement": "advises"
   },
   {
     "kind": "skill-library",
     "id": "skills",
     "file": "skills",
-    "skills": 24,
+    "skills": 35,
     "enforcement": "documents"
   },
   {
     "kind": "command",
     "id": "autonomy",
-    "file": "commands/autonomy.md",
+    "file": "skills/autonomy",
+    "enforcement": "documents"
+  },
+  {
+    "kind": "command",
+    "id": "backlog-grooming",
+    "file": "skills/backlog-grooming",
     "enforcement": "documents"
   },
   {
     "kind": "command",
     "id": "blueprint",
-    "file": "commands/blueprint.md",
+    "file": "skills/blueprint",
     "enforcement": "documents"
   },
   {
     "kind": "command",
     "id": "handoff",
-    "file": "commands/handoff.md",
+    "file": "skills/handoff",
     "enforcement": "documents"
   },
   {
     "kind": "command",
     "id": "need-me",
-    "file": "commands/need-me.md",
+    "file": "skills/need-me",
     "enforcement": "documents"
   },
   {
     "kind": "command",
     "id": "new-issue",
-    "file": "commands/new-issue.md",
+    "file": "skills/new-issue",
     "enforcement": "documents"
   },
   {
     "kind": "command",
     "id": "new-prd",
-    "file": "commands/new-prd.md",
+    "file": "skills/new-prd",
     "enforcement": "documents"
   },
   {
     "kind": "command",
     "id": "prd-to-issues",
-    "file": "commands/prd-to-issues.md",
+    "file": "skills/prd-to-issues",
+    "enforcement": "documents"
+  },
+  {
+    "kind": "command",
+    "id": "welcome",
+    "file": "skills/welcome",
     "enforcement": "documents"
   },
   {
     "kind": "command",
     "id": "what-else",
-    "file": "commands/what-else.md",
+    "file": "skills/what-else",
     "enforcement": "documents"
   }
 ]

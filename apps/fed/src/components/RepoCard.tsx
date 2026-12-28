@@ -29,7 +29,7 @@ export function RepoCard({ repo }: { repo: RepoCardData }) {
     >
       <span className="flex items-start justify-between gap-3">
         {/* `min-w-0` + `break-words` are load-bearing, not defensive. A flex item's default `min-width:
-            auto` refuses to shrink below its content, and `tedeuxx/tadeumendonca-skills` is a single
+            auto` refuses to shrink below its content, and `tedeuxx/tadeumendonca-io` is a single
             unbreakable token wide enough to push a 320px viewport sideways — which is exactly what it did
             (`/pt/architecture` overflowed by 64px) the first time these two repos were registered. The
             earlier cards all had short names, so the constraint existed and nothing had met it. */}
