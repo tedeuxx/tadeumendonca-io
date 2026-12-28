@@ -214,19 +214,19 @@ export const catalog: CatalogProject[] = [
       // were handled mechanically.
       pt:
         'É com ele que este site é construído: agentes com papéis separados planejam, constroem e revisam cada ' +
-        'mudança, um hook recusa os comandos irreversíveis antes de rodarem, e o que vai para produção espera ' +
+        'mudança, um hook recusa uma lista de comandos irreversíveis antes de rodarem, e o que vai para produção espera ' +
         'por mim. Sai como plugin do Claude Code, então vale também numa sessão na nuvem.',
       en:
         'This site is built with it: agents with separate jobs plan, build and review each change, a hook ' +
-        'refuses the irreversible commands before they run, and what goes to production waits for me. It ships ' +
+        'refuses a list of irreversible commands before they run, and what goes to production waits for me. It ships ' +
         'as a Claude Code plugin, so it works in a cloud session too.',
     },
     proof: {
       pt:
-        'um plugin que você pode adicionar na sua conta e usar com as suas próprias regras, com a decisão por trás ' +
-        'de cada peça registrada no repo.',
+        'um plugin que você pode adicionar na sua conta e usar com as suas próprias regras, com as decisões de ' +
+        'desenho registradas no repo.',
       en:
-        'a plugin you can add to your own account and run with your own rules, with the decision behind each piece ' +
+        'a plugin you can add to your own account and run with your own rules, with its design decisions ' +
         'recorded in the repo.',
     },
     stack: ['Claude Code', 'Node.js', 'GitHub Actions'],

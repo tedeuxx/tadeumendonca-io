@@ -748,7 +748,9 @@ jobs:
           # A tree that checked out but carries no usable version is NOT an availability event: it means
           # that repo changed shape. Exporting the empty string would be silently indistinguishable from
           # "no override" and would publish a stale tag under a green deploy, so this fails loudly.
-          if ! printf '%s' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+          # The WHOLE value is matched, not line by line as `grep` would: a second line in it would write
+          # another variable into `$GITHUB_ENV`, in the job that later holds the AWS role.
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "::error::plugin version — tedeuxx/phw checked out but the version in its package.json is missing or malformed (read: '$version'). Expected bare X.Y.Z. Refusing to export it."
             exit 1
           fi

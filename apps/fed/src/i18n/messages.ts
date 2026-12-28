@@ -443,8 +443,8 @@ const strings = {
     },
     sourceLabel: { pt: 'Medido com', en: 'Measured with' },
     sourceScope: {
-      pt: 'Export do worklog de {repositories} · issues com comentários: {issues} · recusadas pelo export: {refused}',
-      en: 'Worklog export of {repositories} · Issues with comments: {issues} · refused by the export: {refused}',
+      pt: 'Export do worklog de {repositories} · issues com comentários: {issues} · recusadas pelo export: {refused} · tedeuxx/mhw é o nome do phw até 2026-12-26',
+      en: 'Worklog export of {repositories} · Issues with comments: {issues} · refused by the export: {refused} · tedeuxx/mhw is phw’s name until 2026-12-26',
     },
     refusedLabel: {
       pt: 'Recusadas, porque o histórico traz eventos de uma issue transferida entre repositórios:',

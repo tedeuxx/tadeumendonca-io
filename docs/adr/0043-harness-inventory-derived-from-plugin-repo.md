@@ -1825,8 +1825,8 @@ repository receives.
 archived, and the page, the portfolio card and the repository card stop naming it.
 
 **The decision is the owner's**, taken on 2026-12-27 for
-[#884](https://github.com/tedeuxx/tadeumendonca-io/issues/884): the page shows only phw as published. The
-stated cost is that the page no longer says where the method came from.
+[#884](https://github.com/tedeuxx/tadeumendonca-io/issues/884): the page shows only phw as published. A
+consequence is that the page no longer says where the method came from.
 
 **This reverses the 2026-10-15 amendment**, which kept the grid on a plugin that was disabled here and
 sourced one column of the persona table from somewhere else. Its three reasons for not re-sourcing the
@@ -1853,8 +1853,8 @@ fails the generator by name instead of being classed by a guess.
 
 The three enforcement classes do not change. `guard`, `push` and `prompt` are `denies`, by the event they are
 registered on. Two limits belong beside that word, and the page states both: `guard` matches a command by
-its text and does not know which agent asks, so no hook holds the merge; and without Node.js the checks run
-in a reduced form.
+its text and does not know which agent asks, so no hook holds the merge; and without Node.js `guard`
+runs in a reduced form, and `push` and `prompt` check nothing.
 
 ### What the page gains, and what it still cannot promise
 

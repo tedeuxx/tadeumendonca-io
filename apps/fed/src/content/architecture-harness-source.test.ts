@@ -39,8 +39,8 @@ describe('the page describes phw and no earlier harness (#884)', () => {
   // The two limits that keep "a hook refuses" from reading as more than it is. ADR-0043 requires both beside
   // the inventory; pinned whole, per edition, because a keyword would pass on a sentence saying the opposite.
   it.each([
-    ['en', 'because no hook knows which agent is asking', 'without Node.js they fall back to a reduced list'],
-    ['pt', 'porque nenhum hook sabe qual agente está pedindo', 'sem o Node.js elas caem para uma lista reduzida'],
+    ['en', "because phw's hooks do not check which agent is asking", 'without Node.js `guard` falls back to a reduced list, and `push` and `prompt` check nothing'],
+    ['pt', 'porque os hooks do phw não verificam qual agente está pedindo', 'sem o Node.js o `guard` cai para uma lista reduzida, e o `push` e o `prompt` não verificam nada'],
   ] as const)('the %s edition states the limits of the hooks', (locale, whoMerges, reduced) => {
     expect(BODY[locale]).toContain(whoMerges);
     expect(BODY[locale]).toContain(reduced);
