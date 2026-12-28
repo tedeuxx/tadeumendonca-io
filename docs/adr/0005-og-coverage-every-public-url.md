@@ -714,7 +714,7 @@ clauses above that this amendment reverses are struck in place and point here.
   | Platform | Text opens in | Video | Link |
   | --- | --- | --- | --- |
   | LinkedIn | Portuguese, English below | the Portuguese render | neutral |
-  | X | English, Portuguese below | the English render | neutral |
+  | X | ~~English, Portuguese below~~ *(struck 2026-12-28: English only)* | the English render | neutral |
   | YouTube | the video's language | two Shorts, one per language | per language, as text |
 
   The order on LinkedIn reverses the 2026-09-21 order above; the owner ruled it on this Issue
@@ -767,8 +767,8 @@ record carries his rulings and adds nothing to them; both Issues stay open, and 
 - **Tuning the post format alone, keeping the channel set** (section *Why*).
 - ~~**Instagram Stories as an owner-authored channel.** Adopted on #662 on 2026-10-31 (*«Adotar»*) and
   reversed on 2026-11-20 by the ruling above.~~ *(Struck 2026-12-28, #605: adopted again.)*
-- **English leading on LinkedIn** (#562), and **the digest post** (2026-09-04) on LinkedIn and X, both
-  struck in place above.
+- **English leading on LinkedIn** (#562), and ~~**the digest post** (2026-09-04) on LinkedIn and X~~, ~~both~~ *(the digest is struck here
+  2026-12-28: it is the LinkedIn post again)* struck in place above.
 - **YouTube as a traffic source.** Refused by the spike's measurement, not by preference.
 
 #### Consequences still being paid
@@ -1006,7 +1006,7 @@ struck in place.
 - **Language: X is English only.** The languages of LinkedIn posts, Shorts and Stories are **open**, and
   the text in force stands until he rules: LinkedIn bilingual, Portuguese first (the 2026-12-05 amendment
   above); Shorts one render per language; the Story card in the shared link's language.
-  `published-voice` rule 19 still says English first on LinkedIn; that conflict is his to settle.
+  `published-voice` rule 19 follows that order since 2026-12-28.
 - **The voice of the video is the owner's own recording**, not a clone.
 - **Post format:** the LinkedIn post is the digest as `published-voice` defines it (the turn held back),
   and the X thread is an opinion thread ending in the article link. This replaces the 2026-12-05 *video,
@@ -1016,7 +1016,9 @@ struck in place.
 
 #### What lags in code
 
-- `gen-distribution.mjs` writes a bilingual X post, not an English-only thread.
+- `gen-distribution.mjs` writes a bilingual X post, not an English-only thread, and `renderDraft` still
+  prints the struck format to the drafter: all three channels in the same batch, each text post a short
+  video, a teaser and the link, with a video line and teaser slots on both.
 - The post record (`docs/funnel-review/posts.md`, read by `funnel-posts.mjs`) has no Instagram Story and
   no English-only X.
 - The baseline still counts only pieces with every post of `post-set` in
