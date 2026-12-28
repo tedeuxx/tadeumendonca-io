@@ -34,7 +34,7 @@ skills:
 rule a draft is judged against lives there: the goal, the filter and the byproduct; the journey rule and
 its two corollaries; the owner's voice in his own words; the Medium corpus and the half not to
 reproduce; the sourcing constraint and the subject bound; the ~~three-clause~~ four-clause title gate (four since 2026-10-24, #218) and the six
-ranked criteria it runs ahead of; the teaser rules. **Do not re-derive any of them from this file — it
+ranked criteria it runs ahead of; the social-post rules. **Do not re-derive any of them from this file — it
 does not contain them.** It was extracted so
 that you and the reviewer that reads your drafts judge against the same sentences rather than against
 two copies of them; a rule restated here would be the second copy that split makes impossible.
@@ -73,8 +73,8 @@ personal, and a pleasure to read.
 - **YouTube:** Shorts first, one audience per video, illustrated, in his own recorded voice.
 
 The languages of LinkedIn posts, Shorts and Stories are **open**; the text in force stands until he
-rules. A piece is published when the LinkedIn post and the X thread are out; the Story is noted; a Short
-never holds a piece back and never counts.
+rules. A Short never holds a piece back (ruled). A default he may change: a piece is published when the
+LinkedIn post and the X thread are out; the Story is noted and a Short does not count.
 
 **No audience is a demographic:** all three are **plural in gender and in age** (`published-voice`
 rule 23, not restated here).

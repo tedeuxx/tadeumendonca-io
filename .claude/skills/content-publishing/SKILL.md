@@ -707,13 +707,17 @@ behind them; this step does not draft them.
 - **YouTube Shorts:** one audience per video, illustrated, in his own recorded voice. A Short never
   holds a piece back and never counts.
 
+A Short never holds a piece back (ruled). That a piece is published once the LinkedIn post and the X
+thread are out, with the Story noted and the Short not counted, is **a default he may change**.
+
 The languages of the LinkedIn post, the Shorts and the Story are **open**; the text in force stands until
-he rules (on LinkedIn, see the conflict noted under `published-voice` rule 19).
+he rules (on LinkedIn, Portuguese leads: `published-voice` rule 19).
 
 **What *published* means on this lane, stated once and pointed at from everywhere else (mhw#238).**
 The owner's words: *«o fluxo de publicacao nao esta completo sem a publicacao em redes sociais.»*
 
-- **A new piece is published when its release is live AND both posts exist, each with its URL.** The
+- **A new piece is published when its release is live AND both posts exist, each with its URL** *(a
+  default he may change, 2026-12-28)*. The
   release merge and its passing deploy are the *release*; they are not the publication.
 - **Until both post URLs exist, report the piece as "released, social pair pending"**, never as
   published, done or reached: in a reply to the owner, in `what-else`, in a session's close line, in a
@@ -858,10 +862,14 @@ post's prose, is the bullet after the OG-card check; the outbound scan is still 
   LinkedIn only: the X thread is English only since 2026-12-28.)*
   `published-voice`'s rule 19 — a one-line hint at the top in the language of the block it points at,
   a matching one-line marker immediately above the trailing block, 🇧🇷 on the Portuguese one and 🇺🇸 on
-  the English one. **Since 2026-09-20 the English block LEADS and the Portuguese block TRAILS**, so on
-  a bilingual post the opening hint is always the Portuguese one and the 🇺🇸 half of that clause has no
-  live subject here — **a post that leads in Portuguese is a finding this step raises**, and it is as
-  countable as the two markers are. And its
+  the English one. ~~**Since 2026-09-20 the English block LEADS and the Portuguese block TRAILS**~~
+  *(struck 2026-12-28)* **On LinkedIn the Portuguese block LEADS and the English block TRAILS** (his
+  ruling of 2026-11-20,
+  [on #816](https://github.com/tedeuxx/tadeumendonca-io/issues/816#issuecomment-7050424802)), so the
+  opening hint and the trailing marker are the English ones, both 🇺🇸, and the 🇧🇷 half of that clause has
+  no live subject here — **a post that leads in English is a finding this step raises**, and it is as
+  countable as the two markers are. The hint points softly; its English wording is not ratified (see rule
+  19's derived example). And its
   rule 20, the target that is not the 3,000-character ceiling, read per language block. **Both are
   counted, not judged**, which is what makes this a step rather than an opinion: the two markers are
   either in the draft or they are not, and the block lengths are a character count. **The reason it is

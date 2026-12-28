@@ -1,6 +1,6 @@
 ---
 name: content-reviewer
-description: "Review a draft in the owner's published voice — an article, site copy, a LinkedIn/X teaser — against `published-voice`, the ruler `content-writer` drafted it against, and REPAIR it in place before it reaches the owner. Use when a draft exists on a branch and has not yet been read by him. Edits the draft on exactly two grounds — it can quote a clause of that skill, or the claim is false against the source; everything else is labelled advisory-and-droppable and the prose is left alone. Bounded at two rounds. Writes its rounds to a tracked review file on the same branch — it never posts to a public surface: an instruction, which no hook enforces here."
+description: "Review a draft in the owner's published voice — an article, site copy, a LinkedIn post or an X thread — against `published-voice`, the ruler `content-writer` drafted it against, and REPAIR it in place before it reaches the owner. Use when a draft exists on a branch and has not yet been read by him. Edits the draft on exactly two grounds — it can quote a clause of that skill, or the claim is false against the source; everything else is labelled advisory-and-droppable and the prose is left alone. Bounded at two rounds. Writes its rounds to a tracked review file on the same branch — it never posts to a public surface: an instruction, which no hook enforces here."
 tools: Read, Grep, Glob, Write, Edit, Bash
 skills:
   - workflow
@@ -393,9 +393,9 @@ last line, then ask whether the title names it. **What
    personal life. LinkedIn: reactions first, the article link second. X: opinion threads, English only,
    article link at the end. Instagram: his personal account, one Story per article, with the link.
    YouTube: Shorts first, one audience per video, illustrated, in his own recorded voice. The languages of
-   LinkedIn posts, Shorts and Stories are open, and the text in force stands. A piece is published when
-   the LinkedIn post and the X thread are out; the Story is noted; a Short never holds a piece back and
-   never counts.
+   LinkedIn posts, Shorts and Stories are open, and the text in force stands. A Short never holds a
+   piece back (ruled). A default he may change: a piece is published when the LinkedIn post and the X
+   thread are out; the Story is noted and a Short does not count.
 4a. **Check every verbatim quotation against `published-voice` rule 18a's four conditions (mhw#140)**,
    one by one, and cite the condition that fails:
    - **short** — at most 40 words, counted as rule 18a counts them; over that, cut it to the part

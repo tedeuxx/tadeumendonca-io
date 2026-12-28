@@ -65,8 +65,8 @@ life.
   minha voz»* · *«para esse formato, provavelmente cada vídeo fica em uma persona»*
 
 **Open:** the languages of LinkedIn posts, Shorts and Stories. The text in force stands until he rules.
-**A piece is published when the LinkedIn post and the X thread are out.** The Story is noted; a Short
-never holds a piece back and never counts.
+**Ruled:** a Short never holds a piece back. **A default he may change:** a piece is published when the
+LinkedIn post and the X thread are out; the Story is noted and a Short does not count.
 
 **Close and personal, and a pleasure to read** (2026-12-28): *«eu preciso aproximar e tornar algo mais
 pessoal com as pessoas»* · *«criar conteúdos que as pessoas achem prazeroso e interessante a
@@ -1444,7 +1444,8 @@ fits none of the five is a question back to him, not a new code.
 
 ### What each format must carry
 
-- **`F1`** — the digest, exactly as the section below states it. Not restated here.
+- **`F1`** — on LinkedIn, the digest, exactly as the section below states it, not restated here; on X,
+  the opinion thread, as *X is English only* above says.
 - **`F2`** — **one thesis, the owner's**, stated in the first line, and **one question to the
   audience**, closing the post. No link in the body.
 - **`F3a`** — `F2`, plus **exactly one tip**: a concrete act the reader can try tomorrow, taken from
@@ -1504,7 +1505,8 @@ answers.
 1. **The digest section's two jobs**, and its failure mode *"a standalone opinion that never needs the
    site"*, are **scoped to `F1`**. `F2` and `F3` are that standalone opinion by design, labelled, and
    outside the entrance job; on them it is no defect. A note at that section says so.
-2. **Rules 1–8 govern `F1` only**: they were written for the post that points at a published piece.
+2. **Rules 1–8 govern `F1` only** (on an X thread, only as *X is English only* says): they were written
+   for the post that points at a published piece.
    Their mechanics that are not about the article (the first line, the reader's vocabulary) apply to
    every format, as listed above.
 3. **Rule 21 has no subject on `F2` or `F3`**, which carry no link. A note at rule 21 says so.
@@ -1528,7 +1530,8 @@ small. **By this loop's own test, rule 26 is an instruction.**
 
 ## The social post — a DIGEST of the content, and the turn is what the click buys
 
-**Scoped by rule 26 (mhw#564, 2026-11-23): this section is format `F1`, the article digest.** The
+**Scoped by rule 26 (mhw#564, 2026-11-23): this section is format `F1` on LinkedIn, the article
+digest** (on X, see *X is English only* above, 2026-12-28). The
 other four formats in the catalog above carry no article and no link, so its rules about the article's
 arc, the turn and the click have no subject on them.
 
@@ -1839,19 +1842,21 @@ because it is a real scoping gap in this section and it should not be discovered
 > **19. A bilingual post opens with a one-line hint, written in the language of the block it points AT,
 > naming where that block is. The trailing block carries a matching one-line marker immediately above
 > it. Both carry a flag emoji standing for the language — **🇧🇷 for Portuguese, 🇺🇸 for English** — and
-> both are ONE LINE that does not explain itself. And the order is fixed (2026-09-20):
-> **the English block LEADS and the Portuguese block TRAILS**, so the opening hint is always the
-> Portuguese one, and a post that leads in Portuguese is a citable finding rather than a stylistic
+> both are ONE LINE that does not explain itself. And the order is fixed: ~~the English block LEADS and
+> the Portuguese block TRAILS (2026-09-20)~~ *(struck 2026-12-28)* **on LinkedIn the Portuguese block
+> LEADS and the English block TRAILS** (his ruling of 2026-11-20), so the opening hint is always the
+> English one, and a post that leads in English is a citable finding rather than a stylistic
 > preference.**
 >
 > **And the signpost POINTS SOFTLY (2026-09-21): it names that the other block is there and below,
-> never by MECHANICAL POSITION.** `abaixo` is the form he ruled works; a signpost that measures the
-> post — *half*, *second half*, a fraction, a count of paragraphs — is a citable finding.
+> never by MECHANICAL POSITION.** `abaixo` is the form he ruled works for the Portuguese line, and the
+> same softness binds the English one; a signpost that measures the post — *half*, *second half*, a
+> fraction, a count of paragraphs — is a citable finding.
 
-**2026-12-28: X is English only, so this rule has no subject there, and the languages of the LinkedIn
-post are open.** The text in force stands until he rules. **One conflict for him to settle:** this rule
-says English leads (2026-09-20), while ADR-0005's 2026-12-05 amendment records a later order, Portuguese
-first on LinkedIn, which the draft kit emits and this file never took up. Nothing here picks one.
+**The order is his later ruling**, *«Portuguese wins; #562 loses ready»*
+([on #816](https://github.com/tedeuxx/tadeumendonca-io/issues/816#issuecomment-7050424802)), which this
+file had not taken up. **2026-12-28: X is English only, so this rule has no subject there. The languages
+of the LinkedIn post are open**, and this text stands until he rules.
 
 The owner's ruling, 2026-09-19, made while reading a post this loop had published minutes earlier:
 
@@ -1903,7 +1908,8 @@ consuming repository's own tracker, where the `content` lane's Issues live rathe
 ruler, **which is the searchable surface a drafter has to be told to check and is the whole reason it
 sat for 23 days.** Struck rather than deleted because a reviewer who read
 it took from it that order was an open axis and that a Portuguese-first post could not be raised —
-which is exactly what it may now be raised as. **What the strike does NOT touch is the role framing
+~~which is exactly what it may now be raised as~~ *(struck 2026-12-28: Portuguese-first is now the order
+on LinkedIn, and it is an English-first post that is raised)*. **What the strike does NOT touch is the role framing
 above it**, which is still the right shape and is the reason this section needed one added clause
 rather than a rewrite: a future monolingual piece carrying a gloss, or a later reversal of the order,
 moves one sentence instead of the whole rule.
@@ -1920,15 +1926,16 @@ written: he ruled within the hour.** Struck rather than deleted because it is th
 reviewer it could not raise a wrong flag, and that is exactly what it may now do. **A reviewer may
 raise a missing flag AND a wrong one.**
 
-**🇺🇸 is KEPT and has NO LIVE SUBJECT under the order below, which is a different state from wrong.**
-If English always leads, the hint only ever points AT Portuguese, so the English flag is never
-rendered on a bilingual post and the 🇬🇧-versus-🇺🇸 question is unreachable rather than resolved.
-**Do not delete the pin.** It binds the moment a piece is monolingual English and carries a
-Portuguese gloss, and re-deriving a nationality-for-a-language decision he has already taken would
-cost an escalation to recover a value that is written down. **Read it as a dormant clause with its
-reason attached, and raise a wrong flag under it only where a block actually points at English.**
+~~**🇺🇸 is KEPT and has NO LIVE SUBJECT under the order below**: if English always leads, the hint only
+ever points AT Portuguese.~~ *(Struck 2026-12-28.)* **🇺🇸 is live:** Portuguese leads on LinkedIn, so the
+opening hint and the marker above the trailing block both point at English and carry 🇺🇸. **🇧🇷 has no
+subject on such a post, and is kept** for a line that points at Portuguese.
 
-#### The ORDER — English leads, and this is rule 19 getting SMALLER
+#### The ORDER — Portuguese leads on LinkedIn (2026-11-20; this section was "English leads")
+
+**Superseded 2026-12-28: what follows, up to *The SIGNPOST WORDING*, is the record of the 2026-09-20
+English-first order.** It is kept for its dated quotes and no longer binds the order. The order in force
+is in rule 19 above.
 
 **Owner ruling, 2026-09-20, re-taking his own ruling of 2026-08-28** (filed in the consuming
 repository's tracker, where this lane's Issues live)**:**
@@ -1965,9 +1972,9 @@ this rule, and repairing it is the owner's act on a surface no context in this l
 
 **STRUCK 2026-09-20 — all three of its claims are false at head, and it went false DURING the slice
 that wrote it.** Struck rather than deleted because it is the sentence that told a reader this rule
-had a live counter-example, and someone who read it took the rule's urgency from it. **The general
-clause is untouched: a post that leads in Portuguese is still a citable finding.** What dies is the
-claim that one specific live post is currently one.
+had a live counter-example, and someone who read it took the rule's urgency from it. ~~**The general
+clause is untouched: a post that leads in Portuguese is still a citable finding.**~~ *(Struck
+2026-12-28: see rule 19.)* What dies is the claim that one specific live post is currently one.
 
 - **It CONFORMS on the ORDER.** Edited in place and saved 2026-09-20: English leads, and the first
   line saved that day was ~~`🇧🇷 Versão em português na segunda metade.`~~ — **struck 2026-09-21 as
@@ -2001,6 +2008,14 @@ ruled on. `abaixo` names direction, and is the exemplar:
 
 ```
 🇧🇷 Versão em português abaixo.
+```
+
+**Since 2026-12-28 the opening hint on LinkedIn is the English one, and he has ruled no English wording.**
+The same criterion applies. An example, *derived* from the ruled Portuguese line and emitted by the draft
+kit, not ratified by him:
+
+```
+🇺🇸 English version below.
 ```
 
 ~~`abaixo` names direction, **costs two syllables**, and is the exemplar~~ — **the middle clause is
