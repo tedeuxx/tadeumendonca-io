@@ -30,8 +30,8 @@ Read `PRIVATE_LAYER_SOURCE`. If it is unset, ask the owner. Never pick a page fr
 
 Copy only the files that the task needs, under the names the instructions already use, into `.brand/` of
 the checkout where the agent will work. Write the page's content, not the connector's wrapper around it.
-Never overwrite a local file that differs from the source without asking the owner: it may hold unsaved
-work.
+Never overwrite a local file that this session did not just copy, and that differs from the source,
+without asking the owner: it may hold unsaved work.
 
 ## 3. Check
 
@@ -39,14 +39,15 @@ The text passes through the model, which can shorten or reword it. Run [the chec
 copy and compare both values with the ones on the root page.
 
 - **Both equal:** use the file.
-- **Anything else**, including no values for the file or a count of 0: do not use it. Copy once more; if
-  it still differs, say which file failed.
+- **Anything else**, including no values for the file or a count of 0: do not use it. Copy once more,
+  over your own failed copy. If it still differs, **delete that copy** from `.brand/`, so no agent reads
+  it as good, and say which file failed.
 
 The values always come from this command, run on a file. Never type, estimate or adjust them.
 
 If the owner edited a page in Notion, its stored values are stale and the check fails. Ask him to confirm
-the edit, then write the values the command prints for the new copy. Nothing independent checks that one
-copy, so ask him to read it.
+the edit, copy the page again, then write the values the command prints for that copy. Nothing
+independent checks that one copy, so ask him to read it.
 
 ## 4. Write back
 
@@ -54,10 +55,13 @@ Save to the source whatever was written under `.brand/` (post and positioning dr
 each approved draft, and in any case before the session ends or the worktree is removed. For each file:
 
 1. Run the check on the local file.
-2. Create or update its page. **A `# ` heading that opens the content is dropped when a page is created
+2. If the page exists, fetch it into a file in the session scratchpad and run the check on it. If its
+   values differ from the ones on the root page, do not update it: the owner may have edited it, so ask
+   him.
+3. Create or update the page. **A `# ` heading that opens the content is dropped when a page is created
    with it:** create the page, then insert the heading at the start of the page.
-3. Fetch the page back into a file in the session scratchpad and run the check on it.
-4. Equal: write both values on the root page. Different: leave the root page as it is and say so.
+4. Fetch the page back into a file in the session scratchpad and run the check on it.
+5. Equal: write both values on the root page. Different: leave the root page as it is and say so.
 
 ## The check
 
@@ -79,4 +83,4 @@ EOF
 ```
 
 **What it does not catch:** a change in punctuation, symbols, spacing or formatting that leaves every
-word as it was.
+word as it was. A lost strikethrough passes too, so a struck rule could read as live.
