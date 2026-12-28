@@ -209,6 +209,23 @@ describe('a collected period', () => {
   });
 });
 
+describe('what a response can put in the log', () => {
+  it('prints a row count that is not a number as NaN, never as the text it carried', async () => {
+    const fetchImpl = vi.fn(async () => reply(200, { rowCount: '2\nstatus 200, rows 9', rows: [] }));
+    const { code, err } = await run(['--check'], { fetchImpl });
+    expect(code).toBe(1);
+    expect(err).toEqual(['the report has NaN rows and 0 were received: more than one page, not collected.']);
+  });
+
+  it('keeps a failure on one line', async () => {
+    const fetchImpl = vi.fn(async () => reply('400\r\nstatus 200, rows 9'));
+    const { err } = await run(['--check'], { fetchImpl });
+    expect(err).toHaveLength(1);
+    expect(err[0]).not.toMatch(/[\r\n]/);
+    expect(err[0]).toContain('HTTP 400 status 200');
+  });
+});
+
 describe('--check', () => {
   it('prints the status and the row count only', async () => {
     const fetchImpl = vi.fn(async () => report([[['20261201'], [4]], [['20261202'], [9]]]));

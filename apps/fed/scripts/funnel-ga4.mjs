@@ -83,7 +83,8 @@ async function runReport(body, { fetchImpl, property, proxied }) {
     d: (row.dimensionValues ?? []).map((v) => v.value ?? ''),
     m: (row.metricValues ?? []).map((v) => Number(v.value)),
   }));
-  const rowCount = report.rowCount ?? 0;
+  // A number or nothing: the value comes from the response and is printed in the message below.
+  const rowCount = Number(report.rowCount ?? 0);
   if (rowCount !== rows.length) {
     throw new Failure(`the report has ${rowCount} rows and ${rows.length} were received: more than one page, not collected.`);
   }
@@ -343,7 +344,8 @@ export async function main(argv, { env, repo, fetchImpl, proxied, today, out = c
     return 0;
   } catch (error) {
     if (!(error instanceof Failure)) throw error;
-    err(error.message);
+    // One line per failure: no value inside a message can start a second one.
+    err(error.message.replace(/[\r\n]+/g, ' '));
     return error.message === USAGE ? 2 : 1;
   }
 }
