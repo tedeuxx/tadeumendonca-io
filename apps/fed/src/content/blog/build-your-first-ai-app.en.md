@@ -80,7 +80,7 @@ flowchart TB
   G1 -. "policy relaxed · one cash account's outflows<br/>no longer stop the run" .-> HU
 ```
 
-The habit behind the wrong symbol at the top of this piece runs through all four: what a tool returns gets checked, not trusted. I wrote [in another piece](/en/blog/three-agent-loops-one-month) about catching myself believing we got things right on the first try far more often than we did. These checks are that lesson, built into a Saturday.
+The habit behind the wrong symbol at the top of this piece runs through all four: what a tool returns gets checked, not trusted. I wrote [in another piece](/blog/three-agent-loops-one-month) about catching myself believing we got things right on the first try far more often than we did. These checks are that lesson, built into a Saturday.
 
 ## The human in the loop, tuned to what happened
 
