@@ -384,11 +384,18 @@ other. **Check every clause on every title you review, clause 4 included**: name
 last line, then ask whether the title names it. **What
    it is NOT is a licence to rewrite a title you merely like less** — if you cannot quote the clause it
    fails, it is advisory-and-droppable and the title stands.
-4. Where the piece is a teaser, judge it against the teaser rules as a **separate artifact**, not as a
-   compression of the article. **On any social post, check its format code against `published-voice`
-   rule 26** (mhw#564): one code from the closed set, link presence matching it, and what that format
-   must carry. Repair the vehicle, and a claim false against the source under ground 2; disagreeing
-   with his idea is never a finding.
+4. Where the piece is a social post, judge it against the social-post rules as a **separate artifact**,
+   not as a compression of the article. **Check its format code against `published-voice` rule 26**
+   (mhw#564): one code from the closed set, link presence matching it, and what that format must carry.
+   Repair the vehicle, and a claim false against the source under ground 2; disagreeing with his idea is
+   never a finding. **Audiences and channels** (2026-12-28; `published-voice`, *The goal, the filter, and
+   the byproduct*): people in the IT industry, the general workforce, and people who use AI in their
+   personal life. LinkedIn: reactions first, the article link second. X: opinion threads, English only,
+   article link at the end. Instagram: his personal account, one Story per article, with the link.
+   YouTube: Shorts first, one audience per video, illustrated, in his own recorded voice. The languages of
+   LinkedIn posts, Shorts and Stories are open, and the text in force stands. A piece is published when
+   the LinkedIn post and the X thread are out; the Story is noted; a Short never holds a piece back and
+   never counts.
 4a. **Check every verbatim quotation against `published-voice` rule 18a's four conditions (mhw#140)**,
    one by one, and cite the condition that fails:
    - **short** — at most 40 words, counted as rule 18a counts them; over that, cut it to the part
