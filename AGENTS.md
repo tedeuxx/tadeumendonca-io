@@ -132,11 +132,14 @@ hydrated page. The exemption is *identical for every visitor*, not *does not ren
 ## The private layer
 
 This repository is **the one place the owner's professional presence is maintained from**; the site is
-one surface of several. The positioning and the list of public surfaces live in a **private,
-version-control-ignored directory at the root**, named in the ignore file. Absolute rules:
+one surface of several. The positioning and the list of public surfaces have their source in
+**Notion**. A session works on a copy in a **private, version-control-ignored directory at the root**,
+named in the ignore file, made as `docs/private-layer.md` says. Absolute rules:
 
 - **Read its positioning file before writing any public copy** — site, READMEs, profile, CV — and read
   a surface's current copy live, never from a stored copy. Never write positioning from memory.
+- **When the source is empty, unreadable or fails the check, say so**, and write no positioning from
+  memory.
 - **Never commit, quote, paraphrase or move anything from it into a public surface** — repository,
   issue, merge request or comment.
 - **A positioning change reaches every surface in one batch**; the project's `positioning-sync` skill
@@ -156,8 +159,8 @@ market side beside the method's core; the orchestrator names this section in its
   boundary is the -io"). On the method's repositories it only blocks a false published claim and
   recommends on communication.
 - **The private ruler.** Before ruling on copy, read .brand/positioning.md and .brand/surfaces.md (*The
-  private layer*). Cite a rule by pointer (file, heading, bullet), never by quote or paraphrase. If the
-  directory is absent, say so and rule only from what the repository states.
+  private layer*; the main session copies them first). Cite a rule by pointer (file, heading, bullet),
+  never by quote or paraphrase. If either is absent, say so and rule only from what the repository states.
 - **Sweep routes** (the `sprint-review` rite), from the repository root:
   `node --input-type=module -e "const m = await import('./apps/fed/scripts/routes.mjs'); console.log(JSON.stringify(m.localizedRoutes()))"`
   (the sitemap and prerender use the same function; needs the application's dependencies installed).
@@ -262,9 +265,9 @@ Each is true on a harness with no hooks. Mode values are in `docs/loop-mode.md`.
    change directory inside a compound command. Several checkouts can be live at once.
 5. **Scratch never goes to a shared system temp directory or inside `.git`**; with no scratchpad, ask.
    Verdicts go to the merge-request comment; interview transcripts and source material to the private
-   directory; a probe worth running twice is a spec under `apps/fed/e2e/`, else nothing; an isolated
-   checkout is a `git worktree` with its own install. The application's old scratch directory is
-   retired and deliberately not ignored, so writing there fails lint.
+   directory, saved back to its source; a probe worth running twice is a spec under `apps/fed/e2e/`,
+   else nothing; an isolated checkout is a `git worktree` with its own install. The application's old
+   scratch directory is retired and deliberately not ignored, so writing there fails lint.
 6. **Never sleep-and-poll a pipeline or an agent.** Push, say checks are running, check once for the
    exact commit by full identifier; wait for a dispatched agent once, blocking, with the longest
    timeout. Every check re-sends your whole context.
