@@ -1,6 +1,6 @@
 ---
 name: "positioning-sync"
-description: "Propagate a change to the owner's positioning (headline, stack, target role) to every public surface the consuming project lists, in one batch: the gated, revertible changes (site profile data, READMEs) merge first, the browser writes (profiles, newsletter) follow; then the cross-surface coherence check reads every surface live. Use when the positioning changes, when a surface is found out of sync with it, or when asking which of these writes waits on the owner."
+description: "Propagate a change to the owner's positioning (headline, stack, target role) to every public surface the consuming project lists, in one batch: the gated, revertible changes (site profile data, READMEs) merge first, the attended writes (profiles, newsletter), made by the owner, follow; then the cross-surface coherence check reads every surface live. Use when the positioning changes, when a surface is found out of sync with it, or when asking which of these writes waits on the owner."
 metadata:
   purpose: "give the positioning-sync procedure one written home that Claude Code loads, so a rule that lived only in a private, untracked note becomes the same steps in every session"
 ---
@@ -34,8 +34,10 @@ Each of these is owned elsewhere; read it there.
   confidentiality and precision checks**: the `product-lead` agent, *Check 3 — confidentiality and
   third parties* and *Precision drift*. The coherence check below is that list run after the batch,
   not a second ruler.
-- **How a browser write in the owner's name is contained**: the `content-publishing` skill, step 10
-  (*WHO*, *WHICH HARNESS*, *WHAT CONTAINS IT*). The same three facts hold for a profile write.
+- ~~**How a browser write in the owner's name is contained**: the `content-publishing` skill, step 10
+  (*WHO*, *WHICH HARNESS*, *WHAT CONTAINS IT*). The same three facts hold for a profile write.~~
+  **How an attended write in the owner's name is contained** *(2026-12-28, #893)*: the
+  `content-publishing` skill, step 10. The same holds for a profile write.
 - **How to put the proposal to the owner**: the `orchestration` skill, *How to ask the owner*.
 - **How a gated change merges**: the `merge-authority` skill and the consuming project's gate.
 
@@ -50,8 +52,10 @@ the stale surfaces, and the coherence check still runs.
 **The batch is every surface the consuming project's surfaces list in `<private-dir>` names**, read
 at the start of each run. This skill names no fixed set. The rows below are a template: each surface
 the list names becomes one row, classified as **gated** (a tracked file, changed through a pull
-request and a gate, revertible) or **browser** (an external public surface written in the owner's
-session). The surfaces named in the table are an example of a typical set, not a required one; a
+request and a gate, revertible) or ~~**browser** (an external public surface written in the owner's
+session)~~ **attended** (an external public surface that needs the owner's own login: the session
+prepares the text, he acts from any device, and the session records the URL that he gives;
+2026-12-28, #893). The surfaces named in the table are an example of a typical set, not a required one; a
 consumer without one of them drops the row, and a consumer with another adds one.
 
 ## Before the batch: one Issue, one proposal, one ask
@@ -69,10 +73,10 @@ consumer without one of them drops the row, and a consumer with another adds one
    before his ok.** **His ok on the text is not merge authorisation**: each gated change still merges
    only under its own gate and the `merge-authority` skill.
 
-## The batch — gated changes first, browser writes after
+## The batch — gated changes first, attended writes after
 
-**No browser write starts until every gated change in the batch has merged.** A gated change can be
-sent back or held; a browser write is live the moment it is saved. Merging first is what keeps a held
+**No attended write starts until every gated change in the batch has merged.** A gated change can be
+sent back or held; an attended write is live the moment he saves it. Merging first is what keeps a held
 gated change from leaving the external surfaces on the new positioning and the site on the old one.
 
 | step | kind | surface (example) | who acts | evidence |
@@ -80,9 +84,9 @@ gated change from leaving the external surfaces on the new positioning and the s
 | 1 | gated | `<site>` typed profile data, then the build | the consuming project's builder, through a pull request and its gate | the merge, and the prerendered metadata in the served page |
 | 2 | gated | the CV, where derived from step 1 | follows step 1; nothing re-typed | the rebuilt CV |
 | 3 | gated | the README of each repository the portfolio lists | a pull request per repository, each under its gate | the merged READMEs |
-| 4 | browser | `<professional-network>` profile: headline, about, top skills and their order | the main session, in the owner's logged-in browser, in an attended session | the live profile, re-read after saving |
-| 5 | browser | `<forge>` profile bio; a separately maintained CV design, re-exported | the main session, in the browser | the live bio; the re-exported CV |
-| 6 | browser | `<newsletter>`: its recurring theme | the main session, in the browser | the live newsletter settings |
+| 4 | ~~browser~~ attended | `<professional-network>` profile: headline, about, top skills and their order | ~~the main session, in the owner's logged-in browser, in an attended session~~ the owner, with the text the session prepared | the URL he gives |
+| 5 | ~~browser~~ attended | `<forge>` profile bio; a separately maintained CV design, re-exported | ~~the main session, in the browser~~ the owner | the URL he gives |
+| 6 | ~~browser~~ attended | `<newsletter>`: its recurring theme | ~~the main session, in the browser~~ the owner | the URL he gives |
 
 1. **The site.** Change the typed profile data, in both locales where the site has two, then build.
    The prerendered social and search metadata follows from the data; check it in the served page, not
@@ -91,15 +95,19 @@ gated change from leaving the external surfaces on the new positioning and the s
    nothing is re-typed, the build regenerates it.
 3. **The portfolio READMEs.** A README is a tracked file, so it changes through a pull request, never a
    direct push.
-4. **The professional-network profile.** Once steps 1 to 3 have merged, update the headline, the about
-   text and the top skills, in the order the proposal set. **Profile writes go through the browser in
-   the owner's logged-in session; a read-only connector cannot write a profile.** The one dispatched
-   profile with a browser grant has its text-entry tools (`fill`, `fill_form`, `type_text`) removed,
-   but that grant still allows clicks and key presses, so it is a narrower grant and not a bound on
-   writing. Type and save only the text he approved, then re-read the live profile.
-5. **The forge bio, and a separately maintained CV design.** Update the bio to the approved text. A CV
-   design that is not derived from the site is updated to the approved text and re-exported.
-6. **The newsletter.** Align its recurring theme with the new positioning.
+4. **The professional-network profile · attended.** Once steps 1 to 3 have merged, hand him the
+   headline, the about text and the top skills, in the order the proposal set. ~~**Profile writes go
+   through the browser in the owner's logged-in session; a read-only connector cannot write a profile.**
+   The one dispatched profile with a browser grant has its text-entry tools (`fill`, `fill_form`,
+   `type_text`) removed, but that grant still allows clicks and key presses, so it is a narrower grant
+   and not a bound on writing. Type and save only the text he approved, then re-read the live profile.~~
+   *(2026-12-28, #893)* He saves the text he approved, from any device, and the session records the URL
+   that he gives.
+5. **The forge bio, and a separately maintained CV design · attended.** Hand him the approved bio; he
+   saves it. For a CV design that is not derived from the site, he updates it to the approved text and
+   re-exports it. The session records the URLs that he gives.
+6. **The newsletter · attended.** Hand him the recurring theme aligned with the new positioning; he
+   saves it, and the session records the URL that he gives.
 
 **There is no record of what shipped (owner's ruling on #567).** The live surfaces are the source of
 truth: nothing copies their text into a private file after the batch, and the coherence check below
@@ -109,8 +117,12 @@ match what shipped.
 
 ## The coherence check, after the batch
 
-Run it against the **live** surfaces, not against the drafts. `product-lead` runs it with its read-only
-browser and returns the result; **it posts nothing. The main session relays that result verbatim onto
+Run it against the **live** surfaces, not against the drafts. `product-lead` runs it ~~with its read-only
+browser~~ and returns the result *(2026-12-28, #893)*: it reads what opens without a login (phw's
+`sprint-review`, step 1, names what each kind of session reads with). **The live read of LinkedIn or X,
+and of any surface that needs his login, is attended**: the session hands him the lines to check, he
+reads from any device and gives the URL and what it shows, and the session records that URL. A surface
+nobody read is not a pass. **`product-lead` posts nothing. The main session relays that result verbatim onto
 the Issue**, the same way it relays the copy verdict (`orchestration`, *Before the gate*, step 3), as
 pass or fail per line and without quoting private text.
 
@@ -128,20 +140,23 @@ A failed line is a finding for the same batch: fix it, re-run the check, then cl
 ## Choices and their trade-offs
 
 - **One batch, not surface by surface.** Readers never see two positionings at once. The cost: the
-  batch waits on its slowest surface, and because the browser writes wait for every gated merge, a
+  batch waits on its slowest surface, and because the attended writes wait for every gated merge, a
   held site merge holds the whole batch.
-- **Gated changes first, browser writes after.** A gated change can still be sent back without any
-  external surface having moved. The cost: the external surfaces lag the site by the time the browser
-  writes take, so for that window the site is ahead of them.
+- **Gated changes first, attended writes after.** A gated change can still be sent back without any
+  external surface having moved. The cost: the external surfaces lag the site until he makes the
+  attended writes, so for that window the site is ahead of them.
 - **One activation for the whole proposal, not one per surface.** The owner reads the positioning once,
   as a whole. The cost: one change to one surface's text sends the activation back, and a long batch is
   a long read.
 - **The site's typed data is the canonical value.** The CV derives from it and the coherence check
   compares against it, so a figure is typed once. The cost: a surface the site does not carry (the
   newsletter, a separate CV design) has no derived copy, and only the coherence check catches its drift.
-- **Profile writes in the browser, by the main session, attended.** It is the only route that can write
+- ~~**Profile writes in the browser, by the main session, attended.** It is the only route that can write
   a profile without holding a credential for unattended public writes. The cost: nothing contains the
-  act but the owner's presence (`content-publishing`, step 10).
+  act but the owner's presence (`content-publishing`, step 10).~~ **Profile writes by the owner,
+  attended** *(2026-12-28, #893, open to his change)*. A cloud session has no login, and no credential
+  for public writes is held. The cost: each write waits on him, and a surface he does not write stays
+  outstanding.
 - **No record of what shipped; the live surfaces are the truth.** Nothing can go stale against them, and
   there is one less private write. The cost: every coherence check reads every surface live, and
   there is no history of what a surface said before the batch.
@@ -149,6 +164,6 @@ A failed line is a finding for the same batch: fix it, re-run the check, then cl
 ## What nothing enforces
 
 **All of this is an instruction.** No hook, permission rule or check observes a positioning change, a
-batch, its order, the owner's ok or a browser write. No test asserts that this skill carries its key clauses, and
+batch, its order, the owner's ok or an attended write. No test asserts that this skill carries its key clauses, and
 nothing asserts that a session followed it. Whether every surface the consuming project has
 is in the batch depends on its surfaces list, which only an agent that reads `<private-dir>` can see.
