@@ -143,3 +143,16 @@ export function diffAgainstArtifact(fences, artifact) {
     orphaned: [...committed].filter((s) => !authored.has(s)),
   };
 }
+
+/**
+ * Round the coordinates of a compiled SVG to three decimals, inside tags only, so a label keeps its text.
+ *
+ * Mermaid writes up to 14 decimals. A thousandth of a unit is not visible at any size the page draws, and
+ * the digits past it cost about a quarter of the committed file. They also read as payment-card numbers to
+ * a check that scans outgoing text for them (#884), so a push that recompiles the diagrams is refused.
+ */
+export function roundCoordinates(svg) {
+  return svg.replace(/<[^>]*>/g, (tag) =>
+    tag.replace(/-?\d*\.\d{4,}(?!\d*[eE][-+]?\d)/g, (n) => String(Number(Number(n).toFixed(3)) || 0)),
+  );
+}

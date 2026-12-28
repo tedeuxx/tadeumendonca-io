@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve, join, relative } from 'node:path';
-import { collectFences, contentFiles, mermaidFences, normalise, hashOf, diffAgainstArtifact, spacingFor } from './diagram-source.mjs';
+import { collectFences, contentFiles, mermaidFences, normalise, hashOf, diffAgainstArtifact, roundCoordinates, spacingFor } from './diagram-source.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const contentDir = join(root, 'src', 'content');
@@ -175,6 +175,30 @@ describe('dagre spacing is keyed on the flow direction', () => {
 // diagram was edited without regenerating, and a STALE picture is worse than an absent one because a
 // picture reads as current in a way prose does not; `orphaned` never breaks anything, which is exactly
 // why nobody would notice the artifact accumulating dead SVGs.
+describe('coordinates are rounded, and only coordinates', () => {
+  it('rounds inside a tag, keeps the sign, and leaves short numbers alone', () => {
+    expect(roundCoordinates('<path d="M12.34567890123456,-0.98765 L1.5,20Z"/>')).toBe('<path d="M12.346,-0.988 L1.5,20Z"/>');
+    expect(roundCoordinates('<g transform="translate(-0.00001, 7.99996)">')).toBe('<g transform="translate(0, 8)">');
+  });
+
+  it('reads an em unit as a unit, and an exponent as part of the number', () => {
+    expect(roundCoordinates('<tspan y="4.300000000000001em">')).toBe('<tspan y="4.3em">');
+    expect(roundCoordinates('<path d="M1.234567e-7,2"/>')).toBe('<path d="M1.234567e-7,2"/>');
+  });
+
+  it('leaves the text of a label as written', () => {
+    expect(roundCoordinates('<text x="1.23456">3.14159265</text>')).toBe('<text x="1.235">3.14159265</text>');
+  });
+
+  // The committed artifact, so a generator that stopped rounding cannot pass on the function alone.
+  it('left no coordinate past three decimals in the committed artifact', () => {
+    const artifact = JSON.parse(readFileSync(resolve(root, 'src/content/generated/diagrams.json'), 'utf8'));
+    const tags = Object.values(artifact).flatMap((svg) => svg.match(/<[^>]*>/g) ?? []);
+    expect(tags.length).toBeGreaterThan(0);
+    expect(tags.filter((tag) => /\.\d{4,}/.test(tag))).toEqual([]);
+  });
+});
+
 describe('the committed artifact matches the authored sources', () => {
   it('has an entry for every fence, and no entry that is not a fence', () => {
     const { missing, orphaned } = diffAgainstArtifact(fences, artifact);

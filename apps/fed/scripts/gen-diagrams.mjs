@@ -25,7 +25,7 @@ import { chromium } from '@playwright/test';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { resolve, join, relative, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { collectFences, spacingFor } from './diagram-source.mjs';
+import { collectFences, roundCoordinates, spacingFor } from './diagram-source.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const contentDir = join(root, 'src', 'content');
@@ -158,7 +158,7 @@ export async function renderDiagrams(outPath = outFile) {
         // it finds in the markdown body, and hashing in the browser to do that would ship a sha256 into
         // the bundle and run it on every page load — to detect a mistake only makeable in this repo. The
         // hash survives as the SVG's element id, where determinism is what it is actually for.
-        out[source] = svg;
+        out[source] = roundCoordinates(svg);
       } catch (err) {
         // Loud, and it names the file — a diagram that fails to parse must not become a blank box on a
         // published page. This is the whole reason the failure mode is build-time; see ADR-0008,
