@@ -1382,8 +1382,10 @@ fits none of the five is a question back to him, not a new code.
 - **A post published with no code is `unlabelled`.** Nothing infers a code afterwards from how the post
   reads: a guessed label is a figure with no source.
 - **The label exists to be read:** `/funnel-review` compares posts by it, on reactions and comments, at
-  the retrospective (its steps 1 and 3). **Today that comparison reads LinkedIn only:** X analytics are
-  out of scope by name in `/funnel-review`, so an X post's code is recorded and read by no step.
+  the retrospective (its steps 1 and 3). ~~**Today that comparison reads LinkedIn only:** X analytics are
+  out of scope by name in `/funnel-review`, so an X post's code is recorded and read by no step.~~
+  *(Struck 2026-12-28, #873: the owner fills the social figures, X included, and nothing reads a
+  platform.)* The comparison reads the posts whose figures he filled in.
 
 ### What each format must carry
 
