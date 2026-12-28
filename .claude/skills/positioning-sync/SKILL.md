@@ -14,6 +14,10 @@ private note is not a harness mechanism: no agent loads it by default, on any ag
 procedure moved here and the data did not. **Nothing from `<private-dir>`
 enters this skill, the Issue, a pull request, a commit or a comment**, quoted or paraphrased.
 
+**In this repository the source of `<private-dir>` is Notion.** Before reading it, and after writing the
+drafts, follow `docs/private-layer.md`: copy, check, and save back. When the source is empty, unreadable
+or fails the check, say so and write no positioning from memory.
+
 **It runs only in a project whose root brief gives `product-lead` the market side (mhw#578).** Since
 that split the method's `product-lead` brief carries no market side; a consuming project carries it as
 a rule in its own brief, and this procedure leaves the method with the content lane (mhw#577). In a
