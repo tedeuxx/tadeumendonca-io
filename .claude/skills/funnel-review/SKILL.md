@@ -146,7 +146,7 @@ node apps/fed/scripts/funnel-ga4.mjs --check                   # the status and 
   the environment's proxy adds the token of its network secret for `analyticsdata.googleapis.com`. The
   session never sees the key. Outside that environment there is no token and the script fails.
 - **`GA_PROPERTY_ID`** is the numeric property id, a plain variable of that environment. It is an
-  identifier, not a credential, and it is written in no file.
+  identifier, not a credential, and the script never prints it.
 - **It runs on Node 26**, the environment's default. Node 22 also needs `NODE_USE_ENV_PROXY=1`, or the
   request skips the proxy and is refused; the script says so instead of blaming the secret.
 - **Any session or dispatched agent with a shell in that environment can run it.**
@@ -175,7 +175,8 @@ platforms. He fills them in (*I fill*) or skips them (*Skip*), step 0.
 
 **Superseded 2026-12-28 (#873): this section is about the browser route, which this rite no longer uses.**
 What stands: nothing verifies that the rite ran or what it read, and nothing would notice a fabricated
-collection file. The network secret's service account holds a read role, and that bounds the script.
+collection file. The script only calls `runReport`, which reads; nothing here checks the role of the
+network secret's service account.
 
 ~~**No hook in this plugin observes the browser route.** Every registered hook sits on one of three
 explicit matchers or on an unfiltered event, and a browser-extension act is none of them:~~
@@ -244,6 +245,7 @@ name, never skipped silently** (#131), except a rejected request. Quote the line
 | the same line saying the run did NOT go through the proxy | the runtime, not the secret | run it on Node 26. Ask him nothing |
 | `BLOCKER analytics service failing`, `BLOCKER analytics unreachable` | the service or the network, not the credential | retry later. Never ask him to change the secret for this |
 | `the report request was rejected` | the query or the property id | correct it. It is not a reason to write `collected: no` |
+| `the internal-traffic filter is Active; …`, from the full run only: `--check` still passes | the script excludes marked traffic by query, only while the filter is in Testing | tell him: the script needs a change. Meanwhile ask the question below |
 
 **When the script cannot read, or when the period has social figures to fill, ask the owner ONE question,
 as a picker with these two options.** Each option states its consequence, and that is the whole preamble:
@@ -287,8 +289,10 @@ Read, for the period:
   lines. It holds: sessions, engaged sessions, users and events; sessions by channel, by source and
   medium, by landing page and by `locale`; every event, with the declared ones that returned no row named
   in a `#` line; and, per piece × per language, `<event>_events:<piece>:<language>` and
-  `<event>_users:<piece>:<language>`. A slug that is no published article's is dropped from those. It
-  does not read page views by path. Keep its `#` lines: they are its warnings;
+  `<event>_users:<piece>:<language>` (no users line where two slugs add up to one piece and language).
+  A slug that is no published article's is dropped from those. It does **not** read page views by path
+  or `key_events`, and it does **not** split `article_progress` by `percent`: that figure adds every
+  progress mark together, so it is not a reading depth. Keep its `#` lines: they are its warnings;
 - **then the post matching:** `node apps/fed/scripts/funnel-posts.mjs <period>` reads the session rows
   and prints one `figure:` line per post and reader language; add those lines to the file;
 - **never add values across `locale`.** `locale` is an event parameter, so one session can count under
@@ -297,7 +301,8 @@ Read, for the period:
   size is the sum of the session rows, and a session with no custom event has no `locale`, so it is in
   neither language's figure;
 - **a neutral share address**, one that carries no language of its own, **stays a page-path figure**
-  (`sessions_landing_neutral_blog_<slug>`): it is never assigned a language;
+  (`sessions_landing_neutral_blog_<slug>`, which counts only the sessions that landed there): it is never
+  assigned a language;
 - **the post metrics** ~~for each piece published in the period~~ for **each post** published in the
   period, whatever its format — impressions, reactions, comments. **The owner fills them** (step 0). *(Widened 2026-11-23, mhw#564: a
   rotation post has no piece behind it, so "each piece" missed it.)* **Each
@@ -644,9 +649,11 @@ period, against that corpus:
    declared read events actually fire is a question about the consuming repository, not this rite.)*
    **And did the read reach the DEPTH?** The owner's ruling recorded on #473 is that a piece is layered — accessible
    on the surface, with the detail and references underneath for whoever descends. The depth sits
-   later in a piece than the opening, so whether readers reach it is a question the read-depth
-   percentages already answer per piece, with no new measurement. *(A question to read, not a
-   threshold: no number here says what depth is enough.)*
+   later in a piece than the opening, ~~so whether readers reach it is a question the read-depth
+   percentages already answer per piece, with no new measurement.~~ *(Struck 2026-12-28, #873: the script
+   does not split `article_progress` by `percent`, so the percentages are not collected.)* Per piece, only
+   `article_end_reached` says anything about depth: whether the end was reached. *(A question to read, not
+   a threshold: no number here says what depth is enough.)*
 4. **Share and contact** — did a read become anything at all?
 5. **Against the prior period** — which step moved, and is the movement bigger than the sample?
 
