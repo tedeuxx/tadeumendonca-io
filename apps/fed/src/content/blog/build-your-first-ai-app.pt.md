@@ -80,7 +80,7 @@ flowchart TB
   G1 -. "política relaxada · saídas de uma conta de caixa<br/>não param mais a execução" .-> HU
 ```
 
-O hábito por trás do símbolo errado lá do começo atravessa as quatro: o que a ferramenta devolve se confere, não se confia. Eu escrevi [em outro texto](/pt/blog/tres-loops-de-agentes-um-mes) sobre me pegar acreditando que a gente acertava de primeira muito mais do que acertava de verdade. Essas conferências são essa lição, montada dentro de um sábado.
+O hábito por trás do símbolo errado lá do começo atravessa as quatro: o que a ferramenta devolve se confere, não se confia. Eu escrevi [em outro texto](/blog/tres-loops-de-agentes-um-mes) sobre me pegar acreditando que a gente acertava de primeira muito mais do que acertava de verdade. Essas conferências são essa lição, montada dentro de um sábado.
 
 ## O humano no loop, ajustado ao que aconteceu
 
