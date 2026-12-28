@@ -142,8 +142,8 @@ version-control-ignored directory at the root**, named in the ignore file. Absol
 - **A positioning change reaches every surface in one batch**; the project's `positioning-sync` skill
   is the procedure. No record of what shipped is kept: the live surfaces are the source of truth.
 - **Writes to external public surfaces are ask-first.**
-- **This repository registers no tool server** (#790, reversing #726): the workstation provides them,
-  so a repository copy cannot shadow its server. Any server file added here is public: never put a
+- **This repository registers no tool server** (#790, reversing #726): each session brings its own,
+  so a repository copy cannot shadow them. Any server file added here is public: never put a
   credential, a private path or anything from this directory in it.
 
 ## Market lens for `product-lead`
@@ -286,9 +286,10 @@ Each is true on a harness with no hooks. Mode values are in `docs/loop-mode.md`.
     not a paraphrase. Every pool requires `ready`; none filters `blocked`.
 14. **`content` is selected by him one piece at a time, never drained.** Its intake interviews him, in
     his words, one question at a time, without options.
-15. **The pool spans both repositories.** Read each repository's mode record before any pool query, as
-    the `workflow` skill's loop-mode contract requires. At drain entry, compare both
-    repositories' mode records and stop on a disagreement.
+15. **The pool spans both repositories.** Read each one's mode record before any pool query, as
+    the `workflow` skill requires. At drain entry, stop if records read disagree. If the
+    sibling's cannot be read, go on with this repository's record and pool only, and name the
+    repository not read.
 16. **Review is routed by type, as the `workflow` skill states.**
 17. **A read-only dispatch gets its own worktree whenever a build may be running.**
 
@@ -379,13 +380,13 @@ Each subsection applies only to the harness it names and relaxes nothing above.
 - **Verdict markers** are merge-request comments carrying `harness-lead-verdict` and a `commit:` line;
   the retired plugin's zombie-loop detector no longer runs; the method's end-of-turn checks read them.
 - **Sweep origin and browser.** `.claude/settings.json` declares `.env.HARNESS_SWEEP_ORIGIN`, the
-  tracked record of the site the sprint-review sweep visits; since mhw D8 (mhw#224) it bounds nothing.
+  tracked record of the site the sprint-review sweep visits; it bounds nothing.
   Read it only with
   `git -C <consumer> show HEAD:.claude/settings.json | jq -r '.env.HARNESS_SWEEP_ORIGIN // empty'`.
-  **The sweep's browser is the workstation's `chrome-devtools` server** (`--autoConnect`, no origin
-  bound); the project server that shadowed it was removed (#790). **No additional directories are
-  declared** (#683); reach the sibling only through `git -C`.
-- **Tool servers**: none registered here (#790); the workstation's user-level configuration only.
+  **The sweep's browser, per kind of session: phw's `sprint-review` skill, step 1.**
+  **No additional directories are declared** (#683); reach the sibling only through `git -C`.
+- **Tool servers**: none registered here (#790). A cloud session has the account's connectors; a
+  workstation, its user-level configuration.
 - **The `claude` workflow** answers explicit mentions; the review gate is the quality-assurance
   profile, and the automatic app review is retired.
 - **`apps/fed/CLAUDE.md`** is a per-directory guide only this harness reads; outside #721.

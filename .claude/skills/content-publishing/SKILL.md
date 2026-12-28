@@ -113,12 +113,16 @@ and read any iteration report accordingly.
 Each step names its state: **AFK** (runs unattended), **HITL** (waits on the owner), or **UNBUILT**
 (nothing carries it; a person does it or it does not happen).
 
-**Step 10's second half is none of the three, and the legend says so rather than rounding it to the
+~~**Step 10's second half is none of the three, and the legend says so rather than rounding it to the
 nearest one (#399).** Since the 2026-09-10 ruling the post is performed by the **harness**, in a session
 the owner is present for — it does not wait on him, so it is not HITL, and his presence is the entire
 containment, so calling it AFK would delete the only thing standing behind the act. A three-value legend
 that cannot express *the harness acts and a human being there is the control* would force the one step
-with no containment to be labelled like the steps that have one.
+with no containment to be labelled like the steps that have one.~~ **Struck 2026-12-28 (#893).**
+
+**Attended** marks a step that needs the owner's own login: a kind of HITL in which the session prepares
+the text, he acts from any device, and the session records the URL that he gives. Step 10's post is
+attended.
 
 **No step below is UNBUILT, and the label is in the legend so that answer is stated rather than
 inferred from its absence.** Every step of this lane exists. What does not exist is anything that
@@ -609,8 +613,11 @@ Step 10 defines *published*; this is the order that lets the release and the pos
 2. **The release merge**, after his comment (step 8). It references the piece's Issue with `Refs #N`,
    never with a closing keyword: a closing keyword closes the Issue at the merge, before the pair
    exists.
-3. **Right after the deploy passes, in the same attended session**, resolve the share URL, run step
-   10's checks (the OG card, the scan) and post to both networks. Only then is the piece published.
+3. ~~**Right after the deploy passes, in the same attended session**, resolve the share URL, run step
+   10's checks (the OG card, the scan) and post to both networks.~~ **Right after the deploy passes**
+   *(2026-12-28, #893)*, resolve the share URL, run step 10's checks (the OG card, the scan) and hand him
+   both texts; he posts (**attended**, step 10) and the session records the URLs that he gives. Only then
+   is the piece published.
 
 The step was drafted after the deploy until this order was written, and on the occasion that produced
 mhw#238 a session reported the piece as published at the deploy and only then began drafting the pair.
@@ -669,14 +676,19 @@ not cover, such as a change to the front matter rather than the body: name the c
 or read his comment before a merge. No test asserts that this section or the canonical sentence is *written*,
 and nothing asserts that a session followed them.
 
-### 10 · The social pair, in the same batch · **AFK to draft · the post is the HARNESS's, in an attended session**
+### 10 · The social pair, in the same batch · **AFK to draft · the post is attended: HITL**
 
-**The label on the second half is not AFK and not HITL, and forcing it into either is what makes this
+~~**The label on the second half is not AFK and not HITL, and forcing it into either is what makes this
 step read wrongly (#399).** The legend above defines HITL as *waits on the owner*, and since the
 2026-09-10 ruling the post does not: **the orchestrator performs it.** But it is not AFK either — the
 owner's presence in the session is not a convenience, it is **the whole containment**, in the ruling's
 own words. So the honest label is the third thing: *the harness acts, and a human being in the chair is
-the only thing standing behind it.*
+the only thing standing behind it.*~~ **Struck 2026-12-28 (#893).**
+
+**The post is attended: he posts.** The session hands him the exact text of each post, its image files
+and each image's native description, he publishes from any device, attaching both, and the session
+records the two URLs that he gives. This supersedes the 2026-09-10 ruling, under which the main session posted through his browser:
+a cloud session has no login on either network. It is the default decided in #893, open to his change.
 
 **A publication is not done until it exists on both networks the platform publishes to.** Same batch as
 the release — not "later", which in practice means one of the two never ships.
@@ -711,18 +723,18 @@ already been false for six days when it was struck: **the act ran on 2026-09-04*
 posting to both networks in the owner's name. A rule describing a practice that has already been
 reversed is worse than no rule — it reads as a live constraint.
 
-**What is true instead, and it is three separate facts that must not be collapsed into one.**
+~~**What is true instead, and it is three separate facts that must not be collapsed into one.**~~
 
-1. **WHO. The orchestrator posts** — the main session, not a persona, not a text handed to the owner
+1. ~~**WHO. The orchestrator posts** — the main session, not a persona, not a text handed to the owner
    to paste. In this method (#61) the alternatives are closed as follows. **Connector access is the
    agent's own tool list:** no persona's list names a publishing connector, and `product-lead`'s browser
    grant excludes the input-carrying tools. That is native in Claude Code (measured for built-in tools
    on 2.1.289). The public comment routes (`gh pr comment`,
    `gh issue comment`) are kept from `content-writer`, `content-reviewer` and `product-lead` by their
    briefs, an instruction. The plugin's `mcp-guard.sh` and rule 5e, which held both mechanically on
-   Claude Code, do not run in this method.
+   Claude Code, do not run in this method.~~
 
-2. **WHICH HARNESS. The act has run through Claude in Chrome — a browser extension — and not through
+2. ~~**WHICH HARNESS. The act has run through Claude in Chrome — a browser extension — and not through
    MCP.** The two have different containments and one of them has none. **No matcher in this plugin
    observes an extension act at all**, and in this method no hook runs (#61). A tool list names tools;
    a browser-extension act is not one of them. *(Amended 2026-12-08, mhw#626: the posts that ran are
@@ -730,24 +742,28 @@ reversed is worse than no rule — it reads as a live constraint.
    to the owner's own Chrome and its logins, and Claude Code's built-in Claude in Chrome server is switched
    off under a declared MCP active set (mhw ADR-0058). A post is now an MCP
    tool call, which the agent harness's tool list and permission layer see; that is visibility, not
-   containment, and point 3 is unchanged: nothing refuses a bad post.)*
+   containment, and point 3 is unchanged: nothing refuses a bad post.)*~~
 
-3. **WHAT CONTAINS IT: nothing, and the ruling says so in its own words.** The accepted cost, quoted
+3. ~~**WHAT CONTAINS IT: nothing, and the ruling says so in its own words.** The accepted cost, quoted
    rather than paraphrased: *"The only accountability is the census's `W` arm — which reports **after**
    the act and blocks nothing. The whole containment becomes **a URL pattern plus a human in the
    chair**."* That census was the plugin's `orchestrator-tool-census.sh`; it does not run in this method (#61), and its place
    is `workflow`'s end-of-turn check 9, an instruction that lists what the orchestrator did
    with its own hands. **There is no layer
-   anywhere that refuses a bad post.**
+   anywhere that refuses a bad post.**~~
+
+**Struck 2026-12-28 (#893). What holds now:** the owner posts, so the control is his own hand on the
+act; he reads the text as he publishes it. No persona's tool list names a publishing connector, and
+keeping the main session from posting is an instruction: no layer refuses it.
 
 What is automated is the **cost the manual route actually has** — a generator scaffolds both drafts from
 the piece's own frontmatter and **resolves the share URL by lookup in the route enumeration, failing when
 no prerendered route matches**. Construction would produce a plausible string for a page that does not
 exist; lookup refuses it.
 
-~~Posting is his.~~ **Struck 2026-09-11 (#399): posting is the HARNESS's, by the ruling above.** The
-second half is untouched and is now one of four things nothing verifies — see the table at the end of
-this section.
+~~Posting is his.~~ ~~**Struck 2026-09-11 (#399): posting is the HARNESS's, by the ruling above.**~~
+**Posting is his again since 2026-12-28 (#893)**, as *attended* above. What nothing verifies is in the
+table at the end of this section.
 
 **Five steps the lane carries, and each is labelled with what holds it.** ~~Three~~ ~~Four~~ — the
 fourth and fifth both landed 2026-09-19, with rules 19–20 and rule 21; the count is stated here rather
@@ -816,7 +832,9 @@ post's prose, is the bullet after the OG-card check; the outbound scan is still 
   simultaneous native-media and card rendering. Evidence is per surface**: the LinkedIn evidence proves
   the attached asset and the article URL on LinkedIn; the X evidence proves the attached asset, its
   description and the article URL on X; the OG inspection proves the article's metadata and served card.
-  None of the three proves another. *Held by: an instruction.* No matcher reads a draft or a post.
+  None of the three proves another. **The read of the live LinkedIn and X posts is attended**
+  *(2026-12-28, #893)*: he says what each shows, and what nobody read is reported as not read.
+  *Held by: an instruction.* No matcher reads a draft or a post.
 - **The drain's `content` exclusion bounds who SELECTS a piece; it does not bound who can POST.**
   `/autonomy on`'s pool is `(product OR loop) AND ready AND active-iteration`, so this lane is out **by
   predicate rather than by exception** — which is the better design and is not the containment anyone
@@ -841,9 +859,9 @@ post's prose, is the bullet after the OG-card check; the outbound scan is still 
   record in `docs/social/`**, so the corpus a later reading is derived from does not move when one
   happens. *Held by: an instruction, and nothing else.* `Write` and `Edit` are observed
   by no matcher in this plugin, and the post itself goes out through ~~a browser extension that no
-  matcher sees at all~~ the `chrome-devtools` server (since mhw ADR-0058), whose calls no rule here reads
-  for a post's text — so this cannot be more than a written precondition, exactly like the OG-card
-  check above. **Neither rule is a merge hold**: no copy hold reaches this lane (step 6), so a post
+  matcher sees at all~~ ~~the `chrome-devtools` server (since mhw ADR-0058), whose calls no rule here reads
+  for a post's text~~ the owner's own hand (2026-12-28, #893), which no layer reads — so this cannot be
+  more than a written precondition, exactly like the OG-card check above. **Neither rule is a merge hold**: no copy hold reaches this lane (step 6), so a post
   missing its hints ships unless somebody reads for it here.
 - **Each post's text is SCANNED before it is posted, and a finding is rewritten, never masked
   (mhw#34).** Write the exact text of each post, as it will be typed, to a scratch file in the session
@@ -879,20 +897,21 @@ is hand-voiced after generation, and regenerating over it at this cadence buys n
 
 | decision | what actually holds it |
 |---|---|
-| the orchestrator is the only publisher | **the agents' tool lists** keep publishing connectors from every persona in Claude Code; **nothing** holds the orchestrator itself, and the browser-extension route has no matcher at all |
+| ~~the orchestrator is the only publisher~~ **the owner is the publisher** (2026-12-28, #893) | **an instruction**, for the main session. **The agents' tool lists** keep publishing connectors from every persona in Claude Code; **nothing** holds the main session |
 | a post is preceded by the OG-card check | **an instruction.** No layer sees page state |
-| a post attaches the article's illustrations and its prose anticipates them | **an instruction** (mhw#129). Nothing reads a post; the per-surface evidence is observed after posting |
+| a post attaches the article's illustrations and its prose anticipates them | **an instruction** (mhw#129). Nothing reads a post; the per-surface evidence is observed after posting, by an attended read (2026-12-28, #893); what nobody read is reported as not read |
 | the share URL carries its campaign | **an instruction**, measurable after the fact as a lower bound only |
 | both halves of the pair shipped | **nothing at post time.** Unchanged by any of this. After the fact, the Issue's closing comment carries both post URLs (mhw#238), and that is **an instruction**: nothing refuses a close without it |
 | a piece is reported as published only once both post URLs exist, and the pair is drafted before the release merge | **an instruction** (mhw#238). No check reads a reply, a close line or a worklog event, and nothing reads the order of the acts |
 | a bilingual post carries its two language hints, and sits under the length target | **an instruction** (`published-voice` rules 19–20, 2026-09-19). No test asserts the clauses are written; nothing reads a draft, and no copy hold reaches this lane to refuse a post that dropped them |
-| the share URL is locale-neutral | **an instruction** (rule 21, 2026-09-19), and it is **inert until the neutral form resolves** — so today what holds it is the precondition the rule states first. An MCP call carries the typed URL, which made a detector conceivable on that route; none exists in this method, and the route that has actually published is the browser extension no matcher sees |
-| the publish act is accounted for | **an instruction**: `workflow`'s end-of-turn check 9, after the act, gating nothing |
+| the share URL is locale-neutral | **an instruction** (rule 21, 2026-09-19), and it is **inert until the neutral form resolves** — so today what holds it is the precondition the rule states first. ~~An MCP call carries the typed URL, which made a detector conceivable on that route; none exists in this method, and the route that has actually published is the browser extension no matcher sees~~ *(2026-12-28, #893)* he posts, so no call of the session carries the URL |
+| the publish act is accounted for | ~~**an instruction**: `workflow`'s end-of-turn check 9, after the act, gating nothing~~ *(2026-12-28, #893)* **an instruction**: the Issue comment with both URLs that he gives, gating nothing |
 | each post's text is scanned before it is posted, and a finding is rewritten rather than masked | **an instruction** (mhw#34). ~~`mhw scan --file` reports and never blocks~~ since mhw#600 the agent reads the text itself, and the outbound scan script runs only from a checkout of mhw; nothing checks that either ran, or that the posted text is the scanned file |
 
 **By this loop's own test — *would something stop me, or only my memory?* — nothing on this step is
-engineered**: the only native layer is the agents' tool lists, and they do not hold the orchestrator. That
-is the ruling's accepted cost, written down rather than implied.
+engineered**: the only native layer is the agents' tool lists, and they do not hold the orchestrator. ~~That
+is the ruling's accepted cost, written down rather than implied.~~ *(2026-12-28, #893)* The control on the
+post is that the owner does it himself.
 
 ## The guarantee that must not be softened: ISOLATION is not PRIVACY
 
@@ -966,12 +985,13 @@ this repository blocks on a mechanism presented as stronger than it is.**
 - **Nothing checks a held piece was actually read before release.** The promotion edit is one word; no
   artifact records that anyone opened the URL.
 - **Nothing verifies the social pair shipped.** The generator writes drafts; ~~posting is manual~~
-  **posting is the orchestrator's (#399)** and leaves no trace any gate reads. **Do not read the
+  ~~**posting is the orchestrator's (#399)** and leaves no trace any gate reads. **Do not read the
   correction as a tightening** — it is the opposite: the act moved from a human's hands into the
   harness's, and the only thing watching it is a `Stop` hook that fires after the fact, covers the MCP
-  route and is blind to the browser-extension route that has actually published. **Since mhw#238 the
-  Issue's closing comment, carrying both post URLs, is the trace**; it is written by instruction, and
-  no gate reads it.
+  route and is blind to the browser-extension route that has actually published.~~ **posting is the
+  owner's (attended, 2026-12-28, #893)**, and if he never does it the piece stays "released, social pair
+  pending". **Since mhw#238 the Issue's closing comment, carrying both post URLs, is the trace**; it is
+  written by instruction, and no gate reads it.
 - **Nothing observes a dispatch.** A piece drafted with no review round is indistinguishable from one
   whose rounds were clear until you open the branch's file list.
 - **Nothing asks whether the SOURCE exists.** The source test above is an interview question; no hook
@@ -1013,9 +1033,10 @@ Everything else is an instruction. Say so when you describe it.
   one step over rather than closing.
 - **No world-check runs on this lane at all** since the copy veto left it: cross-surface staleness,
   evidence proximity, the machine/ATS read and durability reach the owner unread.
-- ~~The social fan-out is manual by decision~~ — **the fan-out is the harness's act since the
-  2026-09-10 ruling, and NOTHING contains it** on either route; nothing catches a publication that
-  shipped to one network, and nothing refuses one that should not have shipped at all.
+- ~~The social fan-out is manual by decision~~ — ~~**the fan-out is the harness's act since the
+  2026-09-10 ruling, and NOTHING contains it** on either route;~~ **the fan-out is the owner's act again
+  (2026-12-28, #893), and waits on him**; nothing catches a publication that shipped to one network, and
+  nothing refuses one that should not have shipped at all.
 
 ## Using this skill
 
