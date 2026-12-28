@@ -55,3 +55,41 @@ Activation 1 (2026-12-28): "Confirmar o sprint 11, que deixa a base pronta na nu
 The composition he read also stated: #712 closes, because it was published; #858, #859 and #860 close with item 5; private work items live in the private layer; article length stays; the rule against posing as an authority stays; the merge stays his act; he supplies the numbers of LinkedIn and X.
 
 One departure from the rite: four of the six items had no Issue when he confirmed. They are filed after his answer, and described and estimated before any build.
+
+## The composition as confirmed
+
+Milestone `sprint-11`, tedeuxx/tadeumendonca-io, number 9, 32 points.
+
+1. #893 Make the project's instructions true in a cloud session (`sp:3`).
+2. #894 Read the private layer from Notion in a cloud session (`sp:5`). After #893: both edit `AGENTS.md`.
+3. #873 funnel-review: read GA4 from a cloud session with one committed query, no server and no key (`sp:8`). Shares no file with the others.
+4. #605 Editorial ruler: a site piece delivers the how, for three audiences and four channels (`sp:8`). After #893 and #894. The owner reads the text before the merge.
+5. #895 Move the private layer to Notion, once, with the owner (`sp:5`). `blocked`: after #894, and it waits for the owner and his machine. The sprint may close without it.
+6. #896 Choose the image generator for article covers, usable from the cloud (`sp:3`). Its skill edit comes after #605. First to drop.
+
+#712 was closed on the same day, on the owner's confirmation.
+
+## Worklog snapshot
+
+`docs/planning/sprint-11.worklog.json`. The boundaries are `null`: the owner set none.
+
+## Estimation pendency this leaves
+
+None. The three estimators worked in isolation on 2026-12-28, after the confirmation; the median is on each Issue:
+
+| Issue | harness-engineer | software-engineer | quality-assurance | median |
+|---|---|---|---|---|
+| #893 | 3 | 5 | 3 | **sp:3** |
+| #894 | 5 | 5 | 5 | **sp:5** |
+| #873 | 5 | 8 | 8 | **sp:8** |
+| #605 | 8 | 8 | 8 | **sp:8** |
+| #895 | 5 | 3 | 8 | **sp:5** |
+| #896 | 3 | 3 | 3 | **sp:3** |
+
+`harness-engineer` also closed the descriptions, so its numbers come from the context that wrote them.
+
+## What could not be assembled
+
+- `tedeuxx/tadeumendonca-skills`, named in `docs/loop-mode.md`, was not readable from this session. Its pool is not in this planning.
+- The proposals of the sprint-10 closing rites: the retrospective has not run.
+- Issues with none of the labels `product`, `loop` or `content` fall in no class of the pool query.

@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "sprint": "sprint-11",
+  "timezone": "America/Sao_Paulo",
+  "starts_at": null,
+  "ends_at": null,
+  "repositories": [
+    {
+      "repository": "tedeuxx/tadeumendonca-io",
+      "milestone_number": 9
+    }
+  ],
+  "counting_units": [
+    {
+      "issue": "tedeuxx/tadeumendonca-io#893",
+      "planned_points": 3,
+      "work_type": "loop",
+      "parent": null,
+      "estimate_provenance": {
+        "recorded": 3,
+        "owner_commitment": "the owner confirmed the composition at /sprint-planning sprint-11 («Confirmar os seis itens», 2026-12-28); estimated after it: harness-engineer 3, software-engineer 5, quality-assurance 3, median 3"
+      },
+      "source_revision": "4942b43654e2ebe28fc09d7384fe1814b997425a"
+    },
+    {
+      "issue": "tedeuxx/tadeumendonca-io#894",
+      "planned_points": 5,
+      "work_type": "loop",
+      "parent": null,
+      "estimate_provenance": {
+        "recorded": 5,
+        "owner_commitment": "the owner confirmed the composition at /sprint-planning sprint-11 («Confirmar os seis itens», 2026-12-28); estimated after it: harness-engineer 5, software-engineer 5, quality-assurance 5, median 5"
+      },
+      "source_revision": "4942b43654e2ebe28fc09d7384fe1814b997425a"
+    },
+    {
+      "issue": "tedeuxx/tadeumendonca-io#873",
+      "planned_points": 8,
+      "work_type": "loop",
+      "parent": null,
+      "estimate_provenance": {
+        "recorded": 8,
+        "owner_commitment": "the owner confirmed the composition at /sprint-planning sprint-11 («Confirmar os seis itens», 2026-12-28); estimated after it: harness-engineer 5, software-engineer 8, quality-assurance 8, median 8"
+      },
+      "source_revision": "4942b43654e2ebe28fc09d7384fe1814b997425a"
+    },
+    {
+      "issue": "tedeuxx/tadeumendonca-io#605",
+      "planned_points": 8,
+      "work_type": "loop",
+      "parent": null,
+      "estimate_provenance": {
+        "recorded": 8,
+        "owner_commitment": "the owner confirmed the composition at /sprint-planning sprint-11 («Confirmar os seis itens», 2026-12-28); estimated after it: harness-engineer 8, software-engineer 8, quality-assurance 8, median 8"
+      },
+      "source_revision": "4942b43654e2ebe28fc09d7384fe1814b997425a"
+    },
+    {
+      "issue": "tedeuxx/tadeumendonca-io#895",
+      "planned_points": 5,
+      "work_type": "loop",
+      "parent": null,
+      "estimate_provenance": {
+        "recorded": 5,
+        "owner_commitment": "the owner confirmed the composition at /sprint-planning sprint-11 («Confirmar os seis itens», 2026-12-28); estimated after it: harness-engineer 5, software-engineer 3, quality-assurance 8, median 5"
+      },
+      "source_revision": "4942b43654e2ebe28fc09d7384fe1814b997425a"
+    },
+    {
+      "issue": "tedeuxx/tadeumendonca-io#896",
+      "planned_points": 3,
+      "work_type": "loop",
+      "parent": null,
+      "estimate_provenance": {
+        "recorded": 3,
+        "owner_commitment": "the owner confirmed the composition at /sprint-planning sprint-11 («Confirmar os seis itens», 2026-12-28); estimated after it: harness-engineer 3, software-engineer 3, quality-assurance 3, median 3"
+      },
+      "source_revision": "4942b43654e2ebe28fc09d7384fe1814b997425a"
+    }
+  ]
+}
