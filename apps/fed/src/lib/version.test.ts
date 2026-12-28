@@ -74,9 +74,9 @@ describe('the release URL builders', () => {
   // `repoUrl` is a parameter, unlike `releaseUrl`'s hardcoded origin: which repo a card points at is data
   // on the card. This fails if the builder ever infers the repo instead of being handed it.
   it('points at the repo it is given rather than at this one', () => {
-    expect(pluginReleaseUrl('https://github.com/tedeuxx/tadeumendonca-skills')).toContain(
-      '/tedeuxx/tadeumendonca-skills/releases/tag/v',
+    expect(pluginReleaseUrl('https://github.com/tedeuxx/phw')).toContain(
+      '/tedeuxx/phw/releases/tag/v',
     );
-    expect(pluginReleaseUrl('https://github.com/tedeuxx/tadeumendonca-skills')).toContain(PLUGIN_VERSION);
+    expect(pluginReleaseUrl('https://github.com/tedeuxx/phw')).toContain(PLUGIN_VERSION);
   });
 });

@@ -117,7 +117,6 @@ describe('adr citations — the gate', () => {
       // folded that record into 0036. Each now names that library before the token.
       '.claude/skills/backend/SKILL.md cites ADR-0011',
       '.claude/skills/cloud-infrastructure/SKILL.md cites ADR-0011',
-      'apps/fed/scripts/harness-source.mjs cites ADR-0006',
       'docs/adr/0003-trunk-based-single-environment.md cites ADR-0004',
       'docs/adr/0043-harness-inventory-derived-from-plugin-repo.md cites ADR-0004',
       'docs/adr/0043-harness-inventory-derived-from-plugin-repo.md cites ADR-0004',

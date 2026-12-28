@@ -278,8 +278,8 @@ on that alone.
 
 ### `harness-drift` — ~~the one job that reads another repository~~ the one that reads it **without a credential**
 
-`/architecture` publishes an inventory of the dev-loop harness (personas, hooks, command families), and
-its source of truth is **`tadeumendonca-skills`**, not this repo. The pattern is the ADR index's, one
+`/architecture` publishes an inventory of the dev-loop harness (personas, hooks, skills, commands), and
+its source of truth is **`tedeuxx/phw`**, not this repo (#884; it was `tadeumendonca-skills` until 2026-12-27). The pattern is the ADR index's, one
 repository further out: a committed manifest under `apps/fed/src/content/generated/` is what the build
 reads, and this job is the only place that manifest is compared against the live plugin tree — three
 ways, `missing` · `orphaned` · `changed` (ADR-0043).

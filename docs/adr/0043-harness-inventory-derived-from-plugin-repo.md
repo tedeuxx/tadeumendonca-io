@@ -1676,6 +1676,8 @@ declared closure, not loosening it.
 
 ## Amendment, 2026-10-15 — the plugin is DISABLED in this repository, so the inventory describes the plugin AS PUBLISHED, and the persona table's skills column is sourced from the INSTALLED METHOD
 
+**Reversed on 2026-12-27: see the next amendment.**
+
 **Decides one thing: what the inventory on `/architecture` is a claim ABOUT.** The `tadeumendonca-skills`
 plugin is disabled in this repository (#715). The components grid and `harness.json` therefore describe
 **the plugin as published**: what it ships and exports where someone installs it. They do **not**
@@ -1816,6 +1818,73 @@ repository receives.
 - **Re-sourcing the grid from the method.** Rejected above as an amendment. It stays open as its own
   record if the plugin stops being published.
 
+## Amendment, 2026-12-27 — the source is now `tedeuxx/phw`, the plugin that runs here, and the page has one subject again
+
+**Decides one thing: which repository the inventory on `/architecture` is derived from.** It is
+[`tedeuxx/phw`](https://github.com/tedeuxx/phw), read at its default branch. `tadeumendonca-skills` is
+archived, and the page, the portfolio card and the repository card stop naming it.
+
+**The decision is the owner's**, taken on 2026-12-27 for
+[#884](https://github.com/tedeuxx/tadeumendonca-io/issues/884): the page shows only phw as published. The
+stated cost is that the page no longer says where the method came from.
+
+**This reverses the 2026-10-15 amendment**, which kept the grid on a plugin that was disabled here and
+sourced one column of the persona table from somewhere else. Its three reasons for not re-sourcing the
+grid no longer hold:
+
+- *"the method carries no hooks"*: phw ships 7 hook registrations, and 3 of them refuse;
+- *"the generator, the drift check and every fixture are built against the plugin's layout"*: phw is a
+  Claude Code plugin, so the layout is the same but for the points below;
+- *"no tokenless checkout reaches"* the installed method: phw's repository is public and carries it.
+
+### What the reader of the tree does differently
+
+| | `tadeumendonca-skills` | `tedeuxx/phw` |
+|---|---|---|
+| where the plugin is | the repository's root | `plugins/phw/` |
+| the version | a `VERSION` file | `version` in the root `package.json` |
+| a hook's name | its script's file | the runner's argument (`guard`, `push`, `prompt`, `where`), or the brief file it prints |
+| a command | a file in `commands/` | a skill without `user-invocable: false`; there is no `commands/` directory, and one appearing is an error |
+| a persona's preloads | not in the manifest | `preloads`, on each persona row |
+
+`command-family` leaves the closed set of kinds. `Stop` and `SubagentStop` leave the table that maps an
+event to a class, because phw registers nothing on them: a hook that appears on an event with no class
+fails the generator by name instead of being classed by a guess.
+
+The three enforcement classes do not change. `guard`, `push` and `prompt` are `denies`, by the event they are
+registered on. Two limits belong beside that word, and the page states both: `guard` matches a command by
+its text and does not know which agent asks, so no hook holds the merge; and without Node.js the checks run
+in a reduced form.
+
+### What the page gains, and what it still cannot promise
+
+- **One subject.** The grid, the persona table and the loop drawing now describe the same thing, which is
+  also what works on this repository.
+- **The skills column is checked.** It was authored by hand, with a spelling check as its only guard. It is
+  now compared with `preloads`, row for row, in both editions, and `preloads` with phw's tree by
+  `harness-drift`. What a row says a persona *does* is still compared with nothing.
+- **The two personas of the `content` lane are not in the manifest.** They live in this repository's
+  `.claude/agents/`, and the page names them apart from the six.
+- **The drift check still has no trigger of its own**: the event is a release of another repository.
+
+### Consequences
+
+- `harness-drift` and `deploy` check out `tedeuxx/phw`, with the same placement and no token, as decided on
+  2026-08-04. No new credential and no new path in `deploy`'s gate.
+- **The one-minute window changes sign.** phw's version is in the merge itself and its tag is cut about a
+  minute later. A deploy inside that minute links a tag that does not exist yet; the old plugin was one
+  release behind instead. The post-deploy check follows the link and fails in that case, and a re-run of
+  that check is the repair.
+- The card's rule for `releases: 'plugin-build'` names phw. The generated files keep their names.
+
+### Considered options
+
+- **Chosen: phw only.** The simplest page, and the one whose subject runs here.
+- **Rejected by the owner: keep the old plugin as the page's subject, marked archived.** It would describe
+  something nobody can install as current.
+- **Rejected by the owner: phw, with a short passage on the older plugin.** It keeps the history and keeps a
+  second subject to maintain.
+
 
 ## Links
 - **Implements** part of Issue [#318](https://github.com/tedeuxx/tadeumendonca-io/issues/318) — the
@@ -1838,5 +1907,6 @@ repository receives.
   decision taken on 2026-08-03 about the harness. Deliberately a separate record: this one decides how a
   page is built, that one decides how permissions are governed.~~ **Struck 2026-08-08: that record was
   never written, and the number now belongs to a different decision. See the amendment above.**
+- Source read for the 2026-12-27 amendment: `tedeuxx/phw` at `plugins/phw/` and `package.json`, release v13.2.0.
 - Source read to produce the counts above: `tadeumendonca-skills` at `agents/`, `hooks/hooks.json`,
   `hooks/scripts/inventory-counts.test.sh`, `.github/workflows/docs-test.yml`, `commands/`, `README.md`.

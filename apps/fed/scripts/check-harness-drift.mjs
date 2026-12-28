@@ -1,7 +1,7 @@
 // The LIVE half of the harness drift check (#318, ADR-0043): does the committed manifest still describe
-// the real tedeuxx/tadeumendonca-skills tree?
+// the real tedeuxx/phw plugin?
 //
-// Run: node scripts/check-harness-drift.mjs [path-to-plugin]
+// Run: node scripts/check-harness-drift.mjs [path-to-phw-checkout]
 //
 // WHY THIS IS NOT IN `npm test`. The pure comparison is unit-tested against fixtures in
 // harness-source.test.mjs, so `npm test` never needs a second repository on disk. This script needs one,
@@ -28,7 +28,8 @@ import {
   collectComponents,
   diffAgainstManifest,
   driftReport,
-  pluginLayout,
+  PLUGIN_REPO,
+  PLUGIN_TREE,
   pluginPresent,
   readPluginVersion,
   resolvePluginDir,
@@ -44,9 +45,10 @@ const PLUGIN_RELEASE = join(FED, 'src', 'content', 'generated', 'plugin-release.
 // `resolvePluginDir` does the resolving AND the validating — see its header. Nothing here calls `resolve`
 // itself any more: a second resolve in the caller is what put the existing check off the path between the
 // argument and the first `fs` call.
-const pluginDir = resolvePluginDir(
-  process.argv[2] ?? process.env.SKILLS_REPO ?? join(FED, '..', '..', '..', 'tadeumendonca-skills'),
-);
+const repoDir = resolvePluginDir(process.argv[2] ?? process.env.PHW_REPO ?? join(FED, '..', '..', '..', 'phw'));
+// The published plugin is one directory of that repository. Resolved through the same door, so a link
+// inside the checkout cannot lead outside the workspace.
+const pluginDir = resolvePluginDir(join(repoDir, PLUGIN_TREE));
 
 // ---------------------------------------------------------------------------------------------
 // The committed plugin version (#345, ADR-0043's 2026-08-04 amendment, Decision 2b).
@@ -90,15 +92,15 @@ try {
 
 if (!pluginPresent(pluginDir)) {
   console.log(
-    `::notice::SKIPPED — no tedeuxx/tadeumendonca-skills tree at ${pluginDir}, so the harness inventory was NOT verified. This is not a pass.`,
+    `::notice::SKIPPED — no ${PLUGIN_REPO} plugin at ${pluginDir}, so the harness inventory was NOT verified. This is not a pass.`,
   );
   process.exit(0);
 }
 
-// AHEAD of the plugin's own VERSION. The generator cannot produce this — only a hand-edit or a bad merge
+// AHEAD of the version phw carries. The generator cannot produce this — only a hand-edit or a bad merge
 // can — and it names a release that does not exist, so a fork's card links a 404. BEHIND is the normal,
 // expected state and says nothing.
-const livePluginVersion = readPluginVersion(pluginDir);
+const livePluginVersion = readPluginVersion(repoDir);
 const asNumbers = (v) => v.split('.').map(Number);
 const isAhead = (a, b) => {
   const [x, y] = [asNumbers(a), asNumbers(b)];
@@ -113,8 +115,8 @@ if (isAhead(committedVersion, livePluginVersion)) {
   // sanitiser, and this repository's rule is to fix a security finding in code rather than mark it
   // accepted. The message names the two files to compare instead; nothing a reader needs is lost.
   console.error(
-    '::error::src/content/generated/plugin-release.json is AHEAD of the VERSION file of ' +
-      'tedeuxx/tadeumendonca-skills — the committed value names a release that does not exist, so the ' +
+    '::error::src/content/generated/plugin-release.json is AHEAD of the package.json of ' +
+      `${PLUGIN_REPO} — the committed value names a release that does not exist, so the ` +
       '/portfolio card would link a 404. Run `npm --prefix apps/fed run gen-harness`.',
   );
   process.exit(1);
@@ -133,11 +135,8 @@ for (const component of manifest) assertEnforcement(component.enforcement);
 
 // THE COLLECTION IS GUARDED, and this is the difference between a signal and a stack trace.
 //
-// Every refusal in harness-source.mjs is deliberate and carefully worded — and until now all of them
-// arrived here as an UNCAUGHT throw, so what the `harness-drift` job actually printed was a Node stack
-// trace with the message buried in it and a non-zero exit nobody could act on. That is what this repo
-// got when the plugin shipped its two-level `skills/` tree: the module said exactly what was wrong, in
-// a form that read like a crash in this repo's own build.
+// Every refusal in harness-source.mjs is deliberate and carefully worded. Uncaught, it reaches the job's
+// log as a Node stack trace that reads like a crash in this repo's own build.
 //
 // A COLLECTION FAILURE IS NOT DRIFT, so it does not borrow drift's fix line. `gen-harness` cannot help
 // here — regenerating from a tree this module refuses to read reproduces the same refusal. The tree is
@@ -146,7 +145,7 @@ let components;
 try {
   components = collectComponents(pluginDir);
 } catch (err) {
-  console.error(`::error::the tedeuxx/tadeumendonca-skills tree could not be read — ${err.message.split('\n')[0]}`);
+  console.error(`::error::the ${PLUGIN_REPO} tree could not be read — ${err.message.split('\n')[0]}`);
   console.error(
     `The plugin tree at ${pluginDir} could not be turned into an inventory:\n\n${err.message}\n\n` +
       'This is almost certainly NOT your change — the plugin is a separate repository and a merge there\n' +
@@ -179,18 +178,13 @@ if (report) {
 const pageLinks = ['architecture.pt.md', 'architecture.en.md'].flatMap((f) =>
   pluginLinkTargets(readFileSync(join(FED, 'src', 'content', f), 'utf8')),
 );
-const linkProblem = pluginLinkReport(pageLinks, (p) => existsSync(join(pluginDir, p)));
+const linkProblem = pluginLinkReport(pageLinks, (p) => existsSync(join(repoDir, p)));
 if (linkProblem) {
   console.error(`::error::${linkProblem.split('\n')[0]}`);
   console.error(linkProblem);
   process.exit(1);
 }
 
-// The LAYOUT is named in the success line, not only in the failure ones (`-skills`#164). The plugin is
-// checked out with no `ref:` above and in app.yml, so this job reads whatever `main` is at the moment it
-// runs — and across the migration that is two different tree shapes producing two different manifests.
-// A green run that does not say which one it compared leaves the one fact a reader would want unrecorded
-// in the only place it was ever observed.
 console.log(
-  `::notice::the harness inventory matches tedeuxx/tadeumendonca-skills — ${manifest.length} component(s) verified in the ${pluginLayout(pluginDir)} layout, and all ${new Set(pageLinks).size} cross-repo link(s) on /architecture resolve`,
+  `::notice::the harness inventory matches ${PLUGIN_REPO} — ${manifest.length} component(s) verified, and all ${new Set(pageLinks).size} cross-repo link(s) on /architecture resolve`,
 );

@@ -42,11 +42,10 @@ live here, since there is no backend, and the other two also cover authenticatio
 this site does not have. The content lane lives here too. The method stopped shipping it (tedeuxx/mhw#577) and
 it arrived with #855: the skills `content-publishing`, `funnel-review`, `positioning-sync` and
 `published-voice`, and the agents `content-writer` and `content-reviewer`. `.claude/` is their source, and
-their only copy. The [`tadeumendonca-skills`](https://github.com/tedeuxx/tadeumendonca-skills) plugin is
-disabled in this project (mhw#130). The plugin is still published, but it is deprecated as a source, and its
-README points to [`tedeuxx/mhw`](https://github.com/tedeuxx/mhw). Its guard no longer runs here. The ruleset
+their only copy. The older plugin, [`tadeumendonca-skills`](https://github.com/tedeuxx/tadeumendonca-skills),
+is archived, and stays disabled in this project's settings. The ruleset
 on `main` requires a pull request and three checks (`build-test`, `actionlint`, `terraform-plan`); who may
-merge, and the review verdict, rest on instruction. Two reads of the plugin's public repository remain, and
+merge, and the review verdict, rest on instruction. Two workflows read phw's public repository, and
 neither is harness consumption: `deploy` checks it out for the version on the `/portfolio` card, and the `app`
 workflow's `harness-drift` job compares what `/architecture` publishes about it.
 
@@ -339,4 +338,4 @@ skipped, failed part-way, or ran in full — a check that matched nothing must n
 ## Related repos
 
 - [`phw`](https://github.com/tedeuxx/phw) — the personal harness workstation, called `mhw` until 2026-12-26; this repo consumes its method at user level (mhw#130).
-- [`tadeumendonca-skills`](https://github.com/tedeuxx/tadeumendonca-skills) — the former Claude Code plugin, still published but deprecated as a source; its README points to [`tedeuxx/mhw`](https://github.com/tedeuxx/mhw). Disabled here (mhw#130).
+- [`tadeumendonca-skills`](https://github.com/tedeuxx/tadeumendonca-skills) — the former Claude Code plugin, archived. phw is its successor.

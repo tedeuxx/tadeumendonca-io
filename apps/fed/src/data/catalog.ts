@@ -66,7 +66,7 @@ export interface CatalogProject {
    *   here), and that the merge which produced that tree actually tagged (`release` wedged for four
    *   consecutive merges on 2026-07-23). Neither is hypothetical, and republishing outside them ships a
    *   footer linking a Release that describes an ancestor. Asserted on two paths, inherited on the third.
-   * - `'plugin-build'` — **only valid for `tedeuxx/tadeumendonca-skills`.** Shows that plugin's tag and
+   * - `'plugin-build'` — **only valid for `tedeuxx/phw`.** Shows that plugin's tag and
    *   links its notes. The value is *derived and checked*, never authored: the deploy reads it from a
    *   tokenless checkout of that repo into `VITE_PLUGIN_VERSION`, and a committed `plugin-release.json`
    *   written by `gen-harness` is the floor a local build, a PR build or a fork renders. What it claims is
@@ -192,106 +192,45 @@ export const catalog: CatalogProject[] = [
     // would just point at the page they're viewing. The GitHub link is the useful one here (#175).
     status: 'live',
   },
-  // #313, reframed by #736. ~~This repo is a DEPENDENCY of the entry above: the site consumes this
-  // plugin, so the card explains how the first is built.~~ Struck at #736: no longer true. The plugin is
-  // disabled in this repository (`.claude/settings.json`, #715), and the method that runs here is
-  // installed at user level from the workstation repository. The owner kept the card and reframed it
-  // (option (a) on #736): it now says what the repo is today, a published plugin that is deprecated as a
-  // source, where the loop took shape, and it points at `tedeuxx/mhw` the way #733 does on
-  // `/architecture`. It does not call the repo a generated mirror: that is false while no regeneration
-  // has landed (PR #738's lens record).
+  // #884: the harness this site is built with. It replaces the card of the older plugin,
+  // `tadeumendonca-skills`, which is archived: the owner decided that this site shows only phw as published
+  // (Issue #884). It is a DEPENDENCY of the entry above, so the card explains how the first is built.
   //
-  // It cleared `docs/catalog-ready.md` as of `-skills`#109, and #736 re-assessed it row by row at a
-  // named `-skills` commit; the rows and the commit are in that file. It did NOT clear the bar before
-  // #109: the README pitched a "personal Claude skills library" and failed the "README in the new
-  // framing" box, and that bar explicitly refuses to extend the platform's scoping exception to anything
-  // else on the shelf.
+  // It cleared `docs/catalog-ready.md` row by row at a named phw commit; the rows and the commit are there.
   {
-    name: 'tadeumendonca-skills',
-    // A TAG now, where this said `index` until #345 — and the premise that put `index` here is what
-    // changed, not the decision that produced it. That comment read: *this repo's VERSION lives in
-    // ANOTHER repo the build cannot read, and the only way to a tag here is the network call the owner
-    // ruled out (#329)*. The second clause is still true and the network call is still ruled out; the
-    // first stopped being true. A tokenless checkout of that public repo makes its VERSION a FILE, and
-    // the deploy reads it fresh into `VITE_PLUGIN_VERSION` with `plugin-release.json` as the floor.
-    //
-    // So this is not #329 being reversed — see the field's own doc comment above, which states the
-    // distinction in full. The staleness objection is answered by WHERE the value resolves rather than
-    // waived: the window is the interval since the last deploy (this site published 8 times on
-    // 2026-08-03), against the tens of releases a committed-only value would have drifted at the
-    // plugin's cadence.
+    name: 'phw',
+    // The deploy reads phw's version from a tokenless checkout into `VITE_PLUGIN_VERSION`, with the
+    // committed `plugin-release.json` as the floor: see the field's own doc comment above.
     releases: 'plugin-build',
     tagline: {
-      // NOT "biblioteca de skills" / "skills library" as the pitch — that is the pitch `-skills`#109
-      // retired, and it names the least differentiated third of the repo. NOT a skill count either: that
-      // number lives in the other repo's tree, where a gate keeps its copies true, and no gate here can
-      // see it.
-      //
-      // ~~"The harness that builds this site — … a merge gate wired into the tool, not the prompt."~~
-      // Struck at #736. Both halves are false here: the plugin is disabled in this repository, so it
-      // builds nothing here, and since #731 this repository's merge is held by a rule, not a hook. What
-      // the line says now is true of the repo itself and needs no qualifier: the loop took shape in this
-      // plugin, its review personas check an agent's work, and its skills document the conventions the
-      // agent follows. Hooks are left to the description, where they can be scoped to where the plugin is
-      // installed (#736 AC 1).
-      //
-      // ~~"review personas and skills that check an agent's work"~~ struck in review of #739: it made the
-      // skills the subject of "check", and `/architecture` publishes that personas ADVISE while skills and
-      // commands only DOCUMENT (the committed harness manifest says `documents` for the skill library).
-      // "check" stays on the personas only.
-      pt: 'O plugin de Claude Code onde meu loop de agentes tomou forma: personas de review que verificam o trabalho de um agente antes de alguém confiar nele, e skills que documentam as convenções que o agente segue.',
-      en: "The Claude Code plugin my agent loop took shape in: review personas that check an agent's work before anyone trusts it, and skills that document the conventions the agent follows.",
+      // The first clause glosses the acronym, once: nobody arrives knowing what phw stands for. No skill or
+      // persona count: those numbers live in the other repo's tree, and only `/architecture` checks them.
+      pt: 'Minha personal harness workstation: uma base versionada que define como os agentes de IA trabalham, o que podem fazer sozinhos e o que os barra.',
+      en: 'My personal harness workstation: one versioned baseline that sets how AI agents work, what they may do alone and what stops them.',
     },
     description: {
-      // Three sentences, each with one job, and the last two are pinned verbatim in meaning by
-      // `content/architecture-plugin-disabled.test.ts`, so they cannot drift from `/architecture`.
-      //
-      // 1. What the plugin does, SCOPED to where it is installed (#736 AC 1). The card published
-      //    before #736 said "Here … a hook refuses irreversible actions", and "here" became false when
-      //    #715 disabled the plugin in this repository. The human half (`agent-led verification,
-      //    HUMAN-RESIDUAL`) stays: a hook line with no human in it reads as *the irreversible is handled
-      //    mechanically*, the opposite of what the hook routes to.
-      // 2. The disabled-here sentence `/architecture` carries (#733), without its backticks: card copy
-      //    renders as plain text, so a backtick would print.
-      // 3. The plugin's status, the ADR-0043 sentence #738 landed, also without backticks. It does NOT
-      //    say "generated mirror": the plugin's own README says it "becomes" one, and its main still ships
-      //    skills the method retired.
-      //
-      // `contexto fresco`, not `contexto limpo`: `/pt/architecture` already publishes `contexto fresco`.
-      // One presence, one name.
+      // What it does here, then how it ships. The human half (`agent-led verification, HUMAN-RESIDUAL`)
+      // stays in the first sentence: a line about hooks with no human in it reads as if the irreversible
+      // were handled mechanically.
       pt:
-        'Onde o plugin está instalado, um reviewer julga o MR em contexto fresco e um hook recusa as ações ' +
-        'irreversíveis antes do comando rodar, e o humano fica com o que é dele. ' +
-        'O plugin tadeumendonca-skills está desligado neste repositório, e o método que roda aqui vem da ' +
-        'workstation, no nível do usuário. ' +
-        'O plugin continua publicado, mas está descontinuado como fonte, e o README dele aponta para o tedeuxx/mhw.',
+        'É com ele que este site é construído: agentes com papéis separados planejam, constroem e revisam cada ' +
+        'mudança, um hook recusa os comandos irreversíveis antes de rodarem, e o que vai para produção espera ' +
+        'por mim. Sai como plugin do Claude Code, então vale também numa sessão na nuvem.',
       en:
-        'Where the plugin is installed, a reviewer judges the MR in a fresh context and a hook refuses ' +
-        'irreversible actions before the command runs, so the human keeps what is theirs. ' +
-        'The tadeumendonca-skills plugin is disabled in this repository, and the method that runs here comes ' +
-        'from the workstation at user level. ' +
-        'The plugin is still published, but it is deprecated as a source, and its README points to tedeuxx/mhw.',
+        'This site is built with it: agents with separate jobs plan, build and review each change, a hook ' +
+        'refuses the irreversible commands before they run, and what goes to production waits for me. It ships ' +
+        'as a Claude Code plugin, so it works in a cloud session too.',
     },
-    // Answers "what you take away". ~~"what you can install into your own repo today"~~ struck at #736:
-    // the plugin's README now opens by telling a reader to install the method from tedeuxx/mhw, not this
-    // plugin, so a card inviting installation contradicts the repo one click away. What a reader takes
-    // from it is the loop's design as it was packaged here, and the README's first line, which this
-    // proof points at rather than contradicts.
     proof: {
       pt:
-        'a primeira forma empacotada do loop, lida nas decisões e nos trade-offs que ele registra; o README ' +
-        'abre dizendo onde o método mora agora.',
+        'um plugin que você pode adicionar na sua conta e usar com as suas próprias regras, com a decisão por trás ' +
+        'de cada peça registrada no repo.',
       en:
-        'the first packaged form of the loop, read through the decisions and trade-offs it records; the README ' +
-        'opens by saying where the method lives now.',
+        'a plugin you can add to your own account and run with your own rules, with the decision behind each piece ' +
+        'recorded in the repo.',
     },
-    // FACTS, and deliberately short: there is no runtime here. Markdown, shell and the plugin manifests.
-    stack: ['Claude Code', 'Bash', 'GitHub Actions'],
-    repoUrl: 'https://github.com/tedeuxx/tadeumendonca-skills',
-    // `live` is kept on purpose (#736 AC 8): the badge says the repo is published and still releasing, not that
-    // it runs here. The plugin is still published and still cuts a release on every merge, which is
-    // also why `releases: 'plugin-build'` above still has a tag to show. `wip` would be the false badge:
-    // nothing about the plugin is in progress.
+    stack: ['Claude Code', 'Node.js', 'GitHub Actions'],
+    repoUrl: 'https://github.com/tedeuxx/phw',
     status: 'live',
   },
 ];

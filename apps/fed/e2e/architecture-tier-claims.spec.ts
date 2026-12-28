@@ -1,7 +1,8 @@
 import { test, expect } from '@playwright/test';
 
-// #716 — what the agent-tier diagram on /architecture tells a reader about who applies `ready` on a
-// `loop` Issue, what holds the orchestrator's merge, and what `content-reviewer` does. The unit block in
+// #716, restated by #884 — what the agent-tier diagram on /architecture tells a reader about who applies
+// `ready` on a `loop` Issue, what holds the orchestrator's merge, what `content-reviewer` does, and who
+// merges here: every merge publishes, so every merge is the owner's. The unit block in
 // `scripts/architecture-diagrams.test.mjs` pins the SOURCE; this pins the SERVED bytes, because the
 // diagram is compiled to inline SVG at build time (ADR-0008 (*Diagrams compiled from Mermaid at build time*)) and the generated artifact is a second
 // copy that can lag the source. A raw request, not `page.goto`: the claim is about what a crawler and a
@@ -20,24 +21,24 @@ const flatten = (html: string): string =>
 for (const [path, retired, present] of [
   [
     '/en/architecture/',
-    ['mine alone to apply', 'a hook refuses it the merge', 'what it blocks is a draft', 'commits, pushes', 'the gate merges none of them:'],
+    ['mine alone to apply', 'a hook refuses it the merge', 'what it blocks is a draft', 'commits, pushes', 'the gate merges none of them', 'the gate reads that comment itself'],
     [
       'applied by the main session',
       'no hook refuses it, a rule holds it',
       'it blocks nothing: it repairs the draft in place',
-      'the gate merges none of them before my go',
-      'the gate reads that comment itself',
+      'every merge here publishes,',
+      'so every merge is mine',
     ],
   ],
   [
     '/pt/architecture/',
-    ['só eu ponho', 'um hook recusa a ele', 'o que ele barra é um rascunho', 'commita, empurra', 'o gate não faz merge de nenhum deles:'],
+    ['só eu ponho', 'um hook recusa a ele', 'o que ele barra é um rascunho', 'commita, empurra', 'o gate não faz merge de nenhum deles', 'o gate lê esse comentário ele mesmo'],
     [
       'posta pela sessão principal',
       'nenhum hook recusa, uma regra segura',
       'ele não barra nada: conserta o rascunho ali mesmo',
-      'o gate não faz merge de nenhum deles antes do meu go',
-      'o gate lê esse comentário ele mesmo',
+      'todo merge aqui publica,',
+      'então todo merge é meu',
     ],
   ],
 ] as const) {

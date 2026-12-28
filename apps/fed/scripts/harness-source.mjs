@@ -6,11 +6,16 @@
 // is logic and lives here, where it is testable against fixtures.
 //
 // WHY THIS EXISTS AT ALL, and it is not the usual "generated beats hand-typed" argument. The inventory's
-// source of truth is `tadeumendonca-skills`, a DIFFERENT repository — the only generated artifact on this
-// site whose source is not in this repo. ADR-0043 records the whole trade. The short version is the
-// motivating evidence: the specification for this very slice claimed 19 personas and 3 hooks, copied in
-// good faith from the plugin's own README diagram, and the tree said 6 and 4. A hand-typed table with a
-// date on it would have recorded the date the wrong numbers were copied.
+// source of truth is `tedeuxx/phw`, a DIFFERENT repository — the only generated artifact on this site
+// whose source is not in this repo. ADR-0043 records the whole trade. The short version is the
+// motivating evidence: the specification for the first slice claimed 19 personas and 3 hooks, copied in
+// good faith from a README diagram, and the tree said 6 and 4. A hand-typed table with a date on it
+// would have recorded the date the wrong numbers were copied.
+//
+// THE SOURCE CHANGED ON 2026-12-27 (#884). Until then it was `tedeuxx/tadeumendonca-skills`, a plugin at
+// the root of its repository, now archived. It is phw today, whose published plugin is one directory of a
+// larger repository: `plugins/phw`. So this module takes the CHECKOUT and reads two places in it: the
+// version at the root, everything else under PLUGIN_TREE.
 //
 // WHAT THIS MODULE READS AND WHAT IT DOES NOT. It reads IDENTITY — names, files, events, matchers,
 // counts. It does not read the `description` frontmatter, and the manifest carries no gloss: the short
@@ -34,6 +39,12 @@ export const WORKSPACE_ROOT = realpathSync(
   resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..'),
 );
 
+/** The repository the inventory is read from, as it is written in messages and matched in links. */
+export const PLUGIN_REPO = 'tedeuxx/phw';
+
+/** Where that repository keeps the plugin it publishes. A path inside the checkout, `/` on every OS. */
+export const PLUGIN_TREE = 'plugins/phw';
+
 /**
  * Resolve an operator-supplied plugin path AND validate it, in that order, in ONE place.
  *
@@ -45,11 +56,11 @@ export const WORKSPACE_ROOT = realpathSync(
  * even though the input is a build script's own argument with no untrusted caller.
  *
  * So the fix is placement, not ceremony: the containment test now dominates the sinks instead of sitting
- * beside them. It also buys the thing this repo wants for its own sake — a wrong `SKILLS_REPO` fails by
+ * beside them. It also buys the thing this repo wants for its own sake — a wrong `PHW_REPO` fails by
  * NAME, at the entry point, instead of as an `ENOENT` three frames down inside a collector.
  *
  * WHAT CONTAINMENT MEANS HERE, since it is the part that could be over-tightened without noticing: the
- * plugin tree is either checked out INSIDE this repo (`.skills-checkout`, which is what the CI job does)
+ * plugin tree is either checked out INSIDE this repo (`.phw-checkout`, which is what the CI job does)
  * or sits BESIDE it (the workspace layout the two repos are developed in). Both are strictly under
  * `WORKSPACE_ROOT`, so one prefix covers them. A path anywhere else is refused rather than read.
  *
@@ -68,7 +79,7 @@ export function resolvePluginDir(raw) {
   if (!canonical.startsWith(WORKSPACE_ROOT + sep)) {
     throw new Error(
       `refusing to read a plugin tree outside the workspace: "${canonical}" is not under ${WORKSPACE_ROOT}. ` +
-        'Check tedeuxx/tadeumendonca-skills out beside this repo, or inside it, and pass that path.',
+        `Check ${PLUGIN_REPO} out beside this repo, or inside it, and pass that path.`,
     );
   }
   return canonical;
@@ -82,26 +93,17 @@ export function resolvePluginDir(raw) {
  * to remember to dispatch are not the same kind of thing. Drawing them alike would assert a mechanism
  * that does not exist, on the one page whose credibility rests on declining to do that.
  *
- * - `denies`   — refuses before the act. The two `PreToolUse` hooks.
+ * - `denies`   — refuses before the act. The `PreToolUse` and `UserPromptSubmit` hooks.
  * - `advises`  — the JUDGEMENT it produces is enforced by nothing. EVERY persona, without exception —
  *                said without a count, so the sentence survives the next roster change.
  *
- *                Say precisely what that does and does not cover for `quality-assurance`, because the
- *                first version of this comment got it wrong and the page repeated the error.
- *                `permission-guard.sh` rule 7b DOES refuse `gh pr merge` from every `agent_type` except
- *                `*:quality-assurance` — so WHO may merge is mechanical, and this class is not saying
- *                otherwise. What nothing anywhere checks is whether the review was performed, or
- *                performed well; a merge that the reviewer waves through unread is denied by nothing.
- *                That is what `advises` names. ~~`security` is weaker still…~~ — that persona was
- *                retired on 2026-08-04 (plugin `9cf3436`; this line said 2026-08-05 for one round,
- *                inheriting the date of the EDIT rather than of the event it describes) and the
- *                example now names `harness-reviewer`, which is the same
- *                case and slightly stronger: it runs BEFORE anything is built, gates nothing, and
- *                nothing forces it to be dispatched at all. A lens nobody dispatches fails silently,
- *                and that is the half of `advises` worth keeping distinct from the merge seat above.
- * - `documents`— neither denies nor advises; it removes a re-decision or reports state. The command
- *                families, the skill library, the un-namespaced commands, and the `SessionStart` hooks,
- *                which print context at session start and cannot refuse anything.
+ *                Say precisely what that covers for `quality-assurance`, because two versions of this
+ *                comment got it wrong. phw's `guard` hook refuses the commands of a deny list and does
+ *                not know which agent is asking, so WHO may merge is a written rule, not a mechanism.
+ *                And nothing anywhere checks whether the review was performed, or performed well.
+ * - `documents`— neither denies nor advises; it removes a re-decision or reports state. The skill
+ *                library, the commands a person types, and the `SessionStart` and `SubagentStart` hooks,
+ *                which add context and cannot refuse anything.
  *
  * NOTE what is NOT in here: the CI gates. ADR-0043 classes them `denies` and they genuinely do refuse a
  * merge — but they live in THIS repo's `.github/workflows/`, not in the plugin, so they are not derived
@@ -118,87 +120,39 @@ const ENFORCEMENT = ['denies', 'advises', 'documents'];
  * class would publish the stronger claim about scripts that cannot make it, which is the same defect
  * in miniature as drawing personas like hooks.
  *
- * ONE ROW SITS UNCOMFORTABLY HERE AND IT IS RECORDED RATHER THAN SMOOTHED OVER. `session-scratch`
- * DELETES files at session start. It refuses no tool call, so on the axis this map actually measures
- * — can it stop the agent from doing something — `documents` is correct. But "neither denies nor
- * advises; it removes a re-decision or reports state" undersells a script whose whole job is
- * destructive. The axis may need a fourth value; that is a decision for `tech-lead` and the ADR
- * library, not something to settle by widening a map in a derivation script.
- *
  * A closed map that THROWS. A kind or an event this does not know is either a typo or a change to the
  * practice; both are things a person should hear about, and neither should quietly become a diagram node.
  */
 const ENFORCEMENT_BY_SHAPE = {
   'hook:PreToolUse': 'denies',
-  // `UserPromptSubmit` (#580, `-skills` preflight.sh) — `denies`, and it is the row that proves this map
-  // is keyed on the REGISTRATION rather than on the script. `preflight.sh` is registered TWICE, on this
-  // event and on `SessionStart`, and its own header states why in one line each: "UserPromptSubmit
-  // BLOCKS. Nothing is processed while a blocking class is unmet. SessionStart REPORTS. It cannot
-  // block." The script backs it — the `UserPromptSubmit)` arm ends in `exit 2` on an unmet blocking
-  // class, and the `SessionStart)` arm exits 0 on every path and emits `additionalContext`.
-  //
-  // So the same script sits in `denies` on one row and `documents` on another, and that is CORRECT
-  // rather than a duplicate to collapse. It is also the one thing on /architecture that no hand author
-  // would have drawn: a script appearing in two columns of the same grid.
-  //
-  // THIS ROW IS WHAT #611 ITEM 1 WAS ANTICIPATING, and it is why that slice moved the `documents` cell's
-  // total off `event !== 'PreToolUse'` and onto `enforcement === 'documents'`. That proxy was about to
-  // become false the moment a non-`PreToolUse` event was classed `denies`, which is what this row does —
-  // see `architecture-diagrams.test.mjs`'s `refusesNothing` derivation and its header.
+  // `UserPromptSubmit` — phw's `prompt` check. Read in the script, not inferred from the event:
+  // `src/hooks/pattern-check.js prompt` ends with exit 2 when the prompt holds a credential, and the
+  // turn does not start.
   'hook:UserPromptSubmit': 'denies',
   'hook:SessionStart': 'documents',
-  // `SubagentStart`/`SubagentStop` (#209, `-skills` dispatch-metrics-{start,stop}.sh): same shape as
-  // `SessionStart` above, not `PreToolUse` — read both scripts in full before assuming otherwise. Start
-  // is a near-no-op (a dependency probe that posts nothing); Stop posts a structured metrics comment to
-  // the dispatch's Issue, but it never inspects, blocks, or denies a tool call, and every exit path in
-  // both scripts is `exit 0`. The two rows are `documents` for DIFFERENT reasons, corrected 2026-08-21:
-  // `SubagentStart` is listed "Can Block: No" upstream — it cannot prevent a dispatch, so `denies` would
-  // assert a mechanism the event does not have. `SubagentStop` CAN block ("prevents the subagent from
-  // stopping", `exit 2`), so its class is a claim about `dispatch-metrics-stop.sh` alone — which never
-  // emits a `decision` field and exits 0 on every path, including the early give-ups. Both report/log;
-  // that is `documents`. See the `Stop` row below for the same distinction, and do not merge the two
-  // reasons back into one sentence.
+  // `SubagentStart` prints the same working rules into a subagent's context. The event is listed "Can
+  // Block: No" upstream, so `denies` would assert a mechanism it does not have.
   'hook:SubagentStart': 'documents',
-  'hook:SubagentStop': 'documents',
-  // `Stop` (#294, `-skills` zombie-loop-detect.sh) — classed on WHAT THE SCRIPT DOES, not on the
-  // event's name, and the two answers differ here, which is why this comment is longer than the row.
-  //
-  // CORRECTED 2026-08-21. This comment used to read "it is the one hook event in this manifest that
-  // COULD have been `denies`", and the site's `/architecture` page relayed that exclusivity in both
-  // locales. It is FALSE. Claude Code's "What Each Hook Can Block" table lists `Stop` (Yes — prevents
-  // Claude from stopping) AND `SubagentStop` (Yes — prevents the subagent from stopping), same
-  // mechanism, `exit 2`. `SubagentStart` is listed as "Can Block: No"; `SessionStart` is not listed at
-  // all. So TWO rows above sit in `documents` by the SCRIPT's choice — this one and `SubagentStop`
-  // (`dispatch-metrics-stop.sh`, every exit path `exit 0`, no `decision` field) — while the
-  // `SessionStart`/`SubagentStart` rows sit there by the EVENT's limit. Do not restore the exclusive
-  // framing; if a second `Stop` or `SubagentStop` hook ever ships, re-read its script rather than
-  // inheriting either row's class.
-  //
-  // What the script actually is: a DETECTOR. It reads loop state (the methodology ADR-0006 `gatekeeper-verdict`
-  // marker comment against the PR's current head) and, when a verdict is outstanding, emits
-  // `additionalContext` so the NEXT turn opens with the fact. Its own header states the boundary —
-  // "this is detection, not enforcement … every exit path is `exit 0` … never emits a `decision` field
-  // and never exits 2" — and reading the script confirms it: no `decision`, no `exit 2`, and it exits 0
-  // on every error path deliberately, so a detector cannot wedge the loop it protects. It reports
-  // state; that is `documents`, by the same definition the `SessionStart` rows use.
-  'hook:Stop': 'documents',
+  // `Stop` AND `SubagentStop` ARE ABSENT ON PURPOSE. Both events CAN block, so their class is a claim
+  // about a script and not about the event. The rows that were here described two scripts of the retired
+  // plugin; phw registers neither event, and the day it does, the throw below sends someone to read that
+  // script instead of inheriting an answer about another one (#884).
   persona: 'advises',
   'skill-library': 'documents',
-  'command-family': 'documents',
   command: 'documents',
 };
 
 /**
  * THE THROW IS KEPT, AND THE MESSAGE IS WHAT CHANGES (#294 follow-up).
  *
- * The coupling is real and worth naming plainly: `-skills` cannot adopt a new hook event without
+ * The coupling is real and worth naming plainly: phw cannot adopt a new hook event without
  * turning this repo red, and the red lands on whichever PR here runs next — an author who did not
  * cause it. The obvious relief is a default class with a warning. It is refused, for one reason that
  * outranks the convenience:
  *
  * `enforcement` is the one field on this manifest that is a CLAIM rather than an observation, and it
  * is published — `/architecture` draws it. A default would have to guess, and the guess is wrong in
- * the direction that matters: `Stop` (this very row) is an event whose scripts CAN block, and a
+ * the direction that matters: `Stop` is an event whose scripts CAN block, and a
  * `PermissionDecision`-shaped event added later would be `denies`. Defaulting them to `documents`
  * publishes a weaker mechanism than the harness has; defaulting to `denies` publishes a stronger one
  * than it has. Both are the exact defect this map's own header says it exists to prevent — asserting a
@@ -217,7 +171,7 @@ export function enforcementFor(kind, event) {
     throw new Error(
       `unrecognised harness component shape: "${key}"\n\n` +
         'The plugin ships a component this repo has no enforcement class for. That is expected when\n' +
-        '`tedeuxx/tadeumendonca-skills` adopts a new hook event or component kind — the map is closed on\n' +
+        `\`${PLUGIN_REPO}\` adopts a new hook event or component kind — the map is closed on\n` +
         'purpose, so a new shape is announced rather than silently defaulted onto a published diagram.\n\n' +
         `FIX: add a "${key}" row to ENFORCEMENT_BY_SHAPE in apps/fed/scripts/harness-source.mjs, then\n` +
         `run \`npm --prefix apps/fed run gen-harness\` and commit the regenerated manifest.\n\n` +
@@ -249,27 +203,29 @@ export function assertEnforcement(value) {
 }
 
 /**
- * The plugin's RELEASED version, from its own `VERSION` file (#345, ADR-0043's 2026-08-04 amendment).
+ * phw's RELEASED version, from the `package.json` at the root of its repository (#345, #884).
  *
  * This is the one value in this module that is not an inventory fact: it is published on `/portfolio`'s
- * `tadeumendonca-skills` card as a tag, linked to that release's notes. It lives HERE, beside the
- * inventory readers, because it is the same act — reading the sibling tree — and because the pure/shell
- * split this file exists for applies to it unchanged: the read and the validation are logic, the write is
- * a side effect and stays in gen-harness.mjs.
+ * `phw` card as a tag, linked to that release's notes. It lives HERE, beside the inventory readers,
+ * because it is the same act — reading the sibling tree — and because the pure/shell split this file
+ * exists for applies to it unchanged: the read and the validation are logic, the write is a side effect
+ * and stays in gen-harness.mjs.
+ *
+ * It takes the CHECKOUT, not the plugin tree: `plugins/phw` carries no version of its own.
  *
  * NO `v` PREFIX, asserted rather than tolerated. `pluginReleaseUrl` in src/lib/version.ts builds
- * `/releases/tag/v${version}`, so a stored `v0.4.41` would produce `/releases/tag/vv0.4.41` — a link that
+ * `/releases/tag/v${version}`, so a stored `v13.2.0` would produce `/releases/tag/vv13.2.0` — a link that
  * 404s for a reader while every string involved looks plausible in a diff. The generator is the only
  * thing that writes the artifact, so this is where the shape is decided, and `check-harness-drift.mjs`
  * re-validates what was written for the same reason `assertEnforcement` re-validates the manifest: a
  * committed file can be hand-edited.
  */
-export function readPluginVersion(pluginDir) {
-  const file = join(pluginDir, 'VERSION');
+export function readPluginVersion(repoDir) {
+  const file = join(repoDir, 'package.json');
   if (!existsSync(file)) {
     throw new Error(
-      `no VERSION file at ${file} — tedeuxx/tadeumendonca-skills carries one at its root, so either the ` +
-        'path is not a plugin tree or that repo changed shape.',
+      `no package.json at ${file} — ${PLUGIN_REPO} carries its version in the one at its root, so either ` +
+        'the path is not a checkout of it or that repo changed shape.',
     );
   }
   // RETURN THE VALIDATOR'S RETURN, never the binding it was handed. `assertPluginVersion(v); return v`
@@ -278,7 +234,7 @@ export function readPluginVersion(pluginDir) {
   // did — two CRITICAL `jssecurity:S8689`, tracing `readFileSync` here to the `console` calls in
   // `gen-harness.mjs` and `check-harness-drift.mjs`. The validation was real and the value was not the
   // validated one, which is the same defect shape as an assertion that cannot fail.
-  return assertPluginVersion(readFileSync(file, 'utf8').trim(), file);
+  return assertPluginVersion(JSON.parse(readFileSync(file, 'utf8')).version, file);
 }
 
 /**
@@ -320,11 +276,25 @@ export function pluginPresent(pluginDir) {
   return existsSync(join(pluginDir, 'agents')) && existsSync(join(pluginDir, 'hooks', 'hooks.json'));
 }
 
-const dirsIn = (dir) => readdirSync(dir).filter((e) => statSync(join(dir, e)).isDirectory());
 const mdIn = (dir) => readdirSync(dir).filter((f) => f.endsWith('.md')).sort();
 
 /**
+ * The skills a brief preloads, from its `skills:` list, in the order it lists them.
+ *
+ * A STRING and not an array: `diffAgainstManifest` compares fields with `!==`, and two arrays with the
+ * same items are never `===`. `none` is written out for a brief that preloads nothing, so an empty cell
+ * cannot be mistaken for one nobody read.
+ */
+function preloadsOf(text) {
+  const list = /^skills:[ \t]*\n((?:[ \t]+-[ \t]*\S+[ \t]*\n)+)/m.exec(text)?.[1] ?? '';
+  return [...list.matchAll(/-[ \t]*(\S+)/g)].map((m) => m[1]).join(' · ') || 'none';
+}
+
+/**
  * The personas, from `agents/*.md` frontmatter.
+ *
+ * `preloads` is on the row since #884: the persona table on /architecture prints it, and until the plugin
+ * and the installed method became one source no job here could read it.
  *
  * The `name:` field is read from the document and compared against the FILENAME, and they must agree —
  * the same assertion `parseRecord` makes about an ADR's heading versus its file. Claude Code dispatches
@@ -345,10 +315,14 @@ export function collectPersonas(pluginDir) {
       kind: 'persona',
       id: declared,
       file: `agents/${f}`,
+      preloads: preloadsOf(text),
       enforcement: enforcementFor('persona'),
     };
   });
 }
+
+/** One file of the plugin, then at most one argument. See *What names a hook* below. */
+const HOOK_COMMAND = /\$\{CLAUDE_PLUGIN_ROOT\}"?\/([^"\s]+)"?(?:[ \t]+([\w-]+))?$/;
 
 /**
  * The hooks, from `hooks/hooks.json` — the WIRING file, not the scripts directory.
@@ -357,24 +331,15 @@ export function collectPersonas(pluginDir) {
  * drift again on the next hook; the number belongs in the derived manifest, which is regenerated, and
  * nowhere else. `check-harness-drift` is the thing that keeps it honest.
  *
- * `hooks/scripts/` holds more files than there are hooks, roughly half of them the hooks' own `.test.sh`
- * suites. Counting the directory would inventory the tests as hooks; counting the wiring inventories what
- * is actually registered, which is the thing the diagram claims. It is also the field that drifted:
- * nothing anywhere counted `session-plugin-version`, and when this was written (2026-08-03) the
- * plugin's README drew three. It drew four from `5baea18` (2026-08-03, *"the README drew three hooks,
- * hooks.json registers four"* — the hook itself, `session-plugin-version.sh`, had been added the day
- * before in `e9f96c3`, and nothing redrew the diagram) and five from `-skills`#156 (2026-08-06,
- * `session-scratch`), whose event table now lists all three `SessionStart` hooks. Dated rather than
- * deleted: the drift is why this generator reads the WIRING instead of the README, and a corrected
- * sentence with no trace would leave that reasoning unattached.
+ * Counting a scripts directory would inventory files; counting the wiring inventories what is actually
+ * registered, which is the thing the diagram claims. The drift that motivated this is dated in ADR-0043:
+ * a README drew three hooks while `hooks.json` registered four.
  *
- * TWO WRONG HISTORIES WERE WRITTEN HERE BEFORE THIS ONE, and both were wrong the same way — asserted
- * from a PR in hand instead of from the README's own log, which `git log -S 'H4['` answers in one
- * command. The first said it drew three "until #156", collapsing two moves into one. The second, the
- * gate's own prescribed replacement, dated the four-hook move to 2026-08-04 and credited it with
- * ADDING `session-plugin-version` — the commit says it FIXED THE DRAWING for a hook that already
- * existed, which is the same defect this generator exists to remove, one layer up. Measured: the hook
- * lands 08-02, the README catches up 08-03.
+ * WHAT NAMES A HOOK (#884). phw registers one runner several times, `run.sh guard`, `run.sh push`, and
+ * prints a JSON file with `cat` for the others. So the id is the runner's ARGUMENT where there is one and
+ * the file's name where there is none. Naming them all `run.sh` would be true of the file and would hide
+ * the one fact a reader wants, which check is registered. A command this cannot read that way throws:
+ * an id guessed from an unknown shape would be drawn on a public page.
  *
  * `matcher` is carried because it is half of what a `PreToolUse` hook IS — a guard re-pointed from `Bash`
  * to something else is present on both sides with a different field, which is exactly the `changed` case
@@ -386,11 +351,18 @@ export function collectHooks(pluginDir) {
   for (const [event, groups] of Object.entries(wiring.hooks ?? {})) {
     for (const group of groups) {
       for (const hook of group.hooks ?? []) {
-        const script = basename(String(hook.command).replace(/"$/, ''));
+        const read = HOOK_COMMAND.exec(String(hook.command).trim());
+        if (!read) {
+          throw new Error(
+            `hooks/hooks.json registers a command on ${event} that this reader cannot name: ` +
+              `"${String(hook.command).slice(0, 80)}". Expected one file of the plugin and at most one argument.`,
+          );
+        }
+        const [, file, check] = read;
         out.push({
           kind: 'hook',
-          id: script,
-          file: `hooks/scripts/${script}`,
+          id: check ?? basename(file),
+          file,
           event,
           // `null` rather than absent: an event with no matcher (SessionStart) and an event whose
           // matcher was DELETED must not serialise identically, or the deletion is invisible to `changed`.
@@ -403,93 +375,31 @@ export function collectHooks(pluginDir) {
   return out.sort((a, b) => a.id.localeCompare(b.id));
 }
 
-// ── THE TWO LAYOUTS (`-skills`#164) ──────────────────────────────────────────────────────────────
-//
-// The plugin is moving its knowledge library out of `commands/` and into a flat `skills/`, and this
-// module has to read BOTH — not as a courtesy, but because it has no way to tell them apart in advance.
-// `.github/workflows/app.yml` checks the plugin out with NO `ref:`, so `harness-drift` always compares
-// against the plugin's `main` HEAD; there is no version to gate on, and the tree changes shape under
-// this repo the moment a PR merges over there. A switch keyed on anything but the tree itself would be
-// a switch that is wrong for the window between the two merges.
-//
-// WHAT EACH LAYOUT IS:
-//   · `command-families` — today. `commands/<family>/<name>.md`, five families, plus un-namespaced
-//     commands at the root of `commands/`. No `skills/`.
-//   · `skill-library` — after `-skills`#164. A `skills/` tree, no command families; `commands/` keeps
-//     only the typed commands (`autonomy-on`, `new-issue`, and later `autonomy-off`).
-//
-//     THIS VALUE WAS `flat-skills` AND THE NAME WAS A CLAIM THAT TURNED OUT FALSE. #428 named it for a
-//     shape the plugin had announced and did not ship: it shipped `skills/<family>/<name>/SKILL.md`, two
-//     levels. The label is renamed rather than left alone because it is PRINTED — `check-harness-drift`
-//     puts it in the green `::notice::` line, so the one run that records which tree was compared would
-//     have recorded it as flat while comparing a nested one. The depth is no longer in the name because
-//     the depth is no longer the point; see the block above `declaredSkillPaths`.
-//
-// `commands/` is read the SAME WAY in both, which is why there is no mode switch in `collectCommands`:
-// under the new layout that directory simply has no subdirectories, so the family loop yields nothing
-// and the orphan reader yields the typed commands. The layout is a fact this reports, not a branch the
-// readers take.
-
 /**
- * Which layout this tree is in — and the one state that is NEITHER, refused rather than reported.
+ * The skill library's directory, or a throw that names what is there instead.
  *
- * THIS IS WHAT REPLACES THE NESTED-DIRECTORY THROW, and the two guard the same property one layout
- * apart. `collectCommands` throws on `commands/<family>/<nested>/` because a family holding a
- * subdirectory publishes a count that no longer means what it says — the family would read 1 while
- * holding 2. That invariant is about a number being honest, and it goes dormant when families stop
- * existing, because there is no family count left to be dishonest.
- *
- * The property that survives the flattening is the one underneath it: **every skill is counted exactly
- * once, in exactly one place.** A tree with `skills/` AND surviving families under `commands/` breaks
- * that in the worst available way — it is not an undercount but a DOUBLE count, and it is the state a
- * half-finished migration, an interrupted rebase or a bad merge in the plugin actually produces. So it
- * is refused here, loudly, naming the families still standing.
- *
- * The nested throw stays where it is rather than being replaced in place: it is still correct while
- * families exist, and it costs nothing once they do not.
- */
-/**
- * `skills/` if it is there and is a DIRECTORY, `null` if it is absent — and a throw for the third case.
- *
- * The third case is why this is a shared helper rather than an `existsSync` at each site. `pluginLayout`
- * asked `existsSync && isDirectory` and `collectSkills` asked `existsSync` alone, so a plain FILE named
- * `skills` at the plugin root made them disagree: the layout reported `command-families` while the
- * collector went on to `readdirSync` a file and died as an `ENOTDIR` with no name in it. One reader,
- * one answer, and the odd case named instead of split between them.
+ * Absent and not-a-directory are refused in ONE place, so no reader downstream can answer "no skills"
+ * for a tree that lost them: zero agrees with every comparison.
  */
 function skillsDirOf(pluginDir) {
   const dir = join(pluginDir, 'skills');
-  if (!existsSync(dir)) return null;
+  if (!existsSync(dir)) {
+    throw new Error(`no skills/ directory at ${pluginDir} — the skill library is what the inventory counts.`);
+  }
   if (!statSync(dir).isDirectory()) {
     throw new Error(
-      `${dir} exists and is not a directory. The skill library is a directory of skill directories; ` +
-        'a file by that name is neither layout, and guessing which one it meant is how a wrong count ships.',
+      `${dir} exists and is not a directory. The skill library is a directory of skill directories, ` +
+        'and guessing what a file by that name meant is how a wrong count ships.',
     );
   }
   return dir;
 }
 
-export function pluginLayout(pluginDir) {
-  const commandsDir = join(pluginDir, 'commands');
-  const hasSkills = skillsDirOf(pluginDir) !== null;
-  const families = existsSync(commandsDir) ? dirsIn(commandsDir).sort() : [];
-  if (hasSkills && families.length > 0) {
-    throw new Error(
-      `the plugin tree is in BOTH layouts: skills/ exists and commands/ still holds ${families.length} ` +
-        `famil(ies) — ${families.join(', ')}. Every skill must be counted exactly once, and a tree in ` +
-        'both layouts counts some of them twice. Finish the move (tedeuxx/tadeumendonca-skills#164) or ' +
-        'check out a commit from before it started.',
-    );
-  }
-  return hasSkills ? 'skill-library' : 'command-families';
-}
-
-// ── WHAT MAKES A SKILL LOADABLE: DECLARATION, NOT DEPTH (`-skills`#164 step 4) ───────────────────
+// ── WHAT MAKES A SKILL LOADABLE: DECLARATION, NOT DEPTH (measured on the retired plugin) ───────────────────
 //
-// #428 taught this module ONE level — `skills/<name>/SKILL.md` — because that is the shape the plugin
-// had announced. It shipped TWO: `skills/<family>/<name>/SKILL.md`, 69 skills in five families, and this
-// collector threw on all five families at once. The tree is read with no `ref:`, so that throw landed on
-// every PR in this repo the moment the plugin merged.
+// The retired plugin once shipped its library two levels deep, `skills/<family>/<name>/SKILL.md`, and
+// declared it in `plugin.json`. phw ships one level and declares nothing. The rule below reads both, and
+// it stays because it is Claude Code's own registration rule and not either plugin's shape.
 //
 // THE OBVIOUS FIX IS THE WRONG ONE, and the measurement is what says so. Teaching the walker a second
 // level — or teaching it to walk to any depth — encodes DEPTH as the thing that decides whether Claude
@@ -831,138 +741,88 @@ function verifyDeclaredSkills(dir, declared) {
 }
 
 /**
- * The skill library, as ONE component with a count — not sixty-nine.
+ * Every skill this plugin can load, as plugin-relative paths — the one list both readers below share.
  *
- * THE GRANULARITY IS THE DECISION HERE, so it is argued rather than assumed. Today's manifest carries
- * no row per command FILE: it carries five families, each with a `commands` count. The flat analogue at
- * that same granularity is one library with a `skills` count, and that is what this emits. A row per
- * skill would be a NEW granularity the inventory has never had, and it would buy identity at a price
- * this repo pays on someone else's behalf: ADR-0043's accepted cost is that a plugin merge reddens the
- * next PR HERE, from an author who did not cause it, and the plugin's live workstream is deepening and
- * merging those very files. One count moves when the library's SIZE moves; sixty-nine ids move whenever
- * anybody renames one.
- *
- * WHAT THAT COSTS, said plainly rather than left to look free: a skill RENAMED with the count unchanged
- * is invisible to the drift check. That is exactly as invisible as a command renamed inside a family is
- * today, so it is parity rather than a regression — but it is a real limit and the page must not be
- * written as though the inventory pins skill names. It pins how many there are.
- *
- * THE FORM IS ASSERTED, NOT GUESSED. A Claude Code skill is a DIRECTORY holding `SKILL.md`; a loose
- * `skills/vpc.md` is not loadable as one. Both silent options are wrong in the way ADR-0043 exists to
- * prevent: ignoring it under-reports the figure `/architecture` publishes, and counting it publishes a
- * capability the plugin does not have. So anything in `skills/` that is not a skill directory is
- * refused, and EVERY offender is named in one throw rather than the first one found.
- *
- * WHAT THE COUNT MEANS, and it now has two derivations rather than one — see the block above. Where the
- * plugin declares a `skills` array, the count is what it DECLARES, cross-checked against the tree in
- * both directions. Where it declares none, the count is the top level of `skills/`, which is exactly
- * what Claude Code auto-registers for such a tree. Both are "how many skills this plugin can load"; the
- * difference is which rule answers it, and the rule is the plugin's to choose, not this reader's.
- *
- * An `skills/` that exists and holds nothing throws for the vacuous-pass reason this module keeps
- * paying for: zero satisfies every downstream comparison perfectly.
- *
- * Dotted entries are skipped — `.DS_Store` and `.gitkeep` are not failed skills.
+ * Where the plugin declares a `skills` array, it is what the array DECLARES, cross-checked against the
+ * tree in both directions. Where it declares none, it is the top level of `skills/`, which is exactly
+ * what Claude Code auto-registers. An existing library that holds nothing throws, for the vacuous-pass
+ * reason this module keeps paying for: zero satisfies every downstream comparison perfectly.
  */
-export function collectSkills(pluginDir) {
-  // The one early return in this module, and it is an ALLOW path, so say where it lands: absent
-  // `skills/` is the pre-split tree, and the two refusals below have nothing to refuse when the
-  // directory is not there. It is also the only fail-OPEN direction here — everything else throws.
-  //
-  // AND IT USED TO RETURN BEFORE THE ARRAY WAS EVER READ, which made it fail open in the one direction
-  // this module is proudest of closing. Measured: a manifest declaring skills over a tree with no
-  // `skills/` directory returned `[]` and `pluginLayout` reported the OLD layout — a manifest
-  // over-claiming in its most extreme form, answered with silence. Downstream it does go red, as the
-  // library row orphaned, but with the wrong sentence: "no longer in the plugin" instead of "you
-  // declared N skills and there is no skills/ directory". The declaration is read FIRST now, so the
-  // refusal names the actual defect. That is a diagnosis fix, not an exposure fix, and it is written
-  // here rather than left to the diff to imply.
+function loadableSkills(pluginDir) {
+  const declared = declaredSkillPaths(pluginDir);
   const dir = skillsDirOf(pluginDir);
-  const declaredOrNull = declaredSkillPaths(pluginDir);
-  if (dir === null) {
-    if (declaredOrNull !== null) {
-      throw new Error(
-        `.claude-plugin/plugin.json declares ${declaredOrNull.length} skill(s) and the plugin has no ` +
-          'skills/ directory at all. Claude Code registers nothing for any of them, so the manifest ' +
-          'claims a library that does not exist. Either ship the tree or remove the `skills` array.',
-      );
-    }
-    return [];
-  }
-
-  const declared = declaredOrNull;
-  const names = declared === null ? autoRegisteredSkills(dir) : verifyDeclaredSkills(dir, declared);
-
-  if (names.length === 0) {
+  const paths =
+    declared === null ? autoRegisteredSkills(dir).map((name) => `skills/${name}`) : verifyDeclaredSkills(dir, declared);
+  if (paths.length === 0) {
     throw new Error(
       'skills/ exists and holds no skill at all. A zero count agrees with every comparison downstream, ' +
         'so an empty library would publish an inventory of nothing under a green build.',
     );
   }
+  return paths;
+}
 
+/**
+ * The skill library, as ONE component with a count — not one row per skill.
+ *
+ * THE GRANULARITY IS THE DECISION HERE. One count moves when the library's SIZE moves; one id per skill
+ * would move whenever anybody renames one, and ADR-0043's accepted cost is that a merge over there
+ * reddens the next PR HERE, from an author who did not cause it. What that costs, said plainly: a skill
+ * RENAMED with the count unchanged is invisible to the drift check, unless a person types it, because
+ * those are named one by one in `collectCommands`.
+ *
+ * THE COUNT INCLUDES THE COMMANDS. In phw a command IS a skill, so the two rows overlap by construction
+ * and the page has to say so rather than let a reader add them up.
+ */
+export function collectSkills(pluginDir) {
   return [
     {
       kind: 'skill-library',
       id: 'skills',
       file: 'skills',
-      skills: names.length,
+      skills: loadableSkills(pluginDir).length,
       enforcement: enforcementFor('skill-library'),
     },
   ];
 }
 
+/** The frontmatter block of a SKILL.md, or a throw: no block means Claude Code reads no fields from it. */
+function frontmatterOf(pluginDir, path) {
+  const text = readFileSync(join(pluginDir, ...path.split('/'), 'SKILL.md'), 'utf8');
+  const block = /^---\n([\s\S]*?)\n---\n/.exec(text)?.[1];
+  if (block === undefined) throw new Error(`${path}/SKILL.md: no frontmatter block`);
+  return block;
+}
+
 /**
- * The command families, and the commands that are in no family.
+ * The commands a person types: the skills that do not opt out of it (#884).
  *
- * An un-namespaced command is handled EXPLICITLY rather than filtered away. A generator that walks only
- * the directories drops it without a word, and the plugin's own suite asserts the root count for exactly
- * this reason — a change to the number of un-namespaced commands is a real change to the shape and must
- * go red, not vanish. It did: `commands/new-issue.md` joined `commands/autonomy-on.md`, and every count
- * on the page moved because nothing filtered it. Promoting an orphan to a family would be the opposite
- * error — it makes a category out of an orphan, which is how the "seven command families" figure was
- * produced.
- *
- * A nested directory throws. Today the families are flat; if that stops being true, the count this
- * publishes silently stops meaning what it says. Once the plugin's families are gone (`-skills`#164)
- * this loop iterates nothing and the throw is dormant rather than removed — see `pluginLayout` for the
- * invariant that carries the same property into the flat layout.
+ * phw ships no `commands/` directory. Its commands are skills, and Claude Code lets a person type any
+ * skill unless its frontmatter says `user-invocable: false`, so that line is what separates the two. A
+ * `commands/` directory is still a shape Claude Code loads, so one that appears is refused rather than
+ * left out of the inventory without a word.
  */
 export function collectCommands(pluginDir) {
-  const dir = join(pluginDir, 'commands');
-  const families = dirsIn(dir)
-    .sort()
-    .map((name) => {
-      const familyDir = join(dir, name);
-      if (dirsIn(familyDir).length > 0) {
-        throw new Error(`commands/${name}: nested directories — the family count no longer means what it says`);
-      }
-      return {
-        kind: 'command-family',
-        id: name,
-        file: `commands/${name}`,
-        commands: mdIn(familyDir).length,
-        enforcement: enforcementFor('command-family'),
-      };
-    });
-
-  const orphans = mdIn(dir).map((f) => ({
-    kind: 'command',
-    id: basename(f, '.md'),
-    file: `commands/${f}`,
-    enforcement: enforcementFor('command'),
-  }));
-
-  return [...families, ...orphans];
+  if (existsSync(join(pluginDir, 'commands'))) {
+    throw new Error(
+      `${pluginDir} has a commands/ directory. ${PLUGIN_REPO} ships its commands as skills, and this reader ` +
+        'counts only those, so the inventory would leave these out. Teach collectCommands to read them.',
+    );
+  }
+  return loadableSkills(pluginDir)
+    .filter((path) => !/^user-invocable:\s*false\s*$/m.test(frontmatterOf(pluginDir, path)))
+    .map((path) => ({
+      kind: 'command',
+      id: basename(path),
+      file: path,
+      enforcement: enforcementFor('command'),
+    }));
 }
 
 /** Fixed rather than alphabetical: the manifest is reviewed as a diff, and kind-grouped reads. */
-const KIND_ORDER = ['hook', 'persona', 'skill-library', 'command-family', 'command'];
+const KIND_ORDER = ['hook', 'persona', 'skill-library', 'command'];
 
 export function collectComponents(pluginDir) {
-  // FIRST, before anything is counted. A tree in both layouts must fail as a tree, not as a manifest
-  // that happens to hold two overlapping rows — by the time the rows exist the double count is already
-  // the artifact, and `gen-harness` would have written it.
-  pluginLayout(pluginDir);
   const all = [
     ...collectHooks(pluginDir),
     ...collectPersonas(pluginDir),
@@ -975,8 +835,7 @@ export function collectComponents(pluginDir) {
 }
 
 /** A component's identity across the two sides of the comparison, WITHOUT the registration. `id` alone
- *  collides: a persona and a command family could share a name, and today `architecture` is a family
- *  while nothing stops a persona taking that name tomorrow.
+ *  collides: nothing stops a persona and a command from sharing a name.
  *
  *  This is the coarser of the two identities and it is deliberately NOT exported. It has exactly one job
  *  — pairing an orphaned row with a missing one in the re-point pass below — and a caller reaching for it
@@ -1173,7 +1032,7 @@ export function driftReport(diff) {
   }
   if (lines.length === 0) return '';
   return [
-    'The /architecture harness inventory no longer matches tedeuxx/tadeumendonca-skills:',
+    `The /architecture harness inventory no longer matches ${PLUGIN_REPO}:`,
     ...lines,
     '',
     'This is almost certainly NOT your change — the plugin is a separate repository and a merge there',
@@ -1186,9 +1045,9 @@ export function driftReport(diff) {
 // ---------------------------------------------------------------------------------------------
 // CROSS-REPO LINKS ON /architecture.
 //
-// The page links into the plugin repository by hard-coded GitHub URL — the agents directory, the hook
-// scripts, hooks.json, the command families, the methodology ADRs, the design document. Those are exactly
-// the claims a reader is invited to check, and `architecture-links.test.ts` cannot see them: it resolves
+// The page links into phw by hard-coded GitHub URL — the agents directory, `hooks.json`, the runner, the
+// decision library. Those are exactly the claims a reader is invited to check, and
+// `architecture-links.test.ts` cannot see them: it resolves
 // paths in THIS repository, offline, and skips every cross-repo URL by design.
 //
 // So the guard rides here, where a tokenless checkout of the plugin has already been paid for by the
@@ -1199,9 +1058,9 @@ export function driftReport(diff) {
 // of `main`, so it proves the path EXISTS — not that a `#anchor` on such a URL resolves, and not that the
 // file still says what the page claims. The same limit ADR-0043 already records for the inventory.
 
-/** Every `tadeumendonca-skills` blob/tree URL in a markdown body, as repo-relative paths. */
+/** Every phw blob/tree URL in a markdown body, as paths relative to that repository's ROOT. */
 export function pluginLinkTargets(markdown) {
-  const re = /https:\/\/github\.com\/tedeuxx\/tadeumendonca-skills\/(?:blob|tree)\/main\/([^)\s#]+)/g;
+  const re = /https:\/\/github\.com\/tedeuxx\/phw\/(?:blob|tree)\/main\/([^)\s#]+)/g;
   return [...markdown.matchAll(re)].map((m) => m[1]);
 }
 
@@ -1218,7 +1077,7 @@ export function pluginLinkTargets(markdown) {
 export function pluginLinkReport(targets, exists) {
   if (targets.length === 0) {
     return [
-      '/architecture cites no files in tedeuxx/tadeumendonca-skills at all.',
+      `/architecture cites no files in ${PLUGIN_REPO} at all.`,
       'Either the page stopped pointing at the plugin, or the URL pattern stopped matching.',
       'This check would now pass on anything, which is why it fails instead.',
     ].join('\n');
@@ -1230,7 +1089,7 @@ export function pluginLinkReport(targets, exists) {
   const missing = [...new Set(targets)].filter((p) => !exists(p)).sort((a, b) => a.localeCompare(b));
   if (missing.length === 0) return '';
   return [
-    '/architecture links to paths that do not exist in tedeuxx/tadeumendonca-skills:',
+    `/architecture links to paths that do not exist in ${PLUGIN_REPO}:`,
     ...missing.map((p) => `  - ${p}`),
     '',
     'This is almost certainly NOT your change — the target lives in a separate repository.',
