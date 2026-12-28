@@ -685,9 +685,9 @@ owner's presence in the session is not a convenience, it is **the whole containm
 own words. So the honest label is the third thing: *the harness acts, and a human being in the chair is
 the only thing standing behind it.*~~ **Struck 2026-12-28 (#893).**
 
-**The post is attended: he posts.** The session hands him the exact text of each post and its image
-files, he publishes from any device and attaches them, and the session records the two URLs that he
-gives. This supersedes the 2026-09-10 ruling, under which the main session posted through his browser:
+**The post is attended: he posts.** The session hands him the exact text of each post, its image files
+and each image's native description, he publishes from any device, attaching both, and the session
+records the two URLs that he gives. This supersedes the 2026-09-10 ruling, under which the main session posted through his browser:
 a cloud session has no login on either network. It is the default decided in #893, open to his change.
 
 **A publication is not done until it exists on both networks the platform publishes to.** Same batch as
@@ -832,7 +832,9 @@ post's prose, is the bullet after the OG-card check; the outbound scan is still 
   simultaneous native-media and card rendering. Evidence is per surface**: the LinkedIn evidence proves
   the attached asset and the article URL on LinkedIn; the X evidence proves the attached asset, its
   description and the article URL on X; the OG inspection proves the article's metadata and served card.
-  None of the three proves another. *Held by: an instruction.* No matcher reads a draft or a post.
+  None of the three proves another. **The read of the live LinkedIn and X posts is attended**
+  *(2026-12-28, #893)*: he says what each shows, and what nobody read is reported as not read.
+  *Held by: an instruction.* No matcher reads a draft or a post.
 - **The drain's `content` exclusion bounds who SELECTS a piece; it does not bound who can POST.**
   `/autonomy on`'s pool is `(product OR loop) AND ready AND active-iteration`, so this lane is out **by
   predicate rather than by exception** — which is the better design and is not the containment anyone
@@ -897,7 +899,7 @@ is hand-voiced after generation, and regenerating over it at this cadence buys n
 |---|---|
 | ~~the orchestrator is the only publisher~~ **the owner is the publisher** (2026-12-28, #893) | **an instruction**, for the main session. **The agents' tool lists** keep publishing connectors from every persona in Claude Code; **nothing** holds the main session |
 | a post is preceded by the OG-card check | **an instruction.** No layer sees page state |
-| a post attaches the article's illustrations and its prose anticipates them | **an instruction** (mhw#129). Nothing reads a post; the per-surface evidence is observed after posting |
+| a post attaches the article's illustrations and its prose anticipates them | **an instruction** (mhw#129). Nothing reads a post; the per-surface evidence is observed after posting, by an attended read (2026-12-28, #893); what nobody read is reported as not read |
 | the share URL carries its campaign | **an instruction**, measurable after the fact as a lower bound only |
 | both halves of the pair shipped | **nothing at post time.** Unchanged by any of this. After the fact, the Issue's closing comment carries both post URLs (mhw#238), and that is **an instruction**: nothing refuses a close without it |
 | a piece is reported as published only once both post URLs exist, and the pair is drafted before the release merge | **an instruction** (mhw#238). No check reads a reply, a close line or a worklog event, and nothing reads the order of the acts |

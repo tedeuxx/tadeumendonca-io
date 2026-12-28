@@ -142,8 +142,8 @@ version-control-ignored directory at the root**, named in the ignore file. Absol
 - **A positioning change reaches every surface in one batch**; the project's `positioning-sync` skill
   is the procedure. No record of what shipped is kept: the live surfaces are the source of truth.
 - **Writes to external public surfaces are ask-first.**
-- **This repository registers no tool server** (#790, reversing #726): the workstation provides them,
-  so a repository copy cannot shadow its server. Any server file added here is public: never put a
+- **This repository registers no tool server** (#790, reversing #726): each session brings its own,
+  so a repository copy cannot shadow them. Any server file added here is public: never put a
   credential, a private path or anything from this directory in it.
 
 ## Market lens for `product-lead`

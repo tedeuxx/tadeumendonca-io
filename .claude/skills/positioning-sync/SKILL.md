@@ -131,7 +131,9 @@ pass or fail per line and without quoting private text.
 - **Years of experience consistent**: one figure everywhere, taken from the site's typed profile data.
 - **Contact address consistent**: the same address on every surface that shows one.
 - **The portfolio points at existing, non-empty repositories**: each listed repository resolves and has
-  content. On GitHub: `gh repo view <owner>/<repo> --json isEmpty,isArchived`.
+  content. On GitHub: ~~`gh repo view <owner>/<repo> --json isEmpty,isArchived`~~ *(2026-12-28, #893)*
+  `gh api repos/<owner>/<repo> --jq '[.size, .archived]'`, where a size above zero is only a proxy for
+  not empty.
 - **No client name on any surface**: a client is described by its sector or industry, per the
   consuming project's own rule. A breach is a blocking finding.
 
