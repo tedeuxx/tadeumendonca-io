@@ -47,8 +47,35 @@ A ranked or terminal rule left in a persona brief gives a reviewer a ruler with 
 
 ## The goal, the filter, and the byproduct
 
-**One objective: *"focar em conexão com as duas personas alvo"*.** Three directives follow, all his,
-all live (2026-08-22):
+**Three audiences and four channels** (owner ruling, 2026-12-28). They replace the single audience of
+the 2026-11-20 channel strategy and the two personas this file used to name.
+
+**Audiences:** people in the IT industry; the general workforce; people who use AI in their personal
+life.
+
+**Channels, each with its own job:**
+
+- **LinkedIn:** reactions first, the article link second. *«eu acho que no linkedin otimizar para
+  reações eh mais importante, o link para artigo vira segundo objetivo»*
+- **X:** opinion threads, in English only, with the article link at the end.
+- **Instagram:** his personal account, one Story per article, with the link. *«eu pensei em um story
+  com link/qr code apenas»*
+- **YouTube:** Shorts first, one audience per video, illustrated, in his own recorded voice. *«pro
+  youtube o shorts eh meu primeiro formato alvo»* · *«sim, os short videos precisam já começar com
+  minha voz»* · *«para esse formato, provavelmente cada vídeo fica em uma persona»*
+
+**Open:** the languages of LinkedIn posts, Shorts and Stories. The text in force stands until he rules.
+**A piece is published when the LinkedIn post and the X thread are out.** The Story is noted; a Short
+never holds a piece back and never counts.
+
+**Close and personal, and a pleasure to read** (2026-12-28): *«eu preciso aproximar e tornar algo mais
+pessoal com as pessoas»* · *«criar conteúdos que as pessoas achem prazeroso e interessante a
+experiência ao consumir»* · *«eu quando consumo esse tipo de conteúdo técnico pra mim eh prazeroso
+quando aprendo algo que não sei e vejo que é viável fazer»*.
+
+**One objective: *"focar em conexão com as duas personas alvo"*** *(2026-08-22; since 2026-12-28, read
+«duas personas» as the three audiences above)*. Three directives follow, all his, all live
+(2026-08-22):
 
 - **Proximity and informality** — *"eu quero proximidade e informalidade"*. **This is the register his
   own peer-facing writing historically fails to produce** (see the corpus section). On the engineer
@@ -72,7 +99,7 @@ system rather than adding to a pile. A passage that positions instead of deliver
 being read. *Amended (mhw#129): the portfolio is the strategy, not the reader relationship. The durable
 relationship with the reader is an ongoing book, and each piece a situated chapter; see rule 27.*
 
-**Three things scoped to those same two personas — which is what makes collapsing them the mistake to
+**Three things scoped to those same audiences — which is what makes collapsing them the mistake to
 expect.** **Connection** is the *goal*: the three directives above. **Value** is the *filter*: *"o foco
 é o que tem valor para as personas alvo"* — whether a subject is written at all, decided before
 drafting and carried in *The subject is bounded*. **Relevance is the *byproduct*, never an objective of
@@ -226,18 +253,22 @@ they overlap.
   specific error with an artifact behind it is an admission; a hedge about his own work is the thing he
   is working against, and it is exactly the sentence that opens nothing.
 
-### Two audiences, one text — the hardest constraint in the set
+### Three audiences, one text — the hardest constraint in the set *(was: Two audiences, one text)*
 
 > *"manter a linguagem acessivel e apreciada por pessoas leigas porem nao desestimulante para pessoas
 > do nicho profissional da area de tecnologia. precisa ser tom interessante e divertido."*
 
-**It is hardest because the two audiences fail in OPPOSITE directions** — simplify and the engineer
-stops reading; go deep and the lay reader stops — so there is no dose that satisfies both and averaging
-produces a text neither finishes.
+**Since 2026-12-28 the audiences are three** (above). Derived, not ruled: for this section, people in
+the IT industry are the professional niche of the quote, and the other two are its lay readers.
 
-- **The sentence carries the story; the link carries the proof.** A lay reader follows the piece without
-  the jargon; an engineer opens the file. **Neither is asked to skip anything**, which is the property
-  that makes it a resolution rather than a compromise.
+**It is hardest because they fail in OPPOSITE directions** — simplify and the reader from the IT
+industry stops reading; go deep and the lay reader stops — so there is no dose that satisfies both and
+averaging produces a text neither finishes.
+
+- **The sentence carries the story and the how (rule 9); the link carries the proof and the exhaustive
+  configuration.** A lay reader follows the piece without the jargon; an engineer opens the file.
+  **Neither is asked to skip anything**, which is the property that makes it a resolution rather than a
+  compromise.
 - **The failure mode is explaining the term inline.** It bores the engineer *and* slows the lay reader,
   and it is the natural instinct of anyone trying to be accessible. **Leave jargon unexplained but
   non-blocking, and put the CONSEQUENCE in plain language.** Jargon as texture, never as a toll.
@@ -249,7 +280,7 @@ produces a text neither finishes.
 
 **Since 2026-09-19 this section has two RULE NUMBERS downstream of it, and neither is restated here.**
 **Rule 22** names the SHAPE this resolution produces — the layered piece, as the default rather than a
-technique available inside one — and **rule 23** makes both tiers plural in gender and age, per
+technique available inside one — and **rule 23** makes every audience plural in gender and age, per
 edition. They are numbered rather than written into this section because `content-reviewer` repairs on
 a clause it can CITE, and this section's own bullets carry no numbers.
 
@@ -333,9 +364,9 @@ wins.
   his mother and **lapses** in the two aimed at engineers (*Transformação Digital*, *Serverless*,
   Mar–Apr 2021): no questions to the reader, no sign-off, jargon stacked unglossed — also the **least
   reader-present pieces in the corpus**. It is what he does when he pictures a specific non-expert, and
-  it slips exactly when he pictures peers — **the two-tier mandate's failure mode with evidence under
-  it**: the engineer tier is where his own voice thins out, so it is the tier a draft has to work
-  hardest to keep him in. **What this does NOT license is going back to a named reader.** Put to him
+  it slips exactly when he pictures peers — **a failure mode of writing for several audiences, with
+  evidence under it**: writing for people in the IT industry is where his own voice thins out, so it is
+  where a draft has to work hardest to keep him in. **What this does NOT license is going back to a named reader.** Put to him
   directly on 2026-08-22, he declined it: the criterion today is value to a reader rather than a face —
   see *The subject is bounded* for its exact form. Read the split as evidence about the corpus, not as
   an instruction to picture his mother.
@@ -430,8 +461,7 @@ section and ask, exactly as for a missing number.
 is selected into it passes **one test**, which he sharpened over the same interview: from *"isso que tem
 valor pra outras pessoas"* to *"o foco é o que tem valor para as personas alvo"*. **Take the second —
 the first rejects nothing**, since every writer believes they are writing what has value. Scoped to the
-two target personas it becomes a real filter: does the AI-curious reader or the engineer take something
-away.
+three audiences it becomes a real filter: does a reader in one of them take something away.
 
 **Real, recent and deliberately out of bounds, named by him:** *"as insatisfações com meu trabalho
 atual. isso não é algo de se tornar público."* A draft does not go there, and source material that
@@ -610,12 +640,13 @@ capturing his sentence on the artifact is the precondition for the rule being ap
    a stop, a reversal — fully intact. *(The generator script's path is a fact about that repo and is
    cited in the brief of the persona that reads it; the rule here does not depend on the path.)*
 
-## The density ladder — a site piece is denser than a post and stops short of the HOW
+## The density ladder — a site piece is denser than a post and delivers the how
 
-**The owner's direction, and it governs every surface rather than one piece:**
+**The owner's direction, and it governs every surface rather than one piece.** Its first half, about
+hiding detail so that the reader reaches out, was replaced on 2026-12-28 (rule 9):
 
-> *«deveria ser algo um pouco mais denso do que x e linkedin posts, porem nao o suficiente para mostrar
-> todos detalhes pois objetivo final é motivar a pessoa a entrar em contato comigo sabe?»*
+> ~~*«deveria ser algo um pouco mais denso do que x e linkedin posts, porem nao o suficiente para mostrar
+> todos detalhes pois objetivo final é motivar a pessoa a entrar em contato comigo sabe?»*~~
 > *«precisamos estabelecer essa diretriz geral para todos conteudos em todas areas no site.»*
 
 **It came out of the best piece the site has published, not the worst.** He read the most recent long
@@ -623,17 +654,25 @@ article and called it *«mto bom mas é mto extenso e com muito conteudo visual�
 this a **format** finding rather than a quality one. A reviewer applying it to a piece it admires is
 applying it correctly, and *"but this one is good"* is not an exemption.
 
-### The three rungs — each shows the shape, the next delivers the substance
+### The three rungs — each one goes further than the last
 
 | rung | density | what it WITHHOLDS | what the reader does |
 |---|---|---|---|
-| the LinkedIn/X post | a digest — rule 8, below | **the turn** | reacts and comments **without clicking** |
-| **the site piece** | **900–1,300 words, and 1,500 is a TARGET rather than a hard limit. At most 6 sections.** | **the *how*** — mechanism, configuration, sequence | recognises the problem as their own |
-| the conversation | unbounded | nothing | **contacts him** |
+| the LinkedIn post or X thread (`F1`) | rules 8 and 26, below | **the turn** | reacts and comments **without clicking** |
+| **the site piece** | **900–1,300 words, and 1,500 is a TARGET rather than a hard limit. At most 6 sections.** | nothing a reader needs to understand it and try it | learns how, and sees they can do it |
+| the public repositories | unbounded | nothing | opens the exhaustive configuration |
 
-> **9. A site piece shows THAT he solved it and WHAT IT COST. It never shows HOW, in enough detail for
-> a reader to reproduce the result without talking to him.** The terminal event is contact, not
-> comprehension — a piece that completes the reader's understanding has spent the reason to reach him.
+> **9. A site piece delivers the how. The reader finishes it understanding how the thing was done and
+> seeing that they can do it, and knowing what it cost.**
+
+**Struck 2026-12-28 (owner ruling: asked for the swap, he said *«sim»*):** ~~A site piece shows THAT he
+solved it and WHAT IT COST. It never shows HOW, in enough detail for a reader to reproduce the result
+without talking to him. The terminal event is contact, not comprehension.~~
+
+**How rule 9 composes with rules 10 and 11** *(derived, not ruled)*: the band and the six sections stay.
+The piece carries what a reader needs to understand the thing and see that it is feasible; the
+exhaustive configuration stays one click away, in the public repositories. A piece that cannot do both
+inside the band owes rule 10's reason.
 
 **Numbered from 9 deliberately, and it is the only unambiguous span in this file.** ~~Three other
 sequences here restart at 1 — the register rules (1–4), the title rules (1–6) and the post rules
@@ -648,10 +687,12 @@ re-ran it: *"rule 3"* now names **four** different clauses, one of them a gate.
 `content-reviewer`'s repair ground requires. Falsifier, and it is the whole claim:
 
 ```
-grep -cE '^> \*\*(9|1[0-9]|2[0-5])\.|^(9|1[0-9]|2[0-5])\. \*\*' <this file>  # -> 17, one apiece
-grep -cE '^> \*\*3\.|^3\. \*\*'                                  <this file>  # -> 4, in four sections
+grep -cE '^> \*\*(9|1[0-9]|2[0-5])\.|^(9|1[0-9]|2[0-5])\. \*\*' <this file>  # -> 16, one apiece (17 is struck)
+grep -cE '^> \*\*3\.|^3\. \*\*'                                  <this file>  # -> 5, in five lists
 grep -cE '^> \*\*99\.|^99\. \*\*'                                <this file>  # -> 0, the selector is alive
 ```
+
+*(Figures re-run 2026-12-28: they read 17 and 4 and no longer matched the file.)*
 
 ~~`9 through 18` · `-> 10`~~ ~~`9 through 20` · `-> 12`~~ ~~`9 through 21` · `-> 13`~~ — **struck
 2026-09-19, three times in one day, as the span grew to 20, then 21, then 25.** Struck rather than
@@ -771,14 +812,12 @@ read. **Measure both.**
 ### Why this does NOT contradict the platform's own thesis
 
 The launch piece says, in the owner's own published words, *"Show the machine, not just the output.
-Everything here is public and reproducible — the code is the argument."* That reads as a direct
-contradiction of withholding the *how*. It is not one.
+Everything here is public and reproducible — the code is the argument."* Since rule 9 delivers the how
+(2026-12-28), there is no contradiction left to reconcile. ~~It reads as a contradiction of withholding
+the *how*, and is not one.~~
 
-**The repositories already ARE the complete detail, and they are public.** So a piece does not have to
-carry the proof — **it has to make a reader want to open it.** A piece that transcribes the mechanism is
-doing, worse, the job the code already does better. **The ladder is more faithful to that thesis rather
-than less**, and a reviewer meeting the two sentences together must be able to reconcile them here
-instead of picking one.
+**The repositories are the complete detail, and they are public.** So a piece does not transcribe the
+mechanism: it explains enough for the reader to understand it and try it, and links the rest.
 
 ### The evidence base is WEAK, and saying so is part of the rule
 
@@ -1349,11 +1388,12 @@ move rules 19–25 already made: `content-reviewer` repairs on a clause it can q
 
 **What a post is for, in his decision:** to move the discussion of AI engineering and harness
 engineering among his target audience, **measured in reactions and comments. Traffic to the site is a
-byproduct.** How that composes with the digest's two jobs is reconciled below, not silently.
+byproduct.** How that composes with the digest's two jobs is reconciled below, not silently. On
+LinkedIn he restated the order on 2026-12-28: reactions first, the article link second.
 
 | Code | Format | Link in the body | When |
 |---|---|---|---|
-| `F1` | Article digest — the digest section below, rules 1–8 | yes, the canonical one (rule 21) | when an article ships |
+| `F1` | Article post: on LinkedIn the digest below (rules 1–8); on X an opinion thread (below) | yes, the canonical one (rule 21) | when an article ships |
 | `F2` | Pure opinion: one thesis and one question to the audience | no | rotation |
 | `F3a` | Opinion plus one practical tip the reader can try tomorrow | no | rotation |
 | `F3b` | Opinion plus a native poll: the thesis becomes 2–3 positions to vote on | no | rotation |
@@ -1361,6 +1401,23 @@ byproduct.** How that composes with the digest's two jobs is reconciled below, n
 
 **The set is closed.** A sixth format is the owner's decision, made the way this one was; a draft that
 fits none of the five is a question back to him, not a new code.
+
+### X is English only, and the article's post there is an opinion thread (2026-12-28)
+
+> *«o x acho que só faz sentido publicações em inglês. o formato que mais faz sentido são threads de
+> opinião.»* · *«a thread pode ser finalizada com um link para o artigo do site»*
+
+- **Every X post is in English.** Rules 19 and 20 have no subject there.
+- **The article's post on X is an opinion thread that ends in the article link** (rule 21). It is
+  recorded as `F1`; there is no new code.
+- **Which of rules 1–8 bind the thread** *(derived from what each rule is about, not ruled)*:
+  - **Bind:** 3 and 4 (the turn stays withheld); 5 and 7; rule 8's traceability and reader's-vocabulary
+    conditions, with the thread's first post as the first line.
+  - **No subject:** the fold figures, which are LinkedIn's.
+  - **Open, his to rule:** whether 1 (the article's arc), 2 (the "it worked" beat), 6 (the CTA ratified
+    for one post) and rule 8's "digest of the content" bind an opinion thread; how a thread gives an
+    opinion where that would state the turn; how many posts it has and how long they are; whether a
+    rotation post (`F2`, `F3`) on X is a thread.
 
 ### The rotation
 
@@ -1400,9 +1457,10 @@ fits none of the five is a question back to him, not a new code.
 - **`F3c`** — `F2`, plus **exactly one visual of his practice**: an image or a diagram of something he
   actually runs, never a stock or decorative image. A diagram stays simple, one idea, in the two kinds
   `documentation-standard` names.
-- **Every format:** rule 19 (the bilingual signpost) and rule 20 (the per-block length target) apply,
-  and so do *Check the mechanical thing FIRST* and rule 8's **reader's-vocabulary** condition. A
-  hard-capped medium shortens the post; it never changes its code.
+- **Every format:** *Check the mechanical thing FIRST* and rule 8's **reader's-vocabulary** condition
+  apply. On LinkedIn, rule 19 (the bilingual signpost) and rule 20 (the per-block length target) apply
+  too; an X post is English only (2026-12-28, above). A hard-capped medium shortens the post; it never
+  changes its code.
 
 ### The vehicle, never the merit
 
@@ -1489,7 +1547,8 @@ now bounds the **turn** only. His words:
 post. The second is what the click buys — rules 3 and 4 below are untouched and still govern it.
 
 Elicited across four rejected drafts on 2026-08-23, for the badge article. These are craft rules for the
-**social post** (LinkedIn/X) that points at a published piece — distinct from the article's own voice
+**social post** (LinkedIn/X; since 2026-12-28 an X thread is bound only as *X is English only*, above,
+says) that points at a published piece — distinct from the article's own voice
 above, and they do not override it. **Rules 1–7 predate the narrowing and are unedited**; rule 8 and the
 sections after it are where the digest form is stated.
 
@@ -1654,7 +1713,8 @@ line"* governs one language and leaves the other audience governed by nothing.
 
 #### Per medium — the digest travels, the truncation reason does not
 
-- **The digest and the partition (rule 8, and what is withheld): both media.** A short-form post with no
+- **The digest and the partition (rule 8, and what is withheld): both media** *(on X since 2026-12-28,
+  only as far as* X is English only *says above)*. A short-form post with no
   fold shows the same defect — an opening of circumstances that asserts nothing — while the truncation
   mechanism is entirely absent from it. Writing the reason as universal is what makes a drafter read the
   rule as inapplicable where nothing truncates. **The character budget changes what fits, never what the
@@ -1787,6 +1847,11 @@ because it is a real scoping gap in this section and it should not be discovered
 > **And the signpost POINTS SOFTLY (2026-09-21): it names that the other block is there and below,
 > never by MECHANICAL POSITION.** `abaixo` is the form he ruled works; a signpost that measures the
 > post — *half*, *second half*, a fraction, a count of paragraphs — is a citable finding.
+
+**2026-12-28: X is English only, so this rule has no subject there, and the languages of the LinkedIn
+post are open.** The text in force stands until he rules. **One conflict for him to settle:** this rule
+says English leads (2026-09-20), while ADR-0005's 2026-12-05 amendment records a later order, Portuguese
+first on LinkedIn, which the draft kit emits and this file never took up. Nothing here picks one.
 
 The owner's ruling, 2026-09-19, made while reading a post this loop had published minutes earlier:
 
@@ -2290,27 +2355,27 @@ The owner's ruling, 2026-09-19:
 **This is a third shape, and the ruler offered two.** `agents/content-writer.md` reads *"Where a piece
 must choose a primary audience, say so in the draft's own framing; never silently average the two into
 something that serves neither"* — serve one tier and declare it, or average, with averaging forbidden.
-**He is describing neither.** Both tiers are served by one text, at two depths, and the reader chooses.
+**He is describing neither.** Every audience is served by one text, at two depths, and the reader
+chooses.
 
-**The MECHANISM is already ratified and this ruling names the SHAPE it produces.** *Two audiences, one
-text* above states it: *"The sentence carries the story; the link carries the proof."* **That is the
-layer.** What rule 22 changes is that it becomes the **default shape of a piece** rather than a
-technique available inside one — which makes the per-piece primary-tier declaration the exception it
-was written as, not the common case. **That declaration is not withdrawn**: a piece that genuinely must
+**The MECHANISM is already ratified and this ruling names the SHAPE it produces.** *Three audiences,
+one text* above states it: the story in the sentence, the proof in the link. **That is the layer.**
+What rule 22 changes is that it becomes the **default shape of a piece** rather than a technique
+available inside one — which makes the per-piece primary-audience declaration the exception it was
+written as, not the common case. **That declaration is not withdrawn**: a piece that genuinely must
 choose still says so, and rule 22 is what makes choosing rare rather than free.
 
 #### What layering is NOT, and each of these is already forbidden elsewhere
 
-- **Not the explanatory paragraph.** *Two audiences, one text* rules out *"a second version of the
+- **Not the explanatory paragraph.** *Three audiences, one text* rules out *"a second version of the
   point, written for the other reader"*. A layer is the same sentence read at two depths; a second
   version is two texts stapled together, and it bores the engineer while slowing the lay reader.
 - **Not a simplified surface.** See rule 25, which exists for exactly this failure.
-- **Not the HOW.** **This is the composition a drafter will get wrong, so it is stated rather than
-  inferred:** rule 9 says a site piece shows THAT he solved it and WHAT IT COST, never HOW in enough
-  detail to reproduce without talking to him. *"Detalhes e referencias"* is satisfied by a link to the
-  repository, a decision named, a number with its command — **references that let a reader descend into
-  the artifact**, not a transcription of the mechanism into the piece. A piece that answers the descent
-  inside itself has spent rule 9's terminal event.
+- **Not a transcription.** ~~*Not the HOW*: a site piece never shows how in enough detail to
+  reproduce.~~ *(Struck 2026-12-28: rule 9 now delivers the how.)* The surface carries enough to
+  understand it and see it is feasible. *"Detalhes e referencias"* is where the exhaustive
+  configuration lives: a link to the repository, a decision named, a number with its command —
+  **references that let a reader descend into the artifact**.
 
 #### What rule 22 CANNOT do
 
@@ -2321,7 +2386,7 @@ that is a reviewer's read of the links rather than of the prose. No test asserts
 
 ### Rule 23 — the audience is PLURAL in gender and age, and the clause is written PER EDITION
 
-> **23. Both audience tiers are plural in gender and in age. The obligation lands on different words in
+> **23. All three audiences are plural in gender and in age. The obligation lands on different words in
 > each edition: in Portuguese, where the grammar genders the reader, the address must not default to
 > the masculine; in English, where it does not, it lands on the PROTAGONISTS of the lived cases and on
 > the CULTURAL REFERENCES. Neither edition is exempt — one of them is just harder to break silently.**
@@ -2332,10 +2397,10 @@ The owner's ruling, 2026-09-19:
 >
 > *«tambem»*
 
-**Neither tier is a demographic today, and that reads as neutral without being neutral.** The two tiers
-in `agents/content-writer.md` are *the AI-curious, from their personal life* and *software engineers* —
-both defined by what they want from a piece and neither by who they are. **An unstated default fills
-in**, and in this industry it fills in as a young man.
+**None of the audiences is a demographic, and that reads as neutral without being neutral.** People in
+the IT industry, the general workforce and people who use AI in their personal life are each defined by
+what they want from a piece and by no other trait. **An unstated default fills in**, and in this industry
+it fills in as a young man.
 
 #### Why this is PER EDITION, and it is the same asymmetry rule 19 hit
 
@@ -2471,7 +2536,7 @@ The owner's ruling, 2026-09-19:
 
 > *«gosto de analises profundas sobre temas, sejam eles quais forem. essa precisa ser uma marca editorial. nada muito superficial nivel trend.»*
 
-***«Sejam eles quais forem»* is the operative half.** Depth is not reserved for the engineer tier or for
+***«Sejam eles quais forem»* is the operative half.** Depth is not reserved for readers in the IT industry or for
 `engenharia`-tracked pieces. It is the mark, on every subject, **including the `pessoal` track that has
 never shipped**.
 
@@ -2532,7 +2597,7 @@ portfolio frame).
 - **Situated** means the chapter is true of the moment it was written in. It reports where the journey
   had reached, not where it ends, so a later chapter may revise an earlier one without either being
   wrong.
-- **Beside the reader:** the owner shares what he is learning now, and **both audience tiers learn
+- **Beside the reader:** the owner shares what he is learning now, and **all three audiences learn
   alongside him**. This is *No authority* stated as a relationship rather than as a prohibition.
 - **The hope that this work may someday help someone, as books have helped him, is stated
   conditionally, never as a claim.** A piece may say it hopes to be useful; it never says it already is
