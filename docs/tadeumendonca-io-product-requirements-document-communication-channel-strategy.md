@@ -1,6 +1,7 @@
 # tadeumendonca-io — product requirements document: communication and channel strategy
 
-- **Status:** agreed in interview, 2026-11-20; open decisions listed at the end
+- **Status:** agreed in interview, 2026-11-20; revised 2026-12-28 (#605: sections 1 and 3 to 6, and what they
+  made false elsewhere); open decisions listed at the end
 - **Subject:** `communication-channel-strategy`
 - **Revises:** [ADR-0005, *Distribution to LinkedIn and X*](./adr/0005-og-coverage-every-public-url.md#distribution-to-linkedin-and-x) (which channels, and the post
   format; formerly record 0038); keeps [ADR-0036, *A neutral, self-canonical share URL per article*](./adr/0036-per-locale-urls-prerender-hreflang.md#a-neutral-self-canonical-share-url-per-article) for text posts
@@ -22,13 +23,23 @@ The owner chose to rebuild the strategy from zero rather than tune the post form
 
 ## Target behaviour
 
-### 1. One audience
+### 1. Three audiences
 
-> Owner, translated: *"I need to define one target audience first, for the whole initiative: my peers in
-> the IT industry, with more than ten years of career."*
+Owner ruling, 2026-12-28:
 
-Every channel, format and language rule below serves **IT-industry peers with 10+ years of career**.
-A choice that serves another audience better and this one worse is the wrong choice.
+- people in the IT industry;
+- the general workforce;
+- people who use AI in their personal life.
+
+~~Every channel, format and language rule serves IT-industry peers with 10+ years of career, and a choice
+that serves another audience better and this one worse is the wrong choice.~~ *(Struck 2026-12-28.)* The
+2026-11-20 quote, translated, was: *"I need to define one target audience first, for the whole initiative:
+my peers in the IT industry, with more than ten years of career."*
+
+The editorial line, same day: a site piece delivers the how, close and personal. *«eu preciso aproximar e
+tornar algo mais pessoal com as pessoas»* · *«criar conteúdos que as pessoas achem prazeroso e
+interessante a experiência ao consumir»* · *«eu quando consumo esse tipo de conteúdo técnico pra mim eh
+prazeroso quando aprendo algo que não sei e vejo que é viável fazer»*
 
 ### 2. Two objectives, held together
 
@@ -42,84 +53,100 @@ the read.
 
 ### 3. Channels
 
-> Owner chose: *LinkedIn + X + YouTube.*
+Owner ruling, 2026-12-28: four channels, each with its own job.
 
-| Channel | Role | Authored by the owner |
+| Channel | Job | Authored by the owner |
 | --- | --- | --- |
-| LinkedIn | text + short video post; core of the Portuguese-speaking peer network | yes |
-| X | text + short video post; the global, English-speaking technical conversation | yes |
-| YouTube | two Shorts per piece, one per language | yes |
-| Instagram, WhatsApp | reached only through the reader's own share from the site | no |
+| LinkedIn | reactions first, the article link second | yes |
+| X | opinion threads, in English only, with the article link at the end | yes |
+| Instagram | his personal account, one Story per article, with the link | yes |
+| YouTube | Shorts first, one audience per video, illustrated, in his own recorded voice | yes |
+| WhatsApp | reached only through the reader's own share from the site | no |
 | LinkedIn newsletter | not in the portfolio (rejected with the "every channel" option) | no |
 
-The obligation in ADR-0005, *Distribution to LinkedIn and X*, that a publication is incomplete until it exists on every authored channel
-carries over to the new set: LinkedIn, X and YouTube, in the same batch.
+- LinkedIn: *«eu acho que no linkedin otimizar para reações eh mais importante, o link para artigo vira
+  segundo objetivo»*
+- X: *«o x acho que só faz sentido publicações em inglês. o formato que mais faz sentido são threads de
+  opinião.»* · *«a thread pode ser finalizada com um link para o artigo do site»*
+- Instagram: *«eu pensei em um story com link/qr code apenas»*
+- YouTube: *«pro youtube o shorts eh meu primeiro formato alvo»* · *«sim, os short videos precisam já
+  começar com minha voz»* · *«para esse formato, provavelmente cada vídeo fica em uma persona»*
+
+**Ruled:** a Short never holds a piece back, so no post waits for a video. **A default he may change:** a
+piece is published when the LinkedIn post and the X thread are out; the Story is noted and a Short does
+not count.
+
+~~The channels are LinkedIn, X and YouTube; Instagram is reached only through the reader's share; a
+publication is incomplete until it exists on all three in the same batch.~~ *(Struck 2026-12-28. The
+2026-11-20 choice was «LinkedIn + X + YouTube».)*
 
 ### 4. Language
 
-> Owner, translated: *"Portuguese and English on every platform, organised as single posts in text; video
-> would have to be regionalised content."* · *"It varies per platform, while the web app has regionalised
-> links for each supported language."* · *"We have the non-regionalised URI, with a default-language
-> rule, and the specialised ones."*
+**X is in English only** (2026-12-28). **The languages of LinkedIn posts, Shorts and Stories are open**;
+the text in force below stands until he rules.
 
-- **Text is one bilingual post per platform.** The opening language varies per platform.
-- **Video is one render per language.**
-- **Text posts carry the neutral share URI** (`/blog/<en-slug>`, ADR-0036, *A neutral, self-canonical share URL per article*). The site resolves the
-  language by its rule: path, then stored choice, then the edge hint (#669, #788), then the browser,
-  then English.
+| Channel | Language | Link |
+| --- | --- | --- |
+| LinkedIn | open. In force here: one bilingual post, Portuguese first, English below | neutral |
+| X | English | neutral, at the end of the thread |
+| Instagram | open. The Story card carries the title in the shared link's language | neutral |
+| YouTube | open. In force: one render per language | per language, as text |
+
+The LinkedIn order is his ruling of 2026-11-20, *«Portuguese wins»*
+([on #816](https://github.com/tedeuxx/tadeumendonca-io/issues/816#issuecomment-7050424802)), and
+`published-voice` rule 19 follows it.
+
+- **The LinkedIn post carries the neutral share URI** (`/blog/<en-slug>`, ADR-0036, *A neutral,
+  self-canonical share URL per article*), and so does the X thread. The site resolves the language by its
+  rule: path, then stored choice, then the edge hint (#669, #788), then the browser, then English.
 - **The per-language URIs** (`/pt/…`, `/en/…`) serve the specialised cases: the per-language YouTube
   Shorts.
 
-Agreed per-platform mix (owner chose the recommended mix):
-
-| Platform | Text opens in | Video | Link |
-| --- | --- | --- | --- |
-| LinkedIn | Portuguese, English below | Portuguese render | neutral |
-| X | English, Portuguese below | English render | neutral |
-| YouTube | the video's language | two Shorts, PT and EN | per language |
-
-Why: the owner's LinkedIn network is mostly Portuguese-speaking, so leading there in Portuguese keeps
-that audience close; X carries the English presence.
+~~Text is one bilingual post per platform, X included, opening in English.~~ *(Struck 2026-12-28 for X.)*
+The 2026-11-20 quotes, translated: *"Portuguese and English on every platform, organised as single posts
+in text; video would have to be regionalised content."* · *"It varies per platform, while the web app has
+regionalised links for each supported language."* · *"We have the non-regionalised URI, with a
+default-language rule, and the specialised ones."*
 
 ### 5. Post format
 
-> Owner, translated: *"Capturing traffic in LinkedIn and X posts has to catch attention with short videos,
-> text with a teaser, and a link to the article."*
+- **LinkedIn:** the article post is the digest of `published-voice` (format `F1`, the turn held back),
+  with the article link. Reactions first, the link second.
+- **X:** an opinion thread in English, ending in the article link (`F1`). Which digest rules bind a thread
+  is stated in `published-voice`, with what is still open.
+- **Instagram:** a Story with the link or its QR code.
+- **No post waits for a video.** Whether a video goes with a LinkedIn post or a thread when one exists is
+  not ruled.
 
-Each LinkedIn and X post is **a short video, a teaser text and the article link**. This replaces the
-digest format (argument summarised, only the turn held back) for these two platforms.
+~~Each LinkedIn and X post is a short video, a teaser text and the article link, replacing the digest.~~
+*(Struck 2026-12-28.)* The 2026-11-20 quote, translated: *"Capturing traffic in LinkedIn and X posts has
+to catch attention with short videos, text with a teaser, and a link to the article."*
 
-### 6. Video: generated by the repository, narrated in a cloned voice
+### 6. Video: illustrated Shorts in the owner's recorded voice
 
-> Owner chose: *generated by the repository* · *synthetic narration* · *a clone of his own voice.*
-
-- A repository script renders each short video from the article, once per language, the way the OG
-  cards are generated today. No camera, no manual edit.
-- Narration is synthetic speech in **a clone of the owner's voice**, one track per language.
-- What leaves the repository is the rendered output, not the copy drafts, which stay private as
-  ADR-0005, *Distribution to LinkedIn and X* requires.
+- YouTube Shorts are the first video format. Each is **for one audience** and **illustrated**.
+- **The narration is his own recorded voice** (2026-12-28). ~~Narration is synthetic speech in a clone of
+  his voice.~~ *(Struck 2026-12-28.)*
+- A repository script renders the video from the article, as decided on 2026-11-20 (*generated by the
+  repository*). What leaves the repository is the rendered output, not the copy drafts, which stay private
+  as ADR-0005, *Distribution to LinkedIn and X* requires.
+- The code does not do this yet: ADR-0005's 2026-12-28 amendment says what lags.
 
 ```mermaid
 flowchart LR
-  A[Article PT + EN] --> G[Video generator]
-  G --> VPT[Video PT]
-  G --> VEN[Video EN]
-  VPT --> LI[LinkedIn post]
-  VEN --> X[X post]
-  VPT --> YT1[YouTube Short PT]
-  VEN --> YT2[YouTube Short EN]
-  LI --> S[Site: neutral URI]
-  X --> S
-  YT1 --> SPT[Site: /pt/]
-  YT2 --> SEN[Site: /en/]
+  A[Article] --> G[Video generator]
+  R[His recorded narration] --> G
+  G --> YT[YouTube Short for one audience]
+  YT --> S[Site: per-language URI]
 ```
 
 ### 7. Cadence
 
 > Owner chose: *one piece per sprint.*
 
-One complete piece every 14 days: the article in both locales, two video renders, and the LinkedIn,
-X and YouTube posts. It lines up with the funnel-review rite.
+One piece every 14 days: the article in both locales, published when the LinkedIn post and the X thread
+are out *(a default he may change)*, with its Instagram Story noted. ~~One complete piece is the article, two video renders, and the
+LinkedIn, X and YouTube posts.~~ *(Struck 2026-12-28.)* It lines up with the funnel-review rite.
 
 ### 8. Measurement
 
@@ -133,26 +160,30 @@ X and YouTube posts. It lines up with the funnel-review rite.
 
 ## Risks the owner accepted
 
-- **The voice clone puts a sample of the owner's voice with a third party**, costs money per use, and
-  needs a credential in whichever place the generator runs. A video speaks words he did not say aloud.
-- **Teaser posts carry a link.** Platforms may rank link posts lower, which works against the audience
+- ~~**The voice clone puts a sample of the owner's voice with a third party**, costs money per use, and
+  needs a credential in whichever place the generator runs. A video speaks words he did not say aloud.~~
+  *(Struck 2026-12-28: the Shorts use his recorded voice. The clone's code and secret are still there.)*
+- **Posts carry a link.** *(«Teaser» struck 2026-12-28.)* Platforms may rank link posts lower, which works against the audience
   objective. The three-sprint baseline is where this shows.
 - **Unverified premise:** YouTube Shorts may not allow a clickable link in the description. If so,
   YouTube serves the audience objective only, not traffic to the site. Verify before building.
-- **Cost per piece is now an article, a generated video pipeline and three platforms**, on a
+- **Cost per piece is an article and four channels, one of them a video pipeline** (2026-12-28), on a
   weekends-only schedule.
 
 ## Open decisions
 
 Each is written as open, not guessed.
 
-1. **Voice service and spending ceiling.** Which provider clones and synthesises the voice, and the
-   monthly spend the owner authorises. No paid use starts before he sets it.
-2. **Where the generator runs**: on the workstation or in the pipeline. This decides where the voice
-   credential lives (the secrets standard applies).
+1. ~~**Voice service and spending ceiling.**~~ *(Closed by ADR-0005 on 2026-12-05 for a cloned voice;
+   moot since 2026-12-28, when he ruled that the Shorts use his recorded voice.)*
+2. **Where the generator runs**: on the workstation or in the pipeline. ADR-0005 put narration in the
+   pipeline on 2026-12-05 for the cloned voice; where a recording enters is not decided.
 3. **Video length and visual template**, within the fixed visual identity (ADR-0008).
 4. **Posting stays manual and ask-first** (ADR-0005, *Distribution to LinkedIn and X*, the rejected option *Automating the fan-out*), or is automated. Not discussed.
-5. **The owner-authored Instagram Stories work (#662)** no longer matches the channel set. The reader's
-   share-to-Story (#789) still does. What happens to #662 is the owner's call; no agent closes it.
-6. **The record.** ADR-0005, *Distribution to LinkedIn and X*, needs an amendment or a successor for the new channel set and the new
-   format; that is the tech lead's to author once the owner confirms this document.
+5. ~~**The owner-authored Instagram Stories work (#662)** no longer matches the channel set.~~ *(Struck
+   2026-12-28: he posts one Story per article. What happens to #662 itself is still his call.)*
+6. ~~**The record.** ADR-0005 needs an amendment or a successor.~~ *(Done: amended 2026-12-05 and
+   2026-12-28.)*
+7. **The languages of LinkedIn posts, Shorts and Stories** (section 4).
+8. **Whether a video goes with a LinkedIn post or an X thread** (section 5), and how many Shorts a piece
+   has, given one audience per video.

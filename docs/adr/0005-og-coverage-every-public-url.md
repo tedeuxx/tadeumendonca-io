@@ -20,7 +20,10 @@
   card template, and section headings as scenes, #820) · **amended 2026-12-05** (*Distribution to
   LinkedIn and X* gains *Narration in a clone of the owner's voice*: ElevenLabs Starter under a USD 10
   monthly ceiling the job enforces, a dispatch-only workflow, the script committed per locale, one
-  synthesis per locale and an on-screen AI-voice label, #821)
+  synthesis per locale and an on-screen AI-voice label, #821) · **amended 2026-12-28** (*Distribution to
+  LinkedIn and X*: four authored channels, LinkedIn, X, Instagram and YouTube; X in English only as an
+  opinion thread; the languages of LinkedIn posts, Shorts and Stories open; no post waits for a video;
+  the Shorts use the owner's recorded voice, not a clone, #605)
 - **Capability:** `publication-and-distribution`
 - **Date:** 2026-07-22
 - **Deciders:** the owner
@@ -118,8 +121,9 @@ wrong card **outlives the merge that fixed it**, permanently, on every post that
 - ~~**One aspect ratio, 1200×630.** Instagram is not a distribution surface (#270), so the 1080×1920 Story
   output #183 bundled with this work has no consumer.~~ **Struck 2026-11-21 (#662): the premise is false
   on one ground.** A reader can send an article to their own Instagram Story
-  ([#789](https://github.com/tedeuxx/tadeumendonca-io/issues/789)), and that share carries a card. The
-  owner posts no Stories himself (the communication and channel strategy requirements document,
+  ([#789](https://github.com/tedeuxx/tadeumendonca-io/issues/789)), and that share carries a card. ~~The
+  owner posts no Stories himself~~ *(struck 2026-12-28, #605: he posts one Story per article)* (the
+  communication and channel strategy requirements document,
   `docs/tadeumendonca-io-product-requirements-document-communication-channel-strategy.md`). The OG class
   keeps one aspect ratio; the Story class is separate (below).
 - **The card file is named after the article KEY plus the locale, `/og/<key>.<locale>.png`**, never the
@@ -186,7 +190,8 @@ wrong card **outlives the merge that fixed it**, permanently, on every post that
 brand mark is the domain wordmark as on the OG cards (*«Domínio»*) and that the card carries the title in
 the shared link's locale with no new copy (*«Título no idioma»*), both on 2026-10-31. On 2026-11-20 he
 re-scoped the item (*"Reuse in #820"*, *"Enters after #662"*): Instagram is reached only through the
-reader's share, so the card is not an owner-posted Story, and **the class has two consumers**: the
+reader's share, so ~~the card is not an owner-posted Story~~ *(struck 2026-12-28, #605: see [*Amendment (2026-12-28)*](#amendment-2026-12-28--four-channels-a-language-per-channel-and-a-recorded-voice))*, and
+**the class has two consumers**: the
 reader's share-to-Story ([#789](https://github.com/tedeuxx/tadeumendonca-io/issues/789)), which fetches
 the committed card through `storyCardPath`, and the short-video generator
 ([#820](https://github.com/tedeuxx/tadeumendonca-io/issues/820)), which renders its frames from the same
@@ -553,7 +558,8 @@ mirrors.
 ### The decision, as it binds
 
 - **A publication is not done until it exists on ~~both LinkedIn and X~~ every authored channel:
-  LinkedIn, X and YouTube, in the same batch (2026-12-05, the amendment below).** ~~Both carry~~ Every
+  ~~LinkedIn, X and YouTube, in the same batch~~ (2026-12-05, the amendment below).** *Since 2026-12-28 a
+  piece is published when the LinkedIn post and the X thread are out ([*Amendment (2026-12-28)*](#amendment-2026-12-28--four-channels-a-language-per-channel-and-a-recorded-voice)).* ~~Both carry~~ Every
   channel carries the same positioning ~~and the same canonical link~~ and a link to the same article (the
   address per channel is in the amendment below); the copy is adapted to the medium, not re-argued. If one
   surface cannot be published, the publication is **incomplete and tracked**, not silently half-done.
@@ -584,7 +590,8 @@ mirrors.
   a path added after the history horizon (2026-07-31) but is not a presence test, and a working tree
   counts unmerged branches.
 - ~~**X is always English;**~~ **LinkedIn is bilingual, the same teaser in both languages in one post
-  (2026-08-16).** *X is bilingual too since 2026-12-05, opening in English (the amendment below).* ~~LinkedIn ships in pt-BR.~~ The owner's *"no linkedin pode ser em pt e br"* meant both
+  (2026-08-16).** ~~*X is bilingual too since 2026-12-05, opening in English (the amendment below).*~~ *X is English only
+  since 2026-12-28.* ~~LinkedIn ships in pt-BR.~~ The owner's *"no linkedin pode ser em pt e br"* meant both
   languages. When an owner instruction can be parsed as a token this codebase already carries, read it
   back to him in the form the record will state it.
 - **The canonical link goes in the LinkedIn post body**, not a first comment, decided against the stated
@@ -598,7 +605,8 @@ mirrors.
   `apps/fed/src/data/vocabulary.test.ts` (whose pattern cannot see a hashtag), superseded on 2026-09-03 by
   his two-tag instruction (`#ContextEngineering` + `#HarnessEngineering`, separate).
 - ~~**The post is a DIGEST, not a teaser (2026-09-04).**~~ **Reversed for LinkedIn and X on 2026-12-05:
-  each post is a short video, a teaser text and the article link** (the amendment below). The rest of
+  each post is a short video, a teaser text and the article link** (the amendment below). *(That reversal
+  is itself reversed on 2026-12-28: see* Amendment (2026-12-28) *below.)* The rest of
   this bullet records the digest as it was decided; whether its four checkable conditions carry over to
   the teaser text was not discussed and is not decided by that amendment. It carries pieces of the material the reader would
   meet, facts, findings and observations, enough to answer without clicking. **What stays withheld is the
@@ -685,16 +693,18 @@ clauses above that this amendment reverses are struck in place and point here.
 
 #### The decision, as it binds
 
-- **The authored channels are LinkedIn, X and YouTube, published in the same batch.** *«LinkedIn + X +
-  YouTube»* (section 3). The completeness obligation at the top of this section applies to the three:
-  a piece missing from one of them is incomplete and tracked.
-- **Instagram and WhatsApp are reached only through the reader's own share from the site, and there is
-  no LinkedIn newsletter** (section 3, its channel table). The vertical Story card in *Per-article OG
-  cards* serves the reader's share to Instagram (#789); it does not make Instagram an authored channel.
-- **Each LinkedIn and X post is a short video, a teaser text and the article link.** *«Capturing traffic
-  in LinkedIn and X posts has to catch attention with short videos, text with a teaser, and a link to
-  the article.»* (section 5). This replaces the digest for these two platforms.
-- **Text is one bilingual post per platform; video is ~~one render per language~~ one render per
+- ~~**The authored channels are LinkedIn, X and YouTube, published in the same batch.**~~ *(Struck
+  2026-12-28, #605.)* *«LinkedIn + X + YouTube»* (section 3). ~~The completeness obligation at the top of
+  this section applies to the three: a piece missing from one of them is incomplete and tracked.~~
+- ~~**Instagram and WhatsApp are reached only through the reader's own share from the site**~~ *(struck
+  for Instagram 2026-12-28, #605; WhatsApp is unchanged)*, **and there is no LinkedIn newsletter**
+  (section 3, its channel table). The vertical Story card in *Per-article OG
+  cards* serves the reader's share to Instagram (#789); ~~it does not make Instagram an authored channel~~.
+- ~~**Each LinkedIn and X post is a short video, a teaser text and the article link.**~~ *«Capturing
+  traffic in LinkedIn and X posts has to catch attention with short videos, text with a teaser, and a
+  link to the article.»* (section 5). ~~This replaces the digest for these two platforms.~~ *(Struck
+  2026-12-28, #605.)*
+- **Text is one bilingual post per platform** *(struck for X on 2026-12-28: English only)*; **video is ~~one render per language~~ one render per
   platform and language, six per piece** (amended 2026-12-05 by the owner's *"QR per platform"* ruling
   on #820; see *The short-video generator* below: the table's language column still says which render
   each platform carries, and each platform now gets its own file of that language). *«Portuguese and
@@ -704,7 +714,7 @@ clauses above that this amendment reverses are struck in place and point here.
   | Platform | Text opens in | Video | Link |
   | --- | --- | --- | --- |
   | LinkedIn | Portuguese, English below | the Portuguese render | neutral |
-  | X | English, Portuguese below | the English render | neutral |
+  | X | ~~English, Portuguese below~~ *(struck 2026-12-28: English only)* | the English render | neutral |
   | YouTube | the video's language | two Shorts, one per language | per language, as text |
 
   The order on LinkedIn reverses the 2026-09-21 order above; the owner ruled it on this Issue
@@ -723,7 +733,8 @@ clauses above that this amendment reverses are struck in place and point here.
   if the channel completes YouTube's advanced-features verification and a pinned comment proves
   clickable in the mobile app, this bullet is revisited.
 - **The cadence is one piece per sprint.** *«one piece per sprint»* (section 7): the article in both
-  locales, two video renders, and the LinkedIn, X and YouTube posts, every 14 days.
+  locales, ~~two video renders, and the LinkedIn, X and YouTube posts~~, every 14 days. *(2026-12-28: the
+  LinkedIn post and the X thread; a Short never holds a piece back.)*
 - **Carried over, not newly decided.** Posting stays manual and ask-first: the requirements document
   lists automation as its open decision 4, *"Not discussed"*, so the rejected option *Automating the
   fan-out* above stands as it was. The copy and drafts stay private, the link stays in the post body, and
@@ -754,10 +765,10 @@ record carries his rulings and adds nothing to them; both Issues stay open, and 
 - **Every channel, the LinkedIn newsletter included** (section 3, *"rejected with the 'every channel'
   option"*).
 - **Tuning the post format alone, keeping the channel set** (section *Why*).
-- **Instagram Stories as an owner-authored channel.** Adopted on #662 on 2026-10-31 (*«Adotar»*) and
-  reversed on 2026-11-20 by the ruling above.
-- **English leading on LinkedIn** (#562), and **the digest post** (2026-09-04) on LinkedIn and X, both
-  struck in place above.
+- ~~**Instagram Stories as an owner-authored channel.** Adopted on #662 on 2026-10-31 (*«Adotar»*) and
+  reversed on 2026-11-20 by the ruling above.~~ *(Struck 2026-12-28, #605: adopted again.)*
+- **English leading on LinkedIn** (#562), and ~~**the digest post** (2026-09-04) on LinkedIn and X~~, ~~both~~ *(the digest is struck here
+  2026-12-28: it is the LinkedIn post again)* struck in place above.
 - **YouTube as a traffic source.** Refused by the spike's measurement, not by preference.
 
 #### Consequences still being paid
@@ -877,6 +888,9 @@ is `npm ci --ignore-scripts`.
 
 ### Narration in a clone of the owner's voice (2026-12-05, #821)
 
+**Superseded as the voice of the video on 2026-12-28 (#605): the Shorts use the owner's own recorded
+voice** ([*Amendment (2026-12-28)*](#amendment-2026-12-28--four-channels-a-language-per-channel-and-a-recorded-voice)). The text below is kept because the code it describes is still in the repository.
+
 **Amended 2026-12-05** (Issue [#821](https://github.com/tedeuxx/tadeumendonca-io/issues/821), the
 [product-lead and tech-lead intake](https://github.com/tedeuxx/tadeumendonca-io/issues/821#issuecomment-7050734036)
 of 2026-11-20 and the owner's rulings on that Issue). It adds the voice to *The short-video generator*
@@ -968,6 +982,52 @@ LinkedIn and X*).
   *(Struck 2026-12-05, #821: the workflow has a `dry-run` input. Posting a run on the pull request was
   waived by the owner's [decision](https://github.com/tedeuxx/tadeumendonca-io/issues/821#issuecomment-7440814905):
   the first CI run of the narration path is his dry-run dispatch on `main`, after merge.)*
+
+### Amendment (2026-12-28) — four channels, a language per channel, and a recorded voice
+
+**Amended 2026-12-28** (Issue [#605](https://github.com/tedeuxx/tadeumendonca-io/issues/605), the owner's
+rulings recorded there). The requirements document's sections 1 and 3 to 6 carry the same rulings, and
+`published-voice` holds the wording a drafter is judged against. The clauses above that this reverses are
+struck in place.
+
+#### The decision, as it binds
+
+- **The authored channels are LinkedIn, X, Instagram and YouTube**, each with its own job:
+
+  | Channel | Job |
+  | --- | --- |
+  | LinkedIn | reactions first, the article link second |
+  | X | opinion threads, in English only, with the article link at the end |
+  | Instagram | his personal account, one Story per article, with the link |
+  | YouTube | Shorts first, one audience per video, illustrated, in his own recorded voice |
+
+- **A piece is published when the LinkedIn post and the X thread are out.** The Story is noted. A Short
+  never holds a piece back and never counts, so no post waits for a video. *(A default he may change.)*
+- **Language: X is English only.** The languages of LinkedIn posts, Shorts and Stories are **open**, and
+  the text in force stands until he rules: LinkedIn bilingual, Portuguese first (the 2026-12-05 amendment
+  above); Shorts one render per language; the Story card in the shared link's language.
+  `published-voice` rule 19 follows that order since 2026-12-28.
+- **The voice of the video is the owner's own recording**, not a clone.
+- **Post format:** the LinkedIn post is the digest as `published-voice` defines it (the turn held back),
+  and the X thread is an opinion thread ending in the article link. This replaces the 2026-12-05 *video,
+  teaser and link* shape.
+- **Not decided here:** whether a video goes with a LinkedIn post or an X thread when one exists, how many
+  Shorts a piece has, and where a recording enters the generator.
+
+#### What lags in code
+
+- `gen-distribution.mjs` writes a bilingual X post, not an English-only thread, and `renderDraft` still
+  prints the struck format to the drafter: all three channels in the same batch, each text post a short
+  video, a teaser and the link, with a video line and teaser slots on both.
+- The post record (`docs/funnel-review/posts.md`, read by `funnel-posts.mjs`) has no Instagram Story and
+  no English-only X.
+- The baseline still counts only pieces with every post of `post-set` in
+  [`declarations.md`](../funnel-review/declarations.md), both YouTube Shorts included, and a test pins it.
+- `gen-video`, `narration.mjs` and `video.yml` still render a clone's voice, label it as an AI voice, and
+  render per platform and language, not per audience. **A render with his recording must not carry that
+  label, and the clone is not to be used for a Short.**
+- The Story card's QR is tagged `utm_campaign=story-card`, which means *a reader shared the card*. A Story
+  the owner posts with that card would be counted the same way.
 
 ## Which video-derived articles are published
 
@@ -1178,7 +1238,8 @@ two.
   ruled *«Valor novo»* on 2026-10-31: a new campaign value, with `utm_source=instagram` and
   `utm_medium=social`. The QR on the vertical Story card (*Per-article OG cards*, *The vertical Story
   card*) encodes the neutral article URL with these three parameters. **The ruling was taken when the
-  owner also meant to post Stories himself; on 2026-11-20 he stopped**: the communication and channel
+  owner also meant to post Stories himself; on 2026-11-20 he stopped** *(and on 2026-12-28 he took them up
+  again, [*Amendment (2026-12-28)*](#amendment-2026-12-28--four-channels-a-language-per-channel-and-a-recorded-voice))*: the communication and channel
   strategy requirements document reaches Instagram only through the reader's share
   ([#789](https://github.com/tedeuxx/tadeumendonca-io/issues/789)), and *Distribution to LinkedIn and X*
   is not amended. The values are unchanged by that; their meaning is *"the visitor scanned the QR on a
