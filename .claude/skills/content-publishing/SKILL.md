@@ -249,6 +249,22 @@ of the meaning.**
    the footer after the final substantive act and after the warm sign-off, before the terminal
    quotation and the mark (`published-voice` rule 28's closing order), in both editions, each with its localized alt text and
    caption.
+
+   **The route** (the owner's choice, 2026-12-28, on
+   [#896](https://github.com/tedeuxx/tadeumendonca-io/issues/896#issuecomment-8153367040)) is the Figma
+   connector's `generate_image` with `model: gpt-image-2.5-sunburst`. It spends the Figma AI credits of
+   his plan.
+
+   - **The main session generates**, because the content agents have no connector tool. It uses the
+     prompts in the committed visual brief, on a Figma file that it can edit (`create_new_file` makes
+     one), after `create_session`.
+   - It downloads each result into its scratch folder, outside the checkout. The link is on
+     `www.figma.com` and expires in 7 days.
+   - **The drafting persona commits the file**, since the main session edits no repository file: it
+     copies it from that folder into `apps/fed/public/illustrations/`, checks its pixel size (the width
+     and height asked for only guide the ratio) and commits it on the piece's branch.
+   - **If the tool, the model or the host is missing, the main session stops and tells him.** It does not
+     swap in another generator.
 4. **The manifest handoff.** The consuming product derives or keeps one per-article asset manifest —
    slot, master and derivatives, provenance class, locale, alt text and caption, decorative flag, focal
    point and crop constraints, declared uses. **Its checks (files exist, dimensions and ratios match
@@ -264,6 +280,7 @@ of the meaning.**
 
 | part of the path | what holds it |
 |---|---|
+| the images come from the route in item 3 | **an instruction.** Nothing checks which generator made a committed file |
 | the two images exist, in the right slots, in both editions | **an instruction** here; a product check once the consuming product builds one |
 | an image is truthful, carries the argument, implies nothing unsupported about a third party | **editorial reading and the owner's read at the held preview.** No hook and no check judges it |
 | the visual brief exists and carries its fields | **an instruction.** Nothing reads it |
