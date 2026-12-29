@@ -255,6 +255,10 @@ of the meaning.**
    connector's `generate_image` with `model: gpt-image-2.5-sunburst`. It spends the Figma AI credits of
    his plan.
 
+   - **The drafting persona asks for the images in its return**, naming this skill and step, the tool,
+     the model and the visual brief's path, and repeating the stop rule below. The main session loads
+     this skill before it generates, then dispatches the persona again with the path of each downloaded
+     file.
    - **The main session generates**, because the content agents have no connector tool. It uses the
      prompts in the committed visual brief, on a Figma file that it can edit (`create_new_file` makes
      one), after `create_session`.
