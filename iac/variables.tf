@@ -83,7 +83,7 @@ variable "budget_alert_email" {
 
 variable "github_org" {
   type        = string
-  description = "GitHub org owning this repo. OIDC trust pins the immutable subject repo:<org>@<org_id>/<repo>@<repo_id>:* (see iam.tf)."
+  description = "GitHub org owning this repo. OIDC trust pins the immutable subject repo:<org>@<org_id>/<repo>@<repo_id>:<context> (see iam.tf)."
   default     = "tedeuxx"
   validation {
     condition     = can(regex("^[a-zA-Z0-9](-?[a-zA-Z0-9]){0,38}$", var.github_org))
