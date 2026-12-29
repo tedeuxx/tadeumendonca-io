@@ -48,6 +48,9 @@ export default defineConfig({
         // #819. The funnel review's per-post record: its validation, the post-to-session match and the
         // baseline count. On the allowlist for the same reason as the entries above.
         'scripts/funnel-posts.mjs',
+        // #873. The funnel review's GA4 read: the queries, the collection file it prints and every failure it
+        // tells apart, all tested against a stubbed `fetch`. On the allowlist for the same reason.
+        'scripts/funnel-ga4.mjs',
         // #269. Same split as diagram-source: this is the half that decides WHICH cards must exist and
         // whether the committed set still matches the articles. gen-og-articles.mjs is excluded from the
         // metric in sonar-project.properties for the same reason gen-diagrams.mjs is — it drives a

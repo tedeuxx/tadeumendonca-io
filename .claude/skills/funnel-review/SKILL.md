@@ -127,78 +127,38 @@ nothing* still counts, and a `FUNNEL-REVIEW-NOT-COLLECTED` report still does not
 reports and dispatches nothing, and it runs only when a session runs it. It decides no interval
 either: it prints a date, and nothing in this method says how old is too old.
 
-## The route: a read-only credential for the site's analytics, the browser for the post metrics (#443)
+## The route: one script for the site's analytics, the owner for the social figures (#873)
 
-*(This heading read "The route is the owner's own authenticated browser — and there is no credential"
-until mhw#443. Both halves changed for the site's own analytics; the browser half stands for the post
-metrics.)*
+*(Struck 2026-12-28, #873: ~~a read credential in the login Keychain, a launcher and a `run_report` MCP
+server for `ga4` and `site`~~, and ~~the owner's authenticated browser for the post metrics~~. The owner
+saved the service account as a network secret of the cloud environment, so no server, launcher or key
+reaches the session. The rulings and procedures of the two retired routes are removed from this file
+rather than struck line by line; they read at commit `4942b43`.)*
 
-**Owner ruling, 2026-09-10, verbatim:**
+**The site's own analytics (`ga4`, `site`) are read by one script of this repository:**
 
-> *«hoje o chrome do host esta autenticado. o claude in chrome consegue acessar.»*
+```sh
+node apps/fed/scripts/funnel-ga4.mjs <start-date> <end-date>   # the collection file, on standard output
+node apps/fed/scripts/funnel-ga4.mjs --check                   # the status and the row count, nothing else
+```
 
-*(The tool he named is no longer the carrier. His ruling of 2026-12-05 on mhw#626, «Só chrome-devtools»,
-made the `chrome-devtools` server the one browser tool on every host, and the workstation switches Claude
-in Chrome off under a declared MCP active set: mhw ADR-0058. The quote stays as he said it; the route
-table below carries the change.)*
+- **It runs in the cloud environment.** It calls the analytics Data API with no `Authorization` header;
+  the environment's proxy adds the token of its network secret for `analyticsdata.googleapis.com`. The
+  session never sees the key. Outside that environment there is no token and the script fails.
+- **`GA_PROPERTY_ID`** is the numeric property id, a plain variable of that environment. It is an
+  identifier, not a credential, and the script never prints it.
+- **It runs on Node 26**, the environment's default. Node 22 also needs `NODE_USE_ENV_PROXY=1`, or the
+  request skips the proxy and is refused; the script says so instead of blaming the secret.
+- **Any session or dispatched agent with a shell in that environment can run it.**
+- **No run was ever compared with the GA interface.** Say so in every report.
 
-He was offered two routes — an attended fetch he drives by hand, or a read credential held by the
-harness — and took neither. ~~**The harness holds no credential of its own and will not.**~~ *(Struck
-2026-12-09, mhw#443: the owner reversed it on 2026-12-05, below.)* ~~Claude in
-Chrome drives a session that is already authenticated as him; nothing is stored and nothing is
-granted to this plugin.~~ The host's authenticated-browser capability drives a browser session that
-is already authenticated as him; nothing is stored and nothing is granted to this method. The
-examination a harness-held credential would have owed is therefore **not owed**, because there is no
-credential surface to examine.
-
-**Since mhw#443, the site's own analytics have a credential route, and the browser is not used for
-them.** The owner, 2026-11-07 (translated): *"can't we generate a GA token so you no longer need to
-scrape the screen with chrome devtools in some of the loop's rites?"*; and on 2026-12-05 he chose the
-credential, *"Service account Viewer"* (translated): a Google Cloud service account holding only the Viewer role on
-the analytics property, its key in the login Keychain as the item
-`mcp.google-analytics.GA_SERVICE_ACCOUNT_KEY`. mhw ADR-0064 (proposed) records the read
-path: a read-only MCP server (mhw's `src/mcp/analytics-read.js`, which reports itself as
-`mhw-analytics-read`), declared in the owner's local MCP definition under an entry name he chooses (the
-record's example is `google-analytics`), which the Keychain launcher starts with that key. It exposes one
-tool, `run_report`, over the analytics Data API with the read-only scope.
-
-- **The collection runs in the root session.** That session holds the owner's MCP servers;
-  `product-lead`, the only persona with a browser grant, is granted `chrome-devtools` and not
-  `run_report`. A dispatched persona does not read these surfaces.
-
-- **Its surfaces are `ga4` and `site`.** Everything this rite reads there (sessions, the acquisition
-  split, landing pages, funnel events, per piece × per language) goes through `run_report`.
-- **The post metrics stay on the browser route** (`linkedin`); this credential does not reach them.
-- **The credential, not a permission rule, bounds the act.** It cannot write; no deny rule sees an MCP
-  tool call.
-- **Creating the account, granting the Viewer role and moving its key into the Keychain are the
-  owner's acts.** No key value enters this rite, its collection file or any report. The key is stored
-  as **a one-line base64 of its JSON** (a typed prompt takes at most 128 characters, and a `-w` argument
-  would put the key in a process's argv), through `security`'s command reader on standard input, in his
-  own terminal; `printf` is a shell builtin, so the value is in no argv and not in the history:
-
-  ```sh
-  { printf 'add-generic-password -U -a %s -s mcp.google-analytics.GA_SERVICE_ACCOUNT_KEY -w ' "$USER"
-    base64 -i "<the downloaded key file>" | tr -d '\n'; printf '\n'; } | security -i
-  ```
-
-  Then he checks it with the server's `--check-key`, through the launcher, which decodes the key and
-  signs once, locally, sending nothing; mhw ADR-0064 gives that line and the throwaway-keychain run to
-  make first. Whether `security -i` takes a line this long is **his measurement; no agent has made it**
-  (the deny floor forbids an agent to store a secret).
-
-**The route is a capability, not a product.** His 2026-09-10 sentence names the carrier of the host
-he was on. His ruling of 2026-09-30
-([#128](https://github.com/tedeuxx/mhw/issues/128#issuecomment-6099743451)) makes browser collection
-a capability requirement that each supported host resolves through its own native carrier, with
-evidence at the real runtime boundary. Where a host does not carry it yet, the gap is stated and the
-rite records its honest state on that host; the procedure does not send the work to another host.
-Step 0 states, per host, what is established.
+**The social figures (`linkedin`, `x`, `instagram`) come from the owner.** No agent reads those
+platforms. He fills them in (*I fill*) or skips them (*Skip*), step 0.
 
 **Two consequences, and the second is this rite's sharpest property.**
 
-1. **The rite is CONDITIONALLY COLLECTABLE.** It reads when a session runs with an authenticated
-   browser present; with none, it reads nothing. Nothing in this harness can open one.
+1. **The rite is CONDITIONALLY COLLECTABLE.** The script reads only where the network secret exists, and
+   the social figures exist only when the owner writes them.
 2. **So the two states print DIFFERENT LITERALS**, at column 0, in the report:
 
    | literal | what it means |
@@ -212,6 +172,11 @@ Step 0 states, per host, what is established.
    each template carries its own literal and **not** the other's.
 
 ## The containment is STATED, not implied — ~~measured, at head~~ at this method's real level
+
+**Superseded 2026-12-28 (#873): this section is about the browser route, which this rite no longer uses.**
+What stands: nothing verifies that the rite ran or what it read, and nothing would notice a fabricated
+collection file. The script only calls `runReport`, which reads; nothing here checks the role of the
+network secret's service account.
 
 ~~**No hook in this plugin observes the browser route.** Every registered hook sits on one of three
 explicit matchers or on an unfiltered event, and a browser-extension act is none of them:~~
@@ -261,151 +226,45 @@ list, so there the route is as open as it was.
 
 ## The steps
 
-### 0 · Before anything is dispatched — are the routes reachable on THIS host? (#473; the analytics credential since mhw#443)
+### 0 · Before anything is dispatched — does the route answer? (#473, #873)
 
-**~~Every record this store holds is~~ The plugin's store held two records before 2026-10-10, both
-`FUNNEL-REVIEW-NOT-COLLECTED`, and both times the rite learned the browser was missing only after its
-driver had been dispatched** (`docs/funnel-review/sprint-02.md`,
-`docs/funnel-review/sprint-04.md`; the sprint-03+04 retrospective's `product-lead` finding 2, carried
-onto #473 and incorporated by the owner — *«pode incorpora-los e estima-los»*, 2026-09-24). So the
-context that is about to run this rite checks the route **first**, and a dispatch that can only write
-the not-collected literal is not made.
+The plugin's store held two `FUNNEL-REVIEW-NOT-COLLECTED` records before 2026-10-10, and both times the
+rite learned its route was missing only after its driver had been dispatched. So check **first**:
 
-**Two routes are checked, one per kind of surface (mhw#443).**
+```sh
+node apps/fed/scripts/funnel-ga4.mjs --check
+```
 
-**The site's analytics (`ga4`, `site`): the `run_report` tool.** The check is one call for the period,
-metric `sessions`, no dimension. **It passes when the call returns a report** (a `rowCount`, zero
-included); the rite then reads every `ga4`/`site` figure through the same tool. **Every failure below is
-a blocker raised to the owner by name, never a silent skip** (#443, as #131 requires), except a
-rejected request, which is the rite's own to correct. Quote the line the server or the launcher
-printed: it names what failed, never a value or an upstream body.
+It passes on `status 200, …`, also with `no rows returned`. **Every failure is raised to the owner by
+name, never skipped silently** (#131), except a rejected request. Quote the line the script printed.
 
-| what the session shows | the cause | the blocker raised |
+| what it printed | what failed | what to do |
 |---|---|---|
-| **the tool is absent**: the server did not start | the Keychain item `mcp.google-analytics.GA_SERVICE_ACCOUNT_KEY` is missing or empty (the launcher names `GA_SERVICE_ACCOUNT_KEY` and its source); no entry for the server in the local MCP definition; the entry names a server path that moved (Node exits `MODULE_NOT_FOUND`); or the session started before the last `mhw install`. Run `mhw mcp check`, which starts each server of the declared MCP active set and says whether it answers (so the entry must be in `active_set`), to tell them apart | **the credential or the definition**: the cause `mhw mcp check` named |
-| `BLOCKER analytics credential missing`, `BLOCKER analytics credential unusable`, `BLOCKER analytics credential refused by <endpoint>: HTTP <n> <code>` | the key is absent, is not a service-account key (JSON, or a one-line base64 of it), cannot sign, names a foreign token endpoint, or Google refused it (token endpoint 400, 401 or 403; Data API 401 or 403) | **the credential**: store it again, or grant the Viewer role |
-| `BLOCKER analytics property not declared`, `BLOCKER analytics property not found: HTTP 404` | `GA_PROPERTY_ID` in the definition entry is missing or not the numeric id, or names no property | **the definition**: correct `GA_PROPERTY_ID` |
-| `BLOCKER analytics unreachable: <endpoint> did not answer`, `BLOCKER analytics service failing: <what>` | no network, or Google answered 5xx or 429, or returned no token or an unreadable report. **The credential is not the cause** | **the service**: retry later. Never ask the owner to store the credential again for this |
-| an error with no `BLOCKER` prefix: `the report request was rejected: HTTP <n> …` | the rite's own call is wrong (a dimension or metric name, a filter) | none: correct the call and make it again. It is not a reason to write `collected: no` |
+| `BLOCKER analytics property not declared` | `GA_PROPERTY_ID` is missing or not numeric | he sets it on the cloud environment |
+| `BLOCKER analytics credential refused: HTTP 401` or `403`, saying to check the network secret | the environment's network secret, the service account's Viewer role, or the property id; or this is not that environment | he corrects it, or the run moves to that environment |
+| the same line saying the run did NOT go through the proxy | the runtime, not the secret | run it on Node 26. Ask him nothing |
+| `BLOCKER analytics service failing`, `BLOCKER analytics unreachable` | the service or the network, not the credential | retry later. Never ask him to change the secret for this |
+| `the report request was rejected` | the query or the property id | correct it. It is not a reason to write `collected: no` |
+| `the internal-traffic filter is Active; …`, from the full run only: `--check` still passes | the script excludes marked traffic by query, only while the filter is in Testing | tell him: the script needs a change. Meanwhile ask the question below |
 
-For a **credential** or **definition** blocker, ask the owner the step-0 picker below with **Connect**
-reading **Store the analytics credential** or **Correct the analytics definition** (then `mhw install`
-and a fresh session). For a **service** blocker, **Connect** reads **Retry when the service answers**.
-**Do not fall back to the browser for `ga4` or `site`**: mhw#443 retired that route for them. *Skip*
-and *I fill* keep their consequences.
-
-**The first run with the credential is a parity run, once.** Read one period's `ga4` figures through
-`run_report` and the same figures through the browser, and record both in the report with their
-sources. They must agree; a difference is the run's first finding, and the browser figure is not
-carried into the collection file. No parity run is recorded yet (#443, criterion 3), so until one is,
-say in every report that the credential route is not yet calibrated against the browser.
-
-**The post metrics (`linkedin`): the browser route below.** The table and the picker that follow apply
-to it unchanged.
-
-**Stated per host, because the route is a property of the host and not of this rite.** ~~*"Claude in
-Chrome"* is one host's name for it; it does not exist on the other.~~ Each host carries the
-capability through its own native carrier, or does not carry it yet; ~~*"Claude in Chrome"* is Claude
-Code's carrier and names nothing on another host.~~ *(Struck 2026-12-08, mhw#626: since mhw ADR-0058
-the carrier is the same on every host, the `chrome-devtools` server, which attaches to the owner's own
-running Chrome and its logins (`--autoConnect`, mhw#224). Claude Code's built-in Claude in Chrome server
-is switched off under a declared MCP active set.)* No row
-below is a substitute for another: when the route is not reachable on this host, the picker below is
-asked on this host.
-
-| host | the route | the check, and how settled it is |
-|---|---|---|
-| **Claude Code** (since mhw#626) | the `chrome-devtools` server, rendered by the workstation and attached to the owner's own running Chrome | **one read-only read of the analytics surface's content** through the server (a snapshot or the page text of the authenticated analytics tab, never a form, a click or a script). **It passes when that read returns the surface's content**, and then the rite continues to step 1; otherwise the route is not reachable here and the picker below is asked. No such read is recorded on any host yet, so the first run is the measurement, and its outcome is said in the report |
-| ~~**Claude Code**~~ (before mhw#626; Claude Code's built-in server for it is switched off under a declared MCP active set) | the Claude in Chrome extension, driven by the session that holds it | one read-only call to the extension. **Measured failure form:** *"Browser extension is not connected"* — the exact text ~~`docs/funnel-review/collected/sprint-04.tsv` records~~ the plugin's store records in `docs/funnel-review/collected/sprint-04.tsv`. **One collection file declares a read** from the root session through this extension: the plugin's store, `collected/sprint-05.tsv`, reported as `FUNNEL-REVIEW-RAN` in `docs/funnel-review/sprint-05.md`, committed 2026-10-10. No collection file in that store declares a read by a dispatched persona (`collected/sprint-02.tsv`, written by one, collected nothing) |
-| ~~**Codex**~~ (before mhw#626; replaced by the first row) | its native Chrome carrier. The probe of 2026-09-30 ([#128, probe](https://github.com/tedeuxx/mhw/issues/128#issuecomment-6099743491); [#128, correction](https://github.com/tedeuxx/mhw/issues/128#issuecomment-6099743514)), from the **root session**: carrier reachable, **observed**; the authenticated analytics tab discovered, **observed**; its content read, **not observed** (each bounded read timed out). From a **dispatched persona**: **not observed**, per the correction, which supersedes the probe's dispatched-persona lines | none that has passed — treat the route as **not reachable** until one attempt reads an analytics surface's content and says so. The probe proves only its bounded failures, not that the page is unreadable from Codex; the probe records that a clean attempt must let the collector own the tab first |
-| ~~**Kiro**~~ (before mhw#626; replaced by the first row) | not measured | treat as not reachable |
-| **any other host** | ~~unmeasured~~ not measured | treat as not reachable |
-
-~~**Codex** · **not established.** Its extension browser drove the production site for the sprint-03
-sweep (`-io` `docs/iteration-sweep/sprint-03.md`), unauthenticated; whether that browser carries the
-owner's analytics login is **unmeasured** · none that can pass today — treat the route as **not
-reachable** until one attempt reads an analytics surface and says so.~~ *(The Codex row before
-2026-10-16, #128. The 2026-09-30 probe replaced its last clause; the sweep clause is not re-verified
-here.)*
-
-~~**The shipped `chrome-devtools` server is NOT this route on any host**, and must not be tried as a
-fallback: it holds no authenticated session to any analytics or post-metrics surface (the sprint-04
-record says so in its own reason), and it has not completed a sweep of any kind (#525).~~ *(Struck
-2026-12-08, mhw#626: it IS the route on every host since mhw ADR-0058. Its first reason stopped being
-true with mhw#224, which attached it to the owner's own Chrome and its logins; the sprint-04 record
-describes the isolated launch before that. That it has not read an analytics surface yet is what the
-first row of the table says.)*
-
-~~**If the route is not reachable, send the owner ONE line — an ACTION, not a menu:**~~
-
-~~`Connect <the route above> on <host> for /funnel-review <period> — or reply "skip", or fill docs/funnel-review/collected/<period>.tsv yourself.`~~
-
-**Struck 2026-09-25: this is a DECISION, and the struck line called it an action.** It offers three
-different acts, and a second one is clearly defensible: `skip` trades a period's reading for no wait.
-By the HITL escalation format (the `orchestration` skill's *How to ask the owner* since #176; a root-brief section before that, `CLAUDE.md` until #562), rule 4, that makes it a decision. Rule 3 then requires a
-picker, not options numbered or listed in prose. The struck wording came from the retrospective
-proposal the owner incorporated (*"one ACTION line: connect, or skip"*). The agents-lead lens on
-PR #528 found that it contradicts his own escalation rules. Those rules bind the context that asks
-(the root brief then, the `orchestration` skill since #176), so they win. The struck line stays visible, even though it never reached `main`.
-The lens marker on PR #528 quotes it, and the retrospective proposal still carries the wording, so a
-reader coming from either should find it here and see why it changed.
-
-**If the route is not reachable, ask the owner ONE question, as a picker with these three options.
-Each option states its consequence, and that consequence is the whole preamble:**
+**When the script cannot read, or when the period has social figures to fill, ask the owner ONE question,
+as a picker with these two options.** Each option states its consequence, and that is the whole preamble:
 
 | option | its consequence, stated in the option |
 |---|---|
-| **Connect** `<the route above>` on `<host>` | the check runs again once he says it is connected, and the rite continues to step 1 on this host |
-| **Skip** `<period>` | one `collected: no skipped by the owner` line is written, step 2 prints the not-collected report, and that period has no reading and no baseline |
-| **I fill** `collected/<period>.tsv` | no browser is involved. His file runs step 2 unchanged, and he types the figures himself |
+| **I fill** the missing figures in `collected/<period>.tsv` | he types them himself, and step 2 reads the file unchanged |
+| **Skip** them for `<period>` | without the site's figures, one `collected: no skipped by the owner on <date>: <reason>` line is written and the report is not-collected; without the social figures only, a `#` line records the skip and the report runs on the site's figures |
 
-- **One question, three options: rule 1 and a ceiling of four.** The question is the whole
-  activation. The host and the route go into the option labels, not into a paragraph before them.
-- **Bounded exactly as rule 3 is.** A picker is absent from a headless session, and there the model
-  falls back silently to the prose numbering this forbids. This step addresses the context that holds
-  the browser route, which today is an interactive session. A headless run of this rite would break
-  the rule, and nothing would say so.
-- **`Skip`** — record it in **one line**: the collection file is
-  `collected: no skipped by the owner on <date>: <route> not reachable on <host>`, and step 2 turns it
-  into the not-collected report. **A skip is a result with a reason; an absent file is not.**
-- **He fills the collection file himself** — the owner's alternative, and it needs no browser in the
-  loop at all. His file declares `collected: yes <date> owner` and carries `figure:` lines in the
-  collection file's shape (step 1); step 2 reads it unchanged. **Nothing here can tell his file from a driver's, and
-  nothing needs to**: both are assertions by whoever wrote them, which is the bound the store already
-  carries.
+- **The picker is asked before anything is written.** A headless session has no picker; do not replace
+  it with numbered prose.
+- **`FUNNEL-REVIEW-NOT-COLLECTED` is legitimate only after his answer.** Owner requirement, 2026-10-10,
+  verbatim: *«lembre-se que a retrospectiva deve contemplar sempre analise dos dados de google analytics
+  que temos sobre audiencia e tendencias de consumo dos conteudos para alinhamento de rota.»*
+- **A file he fills** declares `collected: yes <date> owner`, or adds `+owner` to the script's
+  provenance. Nothing here can tell his figures from any other assertion in the file.
+- **Evidence level: an instruction.** Nothing fires this rite and nothing checks that he was asked.
 
-**An unreachable browser is a blocker raised to the owner, never a silent skip (#131).** Owner
-requirement, 2026-10-10, verbatim: *«lembre-se que a retrospectiva deve contemplar sempre analise dos
-dados de google analytics que temos sobre audiencia e tendencias de consumo dos conteudos para
-alinhamento de rota.»* On the sprint-05 close the browser looked unreachable and this rite was skipped
-without asking him; he corrected it in the same session. So:
-
-- **The picker above is asked before anything is written.** No collection file, no report and no
-  dispatch comes first. The context that ran the check asks it, in the same turn it found the route
-  missing.
-- **`FUNNEL-REVIEW-NOT-COLLECTED` is legitimate only after his answer**: his **Skip**, or his
-  confirmation that the route cannot be made reachable on this host for this period. Record that
-  confirmation the way a skip is recorded, with his reason:
-  `collected: no owner confirmed on <date>: <route> cannot be made reachable on <host>`.
-- **A not-collected report written before he answered is the defect**, whatever the reason in its
-  line. "The browser looked unreachable" is the check's result, not his decision.
-- **Connecting the route is his act, and nothing stands in for it.** The rite does not fall back to
-  another route while it waits for his answer. ~~the shipped `chrome-devtools` server is not this route
-  (above).~~ *(Struck 2026-12-08, mhw#626: it is the route now; there is no other to fall back to.)*
-
-**Evidence level: an instruction.** Nothing fires this rite, nothing checks that the picker was asked
-before the file was written, and a `collected: no` line written without asking him reads exactly like
-one written after. The order is held by whoever runs the rite.
-
-**What this check does NOT establish, said so it is not over-read.** It proves reachability for the
-context that ran it — the one holding ~~the extension~~ the host's browser route. **Whether a
-dispatched subagent can drive ~~that extension~~ that route is still ~~unmeasured~~ not established on any host** (per the
-correction cited in the table, the traced Codex dispatch made no browser call), which is why step 1 below says collection happens wherever the
-browser is reachable rather than *"in the driver"*. ~~One attempt with the extension connected would
-settle it; this slice did not have one.~~ One attempt on a host, with that host's route connected,
-would settle it for that host.
-
-### 1 · Collect — the site's analytics through `run_report`, the post metrics where the authenticated browser is
+### 1 · Collect — the script for the site's analytics, the owner for the social figures
 
 **The output of this step is a file, not a paragraph:**
 `docs/funnel-review/collected/<period>.tsv` in the consuming repository, in the shape *The collection
@@ -424,27 +283,35 @@ and say in the collection file what could not be split.
 
 Read, for the period:
 
-- **the site's own analytics** — sessions, the acquisition split, the landing pages, and every funnel
-  event the site declares, **through `run_report` since mhw#443; the browser is never the source of a
-  `ga4` or `site` line in the collection file** (step 0; the one-time parity run reads it for comparison). Declare
-  that route in the provenance: `collected: yes <date> run_report` (`run_report+browser` when the post
-  metrics were read too). Read the event names out of the consuming repository rather than typing a
-  list here: a list rots, and the declared set is in that repo's own analytics module;
-- **every per-piece read and engagement figure, per piece × per language**, using the per-piece and
-  per-language dimensions the consuming repository declares. Group editions by the key that repository
-  derives. Write each one with the qualified metric spelling `<metric>:<piece>:<language>`; whole-site
-  figures stay unqualified. The report prints a language caveat on every qualified figure, because a
-  link pinned to one language sets that value by the link, not by the reader. **A neutral share
-  address**, one that carries no language of its own, **stays a page-path figure**: it is reported
-  under its path, never assigned a language;
+- **the site's own analytics** — save the script's output as the collection file:
+  `node apps/fed/scripts/funnel-ga4.mjs <start-date> <end-date>`. It carries the `collected:` line
+  (provenance `ga4-data-api`), the `internal-traffic:` line, the `figure:` lines and the `session-row:`
+  lines. It holds: sessions, engaged sessions, users and events; sessions by channel, by source and
+  medium, by landing page and by `locale`; every event, with the declared ones that returned no row named
+  in a `#` line; and, per piece × per language, `<event>_events:<piece>:<language>` and
+  `<event>_users:<piece>:<language>` (no users line where two slugs add up to one piece and language).
+  A slug that is no published article's is dropped from those. It does **not** read page views by path
+  or `key_events`, and it does **not** split `article_progress` by `percent`: that figure adds every
+  progress mark together, so it is not a reading depth. Keep its `#` lines: they are its warnings;
+- **then the post matching:** `node apps/fed/scripts/funnel-posts.mjs <period>` reads the session rows
+  and prints one `figure:` line per post and reader language; add those lines to the file;
+- **never add values across `locale`.** `locale` is an event parameter, so one session can count under
+  two values: the `sessions_locale_*` lines and the session rows can add up to more than `sessions`.
+  Take a total from the line that has no `locale`. Two limits of the post figures follow: their sample
+  size is the sum of the session rows, and a session with no custom event has no `locale`, so it is in
+  neither language's figure;
+- **a neutral share address**, one that carries no language of its own, **stays a page-path figure**
+  (`sessions_landing_neutral_blog_<slug>`, which counts only the sessions that landed there): it is never
+  assigned a language;
 - **the post metrics** ~~for each piece published in the period~~ for **each post** published in the
-  period, whatever its format — impressions, reactions, comments. *(Widened 2026-11-23, mhw#564: a
+  period, whatever its format — impressions, reactions, comments. **The owner fills them** (step 0). *(Widened 2026-11-23, mhw#564: a
   rotation post has no piece behind it, so "each piece" missed it.)* **Each
   post figure carries the post's format code** from `published-voice` rule 26, read from the post
   record the consuming repository keeps, in the post spelling
   `<metric>.<format>.<post>` (for example `reactions.F2.<post>`). A post whose record carries no code is
   written with the format `unlabelled`, **never with a guessed code**;
-- **nothing else.** X analytics are out of scope by name; they were not read even in the prototype.
+- **nothing else.** ~~X analytics are out of scope by name; they were not read even in the prototype.~~
+  *(Struck 2026-12-28, #873: X and Instagram figures, where he has them, are also his to fill.)*
 
 **Declare the internal-traffic state; never leave it to be assumed.** The collection file carries one
 column-0 line, `internal-traffic: <none|testing-excluded-by-query|active> <effective-date> <how>`, and
@@ -479,8 +346,8 @@ figure: <surface> <metric> <value> <sample-size>
   `internal-traffic:` line count.
 - **A skipped period** is `collected: no skipped by the owner on <date>: <reason>`; **a file the owner
   filled in himself** declares `collected: yes <date> owner`.
-- **`<surface>` is a closed set:** `ga4` and `site` (the site's own analytics), `linkedin` and `x`
-  (platform-reported). Any other surface is UNDECLARED (step 2).
+- **`<surface>` is a closed set:** `ga4` and `site` (the site's own analytics), `linkedin`, `x` and
+  `instagram` (platform-reported). Any other surface is UNDECLARED (step 2).
 - **`<metric>`** is a whole-site name, or `<metric>:<piece>:<language>` for a per-piece, per-language
   figure, or `<metric>.<format>.<post>` for a post figure. No part carries a space or a `:` beyond
   these separators. A post figure carries no language, so it gets no language caveat.
@@ -492,16 +359,12 @@ figure: <surface> <metric> <value> <sample-size>
   report, derived from it. Keep both.
 
 ~~**Write `collected: no <reason>` and stop when the browser is not authenticated.**~~ *(Struck
-2026-11-01, #131: it let the not-collected file be written without asking him.)* **When the browser
-is not authenticated, go back to step 0's picker; write `collected: no <reason>` and stop only after
-his Skip or his confirmation.** That is the
-honest output of a step that could not run, and it is what makes the not-collected literal reachable.
-Do not guess a number, do not carry one forward from the prior period, and do not omit the file.
-
-**Whether a dispatched subagent can drive ~~the Claude in Chrome extension~~ the host's authenticated
-browser at all is UNMEASURED — that is a hypothesis, in those words**, and this rite is shaped so the answer does not matter: collection
-happens wherever the authenticated browser is reachable, and every step after it needs no browser.
-What would settle it is one dispatch attempting the act and reporting what came back.
+2026-11-01, #131: it let the not-collected file be written without asking him.)* **When the script
+cannot read, go back to step 0's picker; write `collected: no <reason>` and stop only after his
+Skip.** That is the honest output of a step that could not run, and it is what makes the not-collected
+literal reachable. Do not guess a number, do not carry one forward from the prior period, and do not
+omit the file. *(The note on whether a dispatched agent can drive the owner's browser was removed
+2026-12-28, #873: no step drives a browser.)*
 
 ### 2 · Analyse — you compute it, against the committed file, and every figure cites its line
 
@@ -535,7 +398,7 @@ and nothing else.
 - **`<ceiling>`**, by surface, and it rides with every figure:
   - `ga4`, `site`: `consent-ceiling: consenting sessions only — the consent banner gates analytics on
     this site, so a reader who declined is invisible by design`;
-  - `linkedin`, `x`: `consent-ceiling: does not apply to <surface> — this figure is platform-reported,
+  - `linkedin`, `x`, `instagram`: `consent-ceiling: does not apply to <surface> — this figure is platform-reported,
     the consent banner gates nothing there, and the platform's own sampling is unstated and
     unverifiable from here`;
   - anything else: `consent-ceiling: UNDECLARED for surface <surface> — read the figure as unbounded,
@@ -786,9 +649,11 @@ period, against that corpus:
    declared read events actually fire is a question about the consuming repository, not this rite.)*
    **And did the read reach the DEPTH?** The owner's ruling recorded on #473 is that a piece is layered — accessible
    on the surface, with the detail and references underneath for whoever descends. The depth sits
-   later in a piece than the opening, so whether readers reach it is a question the read-depth
-   percentages already answer per piece, with no new measurement. *(A question to read, not a
-   threshold: no number here says what depth is enough.)*
+   later in a piece than the opening, ~~so whether readers reach it is a question the read-depth
+   percentages already answer per piece, with no new measurement.~~ *(Struck 2026-12-28, #873: the script
+   does not split `article_progress` by `percent`, so the percentages are not collected.)* Per piece, only
+   `article_end_reached` says anything about depth: whether the end was reached. *(A question to read, not
+   a threshold: no number here says what depth is enough.)*
 4. **Share and contact** — did a read become anything at all?
 5. **Against the prior period** — which step moved, and is the movement bigger than the sample?
 
@@ -803,9 +668,8 @@ refuses to print a figure that arrived without one.
   command file. ~~The clock carrier reports that the artifact is stale, one session late~~ Session
   check 3 reports when the rite last ran, when a session runs the check, and **cannot dispatch** — noticing is not firing, and the two words must not be collapsed.
 - **Nothing observes that it ran, or that it read anything.** A collection file asserting
-  `collected: yes` with invented numbers produces a byte-identical run to one read off a live
-  console. Nothing in this harness can tell them apart, and no layer could: the browser act reaches
-  no matcher at all.
+  `collected: yes` with invented numbers produces a byte-identical run to one the script printed.
+  Nothing in this harness can tell them apart.
 - **Nothing pairs a report with its collection.** A report with no collection file beside it passes
   every check in this repository.
 - **Nothing recomputes a figure (mhw#599).** The driver reads each figure off the collection file and
