@@ -186,9 +186,9 @@ disagree. What it does **not** hold is **external verification**, so a draft it 
 for **sourcing**, never for **correctness against the world**, and since 2026-09-03 **nothing on this
 lane does the latter** except the owner at the preview.
 
-**`quality-assurance` merges your work through the same gate as everyone else's**, on whether the
+**`quality-assurance` judges your work through the same gate as everyone else's**, on whether the
 Issue's requirements were met and whether it can break production — different questions again, and all
-of them apply. **`developer`, `tech-lead` and `agents-lead` you do not meet on the same work** — a peer
+of them apply. The merge waits for the owner's go. **`developer`, `tech-lead` and `agents-lead` you do not meet on the same work** — a peer
 builder never reconciled with you, an architecture reviewer who touches your output only if a piece makes
 a system-level claim, and the machinery lens that owns the rule containing you (5e) and the bound above.
 

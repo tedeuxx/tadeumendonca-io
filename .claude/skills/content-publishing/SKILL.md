@@ -456,12 +456,13 @@ under a new heading except the `ordered:` line a reader follows.
 above, the next act is the first deploy — steps 6 and 7 — not a message to him carrying the words. **Do
 not stop here and hand him prose.**
 
-### 6 · The merge gate · **AFK — and since 2026-09-03 no copy hold reaches this lane at all**
+### 6 · The merge gate · **AFK to review, HITL to merge — and since 2026-09-03 no copy hold reaches this lane at all**
 
 The gate reviews the diff under both its lenses like any other change. Publishing in the owner's voice
-is a **boundary-class** change, so the verdict says so — and on this harness the gate merges the
-boundary class under its own distinct verdict literal rather than holding it, with the owner reviewing
-live after deploy.
+is a **boundary-class** change, so the verdict says so. **A merge into `main` publishes, so it waits
+for the owner's go**, as every merge here does: the gate posts its verdict, and merges after his
+recorded go, or he merges it himself (phw's `github` skill, *A merge that publishes to production*). He
+still reviews live after deploy.
 
 ~~and relays the product lens's **blocking truth veto on published claims**.~~
 
@@ -480,8 +481,7 @@ it moved one step earlier and changed form.** What used to hold the merge is now
 where it costs a sentence instead of a round. Struck rather than deleted because a reader who sees a
 hold disappear assumes the coverage disappeared with it.
 
-**So none of the four holds is this lane's**, and the step is AFK with no live exception rather than
-with one. What the gate still owes on a `content` diff is its own criterion 10, in the second shape that
+**So no copy hold is this lane's.** The hold that does reach it is the production one above. What the gate still owes on a `content` diff is its own criterion 10, in the second shape that
 criterion took on the same day: **no relayed verdict and no `copy-verdict` fence — instead the review
 file on the branch, with a round section and a terminal literal — plus, unchanged, any claim the gate can
 itself falsify against a checkable source.**
@@ -494,8 +494,8 @@ at the held preview — and the honest form is that the trade bought earliness a
 ### 7 · The held preview — the FIRST DEPLOY · **AFK to build, HITL to pass**
 
 The piece is merged and deployed **held**: built, compiled, reachable at its final URL, in the real
-components and the real chrome, and absent from every public enumeration. **You send the link. He reads
-it there.**
+components and the real chrome, and absent from every public enumeration. That merge waits for his go
+(step 6). **You send the link. He reads it there.**
 
 **This step is for a piece that is not published yet.** A correction to a piece that is already live
 cannot be held this way; it goes through *A correction to an already-published piece*, after step 9.
@@ -631,7 +631,7 @@ Step 10 defines *published*; this is the order that lets the release and the pos
    hints and length. The share URL cannot be resolved yet: step 10's generator resolves it by lookup in
    the prerendered routes, and a held piece has none until the release build, so a refusal at this
    point is the lookup working, not a defect. Leave the URL to be filled after the deploy.
-2. **The release merge**, after his comment (step 8). It references the piece's Issue with `Refs #N`,
+2. **The release merge**, after his comment (step 8) and on his go (step 6). It references the piece's Issue with `Refs #N`,
    never with a closing keyword: a closing keyword closes the Issue at the merge, before the pair
    exists.
 3. ~~**Right after the deploy passes, in the same attended session**, resolve the share URL, run step
@@ -678,7 +678,7 @@ product's own author guide and decision record; this method does not restate the
 **The sequence, and it is two merges:**
 
 1. **The revision merge.** The writer adds the revision files; the content pair and the gate run as on
-   any `content` diff. It merges and deploys, and the published text does not change.
+   any `content` diff. It merges on his go (step 6) and deploys, and the published text does not change.
 2. **His read.** You send the preview links at the piece's own URLs, formed from the artifact as in
    step 7: each edition's locale prefix and its own slug, plus the parameter. He reads the revision in
    place, on any device. A send-back re-enters at step 4 or step 5 and amends the revision files.

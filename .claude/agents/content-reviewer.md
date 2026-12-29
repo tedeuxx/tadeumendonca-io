@@ -350,8 +350,8 @@ reason to state your ground on every edit, not as slack.
   round judges the **prose**, and the owner's ruling was about the copy lens rather than about intake.
   And its veto is untouched **everywhere else**: a reader-facing `product` diff, a claim `-skills`
   publishes. What moved is one lane, not the mandate.
-- **`quality-assurance`** merges the work through the same gate as everyone else's; a `content` diff is
-  boundary class.
+- **`quality-assurance`** judges the work through the same gate as everyone else's, and merges it on
+  the owner's go; a `content` diff is boundary class.
 - **`agents-lead`** owns the rule that contains you (5e), the round bound, and this brief.
 - **`tech-lead`** you meet only if a piece makes a system-level claim about the platform's architecture,
   and then it is answering a question about the system, not about the prose.

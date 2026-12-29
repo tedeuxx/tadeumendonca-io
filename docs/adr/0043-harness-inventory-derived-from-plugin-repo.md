@@ -287,6 +287,7 @@ which is the same clock the footer's own tag runs on.
 **Class: safe.** This amendment *decides* something, and by [ADR-0003](./0003-trunk-based-single-environment.md)'s
 2026-07-31 amendment an ADR amendment that decides is safe class — `quality-assurance` merges it. It is not
 one of the records that decide *how work is decided*, so it does not reach the owner as a boundary.
+*(2026-12-29: the class stands; who merges changed, see [ADR-0003's amendment of that date](./0003-trunk-based-single-environment.md#amendment-2026-12-29--every-merge-into-main-waits-for-the-owners-go).)*
 
 **Driven by** Issue [#345](https://github.com/tedeuxx/tadeumendonca-io/issues/345): the `tadeumendonca-skills`
 card in `/portfolio` shows the word *RELEASES* where the `tadeumendonca-io` card shows its tag.
@@ -496,6 +497,7 @@ dated evidence about the tree on 2026-08-03 and is still true of that day; **sup
 **Class: safe.** It decides nothing new about the mechanism; it records an inventory change the mechanism
 was built to carry, and re-points one routing sentence. By ADR-0003's 2026-07-31 amendment that is the
 reviewer's to merge.
+*(2026-12-29: the class stands; who merges changed, see [ADR-0003's amendment of that date](./0003-trunk-based-single-environment.md#amendment-2026-12-29--every-merge-into-main-waits-for-the-owners-go).)*
 
 **Three sentences above are superseded rather than edited, and this is where they are re-pointed:**
 - *"`advises` is for all six personas"* (Decision, *What the manifest is allowed to assert*) — the rule is
