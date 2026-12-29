@@ -213,7 +213,7 @@ production*). The class says what was changed (ADR-0003 and its amendments; read
   correction that only points at a ratified decision.
 - **Boundary:** a merge touching `iac/` (confirm the plan first); anything threatening the site's
   continuity; any change to how work is decided; **publishing an article** (the owner's voice).
-- **Unclear means boundary.** The gate never clears an expansion of its own authority. The owner
+- **Unclear means boundary.** The gate never clears an expansion of its own authority without the owner's go. The owner
   ratifies by commenting on the merge request and the gate verifies that comment; a relay is never the
   authority.
 - **`reader-facing` is an ordering and lens signal, not a gate**; the gate still dispatches the product

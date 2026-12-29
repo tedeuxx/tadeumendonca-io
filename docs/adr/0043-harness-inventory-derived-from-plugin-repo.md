@@ -559,6 +559,7 @@ at session start, with no tool call to refuse"*.
 generator behaviour. By [ADR-0003](./0003-trunk-based-single-environment.md)'s 2026-07-31 amendment an
 amendment that decides is `quality-assurance`'s to merge, and this is not one of the records that decide
 *how work is decided*.
+*(2026-12-29: the class stands; who merges changed, see [ADR-0003's amendment of that date](./0003-trunk-based-single-environment.md#amendment-2026-12-29--every-merge-into-main-waits-for-the-owners-go).)*
 
 ### The sentence this re-points, and why its reasoning stopped holding
 
@@ -1175,6 +1176,7 @@ rather than recording how it is now held, it would be the owner's record to open
 **Class: safe.** It records how an existing decision is enforced; it changes no permission, no gate
 filter and nothing about how work is decided. By [ADR-0003](./0003-trunk-based-single-environment.md)'s
 2026-07-31 amendment an amendment that decides is `quality-assurance`'s to merge.
+*(2026-12-29: the class stands; who merges changed, see [ADR-0003's amendment of that date](./0003-trunk-based-single-environment.md#amendment-2026-12-29--every-merge-into-main-waits-for-the-owners-go).)*
 
 ### The clause this re-points
 
@@ -1692,6 +1694,7 @@ schema and no generator behaviour. By [ADR-0003](./0003-trunk-based-single-envir
 amendment, an amendment that decides something is `quality-assurance`'s to merge. It crosses the
 significance gate on *alters a previously-recorded decision*: until now this record treated "the plugin"
 and "this repository's loop" as one subject, and that stopped being true.
+*(2026-12-29: the class stands; who merges changed, see [ADR-0003's amendment of that date](./0003-trunk-based-single-environment.md#amendment-2026-12-29--every-merge-into-main-waits-for-the-owners-go).)*
 
 ### What was checked, and the command for each
 

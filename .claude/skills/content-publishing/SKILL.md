@@ -631,7 +631,8 @@ Step 10 defines *published*; this is the order that lets the release and the pos
    hints and length. The share URL cannot be resolved yet: step 10's generator resolves it by lookup in
    the prerendered routes, and a held piece has none until the release build, so a refusal at this
    point is the lookup working, not a defect. Leave the URL to be filled after the deploy.
-2. **The release merge**, after his comment (step 8) and on his go (step 6). It references the piece's Issue with `Refs #N`,
+2. **The release merge**, after his comment (step 8) and on his go (step 6). One comment of his can carry both,
+   when it says both: a comment that records only the read is not a go. It references the piece's Issue with `Refs #N`,
    never with a closing keyword: a closing keyword closes the Issue at the merge, before the pair
    exists.
 3. ~~**Right after the deploy passes, in the same attended session**, resolve the share URL, run step
