@@ -346,7 +346,7 @@ Modules: `terraform-aws-modules/iam/aws//modules/iam-policy` for customer-manage
 ### Authoring conventions
 - **Statement shape:** `{ Sid, Effect="Allow", Action=[...], Resource=[...], Condition? }`. One Sid per concern (e.g. `ReadRedisSecret`, `DataTableAccess`, `WriteOgCache`).
 - **ARN scoping:** parametrize by env — `arn:aws:secretsmanager:${region}:${account}:secret:<project>/${env}/*`, `arn:aws:s3:::<project>-og-images-${env}/*`, SSM `arn:aws:ssm:${region}:${account}:parameter/${env}/*`. Use `data.aws_caller_identity`/`data.aws_region`.
-- **Confused-deputy guard:** resource-based trust (Lambda@Edge, cross-service) carries `Condition.StringEquals` on `aws:SourceArn`/`aws:SourceAccount`. OIDC trust uses `StringLike` on `token.actions.githubusercontent.com:sub`.
+- **Confused-deputy guard:** resource-based trust (Lambda@Edge, cross-service) carries `Condition.StringEquals` on `aws:SourceArn`/`aws:SourceAccount`. OIDC trust names one exact `token.actions.githubusercontent.com:sub` with `StringEquals` (`oidc_fully_qualified_subjects`), never a wildcard; the context each role accepts is in ADR-0013.
 - **Managed vs customer-managed:** lean on AWS-managed policies for boilerplate (logs, VPC ENIs, X-Ray); write a customer-managed `iam-policy` only for app-specific grants.
 - **Naming:** roles `<project>-${purpose}-${env}` / `github-actions-${repo}-${env}`; policies `<project>-${purpose}-deploy-${env}`.
 - **Region:** Lambda@Edge roles/policies are **global** (created in us-east-1 with the function); everything else is regional.

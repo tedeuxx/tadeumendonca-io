@@ -7,7 +7,8 @@
   reversed shared-regional-WAF record, 0031, into *The minimal infrastructure security posture*; no
   decision changes, #456) · **amended 2026-12-27** (the pull request plan assumes a read-only role of its
   own, each of the two trusts one subject, and each job has a Terraform Cloud token of its own, *Pipeline
-  credentials by OIDC*; #875)
+  credentials by OIDC*; #875) · **amended 2026-12-29** (the site deploy role's trust accepts one subject too,
+  `environment:production`, so no role's trust is repository-wide, *Pipeline credentials by OIDC*; #888)
 - **Capability:** `hosting-and-trust`
 - **Date:** 2026-07-22
 - **Deciders:** the owner
@@ -282,10 +283,11 @@ repository rename.
 
 ### The decision, as it binds
 
-**Each workflow job assumes a scoped role through GitHub OIDC, and every role's trust is pinned to the
-immutable numeric-ID subject**, `repo:<org>@<org_id>/<repo>@<repo_id>:*` — the ID-embedded subject
-GitHub now emits. The plan and infra roles narrow it to one context each (*The plan and the apply assume different
-roles* below). The ARNs of the roles that can change AWS, and the token that writes Terraform state, are
+**Each workflow job assumes a scoped role through GitHub OIDC, and every role's trust is pinned to one exact
+immutable numeric-ID subject**, `repo:<org>@<org_id>/<repo>@<repo_id>:<context>` — the ID-embedded subject
+GitHub now emits. The context is `pull_request` for the plan role and `environment:production` for the infra
+and site deploy roles (*The plan and the apply assume different roles* and *The site deploy role trusts one
+subject too*, below). The ARNs of the roles that can change AWS, and the token that writes Terraform state, are
 environment-scoped secrets; the plan's ARN and token, which only read, and the tooling tokens except
 `ELEVENLABS_API_TOKEN` are repository secrets. No AWS
 keys live in the repository. The provider this trust points at, and the two roles that run Terraform, are created
@@ -374,11 +376,36 @@ then had no use, and the owner deleted it.
   time on the merge.
 - **The plan policy has to follow `iac/`.** A new resource type or a provider upgrade can need a read it does
   not grant, and the owner adds it by hand.
-- **The site deploy role keeps the repository-wide subject.** It is outside this decision and needs its own.
+- **The site deploy role was outside this decision** and kept the repository-wide subject until #888 (the next
+  subsection).
 
 **Rejected: narrowing the infra role's trust and keeping one role.** The plan has to run on pull request
 refs, and whoever can push a branch can also open a pull request. One shared role would hand that job the power
 to apply.
+
+### The site deploy role trusts one subject too
+
+Amended 2026-12-29 (#888).
+
+**The hole.** The role that publishes the site, `github-actions-tadeumendonca-io-fed`, trusted every subject of
+this repository. A branch carries its own workflow files, so a job on any pushed branch could assume it and
+change what the site serves, without a merge. It takes push access. This is hardening: no incident is recorded.
+
+**The decision.** Its trust accepts one subject, `environment:production`, matched whole and with no wildcard.
+`deploy-app` is the job that reads `AWS_FED_OIDC_ROLE_ARN`, and it declares that environment. The role stays in
+Terraform (`iac/iam.tf`), so the change goes through the plan and the apply, with no hand step in AWS.
+`iac-site-role.test.mjs` holds the subject and the inputs the role module receives;
+`deploy-workflow.test.mjs` holds that `deploy-app` declares `production`.
+
+**Accepted costs.**
+
+- **A wrong subject stops every publish**, and no pull request check can prove it right: the role is first used
+  after the merge. The site stays on its current version. The repair is a pull request applied by
+  `terraform-apply`, which uses the infra role, so this trust cannot lock it out; if that merge does not publish
+  by itself, a `deploy` dispatch on `main` does.
+- **The branch rule rests on the `production` environment setting**, the first of the two settings above. The
+  subject does not carry the branch, and no test here can see that setting.
+- **Any other job that needs this role has to declare `environment: production`**, so it runs from `main` only.
 
 ## The trust root outside Terraform
 
