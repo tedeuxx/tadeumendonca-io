@@ -8,7 +8,8 @@
 //
 // Each post also carries its social-post format code (#831), from the closed catalog in rule 26 of the
 // method's `published-voice` skill (merged into the method's `rc/next` by tedeuxx/mhw#573, 2026-11-23):
-// `F1` is the article digest, which carries a piece and a link; `F2`, `F3a`, `F3b` and `F3c` are rotation
+// `F1` is the article's post (the digest on
+// LinkedIn, an opinion thread on X), which carries a piece and a link; `F2`, `F3a`, `F3b` and `F3c` are rotation
 // posts, which carry neither, so their piece and address fields are `-`. A post published with no code is
 // `unlabelled`, never a guessed code. The `funnel-review` skill of the same change writes the code as the
 // `<format>` segment of its post spelling `<metric>.<format>.<post>`, and compares posts by it.

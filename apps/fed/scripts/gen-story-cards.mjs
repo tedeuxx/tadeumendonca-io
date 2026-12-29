@@ -57,7 +57,7 @@ if (keys.length === 0) {
 }
 
 // Read before anything is deleted: an argument it does not know stops the run here.
-const owner = parseStoryArgs(process.argv.slice(2), keys);
+const owner = parseStoryArgs(process.argv.slice(2), keys, process.env);
 const targetDir = owner ? privateDir : outDir;
 const cards = owner
   ? [owner]

@@ -192,14 +192,15 @@ wrong card **outlives the merge that fixed it**, permanently, on every post that
 **Driven by** Issue [#662](https://github.com/tedeuxx/tadeumendonca-io/issues/662). The owner ruled the
 brand mark is the domain wordmark as on the OG cards (*«Domínio»*) and that the card carries the title in
 the shared link's locale with no new copy (*«Título no idioma»*), both on 2026-10-31. On 2026-11-20 he
-re-scoped the item (*"Reuse in #820"*, *"Enters after #662"*): Instagram is reached only through the
-reader's share, so ~~the card is not an owner-posted Story~~ *(struck 2026-12-28, #605: see [*Amendment (2026-12-28)*](#amendment-2026-12-28--four-channels-a-language-per-channel-and-a-recorded-voice))*, and
+re-scoped the item (*"Reuse in #820"*, *"Enters after #662"*): ~~Instagram is reached only through the
+reader's share~~ *(struck 2026-12-29, #904: the owner also posts one Story per article, [*Amendment (2026-12-28)*](#amendment-2026-12-28--four-channels-a-language-per-channel-and-a-recorded-voice))*, so ~~the card is not an owner-posted Story~~ *(struck 2026-12-28, #605: see [*Amendment (2026-12-28)*](#amendment-2026-12-28--four-channels-a-language-per-channel-and-a-recorded-voice))*, and
 **the class has two consumers**: the
 reader's share-to-Story ([#789](https://github.com/tedeuxx/tadeumendonca-io/issues/789)), which fetches
 the committed card through `storyCardPath`, and the short-video generator
 ([#820](https://github.com/tedeuxx/tadeumendonca-io/issues/820)), which renders its frames from the same
 layout through `storyFrameHtml` and never copies it. The cover-derived card above is unchanged; the Story
-card is title-only and does not carry its signature.
+card is title-only and does not carry its signature. *(2026-12-29, #904: the same template also draws the
+owner's own card, below.)*
 
 - **`npm run gen-story-cards` (`apps/fed/scripts/gen-story-cards.mjs`) renders one 1080×1920 PNG per
   published article per locale into `apps/fed/public/story/<key>.<locale>.png`, committed**, in the same
@@ -224,12 +225,16 @@ card is title-only and does not carry its signature.
   card. **Its error correction is M, not Q, on a measurement:** its payload is one byte longer, and under Q
   at 12 px it failed the gate's decoder at full size and at 50% for two published articles; under M every
   published article decoded at 100%, 50% and 33%. An end-to-end spec renders one and decodes it, and the
-  unit suite decodes the frame's QR for every article.
+  unit suite decodes the frame's QR for every article at the same three sizes. **M is a choice for today's
+  payloads with this decoder, not a better level:** it recovers less damage than Q, other payloads fail
+  under it, and no phone scan was done. If a new article's payload does not decode, the unit suite goes
+  red: measure again and set `OWNER_QR_ECL` to a level that decodes every payload; the committed cards
+  are not affected.
 - **The QR payload is derived:** the neutral article URL from `routes.mjs` (`neutralArticleRouteFor(key)`,
   [ADR-0036, *A neutral, self-canonical share URL per article*](./0036-per-locale-urls-prerender-hreflang.md#a-neutral-self-canonical-share-url-per-article)), tagged through `utm.ts`'s
   `withShareUtm` with `STORY_SOURCE` and `STORY_CAMPAIGN` (*Campaign tagging of shared links* below). Both
   locale cards of one article encode the same URL.
-- **The QR's physical targets:** error correction **Q**; **12 px modules**, whole pixels, `crispEdges`, at
+- **The QR's physical targets:** error correction **Q** (M on the owner's own card, above); **12 px modules**, whole pixels, `crispEdges`, at
   integer offsets; a **4-module** quiet zone in the light field; dark `#0A0A0A` modules on `#F5F4EF`, never
   inverted, nothing overlaid. The panel is at most 800 px wide and sits 30 px above the lower safe edge; a
   payload that would need more refuses rather than shrinking its modules.
@@ -577,7 +582,7 @@ mirrors.
   are private working material outside this repository, as ADR-0024 established for the CV sync.
 - **The draft generator is repository tooling; only its output is private (2026-07-27).**
   `apps/fed/scripts/gen-distribution.mjs` scaffolds the LinkedIn and X sections (and, since #818, the
-  two YouTube descriptions) for each article from the frontmatter and writes them to the gitignored `.brand/distribution/<key>.md`. It posts nothing, holds no
+  two YouTube descriptions, and since #904 the owner's Story link) for each article from the frontmatter and writes them to the gitignored `.brand/distribution/<key>.md`. It posts nothing, holds no
   credential, adds no CI gate, and is not wired into `build`. It lives in the repository because it
   resolves the share URL by lookup in `scripts/routes.mjs`'s `localizedRoutes()`, the module the
   prerender and the sitemap consume, and **it refuses to emit any URL that is not a member of the
@@ -646,9 +651,12 @@ mirrors.
   *«queremos manter uma audiência global por isso inglês primeiro antes da versão em português»*.
   ~~`gen-distribution.mjs` emits this shape, with the signpost and separator as exact strings, and refuses
   rather than guesses when the English block's inputs are absent.~~ *Struck 2026-12-05 (#818): the kit
-  now emits the amendment's shape, LinkedIn opening in Portuguese under an English signpost and X opening
-  in English under the Portuguese signpost above, with the separator as an exact string; it fills no
-  block from the frontmatter, so it no longer refuses on a missing excerpt.* It is a default, not a gate.
+  now emits the amendment's shape, LinkedIn opening in Portuguese under an English signpost ~~and X opening
+  in English under the Portuguese signpost above~~, with the separator as an exact string; it fills no
+  block from the frontmatter, so it no longer refuses on a missing excerpt.* *(2026-12-29, #904: the X
+  draft is an opinion thread in English only, with no signpost and no second block
+  ([*Amendment (2026-12-28)*](#amendment-2026-12-28--four-channels-a-language-per-channel-and-a-recorded-voice)). The LinkedIn draft also carries a
+  one-line 🇺🇸 marker directly above its English block.)* It is a default, not a gate.
 - **X allows editing a published post.** Fixing the text of a live post is cheap on both networks; what
   is irreversible is the OG card, never the words.
 - **The `/architecture` launch pair went out on both surfaces on 2026-08-16 in exactly this shape; this is
@@ -1017,7 +1025,9 @@ struck in place.
 - **Language: X is English only.** The languages of LinkedIn posts, Shorts and Stories are **open**, and
   the text in force stands until he rules: LinkedIn bilingual, Portuguese first (the 2026-12-05 amendment
   above); Shorts one render per language; the Story card in the shared link's language.
-  `published-voice` rule 19 follows that order since 2026-12-28.
+  `published-voice` rule 19 follows that order since 2026-12-28. *(2026-12-29, #904: the owner's link is
+  the neutral one, so the default for his own Story is `pt` or `en`, his pick per article; open to his
+  change.)*
 - **The voice of the video is the owner's own recording**, not a clone.
 - **Post format:** the LinkedIn post is the digest as `published-voice` defines it (the turn held back),
   and the X thread is an opinion thread ending in the article link. This replaces the 2026-12-05 *video,
@@ -1236,7 +1246,8 @@ two.
   derived through `withShareUtm` and asserted to differ only in source and address. No gate observes
   the posted file.*
   `gen-distribution.mjs` tags every link it scaffolds through `withShareUtm` and `AUTHOR_CAMPAIGN`:
-  `linkedin` and `x` on the neutral address, `youtube` on each Short's edition. What reaches the network
+  `linkedin` and `x` on the neutral address, `youtube` on each Short's edition, and since #904
+  `instagram` on the owner's Story link. What reaches the network
   is still what the owner pastes, so nothing observes that a posted link kept its tags.
   `author-profile` is never emitted by the site, so its spelling is fixed here and in no module; check the
   two profile fields against it after posting them.

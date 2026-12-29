@@ -203,12 +203,12 @@ describe("the owner's own card (#904)", () => {
   });
 
   // The frame the command draws, for every article: it fits the 12px floor and decodes to his link.
-  it('draws a frame whose QR fits the 12px module and decodes back, for every article', () => {
+  it('draws a frame whose QR fits the 12px module and decodes at 100%, 50% and 33%, for every article', () => {
     for (const key of keys) {
       const { qrPayload, qrEcl } = parseStoryArgs(['--owner', key, 'en'], keys);
       expect(() => storyLayout(qrGeometry(qrMatrix(qrPayload, qrEcl).length)), key).not.toThrow();
       const html = storyFrameHtml({ title: 'x', locale: 'en', qrPayload, qrEcl, fonts: FONTS });
-      expect(decodeFrameQr(html), key).toBe(qrPayload);
+      for (const factor of [1, 2, 3]) expect(decodeFrameQr(html, factor), `${key} 1/${factor}`).toBe(qrPayload);
     }
   });
 
@@ -232,6 +232,14 @@ describe("the owner's own card (#904)", () => {
 
   // The default run deletes every committed card first, so nothing unknown may fall through to it.
   it('refuses anything else', () => {
+    // npm swallows a flag given without `--` and sets npm_config_<flag>: what is left must not run.
+    for (const argv of [[], ['my-commitment', 'pt']]) {
+      expect(() => parseStoryArgs(argv, keys, { npm_config_owner: 'true' }), argv.join(' ')).toThrow(/usage:/);
+    }
+    // The controls: no such variable is the default run, and the flag that did arrive is honoured.
+    expect(parseStoryArgs([], keys, {})).toBeNull();
+    expect(parseStoryArgs(['--owner', 'my-commitment', 'pt'], keys, { npm_config_owner: 'true' })).not.toBeNull();
+
     for (const argv of [
       ['my-commitment', 'pt'],
       ['--onwer', 'my-commitment', 'pt'],
@@ -397,8 +405,11 @@ describe('titleFrom', () => {
 // ---------------------------------------------------------------------------------------------------
 const FONTS = { display: 'data:font/woff2;base64,AAAA', mono: 'data:font/woff2;base64,BBBB' };
 
-/** Rasterise the QR panel a frame's HTML carries (its light field and dark rects) and decode it. */
-function decodeFrameQr(html) {
+/**
+ * Rasterise the QR panel a frame's HTML carries (its light field and dark rects), box-averaged down by an
+ * integer `factor`, and decode it.
+ */
+function decodeFrameQr(html, factor = 1) {
   const panel = /<div class="qr"><svg[^>]* width="(\d+)"[^>]*>([^]*?)<\/svg><\/div>/.exec(html);
   if (!panel) return null;
   const size = Number(panel[1]);
@@ -406,7 +417,18 @@ function decodeFrameQr(html) {
   for (const [, x, y, w, h] of panel[2].matchAll(/<rect x="(\d+)" y="(\d+)" width="(\d+)" height="(\d+)"\/>/g)) {
     for (let yy = Number(y); yy < Number(y) + Number(h); yy += 1) lum.fill(10, yy * size + Number(x), yy * size + Number(x) + Number(w));
   }
-  const bitmap = new BinaryBitmap(new HybridBinarizer(new RGBLuminanceSource(lum, size, size)));
+  const small = Math.floor(size / factor);
+  const out = new Uint8ClampedArray(small * small);
+  for (let y = 0; y < small; y += 1) {
+    for (let x = 0; x < small; x += 1) {
+      let sum = 0;
+      for (let dy = 0; dy < factor; dy += 1) {
+        for (let dx = 0; dx < factor; dx += 1) sum += lum[(y * factor + dy) * size + x * factor + dx];
+      }
+      out[y * small + x] = sum / (factor * factor);
+    }
+  }
+  const bitmap = new BinaryBitmap(new HybridBinarizer(new RGBLuminanceSource(out, small, small)));
   return new QRCodeReader().decode(bitmap, new Map([[DecodeHintType.TRY_HARDER, true]])).getText();
 }
 

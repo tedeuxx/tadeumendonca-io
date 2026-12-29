@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import zxing from '@zxing/library';
 
@@ -15,13 +15,32 @@ const committed = () =>
     .sort()
     .map((f) => [f, readFileSync(join(committedDir, f)).toString('base64')]);
 
+// The command writes into the real private directory, which may hold the owner's own render. What was
+// there is put back, and only what this run created is removed.
+const brandDir = resolve(app, '..', '..', '.brand');
+const outputDir = join(brandDir, 'distribution');
+const card = join(outputDir, 'my-commitment.story.pt.png');
+let original = null;
+let createdDirs = [];
+
+test.beforeAll(() => {
+  original = existsSync(card) ? readFileSync(card) : null;
+  createdDirs = [outputDir, brandDir].filter((dir) => !existsSync(dir));
+});
+
+test.afterAll(() => {
+  if (original) writeFileSync(card, original);
+  else if (existsSync(card)) unlinkSync(card);
+  for (const dir of createdDirs) if (existsSync(dir) && readdirSync(dir).length === 0) rmdirSync(dir);
+});
+
 test("renders the owner's card with his own QR, and leaves the committed cards unchanged", async ({ page }) => {
   test.setTimeout(90_000);
   const before = committed();
   execFileSync(process.execPath, ['scripts/gen-story-cards.mjs', '--owner', 'my-commitment', 'pt'], { cwd: app });
   expect(committed()).toEqual(before);
 
-  const png = readFileSync(resolve(app, '..', '..', '.brand', 'distribution', 'my-commitment.story.pt.png'));
+  const png = readFileSync(card);
   expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1080, 1920]);
 
   // The browser reads the pixels, so no PNG reader is needed here.

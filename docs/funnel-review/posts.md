@@ -38,7 +38,8 @@ fields are each `-`.
   post's address.
 - **`<format>`** is the post's social-post format code from the closed catalog in rule 26 of the
   method's `published-voice` skill (tedeuxx/mhw#564; merged into the method's integration branch
-  `rc/next` by tedeuxx/mhw#573 on 2026-11-23): `F1`, the article digest, which carries a piece and the
+  `rc/next` by tedeuxx/mhw#573 on 2026-11-23): `F1`, the article's post (the digest on LinkedIn, an
+  opinion thread on X), which carries a piece and the
   link; or `F2`, `F3a`, `F3b` or `F3c`, a rotation post, which carries neither and is written in the
   second form. A post recorded with no code is `unlabelled`, **never a guessed code**, and may take
   either form. The catalog covers LinkedIn and X posts only, so an Instagram Story and a YouTube Short
@@ -58,5 +59,5 @@ its metrics on the platform.
 
 ## Posts
 
-None recorded yet. No piece has shipped under the strategy: the distribution kit that emits the
-tagged addresses is #818.
+None recorded yet. No piece has shipped under the strategy. The tagged addresses come from
+`npm --prefix apps/fed run gen-distribution`.

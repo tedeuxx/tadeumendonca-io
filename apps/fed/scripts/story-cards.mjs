@@ -1,7 +1,7 @@
 // The pure half of the vertical Story card (#662): which cards must exist, where they live, what their
 // QR encodes, and where everything sits on the 1080×1920 canvas. Its consumers are the reader's
-// share-to-Story (#789), the only way Instagram is reached, and, through `storyFrameHtml`, the
-// short-video generator (#820).
+// share-to-Story (#789); the owner's own card for the Story he posts (#904); and, through
+// `storyFrameHtml`, the short-video generator (#820).
 //
 // Split from `gen-story-cards.mjs` on the same terms as `og-cards.mjs` is split from `gen-og-articles.mjs`
 // (ADR-0005, *Per-article OG cards*): the generator drives a browser and has no unit-testable surface, while every DECISION
@@ -126,7 +126,10 @@ const STORY_USAGE =
  * owner's one card. Anything else throws: the default run deletes every committed card before it draws,
  * so a mistyped argument must not fall through to it.
  */
-export function parseStoryArgs(argv, articleKeys) {
+export function parseStoryArgs(argv, articleKeys, env = {}) {
+  // `npm run gen-story-cards --owner`, without the `--`: npm keeps the flag to itself and leaves only this
+  // variable, so the run would look like the default one.
+  if (env.npm_config_owner !== undefined && argv[0] !== '--owner') throw new Error(STORY_USAGE);
   if (argv.length === 0) return null;
   const [flag, key, locale, ...rest] = argv;
   if (flag !== '--owner' || rest.length > 0 || !LOCALES.includes(locale)) throw new Error(STORY_USAGE);
