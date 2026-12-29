@@ -8,7 +8,8 @@
   decision changes, #456) · **amended 2026-12-27** (the pull request plan assumes a read-only role of its
   own, each of the two trusts one subject, and each job has a Terraform Cloud token of its own, *Pipeline
   credentials by OIDC*; #875) · **amended 2026-12-29** (the site deploy role's trust accepts one subject too,
-  `environment:production`, so no role's trust is repository-wide, *Pipeline credentials by OIDC*; #888)
+  `environment:production`, so none of the three pipeline roles has a
+  repository-wide trust, *Pipeline credentials by OIDC*; #888)
 - **Capability:** `hosting-and-trust`
 - **Date:** 2026-07-22
 - **Deciders:** the owner

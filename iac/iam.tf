@@ -1,6 +1,6 @@
 # IAM layer — owned by /infrastructure/iam.
-# GitHub OIDC deploy roles for the api + fed repos: a scoped deploy policy (iam-policy submodule)
-# + an OIDC-assumable role (iam-assumable-role-with-oidc) each, with the role ARNs published to SSM.
+# The GitHub OIDC role that publishes the site: a scoped deploy policy (iam-policy submodule)
+# + an OIDC-assumable role (iam-assumable-role-with-oidc), with the role ARN published to SSM.
 # Trust = the pre-existing GitHub OIDC provider (landing zone), and one exact immutable OIDC subject,
 # repo:<org>@<org_id>/<repo>@<repo_id>:environment:production (#888) — see local.github_oidc_sub.
 # The iac repo's own deploy role is bootstrapped out-of-band (not here); its managed policy
