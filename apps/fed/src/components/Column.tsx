@@ -10,11 +10,14 @@ export function ColumnHeader({
   description,
   actions,
   back,
+  as: Title = 'h1',
 }: {
   title: ReactNode;
   description?: ReactNode;
   actions?: ReactNode;
   back?: boolean;
+  /** `p` where the page below carries its own `h1`, so the document keeps exactly one. */
+  as?: 'h1' | 'p';
 }) {
   const navigate = useNavigate();
   const t = useT();
@@ -30,7 +33,7 @@ export function ColumnHeader({
         </button>
       )}
       <div className="min-w-0 flex-1">
-        <h1 className="truncate font-display text-xl font-bold leading-tight">{title}</h1>
+        <Title className="truncate font-display text-xl font-bold leading-tight">{title}</Title>
         {description && <div className="truncate text-sm text-muted-foreground">{description}</div>}
       </div>
       {actions}
