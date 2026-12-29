@@ -27,14 +27,26 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { resolve, join, sep } from 'node:path';
 import { URL, pathToFileURL } from 'node:url';
 
-export const PLATFORMS = ['linkedin', 'x', 'youtube'];
-/** A text post is one bilingual post, its opening language first; a video post is one language. */
+export const PLATFORMS = ['linkedin', 'x', 'instagram', 'youtube'];
+/** A LinkedIn post is one bilingual post, its opening language first. */
 export const TEXT_LANGUAGES = ['pt-en', 'en-pt'];
+/** A YouTube Short or an Instagram Story is one language. */
 export const VIDEO_LANGUAGES = ['pt', 'en'];
+/** X is English only (owner ruling on #605, 2026-12-28). */
+export const PLATFORM_LANGUAGES = {
+  linkedin: TEXT_LANGUAGES,
+  x: ['en'],
+  instagram: VIDEO_LANGUAGES,
+  youtube: VIDEO_LANGUAGES,
+};
+/** The platforms whose post fills one slot per piece and takes a format code. */
 const TEXT_PLATFORMS = new Set(['linkedin', 'x']);
+/** The platforms whose post carries the neutral address; YouTube carries the edition in its language. */
+const NEUTRAL_PLATFORMS = new Set(['linkedin', 'x', 'instagram']);
 const POST_HOSTS = {
   linkedin: ['linkedin.com', 'www.linkedin.com'],
   x: ['x.com', 'twitter.com'],
+  instagram: ['instagram.com', 'www.instagram.com'],
   youtube: ['youtube.com', 'www.youtube.com', 'youtu.be'],
 };
 /** The closed catalog in rule 26 of `published-voice` (tedeuxx/mhw#573, merged into `rc/next`), plus `unlabelled` for a post recorded with no code. */
@@ -78,7 +90,7 @@ export function parsePostRecord(text) {
   return { posts, reach, malformed };
 }
 
-/** The slot a post fills in a piece's post set: the platform for a text post, platform:language for video. */
+/** The slot a post fills: the platform for a LinkedIn or X post, platform:language for a Story or a Short. */
 export const slotOf = (post) => (TEXT_PLATFORMS.has(post.platform) ? post.platform : `${post.platform}:${post.language}`);
 
 /** Every path a piece is reachable at: the neutral address and one edition per language. */
@@ -86,13 +98,13 @@ export function piecePaths(pair) {
   return new Set([`/blog/${pair.en}`, ...VIDEO_LANGUAGES.map((l) => `/${l}/blog/${pair[l]}`)]);
 }
 
-/** The route the strategy says a post on this platform carries (neutral for text, per ADR-0036's *A neutral, self-canonical share URL per article*; per language for video). */
+/** The route the strategy says a post on this platform carries (neutral for text and the Story, per ADR-0036's *A neutral, self-canonical share URL per article*; per language for video). */
 function expectedPath(post, pair) {
-  return TEXT_PLATFORMS.has(post.platform) ? `/blog/${pair.en}` : `/${post.language}/blog/${pair[post.language]}`;
+  return NEUTRAL_PLATFORMS.has(post.platform) ? `/blog/${pair.en}` : `/${post.language}/blog/${pair[post.language]}`;
 }
 
 function checkLanguage(post) {
-  const allowed = TEXT_PLATFORMS.has(post.platform) ? TEXT_LANGUAGES : VIDEO_LANGUAGES;
+  const allowed = PLATFORM_LANGUAGES[post.platform];
   return allowed.includes(post.language) ? [] : [`language ${post.language} is not one of ${allowed.join(' ')}`];
 }
 
@@ -123,9 +135,9 @@ function checkAddress(post, pair, { siteUrl, authorCampaign, shareMedium }) {
   if (tag('utm_campaign') !== authorCampaign) problems.push(`utm_campaign is not ${authorCampaign}`);
   if (!tag('utm_source')) problems.push('utm_source is missing');
   if (!tag('utm_medium')) problems.push('utm_medium is missing');
-  // The owner's ruling on #819 fixes LinkedIn's and X's values. YouTube's come from #817, so only their
-  // presence is checked here.
-  if (TEXT_PLATFORMS.has(post.platform)) {
+  // The owner's ruling on #819 fixes LinkedIn's and X's values, and #904 the Story's. YouTube's come from
+  // #817, so only their presence is checked here.
+  if (NEUTRAL_PLATFORMS.has(post.platform)) {
     if (tag('utm_source') !== post.platform) problems.push(`utm_source is not ${post.platform}`);
     if (tag('utm_medium') !== shareMedium) problems.push(`utm_medium is not ${shareMedium}`);
   }
@@ -153,16 +165,17 @@ export const isLinked = (post) => post.piece !== null;
 
 /**
  * The format code against the post's shape: `F1` carries a piece and a link, a rotation code carries
- * neither, `unlabelled` may be either. The catalog covers LinkedIn and X posts only, so a YouTube post
- * is `unlabelled`. Piece and address are present together or absent together.
+ * neither, `unlabelled` may be either. The catalog covers LinkedIn and X posts only, so an Instagram
+ * Story and a YouTube post are `unlabelled`, and each carries its piece. Piece and address are present together or absent together.
  */
 function checkFormat(post) {
   if (!FORMATS.includes(post.format)) return [`format ${post.format} is not one of ${FORMATS.join(' ')}`];
   const linked = isLinked(post);
   if (linked !== (post.address !== null)) return ['piece and address must both be present or both be -'];
   if (!TEXT_PLATFORMS.has(post.platform)) {
-    if (post.format !== 'unlabelled') return [`format ${post.format} is a LinkedIn or X format; a ${post.platform} post is unlabelled`];
-    if (!linked) return [`a ${post.platform} post carries its piece and address`];
+    const a = post.platform === 'instagram' ? 'an' : 'a';
+    if (post.format !== 'unlabelled') return [`format ${post.format} is a LinkedIn or X format; ${a} ${post.platform} post is unlabelled`];
+    if (!linked) return [`${a} ${post.platform} post carries its piece and address`];
     return [];
   }
   if (LINKED_FORMATS.includes(post.format) && !linked) return [`format ${post.format} carries a piece and an address`];
@@ -285,6 +298,12 @@ export function matchSessions(post, rows, pair) {
 }
 
 /**
+ * The name of a post in a figure. A Story's language is not in its address, so its `pt` and `en` posts
+ * match the same sessions and are one figure, named by the platform alone.
+ */
+const figureName = (post) => (post.platform === 'instagram' ? post.platform : slotOf(post).replace(':', '-'));
+
+/**
  * The `figure:` lines for every recorded post, split by the SESSION's language: the metric names the
  * post (its slot), the qualifier names the piece and the language the reader landed in, which is a
  * different field from the post's own language. The sample size is every session row in the collection.
@@ -292,12 +311,14 @@ export function matchSessions(post, rows, pair) {
 export function postFigures(posts, rows, editions) {
   const total = rows.reduce((n, r) => n + r.sessions, 0);
   const lines = [];
+  const printed = new Set();
   for (const post of posts.filter(isLinked)) {
     const pair = editions.get(post.piece);
-    if (!pair) continue;
+    const metric = `sessions_post_${figureName(post)}`;
+    if (!pair || printed.has(`${metric}:${post.piece}`)) continue;
+    printed.add(`${metric}:${post.piece}`);
     const byLocale = new Map();
     for (const r of matchSessions(post, rows, pair)) byLocale.set(r.locale, (byLocale.get(r.locale) ?? 0) + r.sessions);
-    const metric = `sessions_post_${slotOf(post).replace(':', '-')}`;
     for (const locale of VIDEO_LANGUAGES) {
       lines.push(`figure: ga4 ${metric}:${post.piece}:${locale} ${byLocale.get(locale) ?? 0} ${total}`);
     }
