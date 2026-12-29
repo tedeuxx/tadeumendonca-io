@@ -251,9 +251,9 @@ jobs:
             # by the PR that typed it rather than by the next unrelated one.
             #
             # `.claude/**` also carries a test subject of its own (#909):
-            # apps/fed/src/content/remote-control-scope.test.ts reads `.claude/settings.json`. Without it,
-            # #868 merged with `vitest` skipped and `main` went red on the next PR that ran it. The files
-            # METHOD_OWNED_FILES names in adr-citations.mjs stay unresolved by the citation gate.
+            # apps/fed/src/content/remote-control-scope.test.ts reads `.claude/settings.json`. Without this
+            # entry, #868 merged 86 unresolved citations with `vitest` skipped, and #869 went red on them.
+            # The files METHOD_OWNED_FILES names in adr-citations.mjs stay unresolved by the citation gate.
             #
             # It gates `vitest` ONLY — deliberately not `sonarqube-scan`, which stays on `test`. Sonar
             # reads `sonar.sources=src,scripts`; an `iac/`-only PR gives it nothing new to analyse, and
