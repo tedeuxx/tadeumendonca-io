@@ -266,6 +266,21 @@ describe('app.yml — the report never claims npm-audit ran where it did not, or
     expect(notice).toContain('root *.md');
   });
 
+  it('starts npm-ci and vitest on a change to `.claude/settings.json` alone (#909)', () => {
+    // Nothing else starts them for `.claude/`: remote-control-scope.test.ts reads that file, and the ADR
+    // citation gate scans the directory, resolving all but its METHOD_OWNED_FILES.
+    const categories = categoriesFor(['.claude/settings.json']);
+    expect(runs('npm-ci', categories)).toBe(true);
+    expect(runs('vitest', categories)).toBe(true);
+  });
+
+  it('starts neither npm-ci nor vitest on a change outside every category (#909)', () => {
+    const categories = categoriesFor(['LICENSE']);
+    expect(Object.values(categories).every((hit) => !hit)).toBe(true);
+    expect(runs('npm-ci', categories)).toBe(false);
+    expect(runs('vitest', categories)).toBe(false);
+  });
+
   it('does NOT name npm-audit where npm-ci is genuinely skipped', () => {
     // The `no gated changes` branch requires every category false, so npm-ci really is skipped. This half
     // of the original pair was correct and is unchanged.
