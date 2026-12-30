@@ -191,7 +191,8 @@ not prove that.
 | job | runs when these change |
 |---|---|
 | `eslint`, `tsc` | `apps/**` (**including `e2e/**`**), `packages/shared/**`, root TS + lint config |
-| `vitest`, `sonarqube-scan` | the above + `vitest.config.ts`, `sonar-project.properties`, **`docs/adr/**`**, **`AGENTS.md`**, and the files a script test reads: `deploy.yml`, `iac.yml`, `video.yml`, `iac/env/**`, `docs/iac-plan-*.json`, `docs/iac-deploy-trust.json` |
+| `vitest`, `sonarqube-scan` | the above + `vitest.config.ts`, `sonar-project.properties`, **`docs/adr/**`**, and the files a script test reads: `deploy.yml`, `iac.yml`, `video.yml`, `iac/env/**`, `docs/iac-plan-*.json`, `docs/iac-deploy-trust.json` |
+| `vitest` only (the `citations` filter, for the ADR citation gate) | `docs/**`, `iac/**`, `.github/**`, **`.claude/**`**, root `*.md` |
 | `build-static` | the `eslint` row + **`VERSION`** |
 | `playwright` | the same as `build-static` — **never only when `e2e/**` changes**, because it drives the build |
 | `harness-drift` | the `harness` filter — but see below: its real trigger is **in another repository** |

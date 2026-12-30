@@ -1,7 +1,7 @@
 // The pure half of the vertical Story card (#662): which cards must exist, where they live, what their
 // QR encodes, and where everything sits on the 1080×1920 canvas. Its consumers are the reader's
-// share-to-Story (#789), the only way Instagram is reached, and, through `storyFrameHtml`, the
-// short-video generator (#820).
+// share-to-Story (#789); the owner's own card for the Story he posts (#904); and, through
+// `storyFrameHtml`, the short-video generator (#820).
 //
 // Split from `gen-story-cards.mjs` on the same terms as `og-cards.mjs` is split from `gen-og-articles.mjs`
 // (ADR-0005, *Per-article OG cards*): the generator drives a browser and has no unit-testable surface, while every DECISION
@@ -19,7 +19,7 @@ import qrcode from 'qrcode-generator';
 
 import { LOCALES } from './og-cards.mjs';
 import { SITE_URL, neutralArticleRouteFor } from './routes.mjs';
-import { withShareUtm, STORY_SOURCE, STORY_CAMPAIGN } from '../src/lib/utm.ts';
+import { withShareUtm, AUTHOR_CAMPAIGN, STORY_SOURCE, STORY_CAMPAIGN } from '../src/lib/utm.ts';
 import { STORY_DIR, storyCardPath } from '../src/lib/storyCard.ts';
 
 export { LOCALES };
@@ -46,6 +46,12 @@ export const QR_LIGHT = '#F5F4EF';
  * camera, the screen's moiré and Instagram's recompression.
  */
 export const QR_ECL = 'Q';
+/**
+ * Error correction of the OWNER's card (#904): M, the floor, on a measurement. His payload is one byte
+ * longer than the committed one, and under Q at 12 px it failed the decoder at full size and at 50% for
+ * two published articles. Under M every published article decoded at 100%, 50% and 33%.
+ */
+export const OWNER_QR_ECL = 'M';
 /** The quiet zone, in modules, on every side — the QR specification's minimum, painted in the light field. */
 export const QR_QUIET_MODULES = 4;
 /**
@@ -105,6 +111,33 @@ export const storyPayload = (key) =>
   withShareUtm(`${SITE_URL}${neutralArticleRouteFor(key)}`, STORY_SOURCE, STORY_CAMPAIGN);
 
 /**
+ * The URL the QR of the OWNER's card encodes (#904): the same neutral address, tagged as a post of his
+ * (`author-post`), so a Story he posts is not counted as a reader's share. It is never printed on a
+ * committed card: those keep `story-card`, because a printed QR cannot be re-tagged.
+ */
+export const ownerStoryPayload = (key) =>
+  withShareUtm(`${SITE_URL}${neutralArticleRouteFor(key)}`, STORY_SOURCE, AUTHOR_CAMPAIGN);
+
+const STORY_USAGE =
+  'usage: npm run gen-story-cards (the committed cards), or npm run gen-owner-story -- <piece-key> <pt|en>';
+
+/**
+ * What one run of the generator was asked for: `null` for no argument (the committed cards), or the
+ * owner's one card. Anything else throws: the default run deletes every committed card before it draws,
+ * so a mistyped argument must not fall through to it.
+ */
+export function parseStoryArgs(argv, articleKeys, env = {}) {
+  // `npm run gen-story-cards --owner`, without the `--`: npm keeps the flag to itself and leaves only this
+  // variable, so the run would look like the default one.
+  if (env.npm_config_owner !== undefined && argv[0] !== '--owner') throw new Error(STORY_USAGE);
+  if (argv.length === 0) return null;
+  const [flag, key, locale, ...rest] = argv;
+  if (flag !== '--owner' || rest.length > 0 || !LOCALES.includes(locale)) throw new Error(STORY_USAGE);
+  if (!articleKeys.includes(key)) throw new Error(`no published article "${key}". ${STORY_USAGE}`);
+  return { key, locale, qrPayload: ownerStoryPayload(key), qrEcl: OWNER_QR_ECL, fileName: `${key}.story.${locale}.png` };
+}
+
+/**
  * The QR's module matrix for a payload: `matrix[row][col] === true` is a dark module.
  *
  * A pure function of (payload, error-correction level, mask). The library picks the smallest version that
@@ -112,8 +145,8 @@ export const storyPayload = (key) =>
  * return equal matrices — the determinism the issue's criterion 4 asserts. The PNG bytes are NOT claimed
  * stable across machines: they depend on the font environment (ADR-0005, *Per-article OG cards*).
  */
-export function qrMatrix(payload) {
-  const qr = qrcode(0, QR_ECL);
+export function qrMatrix(payload, ecl = QR_ECL) {
+  const qr = qrcode(0, ecl);
   qr.addData(payload, 'Byte');
   qr.make();
   const n = qr.getModuleCount();
@@ -303,6 +336,7 @@ const escapeHtml = (s) => s.replaceAll(/[&<>"']/g, (c) => `&#${c.codePointAt(0)}
  * - `title` — the text to set, in `locale`; the caller reads it (the Story card from the article's
  *   frontmatter). The element carrying it is `#t`, which the caller measures to pick a size.
  * - `qrPayload` — the URL the QR encodes, or `null`/omitted for a frame with no QR layer at all.
+ * - `qrEcl` — the QR's error-correction level; `QR_ECL` unless the caller says otherwise (the owner's card).
  * - `background` — an optional image URL drawn under everything, covering the canvas; the QR keeps its
  *   own light panel, so a background never touches its contrast.
  * - `fonts` — `{ display, mono }` font URLs (the generator passes the self-hosted faces as data URLs).
@@ -312,12 +346,21 @@ const escapeHtml = (s) => s.replaceAll(/[&<>"']/g, (c) => `&#${c.codePointAt(0)}
  * - `voiceLabel` — optional text set on one line at the right of the wordmark row, as `#v` (#821: the
  *   AI-voice label every frame of a narrated video carries). No other box moves when it is drawn.
  */
-export function storyFrameHtml({ title, locale, qrPayload = null, background = null, fonts, figure = null, voiceLabel = null }) {
+export function storyFrameHtml({
+  title,
+  locale,
+  qrPayload = null,
+  qrEcl = QR_ECL,
+  background = null,
+  fonts,
+  figure = null,
+  voiceLabel = null,
+}) {
   if (!LOCALES.includes(locale)) throw new Error(`story frame: unknown locale "${locale}"`);
   let geometry = null;
   let svg = '';
   if (qrPayload) {
-    const matrix = qrMatrix(qrPayload);
+    const matrix = qrMatrix(qrPayload, qrEcl);
     geometry = qrGeometry(matrix.length);
     svg = qrSvg(matrix, geometry.moduleSize);
   }

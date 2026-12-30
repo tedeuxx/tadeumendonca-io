@@ -21,10 +21,7 @@ type Target = { route: string; h1: string };
 // identical header inside a `<section>`. The selectors are structural rather than class-based on purpose:
 // the classes are the thing under test, so keying the selector off them would make the check circular.
 //
-// NOTE `ArticlePage` renders a SECOND, earlier `<h1>` — the sticky `ColumnHeader` reading "Blog". A bare
-// `document.querySelector('h1')` therefore returns the wrong element on an article route, and its
-// `.closest('header')` is null, so the helper would throw rather than measure. That is why every target
-// carries an explicit selector instead of inheriting the old file's bare `h1`.
+// Every target carries an explicit selector rather than a bare `h1`, so each one names the header it measures.
 const TARGETS: Target[] = [
   // en `/architecture` first: at 41 characters it is the longest heading that ships, so it is the one that
   // still wraps at the widest clamp and therefore the only one where shipped copy shows `text-balance`.

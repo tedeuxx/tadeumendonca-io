@@ -61,7 +61,9 @@ work.
 10. **One issue, one `git worktree`, and finish each slice through merge.** Development runs in
     parallel per issue with no numeric ceiling; review never does (see *Loop mode and the serial
     gate*). Remove a slice's worktree after its merge.
-11. **A review finding is named, never filed.** Only the owner opens work.
+11. **A review finding is named, never filed**; only the owner opens work, except an Issue the agents
+    agree by consensus in the closing rites (owner, 2026-12-29): the main session files it, with no
+    `ready` or milestone.
 12. **Everything published on the forge is in English** — this file, READMEs, commit and merge-request
     text, issues, decision records. **The site's copy is bilingual** (pt-BR and en, ADR-0036).
 13. **Publish a measured number with the command that produced it, or do not publish it.**
@@ -78,6 +80,7 @@ work.
   and prerender smoke (routes render, metadata in the served HTML). No server, so no server telemetry.
 - **Security by design**: least-privilege pipeline roles per job, no secrets in the repository, a
   minimal static surface. Rigor scales with blast radius.
+- **A merge request that changes a role, a trust or a secret says "changed" or "still true" for each of:** *Fixed decisions* below, `README.md` fork steps 4 and 5, ADR-0013, the `docs/iac-*.md` runbooks.
 - **A green pipeline is not the review**; the gate judges whether the change is right.
 
 ## The routes
@@ -198,18 +201,21 @@ finding. This section cannot widen the veto or grant a merge.
 
 **Loop model: `trunk-single-env`** — one branch, one environment, merge request to `main` to deploy.
 The integration-branch and staging half of the platform's loop skills does not apply; where a platform
-skill and this file disagree, this file wins.
+skill and this file disagree, this file wins, **except on the merge rules**.
 
-The merge **is** the deploy, and the quality-assurance gate holds it. It runs on every merge request,
-verifies the Definition of Done with evidence, then merges the **safe class** or escalates the
-**boundary class** to the owner (ADR-0003 and its amendments are operative; read them to classify).
+**Production:** a merge into `main` publishes.
+
+So **every merge into `main` waits for the owner's go, whatever its class.** The quality-assurance gate
+runs on every merge request and verifies the Definition of Done with evidence; after his recorded go it
+merges, or he merges it himself (phw's `github` skill, *Merge authority* and *A merge that publishes to
+production*). The class says what was changed (ADR-0003 and its amendments; read them to classify).
 
 - **Safe:** docs, dependency bumps, tests, in-pattern work on an approved spec, the whole `product`
   backlog **including what a reader sees**, an amendment that decides something, and a record
   correction that only points at a ratified decision.
 - **Boundary:** a merge touching `iac/` (confirm the plan first); anything threatening the site's
   continuity; any change to how work is decided; **publishing an article** (the owner's voice).
-- **Unclear means boundary.** The gate never merges an expansion of its own authority. The owner
+- **Unclear means boundary.** The gate never clears an expansion of its own authority without the owner's go. The owner
   ratifies by commenting on the merge request and the gate verifies that comment; a relay is never the
   authority.
 - **`reader-facing` is an ordering and lens signal, not a gate**; the gate still dispatches the product
@@ -233,6 +239,16 @@ it. What stays here is this repository's own: the mode and its pool predicates a
 development ceiling applies** (owner ruling 2026-10-19, #771): a method release that still reads a
 `wip:` count from the record finds `unbounded` there, until tedeuxx/mhw#216 stops reading it.
 
+## Adjustments to phw skills
+
+No closing rite commits a report here (owner, 2026-12-29).
+
+- **`sprint-review`, `sprint-retrospective`:** write no report, scope record or persona file in the
+  repository; texts stay in the scratchpad until the closing report, which their milestone lines link.
+  What all three leads accept is filed as rule 11 says.
+- **`sprint-planning`:** writes no `docs/planning/` file; the milestone's description is its record and
+  link. It reads the closing report and the open `Candidate rule:` Issues, which the owner rules in comments.
+
 ## How work is dispatched
 
 The main session hands each piece of work to the profile that owns it. **The profiles are those of
@@ -243,9 +259,8 @@ here. The agent definitions that phw ships are the live roster, and no list here
 fail when invoked.
 
 **Every dispatch is a fresh instance.** Never carry an instance across issues, nor the builder's
-instance into review; proposing and building are separate dispatches too. The `harness-engineer` may both
-build and review a `loop` item, but in two contexts, because a verdict attests the diff the reviewing
-context holds.
+instance into review; proposing and building are separate dispatches too. `software-engineer` builds a
+`loop` item; `harness-engineer` reviews it and never builds it (`workflow`, *Who does what*).
 
 ## Standing rules
 

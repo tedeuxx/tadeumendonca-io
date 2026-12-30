@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 
 // An `ADR_LINK` pattern lived here (#318) — the shape of a link into the decision library, asserted over
 // every row of the rendered index. It is deleted with that index and its test (see further down); no
@@ -521,9 +521,25 @@ test.describe('routes', () => {
 // focusable; only a real browser proves the two together do what a keyboard visitor needs — that one
 // Tab reaches it, that it is VISIBLE while focused (an off-screen ghost is useless to a sighted
 // keyboard user), and that activating it leaves focus inside the content rather than on the link.
+//
+// Both tests wait, after `goto`, until React owns the page. `goto` returns with the prerendered HTML on
+// screen, and `createRoot` (src/main.tsx) later REPLACES it, dropping whatever had focus: a Tab pressed
+// in between is lost. The DOM looks the same before and after, so the signal is who built the node:
+// React puts a `__reactFiber$…` property on the elements it creates, and a parsed prerendered element
+// has none. It is a React internal; if a React upgrade renames it, the wait times out and both tests go red.
+//
+// WHAT THIS HIDES, and does not fix: a real keyboard visitor who presses Tab that early loses the focus
+// too. Fixing that means hydrating the prerendered page instead of replacing it.
+async function waitForReactToOwnThePage(page: Page) {
+  await page.waitForFunction(() =>
+    Object.keys(document.querySelector('#root > *') ?? {}).some((key) => key.startsWith('__reactFiber$')),
+  );
+}
+
 test.describe('skip link', () => {
   test('one Tab reaches it, it is visible, and activating it moves focus into the content', async ({ page }) => {
     await page.goto('/pt/');
+    await waitForReactToOwnThePage(page);
 
     await page.keyboard.press('Tab');
     const skip = page.getByRole('link', { name: 'Pular para o conteúdo' });
@@ -552,6 +568,7 @@ test.describe('skip link', () => {
 
   test('serves the English edition its own label', async ({ page }) => {
     await page.goto('/en/');
+    await waitForReactToOwnThePage(page);
     await page.keyboard.press('Tab');
     await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
   });

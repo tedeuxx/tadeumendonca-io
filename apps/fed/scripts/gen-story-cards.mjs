@@ -8,6 +8,9 @@
 // browser. The cards are consumed by the reader's share-to-Story (#789); the template is also the
 // visual base of the short-video generator (#820).
 //
+// With `--owner <key> <pt|en>` (`npm run gen-owner-story`, #904) it draws ONE card, with the owner's own
+// QR (`instagram` / `author-post`), into the ignored `.brand/distribution/`, and touches no committed card.
+//
 // What the card carries, and nothing else (the owner's rulings on #662): the `tadeumendonca.io`
 // wordmark in the display face with the accent, as on the OG cards (`«Domínio»`); the article title in
 // the card's locale (`«Título no idioma»`, no new copy for the format); and a QR encoding the neutral
@@ -16,6 +19,7 @@ import { chromium } from '@playwright/test';
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { resolve, join, relative } from 'node:path';
 
+import { outputDir as privateDir } from './gen-distribution.mjs';
 import { articleKeysIn } from './og-cards.mjs';
 import {
   LOCALES,
@@ -25,6 +29,7 @@ import {
   TITLE_MAX_LINES,
   TITLE_SIZES,
   fitTitle,
+  parseStoryArgs,
   qrMatrix,
   storyFrameHtml,
   storyPayload,
@@ -51,10 +56,19 @@ if (keys.length === 0) {
   process.exit(0);
 }
 
-mkdirSync(outDir, { recursive: true });
+// Read before anything is deleted: an argument it does not know stops the run here.
+const owner = parseStoryArgs(process.argv.slice(2), keys, process.env);
+const targetDir = owner ? privateDir : outDir;
+const cards = owner
+  ? [owner]
+  : keys.flatMap((key) =>
+      LOCALES.map((locale) => ({ key, locale, qrPayload: storyPayload(key), fileName: `${key}.${locale}.png` })),
+    );
+
+mkdirSync(targetDir, { recursive: true });
 // Regenerated from scratch: an incremental write would leave a retired article's card behind, and a
 // printed QR for an article the site no longer lists is the stale artifact this feature cannot recall.
-for (const f of readdirSync(outDir)) if (f.endsWith('.png')) rmSync(join(outDir, f));
+if (!owner) for (const f of readdirSync(outDir)) if (f.endsWith('.png')) rmSync(join(outDir, f));
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: STORY_WIDTH, height: STORY_HEIGHT }, deviceScaleFactor: 1 });
@@ -76,40 +90,37 @@ const measureIn = (size) =>
 /* eslint-enable no-undef */
 
 let written = 0;
-for (const key of keys) {
-  const qrPayload = storyPayload(key);
-  const modules = qrMatrix(qrPayload).length;
-  for (const locale of LOCALES) {
-    const label = `${key}.${locale}`;
-    const title = titleFrom(readFileSync(join(blogDir, `${label}.md`), 'utf8'), `${label}.md`);
-    await page.setContent(storyFrameHtml({ title, locale, qrPayload, fonts }), { waitUntil: 'networkidle' });
-    // eslint-disable-next-line no-undef -- serialized and evaluated in the browser page, not in Node
-    await page.evaluate(() => document.fonts.ready);
+for (const { key, locale, qrPayload, qrEcl, fileName } of cards) {
+  const modules = qrMatrix(qrPayload, qrEcl).length;
+  const label = `${key}.${locale}`;
+  const title = titleFrom(readFileSync(join(blogDir, `${label}.md`), 'utf8'), `${label}.md`);
+  await page.setContent(storyFrameHtml({ title, locale, qrPayload, qrEcl, fonts }), { waitUntil: 'networkidle' });
+  // eslint-disable-next-line no-undef -- serialized and evaluated in the browser page, not in Node
+  await page.evaluate(() => document.fonts.ready);
 
-    // Measured, never trusted: `overflow:hidden` would crop a title that does not fit into a valid PNG
-    // with its words cut off, and a screenshot cannot tell. fitTitle needs a synchronous measure, so
-    // the ladder is measured first and then decided.
-    const measured = new Map();
-    for (const size of TITLE_SIZES) measured.set(size, await measureIn(size));
-    const size = fitTitle((s) => measured.get(s));
-    if (size === null) {
-      const smallest = TITLE_SIZES.at(-1);
-      throw new Error(
-        `${label}: the title does not fit the Story card at ${smallest}px within ${TITLE_MAX_LINES} lines ` +
-          `(${JSON.stringify(measured.get(smallest))}) — "${title}". Shorten it or rework the ladder; a ` +
-          'printed card with its words cut cannot be taken back.',
-      );
-    }
-    await measureIn(size);
-    await page.screenshot({
-      path: join(outDir, `${label}.png`),
-      clip: { x: 0, y: 0, width: STORY_WIDTH, height: STORY_HEIGHT },
-    });
-    console.log(`${label}: ${size}px title, ${measured.get(size).lines} line(s); QR ${modules} modules`);
-    written += 1;
+  // Measured, never trusted: `overflow:hidden` would crop a title that does not fit into a valid PNG
+  // with its words cut off, and a screenshot cannot tell. fitTitle needs a synchronous measure, so
+  // the ladder is measured first and then decided.
+  const measured = new Map();
+  for (const size of TITLE_SIZES) measured.set(size, await measureIn(size));
+  const size = fitTitle((s) => measured.get(s));
+  if (size === null) {
+    const smallest = TITLE_SIZES.at(-1);
+    throw new Error(
+      `${label}: the title does not fit the Story card at ${smallest}px within ${TITLE_MAX_LINES} lines ` +
+        `(${JSON.stringify(measured.get(smallest))}) — "${title}". Shorten it or rework the ladder; a ` +
+        'printed card with its words cut cannot be taken back.',
+    );
   }
+  await measureIn(size);
+  await page.screenshot({
+    path: join(targetDir, fileName),
+    clip: { x: 0, y: 0, width: STORY_WIDTH, height: STORY_HEIGHT },
+  });
+  console.log(`${label}: ${size}px title, ${measured.get(size).lines} line(s); QR ${modules} modules`);
+  written += 1;
 }
 
 await browser.close();
-writeFileSync(join(outDir, '.gitkeep'), '');
-console.log(`Wrote ${written} Story card(s) to ${relative(root, outDir)}/ (${STORY_WIDTH}x${STORY_HEIGHT} each).`);
+if (!owner) writeFileSync(join(outDir, '.gitkeep'), '');
+console.log(`Wrote ${written} Story card(s) to ${relative(root, targetDir)}/ (${STORY_WIDTH}x${STORY_HEIGHT} each).`);

@@ -9,8 +9,8 @@ test.use({ locale: 'pt-BR' });
 test.describe('content detail', () => {
   test('opens an article by slug, renders its markdown, and offers a share control', async ({ page }) => {
     await page.goto('/pt/blog/meu-compromisso');
-    // The detail header reads "Blog".
-    await expect(page.getByRole('heading', { name: 'Blog', exact: true })).toBeVisible();
+    // The detail header reads "Blog". It is not a heading: the article's title is the page's one h1.
+    await expect(page.locator('p', { hasText: /^Blog$/ })).toBeVisible();
     await expect(page.getByRole('heading', { name: /Meu Compromisso/ })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'O compromisso' })).toBeVisible(); // markdown body rendered
     // Share is chrome (share.share): pt-BR renders "Compartilhar" under the pinned locale.

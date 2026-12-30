@@ -170,6 +170,13 @@ describe('the branches the first period does not reach', () => {
     expect(card.textContent).toContain('effort not declared');
   });
 
+  // It renders inside a Markdown body, whose lists carry markers; these two opt out by class (#907).
+  it('keeps its own lists out of the Markdown list markers', () => {
+    const lists = [...provider(render('en', attested()), 'anthropic').querySelectorAll('ul')];
+    expect(lists).toHaveLength(2);
+    for (const list of lists) expect(list).toHaveClass('list-none');
+  });
+
   it('renders an allocated amount once an allocation is estimable', () => {
     const s = variant((x) => {
       Object.assign(x, attested());

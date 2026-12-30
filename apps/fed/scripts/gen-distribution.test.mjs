@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { URL } from 'node:url';
 import {
   authorLink,
+  bilingualPost,
   buildDrafts,
   editionUrlFor,
   EN_SIGNPOST,
@@ -14,7 +15,8 @@ import {
   renderDraft,
   shareUrlFor,
   writeDrafts,
-  xPost,
+  xThread,
+  THREAD_GUIDANCE,
   youTubeDescription,
 } from './gen-distribution.mjs';
 import { localizedArticleRouteFor, localizedRoutes, neutralArticleRoutes, SITE_URL } from './routes.mjs';
@@ -59,8 +61,8 @@ Body.
 
 // Language markers read from the OUTPUT, spelled here rather than imported, so a mutation of the
 // generator's constants cannot be mirrored into the expectation.
-const PT_BLOCK = 'teaser em português';
-const EN_BLOCK = 'English teaser';
+const PT_BLOCK = 'digest em português';
+const EN_BLOCK = 'English digest';
 
 /** One `## ` section of a rendered kit, from its heading to the next one. */
 function section(content, heading) {
@@ -192,10 +194,19 @@ describe('linkedInPost — bilingual, Portuguese first, neutral link and hashtag
     expect(post).not.toContain('Versão em português');
   });
 
+  // published-voice rule 19: the trailing block carries its own one-line marker immediately above it.
+  // Pinned by LINE ADJACENCY, so a blank line or a marker elsewhere in the post is red.
+  it('marks the English block with a one-line 🇺🇸 marker directly above it', () => {
+    const lines = post.split('\n');
+    const english = lines.findIndex((l) => l.includes(EN_BLOCK));
+    expect(lines[english - 1]).toBe('🇺🇸 English');
+    expect(lines.indexOf(LANGUAGE_SEPARATOR)).toBeLessThan(english - 1);
+  });
+
   // The owner ruled 🇺🇸 on 2026-09-19 (published-voice rule 19, point 4), against 🇬🇧 and against no
-  // flag. Exactly one flag renders, and it is that one.
-  it('renders exactly one flag, the ruled 🇺🇸', () => {
-    expect(post.match(/🇺🇸/g)).toHaveLength(1);
+  // flag. Two lines carry a flag, the opening hint and the marker, and both carry that one.
+  it('renders the ruled 🇺🇸 on the hint and on the marker, and no other flag', () => {
+    expect(post.match(/🇺🇸/g)).toHaveLength(2);
     expect(post).not.toContain('🇬🇧');
     expect(post).not.toContain('🇧🇷');
   });
@@ -225,30 +236,41 @@ describe('linkedInPost — bilingual, Portuguese first, neutral link and hashtag
   });
 });
 
-// X opens in ENGLISH (the same amendment). Swapping the order in the source turns this red.
-describe('xPost — bilingual, English first, neutral link at the foot, no hashtags', () => {
+// Rule 19 is written by role, so a reversed order moves the hint and the marker to the Portuguese block.
+describe('bilingualPost — the hint and the marker follow the trailing block', () => {
+  it('points at Portuguese, in Portuguese, when English leads', () => {
+    const lines = bilingualPost({ order: ['en', 'pt'], url: 'U' }).split('\n');
+    expect(lines[0]).toBe(PT_SIGNPOST);
+    expect(lines[lines.findIndex((l) => l.includes(PT_BLOCK)) - 1]).toBe('🇧🇷 Português');
+    expect(lines.at(-1)).toBe('U');
+  });
+});
+
+// X is English only (owner ruling on #605, 2026-12-28): an opinion thread ending in the article link.
+describe('xThread — English only, 3 to 5 post slots, the link in the last post', () => {
   const url = authorLink(`${SITE_URL}/blog/my-commitment`, 'x');
-  const post = xPost({ url });
+  const thread = xThread({ url });
 
-  it('orders the English block BEFORE the separator and the Portuguese block', () => {
-    const english = post.indexOf(EN_BLOCK);
-    const separator = post.indexOf(LANGUAGE_SEPARATOR);
-    const portuguese = post.indexOf(PT_BLOCK);
-    expect(english).toBeGreaterThan(-1);
-    expect(english).toBeLessThan(separator);
-    expect(separator).toBeLessThan(portuguese);
+  // The owner, 2026-12-30 (#904): 3 to 5 posts, the link in the last one.
+  it('offers 3 posts and 2 optional ones, with the link inside the last post', () => {
+    expect(thread.split('\n\n')).toEqual([
+      '[post 1 — write it in your voice, in English]',
+      '[post 2 — write it in your voice, in English]',
+      '[post 3, optional — write it in your voice, in English]',
+      '[post 4, optional — write it in your voice, in English]',
+      `[last post — write it in your voice, in English]\n${url}`,
+    ]);
   });
 
-  // The ruled string (2026-09-21), now on the post that opens in English.
-  it('opens with the ruled Portuguese signpost', () => {
-    expect(post.split('\n')[0]).toBe('🇧🇷 Versão em português abaixo.');
-    expect(PT_SIGNPOST).toBe('🇧🇷 Versão em português abaixo.');
-    expect(post).not.toContain('metade');
+  it('carries no signpost, no second language and no hashtag', () => {
+    expect(thread).not.toMatch(/🇧🇷|🇺🇸|português|English version/);
+    expect(thread).not.toContain(LANGUAGE_SEPARATOR);
+    expect(thread).not.toMatch(/(^|\s)#[A-Za-z]/);
   });
 
-  it('ends with the link and carries no hashtag', () => {
-    expect(post.trimEnd().endsWith(url)).toBe(true);
-    expect(post).not.toMatch(/(^|\s)#[A-Za-z]/);
+  // No length per post is ruled.
+  it('states no length', () => {
+    expect(`${thread.replace(url, '')}\n${THREAD_GUIDANCE}`).not.toMatch(/characters?|caracteres|words?\b/i);
   });
 });
 
@@ -277,30 +299,67 @@ describe('renderDraft and buildDrafts — the four posts of one fixture article'
   const [draft] = buildDrafts(['my-commitment.en.md'], ROUTES, () => ARTICLE, EDITIONS);
   const content = draft.content;
 
-  it('emits the four sections in order: LinkedIn, X, YouTube PT, YouTube EN', () => {
-    const order = ['## LinkedIn —', '## X —', '## YouTube — Portuguese Short', '## YouTube — English Short'].map((h) =>
-      content.indexOf(h),
-    );
+  it('emits the sections in order: LinkedIn, X, Instagram, YouTube PT, YouTube EN', () => {
+    const order = [
+      '## LinkedIn —',
+      '## X —',
+      '## Instagram —',
+      '## YouTube — Portuguese Short',
+      '## YouTube — English Short',
+    ].map((h) => content.indexOf(h));
     expect(order.every((i) => i > -1)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
   });
 
-  // Guards the WIRING: each section carries its own platform's order, not only the pure functions.
-  it('wires LinkedIn Portuguese first and X English first into the kit', () => {
+  // Guards the WIRING: each section carries its own platform's shape, not only the pure functions.
+  it('wires the bilingual digest into LinkedIn and the English-only thread into X', () => {
     const li = section(content, 'LinkedIn —');
     const x = section(content, 'X —');
     expect(li.indexOf(PT_BLOCK)).toBeLessThan(li.indexOf(EN_BLOCK));
-    expect(x.indexOf(EN_BLOCK)).toBeLessThan(x.indexOf(PT_BLOCK));
     expect(li).toContain('Portuguese first, English below');
-    expect(x).toContain('English first, Portuguese below');
+    expect(li).toContain('🇺🇸 English\n');
+    expect(x).toContain('opinion thread, English only');
+    expect(x).toContain(xThread({ url: draft.urls.x }));
+    // The ruling is visible to the drafter, above the posts.
+    expect(x).toContain(
+      "> 3 to 5 posts: your whole opinion, the article's turn held back for the link, which is in the last post.",
+    );
+    expect(x.indexOf('> 3 to 5 posts')).toBeLessThan(x.indexOf('[post 1'));
+    expect(x).not.toContain('português');
   });
 
-  // Each post names the render it carries, by language only (#818 intake, product-lead item 2).
-  it('names the video each post carries, in the post\'s opening language', () => {
-    expect(section(content, 'LinkedIn —')).toContain('Video: the Portuguese render.');
-    expect(section(content, 'X —')).toContain('Video: the English render.');
+  it('prints no video line or teaser slot for LinkedIn or X, and no same-batch rule', () => {
+    for (const heading of ['LinkedIn —', 'X —']) {
+      expect(section(content, heading), heading).not.toMatch(/video|render|teaser/i);
+    }
+    expect(content).not.toMatch(/same batch|teaser/i);
+    // The control: the Shorts still name their video, so the scan above is not matching an empty kit.
     expect(section(content, 'YouTube — Portuguese Short')).toContain('Video: the Portuguese Short.');
     expect(section(content, 'YouTube — English Short')).toContain('Video: the English Short.');
+  });
+
+  it('keeps both YouTube description slots, marked optional', () => {
+    for (const [heading, locale] of [
+      ['YouTube — Portuguese Short', 'pt'],
+      ['YouTube — English Short', 'en'],
+    ]) {
+      const part = section(content, heading);
+      expect(part.split('\n')[0]).toContain('(optional)');
+      expect(part).toContain(youTubeDescription({ locale, url: draft.urls.youtube[locale] }));
+    }
+  });
+
+  it("gives the owner's Story link, instagram / social / author-post on the neutral address, and its card command", () => {
+    const part = section(content, 'Instagram —');
+    const links = linksIn(part);
+    expect(links).toHaveLength(1);
+    expect(links[0].pathname).toBe('/blog/my-commitment');
+    expect(Object.fromEntries(links[0].searchParams)).toEqual({
+      utm_source: 'instagram',
+      utm_medium: 'social',
+      utm_campaign: 'author-post',
+    });
+    expect(part).toContain('npm --prefix apps/fed run gen-owner-story -- my-commitment <pt|en>');
   });
 
   it('carries the NEUTRAL address on LinkedIn and X, tagged with each platform', () => {
@@ -333,7 +392,7 @@ describe('renderDraft and buildDrafts — the four posts of one fixture article'
 
   it('marks itself as a scaffold to be voiced, and says nothing is posted', () => {
     expect(content).toMatch(/Voice every slot before posting/);
-    expect(content).toContain('Nothing\nhere is posted.');
+    expect(content).toContain('Nothing here is posted.');
   });
 
   it('reports the untagged neutral URL as the draft\'s address', () => {

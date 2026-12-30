@@ -19,7 +19,8 @@ export const SHARE_MEDIUM = 'social';
  *  link it scaffolds with it (LinkedIn, X and both YouTube Shorts, the owner's ruling on #819), so the
  *  separation now holds by construction rather than by the drafts happening to emit a clean URL. Since
  *  #820 the short video's closing QR (`scripts/video.mjs`) carries it too, with the platform's own source
- *  (LinkedIn, X or YouTube), never `reader-share`.
+ *  (LinkedIn, X or YouTube), never `reader-share`. Since #904 the owner's own Instagram Story carries it
+ *  with `utm_source=instagram`: the kit's Story link and the QR on the card rendered for him.
  *
  *  `author-`, not `owner-`: `reader` is a role toward the CONTENT, and its matched counterpart is the
  *  person who wrote it. `owner` is a role toward the PROPERTY, and a recipient glancing at the URL under
@@ -29,13 +30,13 @@ export const SHARE_MEDIUM = 'social';
 export const SHARE_CAMPAIGN = 'reader-share';
 export const AUTHOR_CAMPAIGN = 'author-post';
 
-/** The campaign on the QR printed on the vertical Story card (#662; the 2026-11-21 amendment to
- *  ADR-0005's *Campaign tagging of shared links*). It names the ARTIFACT: the card a reader sends to
- *  their own Instagram Story (#789), the only way the site reaches Instagram — the author posts no
- *  Stories. So it measures arrivals from that card apart from the link shares (`reader-share`), whose
- *  lifetime and mechanism differ. A printed QR outlives every Story and cannot be re-tagged, so this
- *  string is immutable from the first card generated with it. A frame reusing the card's layout
- *  elsewhere (#820) passes its own QR payload, never this one. */
+/** The campaign on the QR printed on the committed vertical Story card (#662; the 2026-11-21 amendment
+ *  to ADR-0005's *Campaign tagging of shared links*). It names the ARTIFACT: the card a reader sends to
+ *  their own Instagram Story (#789). So it measures arrivals from that card apart from the link shares
+ *  (`reader-share`), whose lifetime and mechanism differ. The author's own Story is not counted here: it
+ *  carries `AUTHOR_CAMPAIGN`, on a card rendered apart and never committed (#904). A printed QR outlives
+ *  every Story and cannot be re-tagged, so this string is immutable from the first card generated with
+ *  it. A frame reusing the card's layout elsewhere (#820) passes its own QR payload, never this one. */
 export const STORY_CAMPAIGN = 'story-card';
 
 /**
@@ -64,7 +65,7 @@ export const STORY_CAMPAIGN = 'story-card';
 export type ShareSource = 'whatsapp' | 'x' | 'linkedin' | 'share-sheet' | 'copy-link' | 'instagram';
 
 /**
- * The source stamped on the Story card's QR (#662). `instagram`, not `instagram-story`: the network is
+ * The source stamped on the Story card's QR (#662), and on the author's own Story (#904). `instagram`, not `instagram-story`: the network is
  * the source and the artifact is already the campaign (`STORY_CAMPAIGN`), the split the 2026-10-16
  * amendment in ADR-0005's *Campaign tagging of shared links* applies to profiles. Exported as a
  * constant so the build-time generator, which cannot type-check its own literal, takes the spelling

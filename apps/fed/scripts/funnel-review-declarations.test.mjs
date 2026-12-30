@@ -173,7 +173,7 @@ describe('funnel-review declarations — the per-post record and the baseline ru
     expect(module).toBe('apps/fed/scripts/funnel-posts.mjs');
   });
 
-  it('declares a post set of slots the record can fill: a text platform alone, a video platform per language', () => {
+  it('declares a post set of slots the record can fill: a text platform alone, a Story or Short per language', () => {
     const set = one('post-set');
     expect(new Set(set).size).toBe(set.length);
     for (const slot of set) {
@@ -182,8 +182,8 @@ describe('funnel-review declarations — the per-post record and the baseline ru
       const post = { platform, language: language ?? funnelPosts.TEXT_LANGUAGES[0] };
       expect(funnelPosts.slotOf(post), slot).toBe(slot);
     }
-    // The strategy's four authored posts per piece (requirements document, sections 3 and 4).
-    expect([...set].sort()).toEqual(['linkedin', 'x', 'youtube:en', 'youtube:pt']);
+    // A piece is published when the LinkedIn post and the X thread are out (the default in #605).
+    expect([...set].sort()).toEqual(['linkedin', 'x']);
   });
 
   it("states the owner's baseline: three fully posted pieces before any numeric target", () => {

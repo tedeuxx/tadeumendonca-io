@@ -1,6 +1,6 @@
 ---
 name: "funnel-review"
-description: "Read the content funnel end to end for one period — the site's own analytics and the post metrics for what was published — and return at most two findings about where the funnel breaks. Use when the retrospective runs at the close of an iteration, or when the owner types it against a period worked by hand. It returns observations for the owner, never a ruling, and it gates nothing. It takes an optional period as its argument, typed after its name; without one it uses the active iteration."
+description: "Read the content funnel end to end for one period — the site's own analytics and the post metrics for what was published — and return at most two findings about where the funnel breaks. Use when the retrospective runs at the close of an iteration, or when the owner types it against a period worked by hand. It returns observations for the owner in the closing report, never a ruling, writes no versioned report file, and gates nothing. It takes an optional period as its argument, typed after its name; without one it uses the active iteration."
 metadata:
   purpose: "give published content a feedback loop the loop itself can run, because every gate in this harness reads a diff and not one of them can see whether anything published was reached, read or acted on"
 ---
@@ -56,8 +56,8 @@ not a posture that could be tightened later — it is what makes the rite admiss
 
 **It is NOT a generator of work.** The prototype produced three tracked items from one sitting; a
 rite producing three items per period is a machine for generating work, which is the failure this
-loop names first. **The cap is two findings**, declared as a number in this skill's report templates (step 2; in
-`mhw funnel-review` until mhw#599) and printed into every report.
+loop names first. **The cap is two findings**, declared as a number in this skill's section templates (step 2; in
+`mhw funnel-review` until mhw#599) and printed into every section.
 
 **It is NOT a publisher of unbounded numbers.** Every figure ships with its sample size and the
 ceiling that bounds it, or it is printed as unusable and not as a figure.
@@ -79,8 +79,13 @@ here declares an interval for any rite.)*
 persona that ran, in isolation, about the **method**; this reads the **audience**. Neither finds the
 other's class, which is the same reason `/sprint-review` is a separate rite rather than a section of
 one. The order is `/sprint-review` → `/funnel-review` → `/sprint-retrospective` → `/sprint-planning`:
-this rite's report is evidence the retrospective can feed back, exactly as the sweep's report is, so
+this rite's section is evidence the retrospective can feed back, as the sweep's findings are, so
 running it after the consultation would produce evidence the consultation could not read.
+
+**This rite writes no report file** (owner, 2026-12-29: *«não acho que precisamos de arquivos
+versionados com esses inputs gerados. somente issues após consenso dentro do time de agentes»*, #910).
+Its section goes into the closing rites' one report (phw's `sprint-retrospective`, step 7). The reports
+already under `docs/funnel-review/` stay as history; none is added.
 
 **The conditional in his own sentence is carried rather than resolved.** *«considerando que
 deveríamos estar trabalhando em sprints de 1 semana»* presupposes a ceremony that fires at a
@@ -122,7 +127,7 @@ more of those lines to one of them than it removed. It prints
 1 on a git failure, so a failure does not read as *never*. So *ran and found nothing* counts, and a
 README or a `FUNNEL-REVIEW-NOT-COLLECTED` report does not.~~ *(Struck 2026-12-05, mhw#598: `mhw rite-cadence`
 left the CLI.)* **The check now reads the `## Rites ran` section of the iteration's milestone, and this
-rite writes its line there in step 3a only for a report carrying `FUNNEL-REVIEW-RAN`.** So *ran and found
+rite writes its line there in step 3a only for a closing report carrying `FUNNEL-REVIEW-RAN`.** So *ran and found
 nothing* still counts, and a `FUNNEL-REVIEW-NOT-COLLECTED` report still does not. **Noticing is not firing:** the check
 reports and dispatches nothing, and it runs only when a session runs it. It decides no interval
 either: it prints a date, and nothing in this method says how old is too old.
@@ -150,7 +155,7 @@ node apps/fed/scripts/funnel-ga4.mjs --check                   # the status and 
 - **It runs on Node 26**, the environment's default. Node 22 also needs `NODE_USE_ENV_PROXY=1`, or the
   request skips the proxy and is refused; the script says so instead of blaming the secret.
 - **Any session or dispatched agent with a shell in that environment can run it.**
-- **No run was ever compared with the GA interface.** Say so in every report.
+- **No run was ever compared with the GA interface.** Say so in every closing report.
 
 **The social figures (`linkedin`, `x`, `instagram`) come from the owner.** No agent reads those
 platforms. He fills them in (*I fill*) or skips them (*Skip*), step 0.
@@ -159,7 +164,7 @@ platforms. He fills them in (*I fill*) or skips them (*Skip*), step 0.
 
 1. **The rite is CONDITIONALLY COLLECTABLE.** The script reads only where the network secret exists, and
    the social figures exist only when the owner writes them.
-2. **So the two states print DIFFERENT LITERALS**, at column 0, in the report:
+2. **So the two states print DIFFERENT LITERALS**, each on a line of its own, in the closing report:
 
    | literal | what it means |
    |---|---|
@@ -168,7 +173,7 @@ platforms. He fills them in (*I fill*) or skips them (*Skip*), step 0.
 
    **A rite that quietly does nothing is indistinguishable from one that ran and found nothing.** That
    is this repository's own named worst shape and it is the whole reason the two literals exist.
-   Step 2's two report templates carry one literal each, and no test in this repository checks that
+   Step 2's two section templates carry one literal each, and no test in this repository checks that
    each template carries its own literal and **not** the other's.
 
 ## The containment is STATED, not implied — ~~measured, at head~~ at this method's real level
@@ -253,7 +258,7 @@ as a picker with these two options.** Each option states its consequence, and th
 | option | its consequence, stated in the option |
 |---|---|
 | **I fill** the missing figures in `collected/<period>.tsv` | he types them himself, and step 2 reads the file unchanged |
-| **Skip** them for `<period>` | without the site's figures, one `collected: no skipped by the owner on <date>: <reason>` line is written and the report is not-collected; without the social figures only, a `#` line records the skip and the report runs on the site's figures |
+| **Skip** them for `<period>` | without the site's figures, one `collected: no skipped by the owner on <date>: <reason>` line is written and the run is not-collected; without the social figures only, a `#` line records the skip and the analysis runs on the site's figures |
 
 - **The picker is asked before anything is written.** A headless session has no picker; do not replace
   it with numbered prose.
@@ -266,12 +271,14 @@ as a picker with these two options.** Each option states its consequence, and th
 
 ### 1 · Collect — the script for the site's analytics, the owner for the social figures
 
-**The output of this step is a file, not a paragraph:**
+**The output of this step is a committed file, not a paragraph:**
 `docs/funnel-review/collected/<period>.tsv` in the consuming repository, in the shape *The collection
 file* below declares. ~~in the contract the method installed beside its scripts~~ *(struck
 2026-11-24, mhw#599: the contract left with the command; its declarations are below.)* Until #181 this sentence pointed
 at a README inside the store, and that README lived only in the plugin's own store, in the mirror repository, which
-a rite installed from the method cannot read. The store is the consuming
+a rite installed from the method cannot read. The main session collects it, commits it on a branch, pushes it and opens its pull request **before it
+dispatches the driver**, so that the section can link it at that commit. The commit refers to an open
+`ready` Issue (`Refs #N`): phw's push hook refuses a push that names none. The store is the consuming
 repository's; a store kept in another repository before #181 stays there, as history, and the
 baseline restarts in the consumer's.
 
@@ -315,7 +322,7 @@ Read, for the period:
 
 **Declare the internal-traffic state; never leave it to be assumed.** The collection file carries one
 column-0 line, `internal-traffic: <none|testing-excluded-by-query|active> <effective-date> <how>`, and
-the report header prints it. A file without it prints an UNDECLARED line saying the figures may
+the section header prints it. A file without it prints an UNDECLARED line saying the figures may
 include the owner's own sessions. By the state of the property's internal-traffic filter:
 
 - **in Testing** — exclude marked traffic in every query, declare `testing-excluded-by-query`, **and**
@@ -323,7 +330,7 @@ include the owner's own sessions. By the state of the property's internal-traffi
   calibration figure: it says how much the exclusion removed;
 - **Active** — declare `active` with the date it took effect. From then on the property drops marked
   sessions before any query sees them, so **the calibration count can no longer be observed**. A
-  window that starts before the effective date is **only partly filtered**: say so in the report, and
+  window that starts before the effective date is **only partly filtered**: say so in the section, and
   do not compare it with a fully filtered period as if the two were alike;
 - **no marking exists** — declare `none`, and read every figure as including the owner's own sessions.
 
@@ -354,9 +361,8 @@ figure: <surface> <metric> <value> <sample-size>
 - **`<sample-size>` is mandatory and is digits only.** A line without one is not a figure.
 - **The period name is any string that sorts.** The prior period is the greatest collected name
   lexically below this one; lexical on purpose, so mix no two naming conventions in one store.
-- **The two files of a period are different kinds of thing.** `collected/<period>.tsv` is the only
-  record that a surface was read, and what the next period compares against; `<period>.md` is the
-  report, derived from it. Keep both.
+- **The collection file is the only file of a period.** It is the only record that a surface was read,
+  and what the next period compares against. The analysis is derived from it and is not committed.
 
 ~~**Write `collected: no <reason>` and stop when the browser is not authenticated.**~~ *(Struck
 2026-11-01, #131: it let the not-collected file be written without asking him.)* **When the script
@@ -414,20 +420,23 @@ its state is one of the three and it carries a date and a `<how>`. Otherwise wri
 `internal-traffic: UNDECLARED — figures may include the owner's own sessions`, quoting what the file
 declared, if anything.
 
-**Check before you land it**, because nothing else will: every figure's value and n are the ones on its
+**Check before you return it**, because nothing else will: every figure's value and n are the ones on its
 source line, every baseline is the prior file's line it names, and no figure lacks a `source:`. The
 figures are your reading of the file, not a computation anyone can re-run byte for byte; the source
 citation is what makes each one checkable.
 
-### The report — two templates, one per state
+### The section of the closing report — two templates, one per state
+
+It is a section of the closing report, never a file in the repository. `<link>` is
+`https://github.com/<owner>/<repo>/blob/<commit>/docs/funnel-review/collected/<period>.tsv`, with the
+commit that holds the file read.
 
 **NOT-COLLECTED** (no findings section at all):
 
 ```
-# <period> — funnel review
+## Funnel review — <period>
 
-commit: <git rev-parse HEAD of the store's repository>
-collection: docs/funnel-review/collected/<period>.tsv
+collection: <link>
 cap: 2 findings, the ceiling and not a quota
 <the internal-traffic line, or UNDECLARED>
 
@@ -436,59 +445,62 @@ FUNNEL-REVIEW-NOT-COLLECTED
 Nothing was read this period. Reason: <the reason>
 
 This is NOT "the funnel is healthy" and it is NOT "no findings". No surface was reached, so this
-report makes no claim about the funnel at all.
+section makes no claim about the funnel at all.
 ```
 
 **RAN**:
 
 ```
-# <period> — funnel review
+## Funnel review — <period>
 
-commit: <git rev-parse HEAD of the store's repository>
-collection: docs/funnel-review/collected/<period>.tsv
+collection: <link>
 cap: 2 findings, the ceiling and not a quota
 <the internal-traffic line, or UNDECLARED>
 
 FUNNEL-REVIEW-RAN
 
-## Figures
+### Figures
 
 <one line per figure, as above; or "None. The surfaces were read and returned no usable figure.">
 
-## Unusable collection lines
+### Unusable collection lines
 
 <only when there is one>
 
-## Findings
+### Findings
 
 <at most 2, or "None this period">
 
-## What I would leave alone
+### What I would leave alone
 ```
 
-The literal is written **at column 0, exactly once**, and the two never appear in one report. The cap
-line is in every report. **The candidate-rule shape (step 3) goes under Findings only, and only at
-column 0 when it is a real candidate**: never paste it as an example, or the planning queue counts it.
+The literal is on a line of its own, **exactly once**, and the two never appear together. The cap line
+is in every section. The closing report may be written in the owner's language; the literals, the figure
+lines and a candidate's two lines stay as written here.
 
-### 3 · Report — at most two findings, into the store
+### 3 · Return — at most two findings, into the closing report
 
-`product-lead` writes `docs/funnel-review/<period>.md`. It is the driver where the project's root
+`product-lead` returns the section as its answer and writes no report file. The main session puts it
+into the closing report word for word, and keeps it in its scratchpad until then. `product-lead` is the
+driver where the project's root
 brief gives it the market side: since mhw#578 its method brief carries none, and a consuming project
 that runs this rite carries that half as a rule in its own brief (this rite leaves the method with the
 content lane, mhw#577). **In a project with no such rule, do not dispatch it for this rite: say so.**
-The owner named that view for exactly this work. It holds `Write` and `Bash`, so it does step 2 and
-lands the file itself; nothing
-is relayed through the orchestrator, because relaying is what turns a rite's own artifact into
-somebody else's summary of it.
+The owner named that view for exactly this work. It is dispatched for step 2, with the commit that holds
+the collection file.
+Where no closing rites run, the section is delivered alone, as the closing report would be.
 
-**When the report compares posts, it compares them BY FORMAT CODE (mhw#564).** Read the format
-segment of each post figure and group by it: `F1` against `F1`, `F2` against `F2`, each `F3` variant
-on its own, on **reactions and comments**, which are what a post is measured on; impressions are
-context, not the score. Never pool formats into one average, and never compare a rotation post with
-an `F1` post as if alike: one carries a link and an article, the other carries neither. **`unlabelled`
-posts are reported as such and left out of every per-format comparison.** Say the n of each group
-beside it; one post per format is a story about one post. A per-format group is a derived figure
-(step 2): it names every source line it used.
+**When the analysis compares posts, it groups them BY NETWORK AND FORMAT CODE (mhw#564, #910).** The
+network is the figure's surface (`linkedin`, `x`) and the code is its format segment. Compare only
+posts that share both: `linkedin` `F1` against `linkedin` `F1`, `x` `F1` against `x` `F1`, `F2` and each
+`F3` variant likewise, on **reactions and comments**, which are what a post is measured on; impressions
+are context, not the score. **A figure of LinkedIn and a figure of X are never one format:** `F1` is a
+digest on LinkedIn and an opinion thread on X (`published-voice`, rule 26), so never pool or rank the
+two networks together. Never pool formats into one average, and never compare a rotation post with an
+`F1` post as if alike: one carries a link and an article, the other carries neither. **`unlabelled`
+posts are reported as such and left out of every comparison.** Say the n of each group beside it; one
+post in a group is a story about one post. A group figure is a derived figure (step 2): it names every
+source line it used.
 
 **A finding is:** what the numbers show · the figure that shows it · what it costs · the change
 proposed, or the price of leaving it. **At most two, the driver choosing which** — and *"None this
@@ -510,11 +522,7 @@ Evidence: <each `figure:` line it rests on, quoted verbatim from collected/<peri
   a candidate.
 - **It is a candidate inside a finding, not a third finding.** The cap is unchanged.
 - **The not-collected branch carries none**, because it carries no findings section at all.
-- **`Candidate rule:` and `Evidence:` are written at COLUMN 0**, exactly as above. The position is
-  what `/sprint-planning` reads the queue by (step 4). ~~It is also what keeps the shape that
-  `mhw funnel-review` prints as guidance from counting as a candidate.~~ *(Struck 2026-11-24, mhw#599:
-  the command left the CLI, and no report carries the shape as guidance any more.)* Write the shape
-  only for a real candidate: a pasted example at column 0 is counted as an open one.
+- Write the two lines only for a real candidate, never as an example. Step 4 says where it goes.
 
 **The honest bound on a candidate, stated with it rather than discovered later:** the samples are
 small — #473's own body reports one read event reaching a single-digit number of users over four
@@ -524,16 +532,16 @@ about that n**, and its evidence line shows the n precisely so the owner can wei
 
 ### 3a · Record the run in the iteration's milestone (mhw#598)
 
-**When the rite has finished, once the report is committed and pushed, record the run in the description of
+**When the rite has finished, once the closing report is delivered, record the run in the description of
 the milestone of the iteration whose retrospective this rite runs beside.**
 This line is what proves the rite ran (owner, 2026-11-23: «Seção no milestone»), and session check 3 of
 `workflow` reads it. The section is `## Rites ran`, one line per rite,
-`- funnel-review <YYYY-MM-DD> <report link>`; a second run for the same iteration replaces this rite's line.
-**Only a report carrying `FUNNEL-REVIEW-RAN` is a run.** A `FUNNEL-REVIEW-NOT-COLLECTED` report
+`- funnel-review <YYYY-MM-DD> <closing report link>`; a second run for the same iteration replaces this rite's line.
+**Only a closing report carrying `FUNNEL-REVIEW-RAN` is a run.** A `FUNNEL-REVIEW-NOT-COLLECTED` one
 writes no line.
-Use today's UTC date and a link to the report at its commit
-(`https://github.com/<owner>/<repo>/blob/<commit>/<path>`), so the link survives the branch. Compose
-the new description from the current one:
+Use today's UTC date and the URL of the closing report. That page is private, so the link may not open
+for other readers; the owner accepted that price (#910). Compose the new description from the current
+one:
 
 ```
 # rite-record: funnel-review
@@ -569,73 +577,40 @@ guard of `/sprint-planning` step 4a: keep the description the compose read, read
 compose again. **If the update fails, say so in the rite's report to the owner**: until the line is
 written, session check 3 reads this rite as not having run. Nothing writes the line but this step.
 
-### 4 · The output is a PROPOSAL, and the owner opens whatever becomes work
+### 4 · A candidate rule becomes an Issue, after the agents' consensus
 
 **A candidate rule reaches `published-voice` only by the owner's ruling.** He holds the voice; a
-metric does not get to change how he writes, and the loop's job is to put a defensible candidate in
-front of him, not to adopt one. So nothing in this rite edits the ruler, and a candidate he has not
-ruled on stays in its report.
+metric does not get to change how he writes. Nothing in this rite edits the ruler.
 
-~~**How a ruled candidate then lands is NOT decided** — one at a time, each on its own ruling, or as a
-queue ruled at `/sprint-planning`. #473's body leaves it open and the build asked him rather than
-choosing: the question is on #473. Until he answers, a candidate reaches him inside the period's
-report and nothing moves it further.~~ **Struck 2026-09-25: he answered.** The question was put to him
-on #473 as a picker (*"Uma por vez"* · *"Fila no planning"*), and he chose **Fila no planning**.
-Candidates accumulate as a queue, and he rules on them together at `/sprint-planning`. A candidate may
-wait up to one sprint, and that cost was stated in the option he picked.
+1. **Consensus first.** `tech-lead`, `product-lead` and `harness-engineer` review the closing report
+   (phw's `sprint-retrospective`, step 7; where no closing rites run, dispatch the three the same way).
+   The dispatch asks each to **accept or reject each candidate**. It is agreed only when all three
+   accept: silence is not consensus. Where they disagree, the report gives the owner the disagreement as
+   a decision, and no Issue is filed before he answers.
+2. **The main session files one Issue for each agreed candidate** (`AGENTS.md`, rule 11; owner,
+   2026-12-29). A dispatched agent files none. The Issue is labelled `loop`, is titled
+   `Candidate rule: <the rule>`, and has **no `ready` and no milestone**. Its body quotes each `figure:`
+   line verbatim, n included, and links `docs/funnel-review/collected/<period>.tsv` at its commit
+   (`https://github.com/<owner>/<repo>/blob/<commit>/<path>`). Where an open Issue already carries the
+   rule, add the new figures there as a comment instead.
+3. **The owner rules in a comment on the Issue, at planning.** Adopted: it gets `ready` once its
+   description is closed (`workflow`, *How work enters*), and the `published-voice` edit goes through the
+   normal lane. Held: it stays open. Not adopted: he closes it.
 
-**Decided by the build, not by his ruling: the `held` carry-over, and it lengthens that wait.** A
-candidate he marks `held` stays open and is counted again at the next planning, and he can hold it
-again there. So a held candidate can wait **more than one sprint**, with no upper limit. The option he
-picked quoted one sprint. `held` exists so that a candidate he wants to see again does not have to be
-closed as `not adopted`. Each extra sprint of waiting is his explicit act at a planning, never a
-default. It is reversible: dropping `held` from the three rulings below restores the one-sprint bound.
-
-**The queue is the reports themselves. No new store exists.** A candidate waits where the rite
-wrote it, in `docs/funnel-review/<period>.md`. A candidate is **open** until a `Ruled:` line other
-than `held` follows its `Evidence:` line(s), at column 0. A `held` line records the planning that
-deferred it, and the candidate stays open under it:
+**The queue is the open Issues**, read with:
 
 ```
-Ruled: adopted <YYYY-MM-DD> at /sprint-planning <iteration>
-Ruled: not adopted <YYYY-MM-DD> at /sprint-planning <iteration>
-Ruled: held <YYYY-MM-DD> at /sprint-planning <iteration>
+gh api repos/<owner>/<repo>/issues -X GET -f state=open -f labels=loop -f per_page=100 -f page=<page> --jq '"\(length) on this page", (.[] | select(.title | startswith("Candidate rule: ")) | [.number, .title] | @tsv)'
 ```
 
-**Why the ruling goes in the report and not somewhere new.** The candidate, its evidence and its
-ruling then sit in one versioned file, so the queue is readable with one `grep`:
+Read page 1, 2 and so on until a page says fewer than 100. No report held an open candidate when the
+queue moved here (#910).
 
-```
-grep -nE '^(Candidate rule|Evidence|Ruled):' docs/funnel-review/*.md
-```
-
-A separate queue file would be a second copy of each candidate. Nothing would keep the copy
-aligned with the report, which is the drift this repository keeps paying for. **At the time of
-writing that command prints nothing.** ~~Both reports in the store are `FUNNEL-REVIEW-NOT-COLLECTED`,
-so no candidate has ever been proposed.~~ *(Struck 2026-10-16, #128: the store gained a RAN report.)*
-As of 2026-10-10 the plugin's store held three reports: two `FUNNEL-REVIEW-NOT-COLLECTED` (sprint-02,
-sprint-04) and one `FUNNEL-REVIEW-RAN` (sprint-05) with no `Candidate rule:` line, so that command
-still printed nothing there. As of 2026-10-16 the consuming repository's `main` holds no file under
-`docs/funnel-review/`, so its store has not run. The zero is real, not a dead pattern:
-when this text was copied, the `candidate queue` test of mhw's `test/method/funnel-review.test.js` ran
-the selector over a synthetic report with a column-0 candidate and found it. No test here does.
-
-**`held` keeps the candidate open.** It is his explicit *"ask me again next planning"*, and the next
-planning's count includes it. **`adopted` does not edit the ruler either.** An adopted candidate is
-filed as an Issue, with no milestone, in the same way `/sprint-planning` files a retrospective finding
-he names. The `published-voice` edit then goes through the normal lane like any other change to the
-ruler.
-
-Nothing here files an Issue and nothing here changes anything. **Only the owner opens work** — and
-~~this is already mechanical rather than promised: `hooks/scripts/permission-guard.sh`, registered on~~
-~~`PreToolUse` against the `Bash` matcher, denies `gh issue create` to every subagent but `developer`~~
-~~(rule 5c), and denies this rite's driver three subcommands by name (rule 5e). Read that as three subcommands, not as *"every public surface"*: `gh pr create`, `gh pr edit`~~
-~~and a `git push` are untouched by it.~~ *(Struck 2026-10-16, #128: that guard is the plugin's and
-does not run here.)* In this method it is an **instruction**, the one `workflow` states
-under *Review does not open work*: a dispatched agent other than `software-engineer` does not run
-`gh issue create`. No method layer holds it. The deny floor carries no `gh issue` prefix, and an agent's
-tool list cannot split `Bash` by subcommand, so nothing in this rite's driver's tool list, which
-grants `Bash`, keeps it from the command; it is told not to run it.
+**A finding with no candidate rule follows the same consensus:** what all three accept as work is filed by
+the main session, with no `ready` and no milestone, **under its own title and with the type label of what
+it changes**, never `Candidate rule:`; otherwise it stays an observation in the closing report. Beyond
+that exception,
+only the owner opens work, as `workflow`, *Review does not open work*, states. No layer holds it.
 
 ## The questions this rite answers — the corpus, and what it costs
 
@@ -670,35 +645,32 @@ refuses to print a figure that arrived without one.
 - **Nothing observes that it ran, or that it read anything.** A collection file asserting
   `collected: yes` with invented numbers produces a byte-identical run to one the script printed.
   Nothing in this harness can tell them apart.
-- **Nothing pairs a report with its collection.** A report with no collection file beside it passes
-  every check in this repository.
+- **Nothing pairs a closing report with its collection.** A section with no committed collection file
+  behind it passes every check in this repository.
 - **Nothing recomputes a figure (mhw#599).** The driver reads each figure off the collection file and
   cites its line; no command re-derives it, so a misread value or a wrong baseline line passes every
   check here. The `source:` citation is what lets the owner check one against its line. The owner
   accepted this on 2026-11-23 (*«Aceito, com fonte»*) in place of `mhw funnel-review`'s byte-for-byte
   output.
-- **The cap is held over LANDED artifacts only.** mhw's `test/method/funnel-review.test.js` counts
-  `## Finding` headings in the reports that exist under the store root; mhw's own tree holds no store, so
-  there it counts nothing. A period that was never
-  reported is invisible to it, and no shell anywhere can count findings inside a model's prose.
+- **Nothing counts the findings in a closing report.** The cap is an instruction: no shell can count
+  findings inside a model's prose.
 - **Nothing makes the step-0 check run before a dispatch.** It is an instruction to the context about
   to dispatch; no layer observes a dispatch, so a driver sent without the check is caught only by the
-  not-collected report it then writes.
-- **Nothing checks a candidate's evidence against the collection file.** A candidate quoting a
-  `figure:` line that is not in `collected/<period>.tsv` passes every check here; the owner reading
-  the two side by side is the only comparison.
-- **Nothing makes `/sprint-planning` read the queue, or write the `Ruled:` lines.** Both are
-  instructions in that rite's step 1. A planning that skips them leaves the candidates open, and they
-  stay visible to the next planning's `grep`. That is the one property the shape buys. Nothing reads a
-  `Ruled:` line mechanically.
+  not-collected section it then returns.
+- **Nothing checks a candidate's evidence against the collection file.** An Issue quoting a `figure:`
+  line that is not in `collected/<period>.tsv` passes every check here; the owner reading the two side
+  by side is the only comparison.
+- **Nothing checks that the leads agreed, that an agreed candidate was filed, or that
+  `/sprint-planning` put it to the owner.** All three are instructions. A filed Issue stays open until
+  he rules.
 - **Nothing observes whether a piece improved after a candidate became a rule.** No layer reads a
   draft against a prior one, and at these sample sizes a movement in the next period is not evidence
   of a cause. A later period's funnel is what there is, and this rite already says it cannot attribute.
-- **Nothing checks that a figure was actually split (#181).** The report prints the language caveat
+- **Nothing checks that a figure was actually split (#181).** The analysis prints the language caveat
   on every figure spelled `<metric>:<piece>:<language>` and on nothing else, so a per-piece figure
   collected unsplit, under a whole-site name, prints as a whole-site figure with no caveat and no
   warning.
-- **Nothing checks that the declared internal-traffic state is true (#181).** The header prints what
+- **Nothing checks that the declared internal-traffic state is true (#181).** The section header prints what
   the collection file declares. A file that says `testing-excluded-by-query` over queries that
   excluded nothing reads exactly like one whose queries did.
 - **The calibration count disappears once the filter is Active (#181).** While the filter is in
@@ -721,7 +693,7 @@ instruction.** What it changes is that ~~the analysis is repeatable~~ every figu
 came from (struck 2026-11-24, mhw#599: the model computes it now), the baseline has a home, and the
 two states that used to look identical now print different strings — and, since #473 in the plugin
 and #128 here, that the clock counts only the second of them, and that a finding has a written shape by which it can reach the
-owner as a candidate rule.
+owner as a candidate rule Issue.
 
 ## What this rite cannot see
 

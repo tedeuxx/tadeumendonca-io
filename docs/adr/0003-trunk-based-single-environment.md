@@ -10,7 +10,9 @@
   every decision is unchanged, #456) · **amended 2026-11-22** (folds the reversed GitFlow record it
   superseded, 0028, into a new `## What this replaced`; no decision changes, #456) · **amended 2026-12-26**
   (the jobs that apply and publish run in the GitHub Environment `production`) · **amended 2026-12-27**
-  (the plan declares no GitHub Environment, and the `staging` one is retired, #875)
+  (the plan declares no GitHub Environment, and the `staging` one is retired, #875) · **amended 2026-12-29**
+  (every merge into `main` waits for the owner's go: who merges, in the amendments of 2026-07-23, 07-29,
+  07-30 and 07-31, is discharged, and the classes stand, #906)
 - **Capability:** `delivery-and-gates`
 - **Date:** 2026-07-22
 - **Deciders:** the owner
@@ -53,16 +55,18 @@ records the product's decision to adopt it.
 Chosen: **trunk-based, single environment**. `main` is the only branch and the working branch; merging
 to it deploys the live site. Because there is no downstream tier to defer a check to, the **full
 regression gates the PR** (see *CI gates on the pull request* below). ~~The merge is production, so it is the go/no-go a
-human confirms.~~ **Amended 2026-07-23:** the merge is still the go/no-go — what changed is **who holds
+human confirms.~~ **Amended 2026-07-23:** the merge is still the go/no-go — what changed is ~~**who holds
 it**. The `critical-reviewer` subagent does, per methodology ADR-0004: it verifies the MR Definition of
-Done and then **merges the safe class itself** (docs, dependency bumps, tests, in-pattern work against an
-already-approved spec) or **escalates the boundary class to the owner** — `iac/`, contract/schema,
+Done and then **merges the safe class itself**~~ (docs, dependency bumps, tests, in-pattern work against an
+already-approved spec) ~~or **escalates the boundary class to the owner**~~ — `iac/`, contract/schema,
 ~~positioning or public-facing **content by path** (not by directory: the CV and article markdown live
 under `apps/fed`)~~ (retired by the 2026-07-30 amendment: reader-facing content is safe class; only
 publishing an *article* still escalates), anything creating or changing an ADR decision, anything
 irreversible. *Significance beats
-in-pattern.* A blanket human confirmation on every merge spent the owner's attention on in-pattern work,
-which devalues it at the boundary where it is actually needed. See ~~`CLAUDE.md` §Branching~~ `AGENTS.md`, *Merge classes* (#721 deleted `CLAUDE.md`).
+in-pattern.* ~~A blanket human confirmation on every merge spent the owner's attention on in-pattern work,
+which devalues it at the boundary where it is actually needed.~~ **→ discharged 2026-12-29 by
+[the amendment of that date](#amendment-2026-12-29--every-merge-into-main-waits-for-the-owners-go): every merge into `main`
+waits for the owner's go. The two lists stand as classes.** See ~~`CLAUDE.md` §Branching~~ `AGENTS.md`, *Merge classes* (#721 deleted `CLAUDE.md`).
 
 ## Amendment (2026-07-29) — how a ratification is proven, and what no longer needs one
 Two corrections to the 2026-07-23 amendment above, both from operating it: the boundary path had **no
@@ -116,7 +120,7 @@ substantially ADRs, guides and positioning, boundary had become the **norm**, wh
 gate: the owner's attention was being spent on the median slice instead of the load-bearing one.
 
 **Owner decision (2026-07-29):** a change that only makes the record match decisions **already ratified** is
-safe class, and the reviewer merges it.
+safe class, ~~and the reviewer merges it~~ **→ discharged 2026-12-29 by [the amendment of that date](#amendment-2026-12-29--every-merge-into-main-waits-for-the-owners-go)**.
 
 **The test is what the correction ASSERTS, not whether it decides.** "Makes no decision" was the first
 formulation and it is insufficient — a discharge carries facts of its own, and those can be false. On the
@@ -124,7 +128,7 @@ sweep that prompted this (#234), three discharges asserted new facts and **two w
 three consecutive review rounds. A correction is safe when its own content is trivially checkable, not when
 its intent is modest.
 
-| Safe — the reviewer merges | Boundary — still the owner's |
+| ~~Safe — the reviewer merges~~ **→ discharged 2026-12-29:** Safe class | ~~Boundary — still the owner's~~ Boundary class |
 |---|---|
 | A **purely referential** discharge: `→ discharged <date> by ADR-00NN`, where 00NN is already accepted and visibly supersedes the struck text. Asserts nothing beyond the pointer; two files confirm it | A discharge asserting a **new fact** — a date, a cause, a file's history, "this never existed", "the premise expired". Facts need checking, and facts are where the errors landed |
 | A route/file/workflow literal corrected against a mechanically checkable source (`routes.mjs`, the workflow, the file tree) | A discharge that **reinterprets scope** — "what this ADR still owns", "EN-only by choice rather than by limit". Neither reverses a decision; both judge what the record *means* |
@@ -144,7 +148,9 @@ this ADR's own driving issue — and it makes the class **narrower**, never wide
 ## Amendment, 2026-07-30 — the owner's boundary narrows to three things
 
 **Owner decision.** Reader-facing content is **no longer** boundary class. The whole `product` backlog,
-including copy a reader sees, is the reviewer's to merge. What still reaches the owner is exactly:
+including copy a reader sees, ~~is the reviewer's to merge. What still reaches the owner is exactly:~~
+**→ discharged 2026-12-29 by [the amendment of that date](#amendment-2026-12-29--every-merge-into-main-waits-for-the-owners-go): every merge waits for the owner. The
+boundary class is:**
 
 1. **`iac/`**, and anything that threatens the site's continuity.
 2. **A change to the dev-loop's own rules** — this ADR, ~~`CLAUDE.md`'s~~ `AGENTS.md`'s merge sections (#721), an ADR that
@@ -192,10 +198,12 @@ no job and no hook enforces it** — it is prose, in a different repository, and
 change that. It is a real practice with a real failure mode: a lens that is not dispatched now fails
 silently.
 
-**And the redundancy is gone.** Under the retired rule the owner was a *second* backstop behind
+**And the redundancy is gone.** ~~Under the retired rule the owner was a *second* backstop behind
 `brand-guardian`. They are now the *only* one on reader-facing copy. That is the actual cost of this
 narrowing, and it is accepted rather than hidden — the lenses are better at this class than a human
-reading a finished page, but there is no longer anything behind them.
+reading a finished page, but there is no longer anything behind them.~~ **→ discharged 2026-12-29 by
+[the amendment of that date](#amendment-2026-12-29--every-merge-into-main-waits-for-the-owners-go): every
+merge, reader-facing copy included, waits for his go again.**
 
 Narrowing what reaches the *owner* does not narrow what
 gets *reviewed* — and those two lenses catch precisely the class the owner is least able to catch by
@@ -334,10 +342,12 @@ Root `CLAUDE.md`'s CI section is updated in the same MR to match.
 ## Amendment, 2026-07-31 — "an amendment that chooses something" is retired from the boundary column
 
 **Owner decision.** The 2026-07-30 amendment governs, and its list is **exact**: what reaches the owner is
-`iac/` + continuity, a change to the dev-loop's own rules, and publishing an article. **Nothing else.**
+`iac/` + continuity, a change to the dev-loop's own rules, and publishing an article. ~~**Nothing else.**~~ **→ discharged
+2026-12-29 by [the amendment of that date](#amendment-2026-12-29--every-merge-into-main-waits-for-the-owners-go): every merge reaches him; the three are the boundary
+class.**
 
 So the boundary-column entry *"An amendment that **chooses** something"* in the 2026-07-29 table above is
-**struck**. An ADR amendment that decides something is **safe class** — the reviewer merges it — *unless*
+**struck**. An ADR amendment that decides something is **safe class** — ~~the reviewer merges it~~ **(discharged 2026-12-29)** — *unless*
 the ADR being amended is one that decides **how work is decided**, in which case it was already boundary by
 clause 2 and needs no separate rule.
 
@@ -508,6 +518,22 @@ for the plan, and the plan assumes a role of its own (#875, ADR-0013), so a gree
 values the apply will read. `production` accepts only `main` since 2026-12-27 (#875), and `deploy-app` is
 restricted with it: a manual republish from any other ref is refused. `deploy-workflow.test.mjs` holds which
 job runs where.
+
+## Amendment, 2026-12-29 — every merge into `main` waits for the owner's go
+
+**A merge into `main` publishes, so it waits for the owner, whatever its class.** This is phw's merge
+contract, which no project text takes off: the `github` skill, *Merge authority* and *A merge that
+publishes to production*, holds the verdicts, the holds and who executes, and none of it is restated
+here. The rule was already in force; this record had not followed it (#906).
+
+- **The gate still runs on every merge request.** After the owner's recorded go it merges, or he merges
+  it himself.
+- **The safe and boundary classes stand.** They say what was changed, not who merges.
+- **Discharged, and struck where each stands:** the reviewer merging on its own the safe class
+  (2026-07-23), a record correction (2026-07-29), reader-facing content (2026-07-30) and a deciding ADR
+  amendment (2026-07-31).
+- **Accepted cost:** the owner's time on every change, in-pattern work included. The 2026-07-23
+  amendment named that cost as its reason not to ask him; it is now paid.
 
 ## The release job writes to `main` as a GitHub App, under a ruleset that only that App bypasses (2026-11-01)
 
@@ -749,7 +775,8 @@ has to fail before it deploys.
   `shellcheck` over `.github/workflows/**`. All blocking. Post-deploy E2E stays only as a smoke against
   the real CDN (*Observability scoped to a static site* below).
 - **CI proves nothing broke; the reviewer judges whether the change is right.** A green pipeline is not
-  the review. Who holds the merge is decided in this record's 2026-07-23 amendment above.
+  the review. Who holds the merge is decided in this record's [2026-12-29 amendment](#amendment-2026-12-29--every-merge-into-main-waits-for-the-owners-go)
+  above (the 2026-07-23 one until then).
 - **A required check must always report.** A workflow with a top-level `paths:` filter on
   `pull_request` **cannot be a required status check**: on a pull request that does not match, it never
   reports and stays pending, so branch protection can never require it. So every gate runs on every

@@ -483,7 +483,8 @@ body {
   }
 }
 
-/* Markdown body (preflight is off, so style the rendered elements explicitly). */
+/* Markdown body. Preflight is ON and resets the browser defaults (headings, margins, list markers), so
+   the rendered elements are styled explicitly. */
 .markdown > :first-child {
   margin-top: 0;
 }
@@ -568,6 +569,15 @@ body {
 .markdown ul,
 .markdown ol {
   padding-left: 1.4em;
+}
+/* The markers preflight removes. `:where()` keeps these at element specificity (0,0,1): they beat preflight
+   by source order and LOSE to a utility class, so a component list rendered inside a body
+   (DeliveryEconomics) opts out with `list-none`. */
+:where(.markdown) ul {
+  list-style-type: disc;
+}
+:where(.markdown) ol {
+  list-style-type: decimal;
 }
 .markdown li {
   margin: 0.2em 0;
