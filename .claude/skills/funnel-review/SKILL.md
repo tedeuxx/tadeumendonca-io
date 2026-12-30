@@ -298,8 +298,20 @@ Read, for the period:
   in a `#` line; and, per piece × per language, `<event>_events:<piece>:<language>` and
   `<event>_users:<piece>:<language>` (no users line where two slugs add up to one piece and language).
   A slug that is no published article's is dropped from those. It does **not** read page views by path
-  or `key_events`, and it does **not** split `article_progress` by `percent`: that figure adds every
-  progress mark together, so it is not a reading depth. Keep its `#` lines: they are its warnings;
+  or `key_events`. Keep its `#` lines: they are its warnings;
+- **the reading marks** (#903), per piece × per language:
+  `article_progress_<25|50|75>_users:<piece>:<language>`, the users who reached that mark; the sample size
+  is the whole site's `article_progress` users. The `article_progress_events` and `article_progress_users`
+  figures add every mark together, so they are not a reading depth. Where a piece and language has one mark,
+  each other mark with no row is a `#` line and never a zero, and so is a mark that two slugs of the piece
+  share. Read the marks within these limits:
+  - **a mark is not proof of reading.** It means that a block at that share of the article's block count
+    entered the screen. The 25 percent block can be on the first screen, and a jump to the end can fire all
+    three. Never average the marks (ADR-0005);
+  - **the three figures are not a strict funnel.** A deeper mark can show more users than a shallower one:
+    each mark is sent once per tab visit and article, across both languages, so a reader who switches
+    language midway leaves 25 in one and 50 in the other. A short article can also lack a mark;
+  - **never add the three figures:** the same reader is in each;
 - **then the post matching:** `node apps/fed/scripts/funnel-posts.mjs <period>` reads the session rows
   and prints one `figure:` line per post and reader language; add those lines to the file;
 - **never add values across `locale`.** `locale` is an event parameter, so one session can count under
@@ -395,7 +407,7 @@ and nothing else.
 
 - **`source:` is the line number in the committed collection file**, so the owner can check the figure
   against the line it came from. A figure with no source line is not written. A number you derived
-  yourself (a ratio, a sum, a per-format group) is written as derived and names every source line it
+  yourself (a ratio, a sum, a group by network and format) is written as derived and names every source line it
   used: `derived from collected/<period>.tsv lines <L1>, <L2>`.
 - **`<baseline>`**: the prior period's line with **the same surface and the same metric, compared as
   plain strings** (a `.` matches only itself): `prior <prior> = <value> (n=<n>), collected/<prior>.tsv
@@ -412,7 +424,7 @@ and nothing else.
 - **The locale caveat**, only on a `<metric>:<piece>:<language>` figure: `locale-caveat: a link pinned
   to one language sets this value by the link, not by the reader`.
 - **A `figure:` line with fewer than four fields, or a sample size that is not digits, is UNUSABLE**:
-  quote it verbatim under `## Unusable collection lines`, with its line number, and never as a figure.
+  quote it verbatim under `### Unusable collection lines`, with its line number, and never as a figure.
   Dropping it would hide that a collection came back wrong.
 
 **3. The internal-traffic line.** Copy the file's `internal-traffic:` line verbatim into the header when
@@ -625,10 +637,12 @@ period, against that corpus:
    **And did the read reach the DEPTH?** The owner's ruling recorded on #473 is that a piece is layered — accessible
    on the surface, with the detail and references underneath for whoever descends. The depth sits
    later in a piece than the opening, ~~so whether readers reach it is a question the read-depth
-   percentages already answer per piece, with no new measurement.~~ *(Struck 2026-12-28, #873: the script
+   percentages already answer per piece, with no new measurement.~~ ~~*(Struck 2026-12-28, #873: the script
    does not split `article_progress` by `percent`, so the percentages are not collected.)* Per piece, only
-   `article_end_reached` says anything about depth: whether the end was reached. *(A question to read, not
-   a threshold: no number here says what depth is enough.)*
+   `article_end_reached` says anything about depth: whether the end was reached.~~ *(Struck 2026-12-30,
+   #903: the script now collects each mark.)* Per piece, the reading marks and `article_end_reached` say
+   something about depth, within the limits step 1 states. *(A question to read, not a threshold: no number
+   here says what depth is enough.)*
 4. **Share and contact** — did a read become anything at all?
 5. **Against the prior period** — which step moved, and is the movement bigger than the sample?
 

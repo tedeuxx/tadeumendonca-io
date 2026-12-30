@@ -116,6 +116,7 @@ export function queries(dateRange, filterName) {
     ),
     events: clean(['eventName'], ['eventCount', 'totalUsers']),
     pieces: clean(['eventName', 'customEvent:slug', 'customEvent:locale'], ['eventCount', 'totalUsers']),
+    marks: clean(['eventName', 'customEvent:slug', 'customEvent:locale', 'customEvent:percent'], ['totalUsers']),
   };
 }
 
@@ -232,6 +233,38 @@ function pieceLines(rows, events, editions) {
   });
 }
 
+/** The percentages `useArticleProgress` sends. A mark is a block entering the screen, not proof of reading. */
+const MARKS = ['25', '50', '75'];
+
+/**
+ * `article_progress_<mark>_users:<piece>:<language>`, one per mark; the sample size is the whole site's
+ * `article_progress` users. A mark with no row is named in a `#` line and never written as zero.
+ */
+function markLines(rows, events, editions) {
+  const keys = pieceKeys(editions);
+  const userTotal = events.find((r) => r.d[0] === 'article_progress')?.m[1];
+  const pieces = new Map();
+  for (const row of rows) {
+    const [event, slug, locale, percent] = row.d;
+    if (event !== 'article_progress' || !keys.has(slug) || !['pt', 'en'].includes(locale)) continue;
+    if (!MARKS.includes(percent)) continue;
+    const id = `${keys.get(slug)}:${locale}`;
+    const marks = pieces.get(id) ?? new Map();
+    pieces.set(id, marks.set(percent, [...(marks.get(percent) ?? []), row.m[0]]));
+  }
+  if (userTotal === undefined || pieces.size === 0) return [none('article_progress by mark')];
+  return [...pieces].flatMap(([id, marks]) =>
+    MARKS.map((mark) => {
+      const name = `article_progress_${mark}_users:${id}`;
+      const users = marks.get(mark);
+      if (!users) return none(name);
+      // The same rule as for events: a reader may be under both slugs.
+      if (users.length > 1) return `# ${name}: no figure, two slugs of this piece have rows and their users cannot be added`;
+      return figure(name, users[0], userTotal);
+    }),
+  );
+}
+
 function sessionRowLines(rows) {
   if (rows.length === 0) return [none('session rows')];
   return rows.map((r) => `session-row: ${r.d.map(token).join(' ')} ${r.m[0]}`);
@@ -263,6 +296,7 @@ export function collectionLines(reports, { startDate, endDate, today, filterName
     ...splitLines(rows('locales'), sessions, 'sessions_locale', slugify, 'sessions by locale'),
     ...eventLines(rows('events'), declaredEvents, totals?.m[3]),
     ...pieceLines(rows('pieces'), rows('events'), editions),
+    ...markLines(rows('marks'), rows('events'), editions),
     '# Session rows are split by locale, so their sum can exceed `sessions` for the same reason.',
     ...sessionRowLines(rows('sessionRows')),
   );
