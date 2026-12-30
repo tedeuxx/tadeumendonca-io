@@ -16,7 +16,7 @@
 //
 //   | post                 | language                    | shape                          | link                           |
 //   | LinkedIn             | Portuguese, English below   | the digest, both blocks marked | neutral, tagged linkedin       |
-//   | X                    | English only                | an opinion thread, link last   | neutral, tagged x              |
+//   | X                    | English only                | opinion, 3-5 posts, link last  | neutral, tagged x              |
 //   | Instagram Story      | `pt` or `en`, his pick      | his Story card and the link    | neutral, tagged instagram      |
 //   | YouTube, per Short   | the Short's language        | a description (optional)       | that edition, tagged youtube   |
 //
@@ -192,14 +192,21 @@ export const DIGEST_SLOT = {
 };
 
 /**
- * The slots of the X thread, in order. They fix no post count and no length, and say nothing about how
- * much of the article the thread gives away: `published-voice` reserves those for the owner.
+ * The slots of the X thread, one per post, in order. The owner ruled 3 to 5 posts with the whole
+ * opinion, the article's turn held back for the link in the last one (2026-12-30, #904;
+ * `published-voice`, *X is English only*): posts 3 and 4 are optional. No length per post is ruled.
  */
 export const THREAD_SLOTS = [
-  '[thread opening — write it in your voice, in English]',
-  '[thread body — write it in your voice, in English]',
-  '[thread closing — write it in your voice, in English]',
+  '[post 1 — write it in your voice, in English]',
+  '[post 2 — write it in your voice, in English]',
+  '[post 3, optional — write it in your voice, in English]',
+  '[post 4, optional — write it in your voice, in English]',
+  '[last post — write it in your voice, in English]',
 ];
+
+/** What the drafter reads above the thread; it is not part of any post. */
+export const THREAD_GUIDANCE =
+  "> 3 to 5 posts: your whole opinion, the article's turn held back for the link, which is in the last post. Delete an optional slot you do not use.";
 
 /** The description slot of a YouTube Short, per language. */
 export const DESCRIPTION_SLOT = {
@@ -242,9 +249,9 @@ export function linkedInPost({ frontmatter, url }) {
   return bilingualPost({ order: LANGUAGE_ORDER.linkedin, url, hashtags: hashtagsFor(frontmatter) });
 }
 
-/** The X thread: English only, the tagged neutral link last, no signpost and no hashtags. */
+/** The X thread: English only, the tagged neutral link in the last post, no signpost and no hashtags. */
 export function xThread({ url }) {
-  return [...THREAD_SLOTS, url].join('\n\n');
+  return `${THREAD_SLOTS.join('\n\n')}\n${url}`;
 }
 
 /**
@@ -288,6 +295,8 @@ ${linkedInPost({ frontmatter, url: urls.linkedin })}
 ---
 
 ## X — opinion thread, English only
+
+${THREAD_GUIDANCE}
 
 ${xThread({ url: urls.x })}
 

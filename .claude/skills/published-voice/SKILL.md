@@ -1415,9 +1415,13 @@ fits none of the five is a question back to him, not a new code.
     conditions, with the thread's first post as the first line.
   - **No subject:** the fold figures, which are LinkedIn's.
   - **Open, his to rule:** whether 1 (the article's arc), 2 (the "it worked" beat), 6 (the CTA ratified
-    for one post) and rule 8's "digest of the content" bind an opinion thread; how a thread gives an
-    opinion where that would state the turn; how many posts it has and how long they are; whether a
-    rotation post (`F2`, `F3`) on X is a thread.
+    for one post) and rule 8's "digest of the content" bind an opinion thread; ~~how a thread gives an
+    opinion where that would state the turn; how many posts it has and~~ how long ~~they are~~ each post
+    is; whether a rotation post (`F2`, `F3`) on X is a thread.
+- **The article's thread has 3 to 5 posts: his whole opinion, without the article's turn** (ruled
+  2026-12-30, #904, picking on a decision card *«Opinião inteira, sem a conclusão»*: *«3 a 5 posts com a
+  sua opinião; a virada do artigo fica pro link no último. Convida resposta e guarda motivo pro
+  clique.»*). The link is in the last post.
 
 ### The rotation
 

@@ -16,6 +16,7 @@ import {
   shareUrlFor,
   writeDrafts,
   xThread,
+  THREAD_GUIDANCE,
   youTubeDescription,
 } from './gen-distribution.mjs';
 import { localizedArticleRouteFor, localizedRoutes, neutralArticleRoutes, SITE_URL } from './routes.mjs';
@@ -246,16 +247,18 @@ describe('bilingualPost — the hint and the marker follow the trailing block', 
 });
 
 // X is English only (owner ruling on #605, 2026-12-28): an opinion thread ending in the article link.
-describe('xThread — English only, opening, body and closing slots, the link last', () => {
+describe('xThread — English only, 3 to 5 post slots, the link in the last post', () => {
   const url = authorLink(`${SITE_URL}/blog/my-commitment`, 'x');
   const thread = xThread({ url });
 
-  it('is exactly the three slots in order, then the link', () => {
+  // The owner, 2026-12-30 (#904): 3 to 5 posts, the link in the last one.
+  it('offers 3 posts and 2 optional ones, with the link inside the last post', () => {
     expect(thread.split('\n\n')).toEqual([
-      '[thread opening — write it in your voice, in English]',
-      '[thread body — write it in your voice, in English]',
-      '[thread closing — write it in your voice, in English]',
-      url,
+      '[post 1 — write it in your voice, in English]',
+      '[post 2 — write it in your voice, in English]',
+      '[post 3, optional — write it in your voice, in English]',
+      '[post 4, optional — write it in your voice, in English]',
+      `[last post — write it in your voice, in English]\n${url}`,
     ]);
   });
 
@@ -265,9 +268,9 @@ describe('xThread — English only, opening, body and closing slots, the link la
     expect(thread).not.toMatch(/(^|\s)#[A-Za-z]/);
   });
 
-  // How much the thread gives away, and its length, are reserved for the owner.
-  it('states no post count and no length', () => {
-    expect(thread.replace(url, '')).not.toMatch(/\d|characters?|caracteres|posts?\b|tweets?/i);
+  // No length per post is ruled.
+  it('states no length', () => {
+    expect(`${thread.replace(url, '')}\n${THREAD_GUIDANCE}`).not.toMatch(/characters?|caracteres|words?\b/i);
   });
 });
 
@@ -317,6 +320,11 @@ describe('renderDraft and buildDrafts — the four posts of one fixture article'
     expect(li).toContain('🇺🇸 English\n');
     expect(x).toContain('opinion thread, English only');
     expect(x).toContain(xThread({ url: draft.urls.x }));
+    // The ruling is visible to the drafter, above the posts.
+    expect(x).toContain(
+      "> 3 to 5 posts: your whole opinion, the article's turn held back for the link, which is in the last post.",
+    );
+    expect(x.indexOf('> 3 to 5 posts')).toBeLessThan(x.indexOf('[post 1'));
     expect(x).not.toContain('português');
   });
 

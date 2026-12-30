@@ -26,7 +26,8 @@
   the Shorts use the owner's recorded voice, not a clone, #605) · **amended 2026-12-29** (*Campaign
   tagging of shared links*: `utm_source=instagram` with `utm_campaign=author-post` tags the owner's own
   Story, on its link and on a card rendered apart from the committed set; the delivered bullets of *What
-  lags in code* struck, #904)
+  lags in code* struck, #904) · **amended 2026-12-30** (*Amendment (2026-12-28)*: the article's X thread has 3
+  to 5 posts with the whole opinion, the turn held back, the link in the last post, #904)
 - **Capability:** `publication-and-distribution`
 - **Date:** 2026-07-22
 - **Deciders:** the owner
@@ -1031,7 +1032,10 @@ struck in place.
 - **The voice of the video is the owner's own recording**, not a clone.
 - **Post format:** the LinkedIn post is the digest as `published-voice` defines it (the turn held back),
   and the X thread is an opinion thread ending in the article link. This replaces the 2026-12-05 *video,
-  teaser and link* shape.
+  teaser and link* shape. *(2026-12-30, #904: the owner ruled, on a decision card, *«Opinião inteira, sem
+  a conclusão»*: *«3 a 5 posts com a sua opinião; a virada do artigo fica pro link no último. Convida
+  resposta e guarda motivo pro clique.»* So the article's thread has 3 to 5 posts with his whole opinion,
+  holds the turn back, and carries the link in the last post. No length per post is ruled.)*
 - **Not decided here:** whether a video goes with a LinkedIn post or an X thread when one exists, how many
   Shorts a piece has, and where a recording enters the generator.
 
