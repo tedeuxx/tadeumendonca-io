@@ -61,7 +61,9 @@ work.
 10. **One issue, one `git worktree`, and finish each slice through merge.** Development runs in
     parallel per issue with no numeric ceiling; review never does (see *Loop mode and the serial
     gate*). Remove a slice's worktree after its merge.
-11. **A review finding is named, never filed.** Only the owner opens work.
+11. **A review finding is named, never filed**; only the owner opens work, except an Issue the agents
+    agree by consensus in the closing rites (owner, 2026-12-29): the main session files it, with no
+    `ready` or milestone.
 12. **Everything published on the forge is in English** — this file, READMEs, commit and merge-request
     text, issues, decision records. **The site's copy is bilingual** (pt-BR and en, ADR-0036).
 13. **Publish a measured number with the command that produced it, or do not publish it.**
@@ -236,6 +238,16 @@ it. What stays here is this repository's own: the mode and its pool predicates a
 `docs/loop-mode.md`, and the user-level brief's escalation rules remain the floor for any ask. **No
 development ceiling applies** (owner ruling 2026-10-19, #771): a method release that still reads a
 `wip:` count from the record finds `unbounded` there, until tedeuxx/mhw#216 stops reading it.
+
+## Adjustments to phw skills
+
+No closing rite commits a report here (owner, 2026-12-29).
+
+- **`sprint-review`, `sprint-retrospective`:** write no report, scope record or persona file in the
+  repository; texts stay in the scratchpad until the closing report, which their milestone lines link.
+  What all three leads accept is filed as rule 11 says.
+- **`sprint-planning`:** writes no `docs/planning/` file; the milestone's description is its record and
+  link. It reads the closing report and the open `Candidate rule:` Issues, which the owner rules in comments.
 
 ## How work is dispatched
 

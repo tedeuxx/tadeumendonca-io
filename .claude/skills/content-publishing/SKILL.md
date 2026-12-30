@@ -62,8 +62,8 @@ of that rule, not the rule.
 ### The owner's read, in one sentence — copied verbatim where the deciding actors read it (mhw#180)
 
 **The sentence below is canonical here and copied word for word into the `product-lead` brief (which
-writes a `content` item's acceptance criteria) and the `orchestration` skill (which the main session
-loads before it puts anything to the owner).** The rule above already said *not a rendered artifact*,
+writes a `content` item's acceptance criteria) and phw's `escalation` skill, *What he reads before a
+content merge* (which the main session loads before it puts anything to the owner).** The rule above already said *not a rendered artifact*,
 and the route recurred anyway: on a correction to a published article an intake named an Artifact in an
 acceptance criterion as the surface of his read, a writer carried that criterion into the merge
 request, and the main session built and linked one. The intake and the main session do not load this file; the
@@ -751,8 +751,9 @@ The owner's words: *«o fluxo de publicacao nao esta completo sem a publicacao e
   it is live when its release merge deploys.
 
 *Held by: an instruction.* No check reads a reply's wording, and under the workstation's ADR-0035 this
-cannot be a hook. The `orchestration` skill, which the main session loads before it puts anything to
-the owner, carries one sentence pointing here.
+cannot be a hook. phw's `escalation` skill, *What he reads before a content merge*, which the main
+session loads before it puts anything to the owner, carries this rule and points to the lane's
+publishing skill for the definition.
 
 ~~**The fan-out is deliberately NOT automated**, and the reason is worth carrying rather than
 rediscovering: automating it means holding credentials for a class of unattended public writes.~~
