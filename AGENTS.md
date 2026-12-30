@@ -245,7 +245,7 @@ No closing rite commits a report here (owner, 2026-12-29).
 
 - **`sprint-review`, `sprint-retrospective`:** write no report, scope record or persona file in the
   repository; texts stay in the scratchpad until the closing report, which their milestone lines link.
-  What each lead accepts is filed as rule 11 says.
+  What all three leads accept is filed as rule 11 says.
 - **`sprint-planning`:** writes no `docs/planning/` file; the milestone's description is its record and
   link. It reads the closing report and the open `Candidate rule:` Issues, which the owner rules in comments.
 
