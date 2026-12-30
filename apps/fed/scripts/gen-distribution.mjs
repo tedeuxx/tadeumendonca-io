@@ -1,24 +1,24 @@
 // Distribution draft kit (#178, #818; ADR-0005's *Distribution to LinkedIn and X*).
 //
-// ADR-0005 (*Distribution to LinkedIn and X*) makes a publication "not done until it exists on every
-// authored channel", which since its 2026-12-05 amendment (#816) are LinkedIn, X and YouTube. It
-// deliberately REJECTED automating the fan-out (credentials to hold, a class of unattended public
-// writes). So this posts nothing and holds no secret. It attacks the cost the ADR actually named — the
-// per-publication drafting work in a weekends-only cadence — by scaffolding every post's STRUCTURE, its
-// language ORDER and its LINKS from the article and the route list.
+// ADR-0005 (*Distribution to LinkedIn and X*) gives each authored channel its own job since its
+// 2026-12-28 amendment (#605): LinkedIn, X, Instagram and YouTube. A piece is published when the LinkedIn
+// post and the X thread are out. It deliberately REJECTED automating the fan-out (credentials to hold, a
+// class of unattended public writes). So this posts nothing and holds no secret. It attacks the cost the
+// ADR actually named — the per-publication drafting work in a weekends-only cadence — by scaffolding each
+// post's STRUCTURE, language and LINKS from the article and the route list.
 //
 // WHAT IT DOES NOT WRITE IS THE PROSE (#818, owner ruling 2026-11-20: "the kit scaffolds structure,
 // per-platform language order and links only; the teaser prose stays with the content-writer lane").
 // Every teaser and description is a marked slot. A generator that put words in his mouth at the point
 // where its output looks authoritative is the failure mode this file is written against.
 //
-// The shape it emits, per the amendment's table:
+// The shape it emits:
 //
-//   | post                 | opens in   | video it carries       | link                          |
-//   | LinkedIn             | Portuguese | the Portuguese render  | neutral, tagged linkedin       |
-//   | X                    | English    | the English render     | neutral, tagged x              |
-//   | YouTube, PT Short    | Portuguese | the Portuguese Short   | /pt/ edition, tagged youtube   |
-//   | YouTube, EN Short    | English    | the English Short      | /en/ edition, tagged youtube   |
+//   | post                 | language                    | shape                          | link                           |
+//   | LinkedIn             | Portuguese, English below   | the digest, both blocks marked | neutral, tagged linkedin       |
+//   | X                    | English only                | opinion, 3-5 posts, link last  | neutral, tagged x              |
+//   | Instagram Story      | `pt` or `en`, his pick      | his Story card and the link    | neutral, tagged instagram      |
+//   | YouTube, per Short   | the Short's language        | a description (optional)       | that edition, tagged youtube   |
 //
 // The load-bearing part is still the URL, not the prose. Every address is resolved by LOOKUP in
 // `scripts/routes.mjs` (the module the prerender and the sitemap consume) and the generator REFUSES to
@@ -30,7 +30,8 @@
 // EVERY LINK IS CAMPAIGN-TAGGED, through `src/lib/utm.ts` and never by literal. LinkedIn and X carry
 // `utm_source=linkedin|x`, `utm_medium=social`, `utm_campaign=author-post` (owner ruling on #819,
 // 2026-11-20, "Tag both"); the Shorts carry `utm_source=youtube` with the same medium and campaign
-// (#817). Until #818 this generator held no UTM logic and every author post was tagged by hand.
+// (#817), and the owner's own Story carries `utm_source=instagram` with them (#904). Until #818 this
+// generator held no UTM logic and every author post was tagged by hand.
 //
 // Output goes to the gitignored `.brand/distribution/` (owner decision): pre-publication copy in a public
 // repo would let anyone read tomorrow's post today. Existing files are never overwritten — the prose is
@@ -39,7 +40,7 @@ import { load } from 'js-yaml';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { localizedArticleRouteFor, localizedRoutes, neutralArticleRoutes, SITE_URL } from './routes.mjs';
-import { AUTHOR_CAMPAIGN, withShareUtm, YOUTUBE_SOURCE } from '../src/lib/utm.ts';
+import { AUTHOR_CAMPAIGN, STORY_SOURCE, withShareUtm, YOUTUBE_SOURCE } from '../src/lib/utm.ts';
 
 const fedRoot = resolve(import.meta.dirname, '..');
 const contentDir = join(fedRoot, 'src', 'content', 'blog');
@@ -127,20 +128,20 @@ export function hashtagsFor(frontmatter) {
 export const LAUNCH_HASHTAGS = ['#AIEngineering', '#BuildInPublic', '#AgenticDevelopment'];
 
 /**
- * THE LANGUAGE ORDER, per text platform — the one place it is decided (#818; ADR-0005's 2026-12-05
- * amendment). LinkedIn opens in Portuguese (owner ruling on #816, "Portuguese wins; #562 loses ready");
- * X opens in English. The first language is also the language of the video render the post carries.
+ * THE LANGUAGE ORDER of the LinkedIn post, the one bilingual text post — the one place it is decided
+ * (#818; ADR-0005's 2026-12-05 amendment). LinkedIn opens in Portuguese (owner ruling on #816,
+ * "Portuguese wins; #562 loses ready"). X is English only since 2026-12-28 (#605), so it has no order.
  *
  * The 2026-09-21 order (English first on LinkedIn, #562) is reversed by that ruling, not by this file.
  */
 export const LANGUAGE_ORDER = {
   linkedin: ['pt', 'en'],
-  x: ['en', 'pt'],
 };
 
 /**
- * The Portuguese signpost: the first line of a post that opens in ENGLISH (X since 2026-12-05),
- * pointing at the Portuguese block below.
+ * The Portuguese signpost: the first line of a post that opens in ENGLISH, pointing at the Portuguese
+ * block below. No post of the current shapes does (X is English only since 2026-12-28); the ruled string
+ * stays for a reversal of the LinkedIn order (`published-voice` rule 19 is written by role).
  *
  * Exact string, ruled by the owner on 2026-09-21 after reading the line that shipped:
  * *«"🇧🇷 Versão em português na segunda metade." essa frase ficou ruim»* · *«o padrao deveria ser algo
@@ -174,11 +175,38 @@ export const SIGNPOST_TO = { pt: PT_SIGNPOST, en: EN_SIGNPOST };
 /** The separator between the two language blocks — the exact string the live posts carry. */
 export const LANGUAGE_SEPARATOR = '— — —';
 
-/** The teaser slot of a text post, per language. Slots, never words: the prose is the content-writer lane's. */
-export const TEASER_SLOT = {
-  pt: '[teaser em português — escreva na sua voz. NÃO traduza o bloco em inglês.]',
-  en: '[English teaser — write it in your voice. Do NOT translate the Portuguese block.]',
+/**
+ * The one-line marker directly above the TRAILING block, per language (`published-voice` rule 19: the
+ * block's flag, one line that does not explain itself). The words are the builder's: the Portuguese one
+ * is what two records in `docs/social/` carry, the English one mirrors it. The owner has ruled neither.
+ */
+export const BLOCK_MARKER = { pt: '🇧🇷 Português', en: '🇺🇸 English' };
+
+/**
+ * The digest slot of the LinkedIn post, per language (ADR-0005's 2026-12-28 amendment: the digest, with
+ * the turn held back). Slots, never words: the prose is the content-writer lane's.
+ */
+export const DIGEST_SLOT = {
+  pt: '[digest em português — escreva na sua voz. NÃO traduza o bloco em inglês.]',
+  en: '[English digest — write it in your voice. Do NOT translate the Portuguese block.]',
 };
+
+/**
+ * The slots of the X thread, one per post, in order. The owner ruled 3 to 5 posts with the whole
+ * opinion, the article's turn held back for the link in the last one (2026-12-30, #904;
+ * `published-voice`, *X is English only*): posts 3 and 4 are optional. No length per post is ruled.
+ */
+export const THREAD_SLOTS = [
+  '[post 1 — write it in your voice, in English]',
+  '[post 2 — write it in your voice, in English]',
+  '[post 3, optional — write it in your voice, in English]',
+  '[post 4, optional — write it in your voice, in English]',
+  '[last post — write it in your voice, in English]',
+];
+
+/** What the drafter reads above the thread; it is not part of any post. */
+export const THREAD_GUIDANCE =
+  "> 3 to 5 posts: your whole opinion, the article's turn held back for the link, which is in the last post. Delete an optional slot you do not use.";
 
 /** The description slot of a YouTube Short, per language. */
 export const DESCRIPTION_SLOT = {
@@ -186,17 +214,12 @@ export const DESCRIPTION_SLOT = {
   en: "[the Short's description in English — write it in your voice]",
 };
 
-/** The video each text post carries, named by language only (#818 intake; the render files are #820's). */
-export const RENDER_LABEL = {
-  pt: 'the Portuguese render',
-  en: 'the English render',
-};
-
 const LANGUAGE_NAME = { pt: 'Portuguese', en: 'English' };
 
 /**
  * One bilingual text post: signpost to the second language, the first block, the separator, the second
- * block, then the link (and the hashtags, when the platform carries them) at the FOOT of the whole post.
+ * language's marker directly above its block, then the link (and the hashtags, when the platform carries
+ * them) at the FOOT of the whole post.
  *
  * THE LINK AND THE HASHTAGS SIT AT THE FOOT, below both blocks — owner ruling, 2026-09-21: *«o que os
  * seus posts publicados fazem, incluindo os que você editou à mão»*. #562's body put them at the end of
@@ -205,7 +228,18 @@ const LANGUAGE_NAME = { pt: 'Portuguese', en: 'English' };
  */
 export function bilingualPost({ order, url, hashtags }) {
   const [first, second] = order;
-  const lines = [SIGNPOST_TO[second], '', TEASER_SLOT[first], '', LANGUAGE_SEPARATOR, '', TEASER_SLOT[second], '', url];
+  const lines = [
+    SIGNPOST_TO[second],
+    '',
+    DIGEST_SLOT[first],
+    '',
+    LANGUAGE_SEPARATOR,
+    '',
+    BLOCK_MARKER[second],
+    DIGEST_SLOT[second],
+    '',
+    url,
+  ];
   if (hashtags) lines.push('', hashtags);
   return lines.join('\n');
 }
@@ -215,9 +249,9 @@ export function linkedInPost({ frontmatter, url }) {
   return bilingualPost({ order: LANGUAGE_ORDER.linkedin, url, hashtags: hashtagsFor(frontmatter) });
 }
 
-/** The X post: English first, the tagged neutral link at the foot, no hashtags. */
-export function xPost({ url }) {
-  return bilingualPost({ order: LANGUAGE_ORDER.x, url });
+/** The X thread: English only, the tagged neutral link in the last post, no signpost and no hashtags. */
+export function xThread({ url }) {
+  return `${THREAD_SLOTS.join('\n\n')}\n${url}`;
 }
 
 /**
@@ -232,7 +266,7 @@ export function youTubeDescription({ locale, url }) {
 }
 
 /**
- * The whole kit for one article. `urls` carries the four TAGGED links: `linkedin`, `x`, and
+ * The whole kit for one article. `urls` carries the TAGGED links: `linkedin`, `x`, `instagram`, and
  * `youtube.pt` / `youtube.en`.
  *
  * This emits a SCAFFOLD, not posts. ADR-0005 (*Distribution to LinkedIn and X*) rejects syndicated
@@ -241,37 +275,43 @@ export function youTubeDescription({ locale, url }) {
  */
 export function renderDraft({ key, frontmatter, urls }) {
   const [liFirst, liSecond] = LANGUAGE_ORDER.linkedin;
-  const [xFirst, xSecond] = LANGUAGE_ORDER.x;
   return `# Distribution kit — ${frontmatter.title ?? key}
 
 Generated from the article and the prerendered route list. **Voice every slot before posting** — this
-is a scaffold, not copy. ADR-0005 (*Distribution to LinkedIn and X*, amended 2026-12-05): LinkedIn, X
-and YouTube in the same batch; each text post is a short video, a teaser and the article link. Nothing
-here is posted.
+is a scaffold, not copy. ADR-0005 (*Distribution to LinkedIn and X*, amended 2026-12-28): a piece is
+published when the LinkedIn post and the X thread are out. The Story is noted, and a Short never holds
+a piece back. Nothing here is posted.
 
 Every link below is resolved from the prerendered route list and campaign-tagged through utm.ts
-(\`utm_campaign=${AUTHOR_CAMPAIGN}\`) — do not retype it. LinkedIn and X carry the neutral address;
-each Short carries its own language's edition.
+(\`utm_campaign=${AUTHOR_CAMPAIGN}\`) — do not retype it. LinkedIn, X and your Story carry the neutral
+address; each Short carries its own language's edition.
 
 ---
 
 ## LinkedIn — bilingual: ${LANGUAGE_NAME[liFirst]} first, ${LANGUAGE_NAME[liSecond]} below
 
-Video: ${RENDER_LABEL[liFirst]}.
-
 ${linkedInPost({ frontmatter, url: urls.linkedin })}
 
 ---
 
-## X — bilingual: ${LANGUAGE_NAME[xFirst]} first, ${LANGUAGE_NAME[xSecond]} below
+## X — opinion thread, English only
 
-Video: ${RENDER_LABEL[xFirst]}.
+${THREAD_GUIDANCE}
 
-${xPost({ url: urls.x })}
+${xThread({ url: urls.x })}
 
 ---
 
-## YouTube — Portuguese Short, description
+## Instagram — your Story
+
+Its language, \`pt\` or \`en\`, is your pick. To render your card, with your own QR, into
+\`.brand/distribution/\`: \`npm --prefix apps/fed run gen-owner-story -- ${key} <pt|en>\`
+
+${urls.instagram}
+
+---
+
+## YouTube — Portuguese Short, description (optional)
 
 Video: the Portuguese Short.
 
@@ -279,7 +319,7 @@ ${youTubeDescription({ locale: 'pt', url: urls.youtube.pt })}
 
 ---
 
-## YouTube — English Short, description
+## YouTube — English Short, description (optional)
 
 Video: the English Short.
 
@@ -301,6 +341,7 @@ export function kitUrls({ key, enSlug, routes, editions }) {
     neutral,
     linkedin: authorLink(neutral, 'linkedin'),
     x: authorLink(neutral, 'x'),
+    instagram: authorLink(neutral, STORY_SOURCE),
     youtube: {
       pt: authorLink(edition('pt'), YOUTUBE_SOURCE),
       en: authorLink(edition('en'), YOUTUBE_SOURCE),

@@ -23,7 +23,11 @@
   synthesis per locale and an on-screen AI-voice label, #821) · **amended 2026-12-28** (*Distribution to
   LinkedIn and X*: four authored channels, LinkedIn, X, Instagram and YouTube; X in English only as an
   opinion thread; the languages of LinkedIn posts, Shorts and Stories open; no post waits for a video;
-  the Shorts use the owner's recorded voice, not a clone, #605)
+  the Shorts use the owner's recorded voice, not a clone, #605) · **amended 2026-12-29** (*Campaign
+  tagging of shared links*: `utm_source=instagram` with `utm_campaign=author-post` tags the owner's own
+  Story, on its link and on a card rendered apart from the committed set; the delivered bullets of *What
+  lags in code* struck, #904) · **amended 2026-12-30** (*Amendment (2026-12-28)*: the article's X thread has 3
+  to 5 posts with the whole opinion, the turn held back, the link in the last post, #904)
 - **Capability:** `publication-and-distribution`
 - **Date:** 2026-07-22
 - **Deciders:** the owner
@@ -189,14 +193,15 @@ wrong card **outlives the merge that fixed it**, permanently, on every post that
 **Driven by** Issue [#662](https://github.com/tedeuxx/tadeumendonca-io/issues/662). The owner ruled the
 brand mark is the domain wordmark as on the OG cards (*«Domínio»*) and that the card carries the title in
 the shared link's locale with no new copy (*«Título no idioma»*), both on 2026-10-31. On 2026-11-20 he
-re-scoped the item (*"Reuse in #820"*, *"Enters after #662"*): Instagram is reached only through the
-reader's share, so ~~the card is not an owner-posted Story~~ *(struck 2026-12-28, #605: see [*Amendment (2026-12-28)*](#amendment-2026-12-28--four-channels-a-language-per-channel-and-a-recorded-voice))*, and
+re-scoped the item (*"Reuse in #820"*, *"Enters after #662"*): ~~Instagram is reached only through the
+reader's share~~ *(struck 2026-12-29, #904: the owner also posts one Story per article, [*Amendment (2026-12-28)*](#amendment-2026-12-28--four-channels-a-language-per-channel-and-a-recorded-voice))*, so ~~the card is not an owner-posted Story~~ *(struck 2026-12-28, #605: see [*Amendment (2026-12-28)*](#amendment-2026-12-28--four-channels-a-language-per-channel-and-a-recorded-voice))*, and
 **the class has two consumers**: the
 reader's share-to-Story ([#789](https://github.com/tedeuxx/tadeumendonca-io/issues/789)), which fetches
 the committed card through `storyCardPath`, and the short-video generator
 ([#820](https://github.com/tedeuxx/tadeumendonca-io/issues/820)), which renders its frames from the same
 layout through `storyFrameHtml` and never copies it. The cover-derived card above is unchanged; the Story
-card is title-only and does not carry its signature.
+card is title-only and does not carry its signature. *(2026-12-29, #904: the same template also draws the
+owner's own card, below.)*
 
 - **`npm run gen-story-cards` (`apps/fed/scripts/gen-story-cards.mjs`) renders one 1080×1920 PNG per
   published article per locale into `apps/fed/public/story/<key>.<locale>.png`, committed**, in the same
@@ -215,11 +220,22 @@ card is title-only and does not carry its signature.
   OG card; the article title in the card's locale, read from its frontmatter; and a QR. No meta line, no
   call to action. The palette is [ADR-0008](./0008-brutalist-mono-identity.md)'s; zero radius, no shadow,
   no gradient. ADR-0008 is not amended.
+- **The owner's own card is not in that set (2026-12-29, #904).** `npm run gen-owner-story -- <key>
+  <pt|en>` draws one card through the same generator and template into the ignored
+  `.brand/distribution/`, with his QR (*Campaign tagging of shared links* below), and touches no committed
+  card. **Its error correction is M, not Q, on a measurement:** its payload is one byte longer, and under Q
+  at 12 px it failed the gate's decoder at full size and at 50% for two published articles; under M every
+  published article decoded at 100%, 50% and 33%. An end-to-end spec renders one and decodes it, and the
+  unit suite decodes the frame's QR for every article at the same three sizes. **M is a choice for today's
+  payloads with this decoder, not a better level:** it recovers less damage than Q, other payloads fail
+  under it, and no phone scan was done. If a new article's payload does not decode, the unit suite goes
+  red: measure again and set `OWNER_QR_ECL` to a level that decodes every payload; the committed cards
+  are not affected.
 - **The QR payload is derived:** the neutral article URL from `routes.mjs` (`neutralArticleRouteFor(key)`,
   [ADR-0036, *A neutral, self-canonical share URL per article*](./0036-per-locale-urls-prerender-hreflang.md#a-neutral-self-canonical-share-url-per-article)), tagged through `utm.ts`'s
   `withShareUtm` with `STORY_SOURCE` and `STORY_CAMPAIGN` (*Campaign tagging of shared links* below). Both
   locale cards of one article encode the same URL.
-- **The QR's physical targets:** error correction **Q**; **12 px modules**, whole pixels, `crispEdges`, at
+- **The QR's physical targets:** error correction **Q** (M on the owner's own card, above); **12 px modules**, whole pixels, `crispEdges`, at
   integer offsets; a **4-module** quiet zone in the light field; dark `#0A0A0A` modules on `#F5F4EF`, never
   inverted, nothing overlaid. The panel is at most 800 px wide and sits 30 px above the lower safe edge; a
   payload that would need more refuses rather than shrinking its modules.
@@ -567,7 +583,7 @@ mirrors.
   are private working material outside this repository, as ADR-0024 established for the CV sync.
 - **The draft generator is repository tooling; only its output is private (2026-07-27).**
   `apps/fed/scripts/gen-distribution.mjs` scaffolds the LinkedIn and X sections (and, since #818, the
-  two YouTube descriptions) for each article from the frontmatter and writes them to the gitignored `.brand/distribution/<key>.md`. It posts nothing, holds no
+  two YouTube descriptions, and since #904 the owner's Story link) for each article from the frontmatter and writes them to the gitignored `.brand/distribution/<key>.md`. It posts nothing, holds no
   credential, adds no CI gate, and is not wired into `build`. It lives in the repository because it
   resolves the share URL by lookup in `scripts/routes.mjs`'s `localizedRoutes()`, the module the
   prerender and the sitemap consume, and **it refuses to emit any URL that is not a member of the
@@ -636,9 +652,12 @@ mirrors.
   *«queremos manter uma audiência global por isso inglês primeiro antes da versão em português»*.
   ~~`gen-distribution.mjs` emits this shape, with the signpost and separator as exact strings, and refuses
   rather than guesses when the English block's inputs are absent.~~ *Struck 2026-12-05 (#818): the kit
-  now emits the amendment's shape, LinkedIn opening in Portuguese under an English signpost and X opening
-  in English under the Portuguese signpost above, with the separator as an exact string; it fills no
-  block from the frontmatter, so it no longer refuses on a missing excerpt.* It is a default, not a gate.
+  now emits the amendment's shape, LinkedIn opening in Portuguese under an English signpost ~~and X opening
+  in English under the Portuguese signpost above~~, with the separator as an exact string; it fills no
+  block from the frontmatter, so it no longer refuses on a missing excerpt.* *(2026-12-29, #904: the X
+  draft is an opinion thread in English only, with no signpost and no second block
+  ([*Amendment (2026-12-28)*](#amendment-2026-12-28--four-channels-a-language-per-channel-and-a-recorded-voice)). The LinkedIn draft also carries a
+  one-line 🇺🇸 marker directly above its English block.)* It is a default, not a gate.
 - **X allows editing a published post.** Fixing the text of a live post is cheap on both networks; what
   is irreversible is the OG card, never the words.
 - **The `/architecture` launch pair went out on both surfaces on 2026-08-16 in exactly this shape; this is
@@ -786,7 +805,8 @@ record carries his rulings and adds nothing to them; both Issues stay open, and 
   amendment; until they merge, the generator's output is not the shape this record decides.~~ *Narrowed
   2026-12-05 (#818): the text half no longer lags. `gen-distribution.mjs` scaffolds the LinkedIn post
   (Portuguese first), the X post (English first) and the two YouTube descriptions, each naming the render
-  it carries by language, with every link tagged through `utm.ts`; the prose is a marked slot.* ~~The video
+  it carries by language, with every link tagged through `utm.ts`; the prose is a marked slot.* *(2026-12-29,
+  #904: the kit now emits the shape of* Amendment (2026-12-28) *below, not this one.)* ~~The video
   half still lags: no render exists until the video generator (#820) merges.~~ *Struck 2026-12-05 (#820):
   the video half no longer lags either. `gen-video` renders the six files* The short-video generator
   *below decides.* ~~What still lags is narration (#821): the renders carry no audio stream.~~ *Struck
@@ -1006,28 +1026,33 @@ struck in place.
 - **Language: X is English only.** The languages of LinkedIn posts, Shorts and Stories are **open**, and
   the text in force stands until he rules: LinkedIn bilingual, Portuguese first (the 2026-12-05 amendment
   above); Shorts one render per language; the Story card in the shared link's language.
-  `published-voice` rule 19 follows that order since 2026-12-28.
+  `published-voice` rule 19 follows that order since 2026-12-28. *(2026-12-29, #904: the owner's link is
+  the neutral one, so the default for his own Story is `pt` or `en`, his pick per article; open to his
+  change.)*
 - **The voice of the video is the owner's own recording**, not a clone.
 - **Post format:** the LinkedIn post is the digest as `published-voice` defines it (the turn held back),
   and the X thread is an opinion thread ending in the article link. This replaces the 2026-12-05 *video,
-  teaser and link* shape.
+  teaser and link* shape. *(2026-12-30, #904: the owner ruled, on a decision card, *«Opinião inteira, sem
+  a conclusão»*: *«3 a 5 posts com a sua opinião; a virada do artigo fica pro link no último. Convida
+  resposta e guarda motivo pro clique.»* So the article's thread has 3 to 5 posts with his whole opinion,
+  holds the turn back, and carries the link in the last post. No length per post is ruled.)*
 - **Not decided here:** whether a video goes with a LinkedIn post or an X thread when one exists, how many
   Shorts a piece has, and where a recording enters the generator.
 
 #### What lags in code
 
-- `gen-distribution.mjs` writes a bilingual X post, not an English-only thread, and `renderDraft` still
+- ~~`gen-distribution.mjs` writes a bilingual X post, not an English-only thread, and `renderDraft` still
   prints the struck format to the drafter: all three channels in the same batch, each text post a short
-  video, a teaser and the link, with a video line and teaser slots on both.
-- The post record (`docs/funnel-review/posts.md`, read by `funnel-posts.mjs`) has no Instagram Story and
-  no English-only X.
-- The baseline still counts only pieces with every post of `post-set` in
-  [`declarations.md`](../funnel-review/declarations.md), both YouTube Shorts included, and a test pins it.
+  video, a teaser and the link, with a video line and teaser slots on both.~~ *(struck 2026-12-29, #904: delivered)*
+- ~~The post record (`docs/funnel-review/posts.md`, read by `funnel-posts.mjs`) has no Instagram Story and
+  no English-only X.~~ *(struck 2026-12-29, #904: delivered)*
+- ~~The baseline still counts only pieces with every post of `post-set` in
+  [`declarations.md`](../funnel-review/declarations.md), both YouTube Shorts included, and a test pins it.~~ *(struck 2026-12-29, #904: delivered)*
 - `gen-video`, `narration.mjs` and `video.yml` still render a clone's voice, label it as an AI voice, and
   render per platform and language, not per audience. **A render with his recording must not carry that
   label, and the clone is not to be used for a Short.**
-- The Story card's QR is tagged `utm_campaign=story-card`, which means *a reader shared the card*. A Story
-  the owner posts with that card would be counted the same way.
+- ~~The Story card's QR is tagged `utm_campaign=story-card`, which means *a reader shared the card*. A Story
+  the owner posts with that card would be counted the same way.~~ *(struck 2026-12-29, #904: delivered)*
 
 ## Which video-derived articles are published
 
@@ -1166,6 +1191,11 @@ a sixth `utm_source` value, **`youtube`**, author-side only, for the link in the
 Short; `utm_medium` stays `social` and the campaign is the existing `author-post`. It adds a member to the
 `utm_source` set and changes nothing else; it is written below as the decision as it binds.
 
+**Amended 2026-12-29** (Issue [#904](https://github.com/tedeuxx/tadeumendonca-io/issues/904), following the
+owner's rulings of 2026-12-28 on #605): the pairing **`utm_source=instagram` with
+`utm_campaign=author-post`**, for the Story the owner posts himself. No new value; it is written below as
+the decision as it binds.
+
 **Amended 2026-11-21, after absorption** (Issue [#662](https://github.com/tedeuxx/tadeumendonca-io/issues/662),
 the owner's ruling *«Valor novo»* of 2026-10-31 and the re-scoped intake of 2026-11-20): a seventh
 `utm_source` value, **`instagram`**, and a fourth `utm_campaign` value, **`story-card`**, printed in the QR
@@ -1220,7 +1250,8 @@ two.
   derived through `withShareUtm` and asserted to differ only in source and address. No gate observes
   the posted file.*
   `gen-distribution.mjs` tags every link it scaffolds through `withShareUtm` and `AUTHOR_CAMPAIGN`:
-  `linkedin` and `x` on the neutral address, `youtube` on each Short's edition. What reaches the network
+  `linkedin` and `x` on the neutral address, `youtube` on each Short's edition, and since #904
+  `instagram` on the owner's Story link. What reaches the network
   is still what the owner pastes, so nothing observes that a posted link kept its tags.
   `author-profile` is never emitted by the site, so its spelling is fixed here and in no module; check the
   two profile fields against it after posting them.
@@ -1258,6 +1289,13 @@ two.
   in *The GA4 event schema is immutable once it collects* are #789's), the consent gate, the other
   campaign values and the `reader-share` success criterion, which `story-card` sessions do not count
   toward. No shortener and no third-party redirect: the QR encodes the site's own URL directly.
+- **`utm_source=instagram` with `utm_campaign=author-post`: the owner's own Story (2026-12-29, #904).**
+  He posts one Story per article (*Amendment (2026-12-28)*), and with the committed card it would be
+  counted as a reader's share. His Story is his post, the meaning `author-post` already has, so it carries
+  that campaign with `utm_medium=social`, on the neutral address: the distribution kit prints the link, and
+  the card rendered for him (*The vertical Story card*) carries it in its QR. **The committed cards keep
+  `story-card`**: a printed QR cannot be re-tagged. The post record holds his Stories under the same tags.
+  Their `pt` and `en` posts share one address, so their sessions are one figure.
 - **Canonical, `og:url` and hreflang stay query-free**, built from the route constant (asserted by an E2E
   that requests a tagged URL), and **`iac/` is untouched**: CloudFront's `CachingOptimized` policy ignores
   query strings, so a tagged URL is the same cache object as the clean one
@@ -1278,6 +1316,8 @@ two.
 - **For the Story card's campaign (2026-11-21, #662):** `author-post` (the author does not post this
   card) and `reader-share` (it would merge a printed, screenshot-surviving QR into the link-share series
   and its success criterion, and the two are different mechanisms with different lifetimes).
+  *(2026-12-29: still so for the committed card. The card the owner posts is a separate render, tagged
+  `author-post`.)*
 - **For profile links:** reusing `author-post` (it merges the populations and changes the value's meaning
   after two months of use); leaving them untagged; per-network values such as `linkedin-profile` (the
   network is already `utm_source`).
