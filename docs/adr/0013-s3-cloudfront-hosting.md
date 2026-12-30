@@ -7,7 +7,7 @@
   reversed shared-regional-WAF record, 0031, into *The minimal infrastructure security posture*; no
   decision changes, #456) · **amended 2026-12-27** (the pull request plan assumes a read-only role of its
   own, each of the two trusts one subject, and each job has a Terraform Cloud token of its own, *Pipeline
-  credentials by OIDC*; #875) · **amended 2026-12-29** (the site deploy role's trust accepts one subject too,
+  credentials by OIDC*; #875) · **amended 2026-12-30** (the site deploy role's trust accepts one subject too,
   `environment:production`, so none of the three pipeline roles has a
   repository-wide trust, *Pipeline credentials by OIDC*; #888)
 - **Capability:** `hosting-and-trust`
@@ -386,7 +386,7 @@ to apply.
 
 ### The site deploy role trusts one subject too
 
-Amended 2026-12-29 (#888).
+Amended 2026-12-30 (#888).
 
 **The hole.** The role that publishes the site, `github-actions-tadeumendonca-io-fed`, trusted every subject of
 this repository. A branch carries its own workflow files, so a job on any pushed branch could assume it and

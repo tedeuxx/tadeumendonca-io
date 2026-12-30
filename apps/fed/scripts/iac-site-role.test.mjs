@@ -37,7 +37,7 @@ describe('the site deploy role', () => {
 
   it('trusts one exact subject of this repository: environment:production', () => {
     expect(oidc).toMatch(/^ {2}oidc_fully_qualified_subjects\s*=\s*\[local\.github_oidc_sub\]$/m);
-    // The audience is the other half of the condition: empty, it accepts a token minted for any service.
+    // The audience is the other half of the condition.
     expect(oidc).toMatch(/^ {2}oidc_fully_qualified_audiences\s*=\s*\["sts\.amazonaws\.com"\]$/m);
     const subject = value(iam, 'github_oidc_sub')?.replace(/\$\{(local|var)\.(\w+)\}/g, (_, scope, name) =>
       scope === 'local' ? value(iam, name) : variable(name),
