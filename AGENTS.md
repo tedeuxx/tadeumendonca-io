@@ -81,6 +81,7 @@ work.
 - **Security by design**: least-privilege pipeline roles per job, no secrets in the repository, a
   minimal static surface. Rigor scales with blast radius.
 - **A merge request that changes a role, a trust or a secret says "changed" or "still true" for each of:** *Fixed decisions* below, `README.md` fork steps 4 and 5, ADR-0013, the `docs/iac-*.md` runbooks.
+- **A change of any type to who merges, where the method lives or what a control refuses** searches the site for the old fact, published articles in both languages included. The pull request lists each contradiction with one outcome and its link: fixed (articles: via the content lane), on an open Issue, or put to the owner. An instruction; nothing enforces it.
 - **A green pipeline is not the review**; the gate judges whether the change is right.
 
 ## The routes
