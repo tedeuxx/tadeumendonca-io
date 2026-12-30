@@ -84,11 +84,8 @@ test.describe('who does NOT meet the review affordances', () => {
     // The ruler first: the article really rendered, so the absences below are findings and not an empty
     // page — the false-green shape this suite keeps guarding against.
     //
-    // BY NAME, not `{ level: 1 }`: the page carries TWO h1s — the column header's "Blog" and the
-    // article's own title — so the level locator is a strict-mode violation and this ruler failed on its
-    // first run against the built site. Naming the article's title is also the stronger ruler: the
-    // column header renders on the not-found branch too, so it would have been satisfied by a page that
-    // never found the article at all.
+    // BY NAME, not `{ level: 1 }`: naming the article's title is the stronger ruler, because the not-found
+    // arm has its own h1 (the column header's "Blog") and would satisfy a level locator without the article.
     await expect(page.getByRole('heading', { name: 'Meu Compromisso' })).toBeVisible();
     const body = await page.locator('body').innerText();
     expect(body).not.toContain('Copiar o texto do artigo');
