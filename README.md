@@ -91,8 +91,9 @@ block-beta
 *Read from the reader, at the top, down to the vendor. Green: changed by a pull request to this repository. Blue: created by hand by the account owner. Grey, dashed: the vendor.*
 
 - **Edge.** On every path except `/assets/*`, a viewer-request function turns a route into its
-  `index.html`, and a viewer-response function sets the `locale_hint` cookie on a page's HTML.
-  `/assets/*` runs neither. A path the bucket does not have gets `/index.html` with status 200.
+  `index.html`, and a viewer-response function sets the `locale_hint` cookie on the HTML of a page the bucket
+  holds. `/assets/*` runs neither. A path the bucket does not have gets `/index.html` with status 200, without
+  the cookie.
 - **Storage.** The bucket answers only to CloudFront, through origin access control. The files under
   `/assets/` carry the build's hash in their names and are cached for a year; everything else is published
   with `no-cache`.
@@ -117,7 +118,7 @@ sequenceDiagram
   Note over E: viewer-response function<br/>sets the locale_hint cookie
   E-->>B: prerendered HTML
   B->>E: GET /assets/ files (scripts, styles, fonts)
-  E-->>B: files, with no function run
+  E-->>B: files from the edge or the bucket, no function run
   Note over B: React replaces<br/>the prerendered HTML
 ```
 
@@ -257,7 +258,7 @@ environment-scoped secret can be created at all**, which is invisible until it i
 
 Named so you can see what is absent rather than assume it was forgotten:
 
-- **No `docs/architecture.md`, `docs/sequences.md` or project requirements document**: architecture and sequences are drawn in [Architecture](#architecture), as supplementary material, and each evolution adds its own requirements document, such as [the one for the communication channel strategy](./docs/tadeumendonca-io-product-requirements-document-communication-channel-strategy.md).
+- **No `docs/architecture.md`, `docs/sequences.md` or project requirements document**: the architecture and one sequence are drawn in [Architecture](#architecture), as supplementary material, and the practice from here on is that each evolution adds its own requirements document, such as [the one for the communication channel strategy](./docs/tadeumendonca-io-product-requirements-document-communication-channel-strategy.md).
 
 Three entries left this list rather than being dropped from it. The **architecture diagram** is in
 [Architecture](#architecture), without the test this entry promised against the page's copy: it is not the
