@@ -61,9 +61,9 @@ work.
 10. **One issue, one `git worktree`, and finish each slice through merge.** Development runs in
     parallel per issue with no numeric ceiling; review never does (see *Loop mode and the serial
     gate*). Remove a slice's worktree after its merge.
-11. **A review finding is named, never filed**, and only the owner opens work. The one exception is an
-    Issue that the agents agree by consensus in the closing rites (owner, 2026-12-29): the main session
-    files it with no `ready` and no milestone.
+11. **A review finding is named, never filed**; only the owner opens work, except an Issue the agents
+    agree by consensus in the closing rites (owner, 2026-12-29): the main session files it, with no
+    `ready` or milestone.
 12. **Everything published on the forge is in English** — this file, READMEs, commit and merge-request
     text, issues, decision records. **The site's copy is bilingual** (pt-BR and en, ADR-0036).
 13. **Publish a measured number with the command that produced it, or do not publish it.**
@@ -241,12 +241,13 @@ development ceiling applies** (owner ruling 2026-10-19, #771): a method release 
 
 ## Adjustments to phw skills
 
-The closing rites keep no versioned report here (owner, 2026-12-29).
+No closing rite commits a report here (owner, 2026-12-29).
 
-- **`sprint-review`, `sprint-retrospective`:** write no sweep report, scope record or persona file into
-  the repository. The content goes to the closing report, whose URL their milestone lines link.
-- **`sprint-planning`:** reads the closing report and the open `Candidate rule:` Issues, not report
-  files in the repository. The owner rules on each candidate in a comment on its Issue.
+- **`sprint-review`, `sprint-retrospective`:** write no report, scope record or persona file in the
+  repository; texts stay in the scratchpad until the closing report, which their milestone lines link.
+  What each lead accepts is filed as rule 11 says.
+- **`sprint-planning`:** writes no `docs/planning/` file; the milestone's description is its record and
+  link. It reads the closing report and the open `Candidate rule:` Issues, which the owner rules in comments.
 
 ## How work is dispatched
 

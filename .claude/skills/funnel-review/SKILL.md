@@ -276,8 +276,9 @@ as a picker with these two options.** Each option states its consequence, and th
 file* below declares. ~~in the contract the method installed beside its scripts~~ *(struck
 2026-11-24, mhw#599: the contract left with the command; its declarations are below.)* Until #181 this sentence pointed
 at a README inside the store, and that README lived only in the plugin's own store, in the mirror repository, which
-a rite installed from the method cannot read. The main session commits it on a branch, pushes it and opens its pull request, so that a figure can be
-linked at a commit. The store is the consuming
+a rite installed from the method cannot read. The main session collects it, commits it on a branch, pushes it and opens its pull request **before it
+dispatches the driver**, so that the section can link it at that commit. The commit refers to an open
+`ready` Issue (`Refs #N`): phw's push hook refuses a push that names none. The store is the consuming
 repository's; a store kept in another repository before #181 stays there, as history, and the
 baseline restarts in the consumer's.
 
@@ -485,7 +486,8 @@ driver where the project's root
 brief gives it the market side: since mhw#578 its method brief carries none, and a consuming project
 that runs this rite carries that half as a rule in its own brief (this rite leaves the method with the
 content lane, mhw#577). **In a project with no such rule, do not dispatch it for this rite: say so.**
-The owner named that view for exactly this work. It holds `Write` and `Bash`, so it does steps 1 and 2.
+The owner named that view for exactly this work. It is dispatched for step 2, with the commit that holds
+the collection file.
 Where no closing rites run, the section is delivered alone, as the closing report would be.
 
 **When the analysis compares posts, it groups them BY NETWORK AND FORMAT CODE (mhw#564, #910).** The
@@ -582,16 +584,18 @@ metric does not get to change how he writes. Nothing in this rite edits the rule
 
 1. **Consensus first.** `tech-lead`, `product-lead` and `harness-engineer` review the closing report
    (phw's `sprint-retrospective`, step 7; where no closing rites run, dispatch the three the same way).
-   A candidate is agreed when none of them rejects it. Where they disagree, the report gives the owner
-   the disagreement as a decision, and no Issue is filed before he answers.
+   The dispatch asks each to **accept or reject each candidate**. It is agreed only when all three
+   accept: silence is not consensus. Where they disagree, the report gives the owner the disagreement as
+   a decision, and no Issue is filed before he answers.
 2. **The main session files one Issue for each agreed candidate** (`AGENTS.md`, rule 11; owner,
    2026-12-29). A dispatched agent files none. The Issue is labelled `loop`, is titled
    `Candidate rule: <the rule>`, and has **no `ready` and no milestone**. Its body quotes each `figure:`
    line verbatim, n included, and links `docs/funnel-review/collected/<period>.tsv` at its commit
    (`https://github.com/<owner>/<repo>/blob/<commit>/<path>`). Where an open Issue already carries the
    rule, add the new figures there as a comment instead.
-3. **The owner rules in a comment on the Issue, at planning.** Adopted: it gets `ready`, and the
-   `published-voice` edit goes through the normal lane. Held: it stays open. Not adopted: he closes it.
+3. **The owner rules in a comment on the Issue, at planning.** Adopted: it gets `ready` once its
+   description is closed (`workflow`, *How work enters*), and the `published-voice` edit goes through the
+   normal lane. Held: it stays open. Not adopted: he closes it.
 
 **The queue is the open Issues**, read with:
 
@@ -602,8 +606,10 @@ gh api repos/<owner>/<repo>/issues -X GET -f state=open -f labels=loop -f per_pa
 Read page 1, 2 and so on until a page says fewer than 100. No report held an open candidate when the
 queue moved here (#910).
 
-**A finding with no candidate rule follows the same consensus:** what the three agree should become work
-is filed the same way; otherwise it stays an observation in the closing report. Beyond that exception,
+**A finding with no candidate rule follows the same consensus:** what all three accept as work is filed by
+the main session, with no `ready` and no milestone, **under its own title and with the type label of what
+it changes**, never `Candidate rule:`; otherwise it stays an observation in the closing report. Beyond
+that exception,
 only the owner opens work, as `workflow`, *Review does not open work*, states. No layer holds it.
 
 ## The questions this rite answers — the corpus, and what it costs
