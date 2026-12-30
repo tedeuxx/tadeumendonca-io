@@ -159,7 +159,7 @@ function ConsumptionValue({ card, f }: Readonly<{ card: ProviderCard; f: Format 
       {reported.length === 0 ? (
         <State state="not-measured">{f.t('economics.stateNotMeasured')}</State>
       ) : (
-        <ul>
+        <ul className="list-none">
           {reported.map((metric) => (
             <li key={metric} className="font-mono">
               {fill(f.t(METRIC_KEY[metric]), {
@@ -178,7 +178,7 @@ function ConsumptionValue({ card, f }: Readonly<{ card: ProviderCard; f: Format 
 function RegimeValue({ card, f }: Readonly<{ card: ProviderCard; f: Format }>) {
   if (card.regime.length === 0) return <State state="not-measured">{f.t('economics.stateNotMeasured')}</State>;
   return (
-    <ul>
+    <ul className="list-none">
       {card.regime.map((entry) => (
         <li key={`${entry.model}|${entry.effort ?? ''}`}>
           <code>{entry.model}</code> · {entry.effort ? <code>{entry.effort}</code> : f.t('economics.effortUndeclared')} ·{' '}
