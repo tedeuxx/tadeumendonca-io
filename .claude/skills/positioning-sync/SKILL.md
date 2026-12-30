@@ -42,8 +42,8 @@ Each of these is owned elsewhere; read it there.
   (*WHO*, *WHICH HARNESS*, *WHAT CONTAINS IT*). The same three facts hold for a profile write.~~
   **How an attended write in the owner's name is contained** *(2026-12-28, #893)*: the
   `content-publishing` skill, step 10. The same holds for a profile write.
-- **How to put the proposal to the owner**: the `orchestration` skill, *How to ask the owner*.
-- **How a gated change merges**: the `merge-authority` skill and the consuming project's gate.
+- **How to put the proposal to the owner**: phw's `escalation` skill, *How to ask the owner*.
+- **How a gated change merges**: phw's `github` skill, *Merge authority*, and the consuming project's gate.
 
 ## Trigger
 
@@ -72,10 +72,10 @@ consumer without one of them drops the row, and a consumer with another adds one
    session scratchpad. Read the positioning and the surfaces list first; never write positioning from
    memory.
 3. **Put the whole batch to the owner as one activation** (confirm, change, or discard), under the
-   `orchestration` skill's ask rules, linking the drafts. Every write below is public, so every write is
+   ask rules of phw's `escalation` skill, linking the drafts. Every write below is public, so every write is
    ask-first; his answer lands on the Issue as his own words. **Nothing is typed or saved on any surface
    before his ok.** **His ok on the text is not merge authorisation**: each gated change still merges
-   only under its own gate and the `merge-authority` skill.
+   only under its own gate and *Merge authority* in phw's `github` skill.
 
 ## The batch — gated changes first, attended writes after
 
@@ -127,8 +127,7 @@ browser~~ and returns the result *(2026-12-28, #893)*: it reads what opens witho
 and of any surface that needs his login, is attended**: the session hands him the lines to check, he
 reads from any device and gives the URL and what it shows, and the session records that URL. A surface
 nobody read is not a pass. **`product-lead` posts nothing. The main session relays that result verbatim onto
-the Issue**, the same way it relays the copy verdict (`orchestration`, *Before the gate*, step 3), as
-pass or fail per line and without quoting private text.
+the Issue**, as pass or fail per line and without quoting private text.
 
 - **Headline coherent across surfaces**: every surface leads with the same positioning, in its own
   length.
