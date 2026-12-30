@@ -102,12 +102,13 @@ GA-side line carries the outstanding status.
 ## The per-post record and the baseline (#819)
 
 The shapes: `post-record` takes the record file, then the module that reads it; `post-set` takes each
-post a piece must have, as `<platform>` for a text post and `<platform>:<language>` for a video;
+post a piece must have, as `<platform>` for a LinkedIn or X post and `<platform>:<language>` for a Story
+or a Short;
 `baseline-pieces` takes the number of fully posted pieces the baseline needs.
 
 post-record: docs/funnel-review/posts.md apps/fed/scripts/funnel-posts.mjs
 
-post-set: linkedin x youtube:pt youtube:en
+post-set: linkedin x
 
 baseline-pieces: 3
 
@@ -120,6 +121,8 @@ say they missed or met a target.
 - **A piece counts only when every post in the post set is recorded for it** in
   `docs/funnel-review/posts.md`. A half-distributed piece does not start the baseline clock. A rotation
   post, recorded with no piece (#831), fills no slot and counts toward no piece.
+- **The post set is the LinkedIn post and the X thread** (a default in #605, open to the owner's change,
+  2026-12-28). A Story or a Short is recorded and matched to its sessions, and changes no count.
 - **Every post in that record is under the strategy**, so the count reads the record and nothing else.
 - `node apps/fed/scripts/funnel-posts.mjs` prints the count, and which posts each uncounted piece still
   lacks.
@@ -135,13 +138,15 @@ inert to it and stay as the committed evidence. A value with a space, such as `(
 with hyphens. `node apps/fed/scripts/funnel-posts.mjs <period>` reads `collected/<period>.tsv` and prints
 one `figure:` line per post and per reader language, named
 `sessions_post_<platform>[-<language>]:<piece-key>:<locale>`, which the driver adds to the same file.
+A Story's language is not in its address, so a piece's Stories are one figure, `sessions_post_instagram`.
 A row matches a post when its source, medium and campaign equal the tags of the address the post
 carried and its landing page is one of that piece's addresses. Two limits follow from that:
 
 1. **The match sees only the tagged landing.** A reader who opens the link in an in-app browser that
    drops the query, or who arrives later by another route, is not matched to the post.
 2. **Two posts with the same tags for the same piece cannot be told apart.** The record keeps one post
-   per platform and language for a piece, so this does not arise within the post set.
+   per LinkedIn or X slot, so this does not arise within the post set. It does for a `pt` and an `en`
+   Story of one piece, which is why they are one figure.
 
 The GA-side channel grouping for these tags is the owner's to set in his GA session. It is unverified,
 and nothing in this repository can observe it.

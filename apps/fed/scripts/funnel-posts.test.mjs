@@ -35,14 +35,17 @@ const tag = (source, medium = 'social') => `utm_source=${source}&utm_medium=${me
 
 const alphaPosts = [
   `post: alpha linkedin pt-en 2026-12-01 ${SITE}/blog/alpha-en?${tag('linkedin')} https://www.linkedin.com/posts/a1 F1`,
-  `post: alpha x en-pt 2026-12-01 ${SITE}/blog/alpha-en?${tag('x')} https://x.com/u/status/1 F1`,
+  `post: alpha x en 2026-12-01 ${SITE}/blog/alpha-en?${tag('x')} https://x.com/u/status/1 F1`,
   `post: alpha youtube pt 2026-12-02 ${SITE}/pt/blog/alfa-pt?${tag('youtube', 'video')} https://www.youtube.com/shorts/p1 unlabelled`,
   `post: alpha youtube en 2026-12-02 ${SITE}/en/blog/alpha-en?${tag('youtube', 'video')} https://www.youtube.com/shorts/e1 unlabelled`,
 ];
 const reachFor = (line) => `reach: ${line.split(' ').at(-2)} unread`;
 const recordOf = (lines) => parsePostRecord([...lines, ...lines.map(reachFor)].join('\n'));
 const problemsOf = (lines) => validatePostRecord(recordOf(lines), editions, options);
-const POST_SET = ['linkedin', 'x', 'youtube:pt', 'youtube:en'];
+const POST_SET = ['linkedin', 'x'];
+const stories = ['pt', 'en'].map(
+  (l) => `post: alpha instagram ${l} 2026-12-03 ${SITE}/blog/alpha-en?${tag('instagram')} https://www.instagram.com/stories/u/${l} unlabelled`,
+);
 
 describe('parsePostRecord', () => {
   it('reads column-0 post and reach lines and ignores prose', () => {
@@ -71,7 +74,7 @@ describe('parsePostRecord', () => {
 
 // Rotation posts (#831): no piece and no link, so both fields are `-`.
 const rotation = (format, platform = 'linkedin', url = 'https://www.linkedin.com/posts/r1') =>
-  `post: - ${platform} pt-en 2026-12-05 - ${url} ${format}`;
+  `post: - ${platform} ${platform === 'x' ? 'en' : 'pt-en'} 2026-12-05 - ${url} ${format}`;
 
 describe('the format code (#831)', () => {
   it('reads the format field, and a - piece and address as absent', () => {
@@ -208,7 +211,7 @@ describe('validatePostRecord', () => {
 
   it('refuses an unknown platform, an unpublished piece, and the wrong language form', () => {
     expect(problemsOf([alphaPosts[0].replace(' linkedin ', ' mastodon ')])).toEqual([
-      'https://www.linkedin.com/posts/a1: platform mastodon is not one of linkedin x youtube',
+      'https://www.linkedin.com/posts/a1: platform mastodon is not one of linkedin x instagram youtube',
     ]);
     expect(problemsOf([alphaPosts[0].replace('post: alpha', 'post: gamma')])).toEqual([
       'https://www.linkedin.com/posts/a1: piece gamma is not a published piece',
@@ -281,15 +284,96 @@ describe('validatePostRecord', () => {
   });
 });
 
+describe('X is English only (#605)', () => {
+  it('accepts en and refuses a bilingual or Portuguese X post, linked or not', () => {
+    expect(problemsOf([alphaPosts[1]])).toEqual([]);
+    for (const language of ['en-pt', 'pt-en', 'pt']) {
+      expect(problemsOf([alphaPosts[1].replace(' en 2026', ` ${language} 2026`)]), language).toEqual([
+        `https://x.com/u/status/1: language ${language} is not one of en`,
+      ]);
+    }
+    expect(problemsOf([rotation('F2', 'x', 'https://x.com/u/status/7').replace(' en 2026', ' en-pt 2026')])).toEqual([
+      'https://x.com/u/status/7: language en-pt is not one of en',
+    ]);
+  });
+});
+
+describe('the Instagram Story (#904)', () => {
+  const url = 'https://www.instagram.com/stories/u/pt';
+
+  it('accepts a pt and an en Story of one piece, one slot each', () => {
+    expect(problemsOf(stories)).toEqual([]);
+    expect(parsePostRecord(stories.join('\n')).posts.map(slotOf)).toEqual(['instagram:pt', 'instagram:en']);
+    expect(problemsOf([stories[0], stories[0].replace('stories/u/pt', 'stories/u/pt2')])).toEqual([
+      'https://www.instagram.com/stories/u/pt2: a second post for alpha instagram:pt, which the session match cannot tell apart',
+    ]);
+  });
+
+  it('refuses a language other than pt or en', () => {
+    expect(problemsOf([stories[0].replace(' pt 2026', ' pt-en 2026')])).toEqual([
+      `${url}: language pt-en is not one of pt en`,
+    ]);
+  });
+
+  it('refuses an address that is not the neutral one, or not tagged instagram / social / author-post', () => {
+    expect(problemsOf([stories[0].replace('/blog/alpha-en', '/pt/blog/alfa-pt')])).toEqual([
+      `${url}: address path /pt/blog/alfa-pt is not /blog/alpha-en`,
+    ]);
+    expect(problemsOf([stories[0].replace(tag('instagram'), tag('x', 'story'))])).toEqual([
+      `${url}: utm_source is not instagram`,
+      `${url}: utm_medium is not social`,
+    ]);
+    expect(problemsOf([stories[0].replace('utm_campaign=author-post', 'utm_campaign=story-card')])).toEqual([
+      `${url}: utm_campaign is not author-post`,
+    ]);
+  });
+
+  it('is unlabelled and carries its piece', () => {
+    expect(problemsOf([stories[0].replace(/ unlabelled$/, ' F1')])).toEqual([
+      `${url}: format F1 is a LinkedIn or X format; an instagram post is unlabelled`,
+    ]);
+    expect(problemsOf([rotation('unlabelled', 'instagram', url).replace('pt-en', 'pt')])).toEqual([
+      `${url}: an instagram post carries its piece and address`,
+    ]);
+  });
+
+  it('refuses a post URL off Instagram', () => {
+    expect(problemsOf([stories[0].replace('https://www.instagram.com/', 'https://x.com/')])).toEqual([
+      'https://x.com/stories/u/pt: post URL https://x.com/stories/u/pt is not an https instagram address',
+    ]);
+  });
+
+  it("prints a piece's Stories as one figure, since the address does not tell their language", () => {
+    const rows = parseSessionRows('session-row: instagram social author-post /blog/alpha-en pt 4').rows;
+    expect(postFigures(parsePostRecord(stories.join('\n')).posts, rows, editions)).toEqual([
+      'figure: ga4 sessions_post_instagram:alpha:pt 4 4',
+      'figure: ga4 sessions_post_instagram:alpha:en 0 4',
+    ]);
+  });
+});
+
 describe('baselineStatus', () => {
   const posts = (lines) => parsePostRecord(lines.join('\n')).posts;
 
-  it('counts a piece only when every slot of the post set is recorded', () => {
-    const s = baselineStatus(posts(alphaPosts.slice(0, 3)), POST_SET, 3);
-    expect(s.complete).toEqual([]);
-    expect(s.incomplete).toEqual([{ piece: 'alpha', missing: ['youtube:en'] }]);
-    expect(s.targetsAllowed).toBe(false);
-    expect(baselineStatus(posts(alphaPosts), POST_SET, 3).complete).toEqual(['alpha']);
+  // Against the DECLARED post set, read from the committed declarations, not a copy in this file.
+  const declared = readBaselineDeclarations(
+    readFileSync(join(repo, 'docs', 'funnel-review', 'declarations.md'), 'utf8'),
+  ).postSet;
+
+  it('counts a piece with the LinkedIn post and the X thread, with no Story and no Short', () => {
+    expect(baselineStatus(posts(alphaPosts.slice(0, 2)), declared, 3).complete).toEqual(['alpha']);
+  });
+
+  it('does not count a piece that lacks either one, whatever else it has', () => {
+    for (const [have, missing] of [
+      [0, 'x'],
+      [1, 'linkedin'],
+    ]) {
+      const s = baselineStatus(posts([alphaPosts[have], ...stories, ...alphaPosts.slice(2)]), declared, 3);
+      expect(s.complete).toEqual([]);
+      expect(s.incomplete).toEqual([{ piece: 'alpha', missing: [missing] }]);
+      expect(s.targetsAllowed).toBe(false);
+    }
   });
 
   it('allows a numeric target only at the threshold', () => {
@@ -417,7 +501,7 @@ describe('the CLI', () => {
     const posts = [
       `post: my-commitment linkedin pt-en 2026-12-01 ${SITE}${blog}?${tag('linkedin')} https://www.linkedin.com/posts/m1 F1`,
       'reach: https://www.linkedin.com/posts/m1 unread',
-      `post: my-commitment x en-pt 2026-12-01 ${SITE}${blog} https://x.com/u/status/2 F1`,
+      `post: my-commitment x en 2026-12-01 ${SITE}${blog} https://x.com/u/status/2 F1`,
       'reach: https://x.com/u/status/2 unread',
     ].join('\n');
     const collection = join(store, 'collected', '2000-01.tsv');
@@ -431,9 +515,8 @@ describe('the CLI', () => {
     expect(code).toBe(1);
     expect(err).toContain('posts.md: https://x.com/u/status/2: utm_campaign is not author-post');
     expect(err).toContain('malformed session-row line: session-row: bad');
-    expect(out).toContain('baseline: my-commitment does not count yet, missing youtube:pt youtube:en');
     expect(out).toContain('figure: ga4 sessions_post_linkedin:my-commitment:en 3 3');
-    expect(out[0]).toBe('baseline: 0 of 3 pieces fully posted; no numeric target yet');
+    expect(out[0]).toBe('baseline: 1 of 3 pieces fully posted; no numeric target yet');
   });
 
   it('says a target may be set once the declared threshold is met', async () => {
