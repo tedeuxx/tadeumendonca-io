@@ -391,6 +391,8 @@ Amended 2026-12-29 (#888).
 **The hole.** The role that publishes the site, `github-actions-tadeumendonca-io-fed`, trusted every subject of
 this repository. A branch carries its own workflow files, so a job on any pushed branch could assume it and
 change what the site serves, without a merge. It takes push access. This is hardening: no incident is recorded.
+On 2026-12-30, before the change, AWS accepted the role from a job on a pushed branch with no GitHub Environment
+(run 52749474482). The same probe runs again after the apply, and its result is linked on #888.
 
 **The decision.** Its trust accepts one subject, `environment:production`, matched whole and with no wildcard.
 `deploy-app` is the job that reads `AWS_FED_OIDC_ROLE_ARN`, and it declares that environment. The role stays in
