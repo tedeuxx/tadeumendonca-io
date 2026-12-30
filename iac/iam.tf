@@ -1,8 +1,8 @@
 # IAM layer — owned by /infrastructure/iam.
-# GitHub OIDC deploy roles for the api + fed repos: a scoped deploy policy (iam-policy submodule)
-# + an OIDC-assumable role (iam-assumable-role-with-oidc) each, with the role ARNs published to SSM.
-# Trust = the pre-existing GitHub OIDC provider (landing zone), scoped to the repo's immutable
-# OIDC subject (repo:<org>@<org_id>/<repo>@<repo_id>:*) — see local.github_oidc_sub.
+# The GitHub OIDC role that publishes the site: a scoped deploy policy (iam-policy submodule)
+# + an OIDC-assumable role (iam-assumable-role-with-oidc), with the role ARN published to SSM.
+# Trust = the pre-existing GitHub OIDC provider (landing zone), and one exact immutable OIDC subject,
+# repo:<org>@<org_id>/<repo>@<repo_id>:environment:production (#888) — see local.github_oidc_sub.
 # The iac repo's own deploy role is bootstrapped out-of-band (not here); its managed policy
 # (tadeumendonca-iac-deploy) is likewise applied by hand and scoped per-ARN — the Iam* grants are
 # split by resource type (roles / policies / oidc-provider / list) so the role can only touch the
@@ -21,9 +21,11 @@ locals {
   # matches, so trust conditions must use the ID form. The IDs are stable across repo renames —
   # pinning them (vs a @* wildcard) keeps the immutable-subject guarantee: a deleted/recreated
   # repo of the same name gets a new ID and can't assume the role.
-  github_org_id   = "29521634"   # tedeuxx
-  github_repo_id  = "1271693722" # tadeumendonca-io
-  github_oidc_sub = "repo:${var.github_org}@${local.github_org_id}/${var.project}-io@${local.github_repo_id}:*"
+  github_org_id  = "29521634"   # tedeuxx
+  github_repo_id = "1271693722" # tadeumendonca-io
+  # The context is the GitHub Environment `production`, which accepts only `main`. It is written literally:
+  # var.environment is `staging`, and it names AWS resources, not the GitHub Environment.
+  github_oidc_sub = "repo:${var.github_org}@${local.github_org_id}/${var.project}-io@${local.github_repo_id}:environment:production"
 }
 
 # fed deploy policy — site sync to the fed bucket, CloudFront invalidation, SSM read.
@@ -74,10 +76,11 @@ module "oidc_fed" {
   role_name                      = "github-actions-${var.project}-io-fed"
   provider_url                   = "token.actions.githubusercontent.com"
   oidc_fully_qualified_audiences = ["sts.amazonaws.com"]
-  # The fed deploy job runs from the tadeumendonca-io repo. Trust matches GitHub's immutable OIDC
-  # subject (org+repo IDs) — the plain repo:<org>/<repo>:* form no longer matches. See local.github_oidc_sub.
-  oidc_subjects_with_wildcards = [local.github_oidc_sub]
-  role_policy_arns             = [module.policy_fed_deploy.arn]
+  # One subject, matched whole (StringEquals): only a job that declares `environment: production` gets in,
+  # and `deploy-app` in deploy.yml is that job. A wildcard here would let a job on any pushed branch publish
+  # the site (ADR-0013, *The site deploy role trusts one subject too*). iac-site-role.test.mjs holds it.
+  oidc_fully_qualified_subjects = [local.github_oidc_sub]
+  role_policy_arns              = [module.policy_fed_deploy.arn]
 }
 
 # SSM config bus — app repos read AWS_OIDC_ROLE_ARN at deploy (never a rotatable secret).
