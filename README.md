@@ -67,6 +67,63 @@ workflow's `harness-drift` job compares what `/architecture` publishes about it.
 There is **no backend** — no API, database, auth, or Lambda. Cost is near-zero / scale-to-zero (static objects
 on CloudFront); the CI OIDC roles are least-privilege and pinned to the repo's immutable OIDC subject.
 
+## Architecture
+
+The site is static files in a private bucket, served by a CDN. No server code of the project's own runs
+beyond two small functions at the edge.
+
+```mermaid
+block-beta
+  columns 1
+  L5["Reader's browser: prerendered pages and the React application"]
+  L4["Edge: CloudFront and two CloudFront Functions"]
+  L3["Storage: private S3 bucket with the built site"]
+  L2["DNS zone, TLS certificate and pipeline trust root"]
+  L1["AWS managed services: Route 53, ACM, CloudFront, S3, IAM"]
+  classDef project fill:#CDEDE2,stroke:#009E73,stroke-width:2px,color:#1d2228
+  classDef owner fill:#CFE3F2,stroke:#0072B2,stroke-width:2px,color:#1d2228
+  classDef vendor fill:#E3E5E8,stroke:#6b7178,stroke-width:2px,color:#1d2228,stroke-dasharray:5 4
+  class L5,L4,L3 project
+  class L2 owner
+  class L1 vendor
+```
+
+*Read from the reader, at the top, down to the vendor. Green: changed by a pull request to this repository. Blue: created by hand by the account owner. Grey, dashed: the vendor.*
+
+- **Edge.** On every path except `/assets/*`, a viewer-request function turns a route into its
+  `index.html`, and a viewer-response function sets the `locale_hint` cookie on a page's HTML.
+  `/assets/*` runs neither. A path the bucket does not have gets `/index.html` with status 200.
+- **Storage.** The bucket answers only to CloudFront, through origin access control. The files under
+  `/assets/` carry the build's hash in their names and are cached for a year; everything else is published
+  with `no-cache`.
+- **By hand.** Terraform reads the hosted zone and the certificate and does not create them. The trust root
+  is in [fork step 4](#fork-to-live).
+- **Browser.** React renders over the prerendered HTML and replaces it. Google Analytics loads only after
+  the reader accepts it.
+
+A reader's request for a page:
+
+```mermaid
+sequenceDiagram
+  participant B as Reader's browser
+  participant E as CloudFront edge
+  participant S as S3 bucket
+  B->>E: GET /en/me
+  Note over E: viewer-request function<br/>adds /index.html to the path
+  opt no fresh copy at the edge
+    E->>S: signed request (origin access control)
+    S-->>E: prerendered HTML
+  end
+  Note over E: viewer-response function<br/>sets the locale_hint cookie
+  E-->>B: prerendered HTML
+  B->>E: GET /assets/ files (scripts, styles, fonts)
+  E-->>B: files, with no function run
+  Note over B: React replaces<br/>the prerendered HTML
+```
+
+The path from a pull request to the live site is drawn in the
+[pipeline map](./.github/workflows/README.md).
+
 ## What you need before you fork
 
 **Three of the six cost money** — and a reader four steps into a setup should not be the one to discover
@@ -196,14 +253,15 @@ to sit behind an environment the owner configures (see its row). That is what st
 simply never replies. And each **environment must exist in repository settings before an
 environment-scoped secret can be created at all**, which is invisible until it is missing.
 
-### What is deliberately not here yet
+### What is deliberately not here
 
-Named so you can see what is absent rather than assume it was forgotten — with where it lives today:
+Named so you can see what is absent rather than assume it was forgotten:
 
-- **the architecture diagram**, with a test holding it against the page's copy. The diagram is on
-  [`/architecture`](https://tadeumendonca.io/en/architecture) today.
+- **No `docs/architecture.md`, `docs/sequences.md` or project requirements document**: architecture and sequences are drawn in [Architecture](#architecture), as supplementary material, and each evolution adds its own requirements document, such as [the one for the communication channel strategy](./docs/tadeumendonca-io-product-requirements-document-communication-channel-strategy.md).
 
-Two entries left this list rather than being dropped from it. The **fork-to-live walkthrough** is now
+Three entries left this list rather than being dropped from it. The **architecture diagram** is in
+[Architecture](#architecture), without the test this entry promised against the page's copy: it is not the
+diagram on [`/architecture`](https://tadeumendonca.io/en/architecture). The **fork-to-live walkthrough** is
 directly below, moved off `/architecture` because a page that links canonical detail should not also be a
 setup guide — and the copy that lived there had gone stale describing renamed workflows, which is the
 argument rather than a coincidence. The **ADR for the hand-bootstrapped trust root** is
@@ -289,7 +347,7 @@ amount of preparation makes faster. Everything in
 apps/
   fed/    # the static SPA (React + Vite + Tailwind, no PWA)
 docs/
-  adr/    # the decision library — the architecture documentation; start at 0053
+  adr/    # the decision library; start at 0053
 iac/      # Terraform for the frontend infra (S3, CloudFront, email, OIDC roles)
           # plus one account-wide cost budget, deliberately not scoped to this project
 LICENSE   # the MIT grant, exact text so GitHub can classify it
