@@ -62,6 +62,7 @@ function property(data, extra = {}) {
       'sessionSource,sessionMedium,sessionCampaignName,landingPage,customEvent:locale': 'sessionRows',
       eventName: 'events',
       'eventName,customEvent:slug,customEvent:locale': 'pieces',
+      'eventName,customEvent:slug,customEvent:locale,customEvent:percent': 'marks',
     }[dims];
     if (!name) name = filtered ? 'marked' : excluded ? 'totals' : 'all';
     return report(data[name] ?? [], extra[name]);
@@ -206,6 +207,86 @@ describe('a collected period', () => {
     expect(code).toBe(1);
     expect(out).toEqual([]);
     expect(err[0]).toContain('2 rows and 0 were received');
+  });
+});
+
+describe('reading marks', () => {
+  const mark = (slug, locale, percent, users, event = 'article_progress') => [[event, slug, locale, percent], [users]];
+  const collect = async (marks, data = DATA) => {
+    const { code, out } = await run(PERIOD, { fetchImpl: property({ ...data, marks }) });
+    expect(code).toBe(0);
+    return out;
+  };
+  const named = (out) => out.filter((l) => /article_progress_(\d+|[a-z]+)_users:|article_progress by mark/.test(l));
+
+  it('prints exactly one users line per mark, against the site-wide article_progress users', async () => {
+    const out = await collect([mark(PIECE, 'en', '75', 1), mark(PIECE, 'en', '25', 2), mark(PIECE, 'en', '50', 1)]);
+    expect(named(out)).toEqual([
+      `figure: ga4 article_progress_25_users:${PIECE}:en 2 2`,
+      `figure: ga4 article_progress_50_users:${PIECE}:en 1 2`,
+      `figure: ga4 article_progress_75_users:${PIECE}:en 1 2`,
+    ]);
+  });
+
+  it('names a mark with no row in a # line and writes no figure for it', async () => {
+    const out = await collect([mark(PIECE, 'en', '50', 1)]);
+    expect(named(out)).toEqual([
+      `# article_progress_25_users:${PIECE}:en: no rows returned`,
+      `figure: ga4 article_progress_50_users:${PIECE}:en 1 2`,
+      `# article_progress_75_users:${PIECE}:en: no rows returned`,
+    ]);
+  });
+
+  it('prints no figure for a mark that two slugs of one piece share, and says why', async () => {
+    const out = await collect([
+      mark(PIECE, 'pt', '25', 2),
+      mark('crie-seu-primeiro-ai-app', 'pt', '25', 1),
+      mark('crie-seu-primeiro-ai-app', 'pt', '50', 1),
+      mark(PIECE, 'en', '75', 1),
+    ]);
+    expect(named(out)).toEqual([
+      `# article_progress_25_users:${PIECE}:pt: no figure, two slugs of this piece have rows and their users cannot be added`,
+      `figure: ga4 article_progress_50_users:${PIECE}:pt 1 2`,
+      `# article_progress_75_users:${PIECE}:pt: no rows returned`,
+      `# article_progress_25_users:${PIECE}:en: no rows returned`,
+      `# article_progress_50_users:${PIECE}:en: no rows returned`,
+      `figure: ga4 article_progress_75_users:${PIECE}:en 1 2`,
+    ]);
+  });
+
+  it.each([
+    ['a slug of no published article', mark('architecture', 'en', '25', 1)],
+    ['another locale', mark(PIECE, 'es', '25', 1)],
+    ['another percent', mark(PIECE, 'en', '90', 1)],
+    ['a percent that is not set', mark(PIECE, 'en', '(not set)', 1)],
+    ['another event', mark(PIECE, 'en', '25', 1, 'article_end_reached')],
+  ])('prints nothing for %s', async (_, row) => {
+    expect(named(await collect([row]))).toEqual(['# article_progress by mark: no rows returned']);
+  });
+
+  it('prints no mark figure when the site-wide article_progress total is missing', async () => {
+    const out = await collect([mark(PIECE, 'en', '25', 1)], { ...DATA, events: [[['page_view'], [30, 7]]] });
+    expect(named(out)).toEqual(['# article_progress by mark: no rows returned']);
+  });
+
+  it('leaves every line the other queries print unchanged', async () => {
+    const before = await collect([]);
+    const after = await collect([mark(PIECE, 'en', '25', 1)]);
+    const rest = (out) => out.filter((l) => !named(out).includes(l));
+    expect(rest(after)).toEqual(rest(before));
+    expect(rest(after)).toContain(`figure: ga4 article_progress_events:${PIECE}:en 3 6`);
+    expect(rest(after)).toContain(`figure: ga4 article_progress_users:${PIECE}:en 1 2`);
+  });
+
+  it('splits article_progress by slug, locale and percent', () => {
+    const { marks } = queries({ startDate: PERIOD[0], endDate: PERIOD[1] }, 'Internal Traffic');
+    expect(marks.dimensions.map((d) => d.name)).toEqual([
+      'eventName',
+      'customEvent:slug',
+      'customEvent:locale',
+      'customEvent:percent',
+    ]);
+    expect(marks.dimensionFilter.notExpression.filter.stringFilter.value).toBe('Internal Traffic');
   });
 });
 
