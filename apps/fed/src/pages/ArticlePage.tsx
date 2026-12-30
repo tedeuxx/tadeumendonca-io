@@ -163,7 +163,8 @@ export function ArticlePage({ neutral = false }: ArticlePageProps = {}) {
 
   return (
     <div className="mx-auto w-full max-w-5xl">
-      <ColumnHeader title="Blog" back />
+      {/* The article's title is the page's one `h1`; on the not-found arm there is no title, so this is it. */}
+      <ColumnHeader title="Blog" back as={article ? 'p' : 'h1'} />
       {!article && <Notice>{t('article.notFoundBody')}</Notice>}
 
       {article && (

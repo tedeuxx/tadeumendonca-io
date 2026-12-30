@@ -79,7 +79,7 @@ function ReleaseLink({ project }: { project: CatalogProject }) {
 
 // The card is an article, not one big anchor: a project can carry both a repo and a live URL, and
 // nesting anchors is invalid. The whole surface still reacts as one via the group hover.
-function ProjectCard({ project }: { project: CatalogProject }) {
+function ProjectCard({ project, titleAs: Title }: { project: CatalogProject; titleAs: 'h2' | 'h3' }) {
   const t = useT();
   // The prose fields are per-locale (#235); the facts (name, stack, urls) are not.
   const { locale } = useLocale();
@@ -91,11 +91,11 @@ function ProjectCard({ project }: { project: CatalogProject }) {
           deliberate over Tailwind's `break-words` (`break-word`): only `anywhere` shrinks min-content,
           which is the sizing input that caused this. */}
       <div className="flex items-start justify-between gap-3">
-        <h3 className="min-w-0 text-[1.4rem] font-bold leading-tight tracking-[-0.02em] [overflow-wrap:anywhere]">
+        <Title className="min-w-0 text-[1.4rem] font-bold leading-tight tracking-[-0.02em] [overflow-wrap:anywhere]">
           <a href={project.repoUrl} target="_blank" rel="noreferrer" className="hover:text-primary group-hover:hover:text-primary">
             {project.name}
           </a>
-        </h3>
+        </Title>
         <StatusBadge status={project.status} />
       </div>
 
@@ -140,19 +140,24 @@ function ProjectCard({ project }: { project: CatalogProject }) {
  * `limit` truncates the grid (the landing shows a shortlist and links to the full catalog);
  * `showAllLink` renders that link. The /portfolio page passes neither and shows everything.
  * `showBar` publishes the curation standard — the dedicated page opts in, the landing does not (#246).
+ * `asPage` makes the section heading the document's `h1` (cards `h2`); embedded, it is an `h2` (cards `h3`).
  */
 export function PortfolioSection({
   limit,
   showAllLink = false,
   showBar = false,
+  asPage = false,
 }: {
   limit?: number;
   showAllLink?: boolean;
   showBar?: boolean;
+  asPage?: boolean;
 }) {
   const t = useT();
   const lp = useLocalePath();
   const shown = limit ? catalog.slice(0, limit) : catalog;
+  const Heading = asPage ? 'h1' : 'h2';
+  const cardTitle = asPage ? 'h2' : 'h3';
 
   return (
     <div className="md:grid md:grid-cols-12">
@@ -161,7 +166,7 @@ export function PortfolioSection({
           <span aria-hidden="true" className="block font-mono text-[clamp(2rem,4vw,3.4rem)] font-bold leading-none text-primary">
             ↗
           </span>
-          <h2 className="mt-2 label-mono text-foreground">{t('portfolio.heading')}</h2>
+          <Heading className="mt-2 label-mono text-foreground">{t('portfolio.heading')}</Heading>
           <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">{t('portfolio.intro')}</p>
           {/* The bar (#246), on the dedicated page only — the owner chose this in session and PR #251
               carries the ratification; until that comment exists, read this as the proposed shape. The
@@ -209,7 +214,7 @@ export function PortfolioSection({
         ) : (
           <div className="grid gap-3 sm:grid-cols-2">
             {shown.map((project) => (
-              <ProjectCard key={project.name} project={project} />
+              <ProjectCard key={project.name} project={project} titleAs={cardTitle} />
             ))}
           </div>
         )}

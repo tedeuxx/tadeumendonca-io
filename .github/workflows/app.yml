@@ -247,8 +247,13 @@ jobs:
             # `test` already covers the two paths that matter most: `apps/**` (where most citing files
             # are) and `docs/adr/**` (which is where the dominant failure is BORN — a record renamed or
             # deleted breaks every citation to it at once). This category adds the rest of the citing
-            # surface, so a citation typed into a Terraform file or a workflow is checked by the PR that
-            # typed it rather than by the next unrelated one.
+            # surface, so a citation typed into a Terraform file, a workflow or a `.claude/` file is checked
+            # by the PR that typed it rather than by the next unrelated one.
+            #
+            # `.claude/**` also carries a test subject of its own (#909):
+            # apps/fed/src/content/remote-control-scope.test.ts reads `.claude/settings.json`. Without this
+            # entry, #868 merged 86 unresolved citations with `vitest` skipped, and #869 went red on them.
+            # The files METHOD_OWNED_FILES names in adr-citations.mjs stay unresolved by the citation gate.
             #
             # It gates `vitest` ONLY — deliberately not `sonarqube-scan`, which stays on `test`. Sonar
             # reads `sonar.sources=src,scripts`; an `iac/`-only PR gives it nothing new to analyse, and
@@ -264,6 +269,7 @@ jobs:
               - 'docs/**'
               - 'iac/**'
               - '.github/**'
+              - '.claude/**'
               - '*.md'
 
   # Fails fast on a broken lockfile and warms ~/.npm for every job below. Condition is `test || version`,
@@ -405,8 +411,8 @@ jobs:
   # needs this one: Sonar re-reads the source itself, but it cannot recompute coverage.
   #
   # `citations` is ORed in (#456): the ADR citation gate lives in this suite and its subject is the
-  # whole repository, so a citation typed into `iac/`, `.github/` or a root markdown file has to run
-  # it. See the `citations` filter above for why that category gates this job and not `sonarqube-scan`.
+  # whole repository, so a citation typed into `iac/`, `.github/`, `.claude/` or a root markdown file
+  # has to run it. See the `citations` filter above for why that category gates this job and not `sonarqube-scan`.
   vitest:
     needs: [changes, npm-ci]
     if: needs.changes.outputs.test == 'true' || needs.changes.outputs.citations == 'true'
@@ -723,7 +729,7 @@ jobs:
           # report "nothing was verified". A check that ran must never read like one that did not,
           # and the inverse is the same defect.
           if [ "$CODE" != "true" ] && [ "$TEST" != "true" ] && [ "$HARNESS" != "true" ] && [ "$VERSION_ONLY" != "true" ] && [ "$CITATIONS" != "true" ]; then
-            echo "::notice::no gated changes (apps/**, packages/shared, iac/cloudfront-functions, docs/adr, AGENTS.md, VERSION, iac/**, .github/**, root *.md) — nothing was verified"
+            echo "::notice::no gated changes (apps/**, packages/shared, iac/cloudfront-functions, docs/adr, AGENTS.md, VERSION, iac/**, .github/**, .claude/**, root *.md) — nothing was verified"
             exit 0
           fi
           if [ "${{ job.status }}" != "success" ]; then
@@ -733,7 +739,7 @@ jobs:
           # Ordered AFTER the job.status check, like every other case below it: a branch that reports
           # what ran must not fire on a run where something failed.
           if [ "$CITATIONS" = "true" ] && [ "$CODE" != "true" ] && [ "$TEST" != "true" ] && [ "$HARNESS" != "true" ] && [ "$VERSION_ONLY" != "true" ]; then
-            echo "::notice::citation-surface-only change (iac/**, .github/**, docs outside adr, root *.md) — npm-audit and vitest ran, the latter being the ADR citation gate; lint, typecheck, build, Playwright and Sonar had nothing to look at and did NOT run"
+            echo "::notice::citation-surface-only change (iac/**, .github/**, .claude/**, docs outside adr, root *.md) — npm-audit and vitest ran, the latter being the ADR citation gate; lint, typecheck, build, Playwright and Sonar had nothing to look at and did NOT run"
             exit 0
           fi
           if [ "$TEST" = "true" ] && [ "$CODE" != "true" ] && [ "$VERSION_ONLY" != "true" ]; then

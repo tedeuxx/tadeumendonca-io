@@ -194,6 +194,15 @@ describe('PortfolioSection', () => {
     expect(screen.queryByRole('link', { name: 'docs/catalog-ready.md' })).toBeNull();
   });
 
+  // Embedded (the landing), the section sits under the page's own h1.
+  it('heads the section with an h2 and its cards with h3 when embedded', () => {
+    state.catalog = [sample];
+    renderSection();
+    expect(screen.queryByRole('heading', { level: 1 })).toBeNull();
+    expect(screen.getByRole('heading', { level: 2, name: 'Portfólio' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 3, name: /demo-project/ })).toBeInTheDocument();
+  });
+
   it('omits the live link when the project has none', () => {
     state.catalog = [{ ...sample, liveUrl: undefined }];
     renderSection();

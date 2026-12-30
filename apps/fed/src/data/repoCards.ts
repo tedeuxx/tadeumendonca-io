@@ -74,8 +74,8 @@ export const repoCards: RepoCardData[] = [
     language: 'Shell',
     repoUrl: 'https://github.com/mattpocock/skills',
     description: {
-      en: "Matt Pocock's own `.claude` skills — engineering discipline (TDD, domain modeling, review) that keeps AI coding honest.",
-      pt: 'As skills do `.claude` do próprio Matt Pocock — disciplina de engenharia (TDD, modelagem de domínio, review) que mantém o AI coding honesto.',
+      en: "Matt Pocock's own .claude skills — engineering discipline (TDD, domain modeling, review) that keeps AI coding honest.",
+      pt: 'As skills do .claude do próprio Matt Pocock — disciplina de engenharia (TDD, modelagem de domínio, review) que mantém o AI coding honesto.',
     },
   },
   {
@@ -84,8 +84,8 @@ export const repoCards: RepoCardData[] = [
     language: 'TypeScript',
     repoUrl: 'https://github.com/garrytan/gstack',
     description: {
-      en: 'An opinionated agent stack wired into Claude Code — a virtual eng team behind slash commands, shipping its own `skills.md`.',
-      pt: 'Uma stack de agente opinativa plugada no Claude Code — um time de engenharia virtual atrás de slash commands, com seu próprio `skills.md`.',
+      en: 'An opinionated agent stack wired into Claude Code — a virtual eng team behind slash commands, shipping its own skills.md.',
+      pt: 'Uma stack de agente opinativa plugada no Claude Code — um time de engenharia virtual atrás de slash commands, com seu próprio skills.md.',
     },
   },
   {

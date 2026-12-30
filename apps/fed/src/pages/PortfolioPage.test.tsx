@@ -7,7 +7,9 @@ import { renderWithLocale } from '../test-utils';
 describe('PortfolioPage', () => {
   it('renders the header and the seeded catalog', () => {
     renderWithLocale(<PortfolioPage />);
-    expect(screen.getByRole('heading', { name: 'Portfólio' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Portfólio' })).toBeInTheDocument();
+    // The cards sit directly under it, with no skipped level.
+    expect(screen.getByRole('heading', { level: 2, name: new RegExp(catalog[0].name) })).toBeInTheDocument();
     // The seeded catalog card is linked to its repo.
     expect(screen.getByRole('link', { name: new RegExp(catalog[0].name) })).toHaveAttribute('href', catalog[0].repoUrl);
   });
