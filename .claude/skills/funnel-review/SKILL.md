@@ -313,7 +313,9 @@ Read, for the period:
     language midway leaves 25 in one and 50 in the other. A short article can also lack a mark;
   - **never add the three figures:** the same reader is in each;
 - **then the post matching:** `node apps/fed/scripts/funnel-posts.mjs <period>` reads the session rows
-  and prints one `figure:` line per post and reader language; add those lines to the file;
+  and prints one `figure:` line per post and reader language; add those lines to the file. With no usable
+  session row (none, or rows that add up to 0) it prints one `#` line saying no post was measured, and no
+  post figure; add that line instead;
 - **never add values across `locale`.** `locale` is an event parameter, so one session can count under
   two values: the `sessions_locale_*` lines and the session rows can add up to more than `sessions`.
   Take a total from the line that has no `locale`. Two limits of the post figures follow: their sample
