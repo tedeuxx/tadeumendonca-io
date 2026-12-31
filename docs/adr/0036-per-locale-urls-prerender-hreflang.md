@@ -264,6 +264,9 @@ auto-detects — but it is a real change in what a reader gets, and the owner ra
   title that overstates its coverage is how a whole class of URLs went unverified.
 
 ## Amendment (2026-07-28) — the path stays authoritative, so the reader's own language is **offered**, never imposed; and the prerender is not a visitor
+> **What the notice compares, and how long a dismissal lasts, changed on 2026-12-31:** see the amendment
+> of that date below. The prerender invariant here stands.
+
 **The invariant, stated generally because it outlives this feature:**
 
 > **The prerender is not a visitor.** `scripts/prerender.mjs` snapshots every route in a single **en-US**
@@ -477,6 +480,9 @@ change with four crossings to guard (the toggle, the unprefixed redirect, hrefla
 and what the wrong-locale slug does), **not** a table entry — and the green suite will not tell you that.
 
 ## The edge exposes a locale hint, never a locale decision (2026-11-01)
+
+> **The cookie reaches fewer addresses than this section says** (measured 2026-12-31): see the amendment of
+> that date below.
 
 **Added 2026-11-01 by [#669](https://github.com/tedeuxx/tadeumendonca-io/issues/669) (slice B1, the edge
 half), written by `tech-lead` in [PR #803](https://github.com/tedeuxx/tadeumendonca-io/pull/803).
@@ -696,6 +702,49 @@ Driven by #669 (slice B1), consumed by #788 (slice B2). Runs on
 [*Pipeline-only apply*](./0013-s3-cloudfront-hosting.md#pipeline-only-apply) section. Consistent with
 [ADR-0002](./0002-fully-static-spa-no-backend.md#content-and-og-resolved-at-build-time) — nothing here renders.
 
+## Amendment (2026-12-31) — the notice says when a preference was set aside, a dismissal lasts one visit, and the edge hint reaches fewer addresses than recorded
+
+Driven by [#926](https://github.com/tedeuxx/tadeumendonca-io/issues/926). The owner, on who had already
+dismissed the notice: **«Uma vez por visita»**
+([#926 comment](https://github.com/tedeuxx/tadeumendonca-io/issues/926#issuecomment-8259070219)).
+
+**What the notice compares.** The page's language against the reader's **preference**: the valid saved
+choice (`locale`), or else the browser's language. It offers the preference, in the preferred language,
+and says the preference was set aside. It is silent when the page matches the saved choice, whatever the
+browser says, and when nothing is saved and the page matches the browser.
+
+This supersedes the comparison in the 2026-07-28 amendment, which looked at the browser first and so
+stayed silent when a link set a saved choice aside in favour of the browser's own language.
+
+**The edge hint is not a preference.** It is a guess from the country, which nobody chose. It still picks
+the language of an address that names none, and when that pick differs from the browser's language and
+nothing is saved, the notice shows. So the notice and `detectLocale` share the saved choice and the
+browser rule, and differ on the hint on purpose.
+
+**Dismissal lasts one visit**, which is one browser tab until it closes: `locale-suggestion-dismissed`
+moved to `sessionStorage`. It stays silent on other pages and after a reload in the same tab, and can
+show again in a new tab. The key of the same name in `localStorage` is no longer read, so a reader who
+dismissed the notice before this change can see it again. Price accepted: a tab left open for days is one
+visit.
+
+**Unchanged:** staying fills a gap and never overwrites a saved choice (#333); accepting saves the choice
+and records no dismissal; opening a link saves nothing; the prerender carries no notice.
+
+**The cookie's reach, measured.** `locale_hint` is set on the HTML the bucket has a file for: the bare
+root, the pages under `/pt` and `/en`, and each published article's neutral address. An address with no
+file behind it is answered by the distribution's custom error response, which carries no cookie: `/me`,
+`/portfolio`, `/blog`, `/library`, `/ramp-up`, `/architecture`, `/analytics`, a Portuguese article slug
+with no prefix, and any unknown address. Measured on 2026-12-31 with
+`curl -s -D - -o /dev/null https://tadeumendonca.io<path>`. A first visit to one of those therefore skips
+the country step and falls to the browser's language; that effect is read from the code, not observed.
+The edge-locale-hint section above, where it says *every HTML response*, and the comments in `iac/` that
+say the same, are wrong by this much. The correction is in the text of `/analytics` and `/architecture`,
+not at the edge: a change there would touch `iac/` for addresses that are never advertised.
+
+**Renewal.** Only a full page load renews the cookie; a route change inside the SPA makes no HTML request.
+The HTML is published `no-store`; a conditional request that answers `304` carried no cookie in the same
+measurement.
+
 ## Client-side routing and the public surfaces
 
 **Absorbed 2026-11-22 (#456, the eleventh slice) from the record that held it, 0010, decided 2026-07-22
@@ -856,6 +905,8 @@ do not justify an i18n framework (lean by design,
   4. navigator.languages
   5. English
   ```
+
+  Since 2026-12-31 the offer reads steps 2 and 4 only, never the edge hint: see the amendment of that date.
 
 - **Step 4 walks the reader's whole declared list** (2026-09-20, #661), in declared order, comparing on the
   primary subtag (`pt-BR`, `pt-PT` and `pt` all read as Portuguese). **English is the baseline, not a
