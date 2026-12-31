@@ -11,9 +11,10 @@
 // persisted `en`, because the path is read first.
 import { createContext, useCallback, useContext, useEffect, useMemo, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import { htmlLang, localeFromPath, localePath, pathWithoutLocale, STORAGE_KEY, type Locale } from './config';
+import { htmlLang, localeFromPath, localePath, pathWithoutLocale, type Locale } from './config';
 import { translate, type MessageKey } from './messages';
 import { localizeArticlePath } from '../lib/content';
+import { storeChoice } from '../lib/localeSuggestion';
 
 interface LocaleContextValue {
   locale: Locale;
@@ -44,7 +45,8 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
   // (e.g. `/pt/blog/my-commitment`), a soft not-found. Every non-article path passes through unchanged.
   const setLocale = useCallback(
     (next: Locale) => {
-      window.localStorage.setItem(STORAGE_KEY, next);
+      // Saved when storage allows it, and kept for the life of the page when it does not (#926).
+      storeChoice(next);
       const rest = localizeArticlePath(pathWithoutLocale(location.pathname), locale, next);
       navigate(`${localePath(next, rest === '' ? '/' : rest)}${location.search}${location.hash}`);
     },

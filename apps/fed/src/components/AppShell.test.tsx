@@ -318,3 +318,49 @@ describe('skip link', () => {
     expect(screen.queryByRole('link', { name: 'Pular para o conteúdo' })).toBeNull();
   });
 });
+
+// #926. The bottom stack is fixed, so the shell reserves its height at the end of the page. jsdom has no
+// layout and no ResizeObserver, so both are stood in; the real reach is asserted in Playwright.
+describe('room for the bottom stack', () => {
+  const room = () => screen.getByTestId('bottom-stack-room');
+
+  const stubObserver = () => {
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(private readonly callback: () => void) {}
+        observe() {
+          this.callback();
+        }
+        disconnect() {}
+      },
+    );
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(296);
+  };
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    delete window.__PRERENDER__;
+  });
+
+  it('is as tall as the stack', () => {
+    stubObserver();
+    renderShell();
+    expect(room()).toHaveStyle({ height: '296px' });
+  });
+
+  // The height depends on the visitor's viewport, so the snapshot must not carry it.
+  it('stays at zero in the prerender', () => {
+    stubObserver();
+    window.__PRERENDER__ = true;
+    renderShell();
+    expect(room()).toHaveStyle({ height: '0px' });
+  });
+
+  it('stays at zero where the runtime has no ResizeObserver', () => {
+    vi.stubGlobal('ResizeObserver', undefined);
+    renderShell();
+    expect(room()).toHaveStyle({ height: '0px' });
+  });
+});

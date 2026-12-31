@@ -1,9 +1,9 @@
-// "This page is in English — would you rather read it in Portuguese?" (#172)
+// "This page opened in English, not in your preferred language. Want to switch?" (#172, #926)
 //
 // Per-locale URLs made the path authoritative (ADR-0036), so a shared link pins the language of whoever
 // shared it. This OFFERS the reader their own edition without ever taking the decision from them: no
-// auto-redirect, dismissible, and remembered so it never nags. The sharer's link keeps working exactly
-// as sent.
+// auto-redirect, and dismissible for the rest of the visit (one tab). The sharer's link keeps working
+// exactly as sent. The preference is the saved choice, or else the browser's language.
 //
 // It must not enter the PRERENDER, and the gate for that is `isPrerender()`, not the mount flag.
 //
@@ -57,16 +57,13 @@ export function LocaleSuggestion() {
   // "Continue in Portuguese" is an affirmative statement of preference, not just a way to close the
   // notice — so it PERSISTS the locale the reader is choosing to stay in, alongside the dismissal.
   //
-  // Writing only the dismissal was #323, and it is worse than losing a preference: it also silenced the
-  // one control that would have asked again. A reader who answered here had stated a language, the site
+  // Writing only the dismissal was #323: a reader who answered here had stated a language, the site
   // stored nothing, and the next open at the bare root fell through to `navigator.language` — the other
-  // edition, permanently. Reported as "it doesn't keep the preference", which is exactly right.
+  // edition. Reported as "it doesn't keep the preference", which is exactly right.
   //
-  // Both keys, and they are not redundant. The CHOICE stops `localeToOffer` on this locale (its third
-  // silence) and drives the bare-root default. The DISMISSAL covers the other locale, so a later shared
-  // link in the language they just declined does not re-ask. That asymmetry with `accept` — which
-  // deliberately writes no dismissal, see below — is the whole shape: declining is durable, accepting
-  // leaves the feature alive.
+  // Both writes, and they are not redundant. The CHOICE is the preference from then on. The DISMISSAL
+  // lasts for this visit (#926), and matters when a choice was already saved and the reader stays on the
+  // other edition: the notice is not repeated on the next page, and can show again in a new tab.
   //
   // BUT IT FILLS A GAP AND NEVER OVERWRITES (#333, owner decision). The two controls are not the same
   // kind of act even though both end in a locale:
@@ -108,16 +105,10 @@ export function LocaleSuggestion() {
           <button
             type="button"
             // Persist the choice through the same store the toggle uses, so it overrides detection from
-            // here on. Deliberately does NOT write the dismissal key: that key means "declined", and
-            // writing it here would permanently retire the feature for a reader who ACCEPTED it — the
-            // next shared wrong-language link would put them back where #172 found them. Nothing needs
-            // it: on the new edition the visitor's language and the path's now agree, which is
-            // `localeToOffer`'s first and cheapest silence. `setDismissed` only covers the render
-            // between the click and the navigation.
-            onClick={() => {
-              setDismissed(true);
-              setLocale(offer);
-            }}
+            // here on. Deliberately writes NO dismissal: that means "declined", and the next shared link
+            // in the other language, in this same tab, has to be able to ask again. Nothing needs it:
+            // on the new edition the saved choice and the path agree, which silences the notice.
+            onClick={() => setLocale(offer)}
             className={`${buttonBase} bg-primary text-primary-foreground hover:opacity-90`}
           >
             {translate(offer, 'localeSuggestion.accept')}

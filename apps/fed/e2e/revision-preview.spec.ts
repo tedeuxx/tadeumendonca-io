@@ -59,7 +59,7 @@ for (const rev of cases) {
     }
 
     // The neutral share address: a human is redirected into their own edition (en-US here) with the
-    // query string kept, so the owner can open the link every social post carries and read the revision.
+    // query string kept, so the owner can open the link LinkedIn and X posts carry and read the revision.
     test('the neutral address with ?preview ends on the revision', async ({ page }) => {
       await page.goto(`/blog/${rev!.slug.en}?preview`);
       await expect(page).toHaveURL(new RegExp(`/en/blog/${rev!.slug.en}\\?preview$`));

@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi, afterEach } from 'vitest';
 import { screen, fireEvent } from '@testing-library/react';
 import { LocaleSuggestion } from './LocaleSuggestion';
-import { SUGGESTION_DISMISSED_KEY } from '../lib/localeSuggestion';
+import { SUGGESTION_DISMISSED_KEY, storeChoice } from '../lib/localeSuggestion';
+import { useLocale } from '../i18n';
 import { STORAGE_KEY } from '../i18n/config';
 import { renderWithLocale } from '../test-utils';
 
@@ -17,7 +18,12 @@ const withBrowserLanguage = (...languages: string[]) => {
   vi.spyOn(window.navigator, 'languages', 'get').mockReturnValue(languages);
 };
 
-beforeEach(() => window.localStorage.clear());
+beforeEach(() => {
+  // A saved write forgets the choice a blocked one left in memory, so no test inherits another's.
+  storeChoice('en');
+  window.localStorage.clear();
+  window.sessionStorage.clear();
+});
 afterEach(() => vi.restoreAllMocks());
 
 describe('LocaleSuggestion', () => {
@@ -25,7 +31,7 @@ describe('LocaleSuggestion', () => {
     withBrowserLanguage('pt-BR');
     renderWithLocale(<LocaleSuggestion />, { locale: 'en' });
     expect(screen.getByRole('region', { name: 'Sugestão de idioma' })).toBeInTheDocument();
-    expect(screen.getByText(/Esta página está em inglês/)).toBeInTheDocument();
+    expect(screen.getByText('Esta página abriu em inglês, não no idioma da sua preferência. Quer trocar?')).toBeInTheDocument();
   });
 
   // The copy is addressed to someone who may not read the page's language at all, so it is written in the
@@ -36,6 +42,9 @@ describe('LocaleSuggestion', () => {
     const region = screen.getByRole('region', { name: 'Language suggestion' });
     expect(region).toHaveAttribute('lang', 'en');
     expect(screen.getByRole('button', { name: 'Read in English' })).toBeInTheDocument();
+    expect(
+      screen.getByText('This page opened in Portuguese, not in your preferred language. Want to switch?'),
+    ).toBeInTheDocument();
   });
 
   it('stays silent when the page is already in the visitor language', () => {
@@ -64,17 +73,88 @@ describe('LocaleSuggestion', () => {
     expect(screen.queryByRole('region')).toBeNull();
   });
 
-  it('stays silent when the reader explicitly chose the locale the URL pins', () => {
+  // #926: the page against the reader's preference — the saved choice, or else the browser. The first
+  // three rows are the ones the Issue measured on the live site, each with nothing dismissed.
+  it.each([
+    { browser: 'pt-BR', saved: 'pt', link: 'en', region: 'Sugestão de idioma', accept: 'Ler em português' },
+    { browser: 'en-US', saved: 'pt', link: 'en', region: 'Sugestão de idioma', accept: 'Ler em português' },
+    { browser: 'pt-BR', saved: 'en', link: 'pt', region: 'Language suggestion', accept: 'Read in English' },
+  ] as const)('shows the saved $saved on a /$link link in a $browser browser', (row) => {
+    withBrowserLanguage(row.browser);
+    window.localStorage.setItem(STORAGE_KEY, row.saved);
+    renderWithLocale(<LocaleSuggestion />, { locale: row.link });
+    expect(screen.getByRole('region', { name: row.region })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: row.accept })).toBeInTheDocument();
+  });
+
+  it.each([
+    { browser: 'pt-BR', saved: 'en', link: 'en' },
+    { browser: 'en-US', saved: 'pt', link: 'pt' },
+  ] as const)('is silent on /$link matching the saved choice, in a $browser browser', (row) => {
+    withBrowserLanguage(row.browser);
+    window.localStorage.setItem(STORAGE_KEY, row.saved);
+    renderWithLocale(<LocaleSuggestion />, { locale: row.link });
+    expect(screen.queryByRole('region')).toBeNull();
+  });
+
+  it('stays silent when the offer was dismissed earlier in this tab', () => {
     withBrowserLanguage('pt-BR');
-    window.localStorage.setItem(STORAGE_KEY, 'en');
+    window.sessionStorage.setItem(SUGGESTION_DISMISSED_KEY, '1');
     renderWithLocale(<LocaleSuggestion />, { locale: 'en' });
     expect(screen.queryByRole('region')).toBeNull();
   });
 
-  it('stays silent when the offer was already dismissed', () => {
+  // The fourth row: the retired permanent dismissal no longer silences anything.
+  it('ignores the old permanent dismissal', () => {
     withBrowserLanguage('pt-BR');
+    window.localStorage.setItem(STORAGE_KEY, 'pt');
     window.localStorage.setItem(SUGGESTION_DISMISSED_KEY, '1');
     renderWithLocale(<LocaleSuggestion />, { locale: 'en' });
+    expect(screen.getByRole('region', { name: 'Sugestão de idioma' })).toBeInTheDocument();
+  });
+
+  // Blocked storage throws on the property itself, in the browsers that block it.
+  it('shows and dismisses without throwing when storage is blocked', () => {
+    withBrowserLanguage('pt-BR');
+    const blocked = () => {
+      throw new DOMException('denied', 'SecurityError');
+    };
+    vi.spyOn(window, 'localStorage', 'get').mockImplementation(blocked);
+    vi.spyOn(window, 'sessionStorage', 'get').mockImplementation(blocked);
+    renderWithLocale(<LocaleSuggestion />, { locale: 'en' });
+    fireEvent.click(screen.getByRole('button', { name: 'Continuar em inglês' }));
+    expect(screen.queryByRole('region')).toBeNull();
+  });
+
+  // #926: the toggle's choice cannot be saved here, and the notice must not contradict it.
+  it.each([
+    ['pt-BR', 'pt', 'en'],
+    ['en-US', 'en', 'pt'],
+  ] as const)('stays silent for a %s reader who switches from /%s to %s with storage blocked', (browser, from, to) => {
+    withBrowserLanguage(browser);
+    const blocked = () => {
+      throw new DOMException('denied', 'SecurityError');
+    };
+    vi.spyOn(window, 'localStorage', 'get').mockImplementation(blocked);
+    vi.spyOn(window, 'sessionStorage', 'get').mockImplementation(blocked);
+    const Toggle = () => {
+      const { locale, setLocale } = useLocale();
+      return (
+        <button type="button" onClick={() => setLocale(to)}>
+          on {locale}
+        </button>
+      );
+    };
+    renderWithLocale(
+      <>
+        <Toggle />
+        <LocaleSuggestion />
+      </>,
+      { locale: from },
+    );
+    expect(screen.queryByRole('region')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: `on ${from}` }));
+    expect(screen.getByRole('button', { name: `on ${to}` })).toBeInTheDocument();
     expect(screen.queryByRole('region')).toBeNull();
   });
 
@@ -92,7 +172,7 @@ describe('LocaleSuggestion', () => {
     renderWithLocale(<LocaleSuggestion />, { locale: 'en' });
     fireEvent.click(screen.getByRole('button', { name: 'Continuar em inglês' }));
     expect(screen.queryByRole('region')).toBeNull();
-    expect(window.localStorage.getItem(SUGGESTION_DISMISSED_KEY)).toBe('1');
+    expect(window.sessionStorage.getItem(SUGGESTION_DISMISSED_KEY)).toBe('1');
     expect(window.localStorage.getItem(STORAGE_KEY)).toBe('en');
   });
 
@@ -123,7 +203,7 @@ describe('LocaleSuggestion', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Continue in Portuguese' }));
     expect(window.localStorage.getItem(STORAGE_KEY)).toBe('en');
     // The dismissal is still recorded — declining stays durable whichever way the choice went.
-    expect(window.localStorage.getItem(SUGGESTION_DISMISSED_KEY)).toBe('1');
+    expect(window.sessionStorage.getItem(SUGGESTION_DISMISSED_KEY)).toBe('1');
   });
 
   // A stored value that is not a locale is not a choice, so the gap is still empty and dismissing fills
@@ -148,7 +228,7 @@ describe('LocaleSuggestion', () => {
     renderWithLocale(<LocaleSuggestion />, { locale: 'en' });
     fireEvent.click(screen.getByRole('button', { name: 'Ler em português' }));
     expect(window.localStorage.getItem(STORAGE_KEY)).toBe('pt');
-    expect(window.localStorage.getItem(SUGGESTION_DISMISSED_KEY)).toBeNull();
+    expect(window.sessionStorage.getItem(SUGGESTION_DISMISSED_KEY)).toBeNull();
     expect(screen.queryByRole('region')).toBeNull();
   });
 

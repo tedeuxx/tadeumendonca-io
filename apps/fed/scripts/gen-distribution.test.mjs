@@ -349,16 +349,17 @@ describe('renderDraft and buildDrafts — the four posts of one fixture article'
     }
   });
 
-  it("gives the owner's Story link, instagram / social / author-post on the neutral address, and its card command", () => {
+  it("gives the owner's two Story links, one per language, instagram / social / author-post, and the card command", () => {
     const part = section(content, 'Instagram —');
     const links = linksIn(part);
-    expect(links).toHaveLength(1);
-    expect(links[0].pathname).toBe('/blog/my-commitment');
-    expect(Object.fromEntries(links[0].searchParams)).toEqual({
-      utm_source: 'instagram',
-      utm_medium: 'social',
-      utm_campaign: 'author-post',
-    });
+    expect(links.map((l) => l.pathname)).toEqual(['/pt/blog/meu-compromisso', '/en/blog/my-commitment']);
+    for (const link of links) {
+      expect(Object.fromEntries(link.searchParams)).toEqual({
+        utm_source: 'instagram',
+        utm_medium: 'social',
+        utm_campaign: 'author-post',
+      });
+    }
     expect(part).toContain('npm --prefix apps/fed run gen-owner-story -- my-commitment <pt|en>');
   });
 
@@ -424,15 +425,15 @@ describe('every emitted address is a real prerendered route', () => {
     for (const url of [draft.urls.linkedin, draft.urls.x]) expect(neutral.has(new URL(url).pathname)).toBe(true);
   });
 
-  it('each Short carries localizedArticleRouteFor(key, locale), a member of localizedRoutes()', () => {
+  it.each(['youtube', 'instagram'])('%s carries localizedArticleRouteFor(key, locale), a member of localizedRoutes()', (kind) => {
     const prerendered = new Set(localizedRoutes().map((r) => r.url));
     for (const locale of ['pt', 'en']) {
-      const path = new URL(draft.urls.youtube[locale]).pathname;
+      const path = new URL(draft.urls[kind][locale]).pathname;
       expect(path).toBe(localizedArticleRouteFor('my-commitment', locale));
       expect(path.startsWith(`/${locale}/`)).toBe(true);
       expect(prerendered.has(path)).toBe(true);
     }
-    expect(draft.urls.youtube.pt).not.toBe(draft.urls.youtube.en);
+    expect(draft.urls[kind].pt).not.toBe(draft.urls[kind].en);
   });
 });
 

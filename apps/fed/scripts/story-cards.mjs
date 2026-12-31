@@ -18,7 +18,8 @@ import { readdirSync } from 'node:fs';
 import qrcode from 'qrcode-generator';
 
 import { LOCALES } from './og-cards.mjs';
-import { SITE_URL, neutralArticleRouteFor } from './routes.mjs';
+import { SITE_URL, localizedArticleRouteFor } from './routes.mjs';
+import { decodesAtEveryScale } from './story-decode.mjs';
 import { withShareUtm, AUTHOR_CAMPAIGN, STORY_SOURCE, STORY_CAMPAIGN } from '../src/lib/utm.ts';
 import { STORY_DIR, storyCardPath } from '../src/lib/storyCard.ts';
 
@@ -41,17 +42,17 @@ export const QR_DARK = '#0A0A0A';
 export const QR_LIGHT = '#F5F4EF';
 
 /**
- * Error correction Q: 25% recoverable — above the issue's floor of M, and chosen on a measurement. Nothing
- * is overlaid on the modules, so none of the redundancy is spent on branding; all of it is left to the
- * camera, the screen's moiré and Instagram's recompression.
+ * The default error correction of a frame: Q, 25% recoverable. It is what `storyFrameHtml` draws when a
+ * caller names none, which the short-video generator (#820) does for its own payloads. The two Story
+ * cards name theirs per payload, through `qrEclFor`.
  */
 export const QR_ECL = 'Q';
 /**
- * Error correction of the OWNER's card (#904): M, the floor, on a measurement. His payload is one byte
- * longer than the committed one, and under Q at 12 px it failed the decoder at full size and at 50% for
- * two published articles. Under M every published article decoded at 100%, 50% and 33%.
+ * The levels a Story card may use, in order of preference, and never below M. No single level decodes
+ * every card payload (#926): each one fails some article at 12 px, so the level is chosen per payload.
+ * Q first for its redundancy; H last, because its larger symbol stops fitting the panel soonest.
  */
-export const OWNER_QR_ECL = 'M';
+export const QR_ECL_PREFERENCE = Object.freeze(['Q', 'M', 'H']);
 /** The quiet zone, in modules, on every side — the QR specification's minimum, painted in the light field. */
 export const QR_QUIET_MODULES = 4;
 /**
@@ -98,25 +99,28 @@ export function generatedStoryCardsIn(storyDir) {
     .sort((a, b) => a.localeCompare(b));
 }
 
-/**
- * The URL the QR encodes, for one article — the payload, DERIVED and never typed (criterion 4).
- *
- * The NEUTRAL address (ADR-0036, *A neutral, self-canonical share URL per article*), from `routes.mjs`, the route source of truth: both locale cards of one
- * article therefore encode the same URL, and the visitor's own edition is chosen on arrival. Tagged
- * through `utm.ts`'s own function and literals (ADR-0005, *Campaign tagging of shared links*), so the QR carries exactly the three parameters
- * every other tagged link carries. Locale-free on purpose: the card's locale changes its title, never
- * where it points.
- */
-export const storyPayload = (key) =>
-  withShareUtm(`${SITE_URL}${neutralArticleRouteFor(key)}`, STORY_SOURCE, STORY_CAMPAIGN);
+/** The address of one edition of an article, which is what each card's QR opens (#926). */
+const editionUrl = (key, locale) => `${SITE_URL}${localizedArticleRouteFor(key, locale)}`;
 
 /**
- * The URL the QR of the OWNER's card encodes (#904): the same neutral address, tagged as a post of his
+ * The URL the QR encodes, for one article in one language — the payload, DERIVED and never typed
+ * (criterion 4).
+ *
+ * The address that NAMES the card's language, from `routes.mjs`, the route source of truth: the card's
+ * title is in that language, so the article it opens is too, whatever the reader saved or their browser
+ * says (ADR-0036, the 2026-12-31 amendment). LinkedIn and X posts keep the neutral address. Tagged
+ * through `utm.ts`'s own function and literals (ADR-0005, *Campaign tagging of shared links*), so the QR
+ * carries exactly the three parameters every other tagged link carries.
+ */
+export const storyPayload = (key, locale) => withShareUtm(editionUrl(key, locale), STORY_SOURCE, STORY_CAMPAIGN);
+
+/**
+ * The URL the QR of the OWNER's card encodes (#904): the same address, tagged as a post of his
  * (`author-post`), so a Story he posts is not counted as a reader's share. It is never printed on a
  * committed card: those keep `story-card`, because a printed QR cannot be re-tagged.
  */
-export const ownerStoryPayload = (key) =>
-  withShareUtm(`${SITE_URL}${neutralArticleRouteFor(key)}`, STORY_SOURCE, AUTHOR_CAMPAIGN);
+export const ownerStoryPayload = (key, locale) =>
+  withShareUtm(editionUrl(key, locale), STORY_SOURCE, AUTHOR_CAMPAIGN);
 
 const STORY_USAGE =
   'usage: npm run gen-story-cards (the committed cards), or npm run gen-owner-story -- <piece-key> <pt|en>';
@@ -134,7 +138,8 @@ export function parseStoryArgs(argv, articleKeys, env = {}) {
   const [flag, key, locale, ...rest] = argv;
   if (flag !== '--owner' || rest.length > 0 || !LOCALES.includes(locale)) throw new Error(STORY_USAGE);
   if (!articleKeys.includes(key)) throw new Error(`no published article "${key}". ${STORY_USAGE}`);
-  return { key, locale, qrPayload: ownerStoryPayload(key), qrEcl: OWNER_QR_ECL, fileName: `${key}.story.${locale}.png` };
+  const qrPayload = ownerStoryPayload(key, locale);
+  return { key, locale, qrPayload, qrEcl: qrEclFor(qrPayload), fileName: `${key}.story.${locale}.png` };
 }
 
 /**
@@ -207,6 +212,52 @@ export function qrSvg(matrix, moduleSize) {
     `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" ` +
     `shape-rendering="crispEdges"><rect width="${size}" height="${size}" fill="${QR_LIGHT}"/>` +
     `<g fill="${QR_DARK}">${rects.join('')}</g></svg>`
+  );
+}
+
+/**
+ * The canvas as a card with this QR has it, as RGBA pixels: the background, and the panel where
+ * `qrGeometry` puts it. The title and the wordmark are left out, so the answer depends on the payload and
+ * the level alone; the generator still decodes the real PNG it draws.
+ */
+function panelImage(matrix) {
+  const { moduleSize, size, left, top } = qrGeometry(matrix.length);
+  const rgb = (hex) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
+  const light = rgb(QR_LIGHT);
+  const dark = rgb(QR_DARK);
+  const data = new Uint8Array(STORY_WIDTH * STORY_HEIGHT * 4);
+  for (let i = 0; i < data.length; i += 4) data.set(dark, i);
+  for (let y = 0; y < size; y += 1) {
+    const row = matrix[Math.floor(y / moduleSize) - QR_QUIET_MODULES];
+    for (let x = 0; x < size; x += 1) {
+      if (!row?.[Math.floor(x / moduleSize) - QR_QUIET_MODULES]) data.set(light, ((top + y) * STORY_WIDTH + left + x) * 4);
+    }
+  }
+  return { width: STORY_WIDTH, height: STORY_HEIGHT, data };
+}
+
+const chosenEcl = new Map();
+
+/**
+ * The error-correction level of the card that carries `payload`: the first of `QR_ECL_PREFERENCE` whose
+ * symbol fits the panel at `QR_MODULE_PX` and reads back as the payload at 100%, 50% and 33%. THE function
+ * the generator and the tests share. It throws when no level does, which stops the generator: the module
+ * size, the decoder and the scales are not what gives way.
+ */
+export function qrEclFor(payload) {
+  const known = chosenEcl.get(payload);
+  if (known) return known;
+  for (const ecl of QR_ECL_PREFERENCE) {
+    const matrix = qrMatrix(payload, ecl);
+    if ((matrix.length + 2 * QR_QUIET_MODULES) * QR_MODULE_PX > QR_MAX_PX) continue;
+    if (decodesAtEveryScale(panelImage(matrix), payload)) {
+      chosenEcl.set(payload, ecl);
+      return ecl;
+    }
+  }
+  throw new Error(
+    `story card: no error-correction level (${QR_ECL_PREFERENCE.join(', ')}) decodes at 100%, 50% and 33% ` +
+      `for ${payload} — change the slug; a card that cannot be scanned is not printed.`,
   );
 }
 
@@ -336,7 +387,7 @@ const escapeHtml = (s) => s.replaceAll(/[&<>"']/g, (c) => `&#${c.codePointAt(0)}
  * - `title` — the text to set, in `locale`; the caller reads it (the Story card from the article's
  *   frontmatter). The element carrying it is `#t`, which the caller measures to pick a size.
  * - `qrPayload` — the URL the QR encodes, or `null`/omitted for a frame with no QR layer at all.
- * - `qrEcl` — the QR's error-correction level; `QR_ECL` unless the caller says otherwise (the owner's card).
+ * - `qrEcl` — the QR's error-correction level; `QR_ECL` unless the caller says otherwise (the Story cards).
  * - `background` — an optional image URL drawn under everything, covering the canvas; the QR keeps its
  *   own light panel, so a background never touches its contrast.
  * - `fonts` — `{ display, mono }` font URLs (the generator passes the self-hosted faces as data URLs).

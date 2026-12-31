@@ -3,6 +3,11 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import zxing from '@zxing/library';
+import { PNG } from 'pngjs';
+import { articleKeysIn } from '../scripts/og-cards.mjs';
+import { parseStoryArgs, titleFrom } from '../scripts/story-cards.mjs';
+import { decodeScaled } from '../scripts/story-decode.mjs';
+import { renderStoryCard, storyFonts } from '../scripts/story-render.mjs';
 
 // #904 — the owner's own Story card, through the command that renders it, into the ignored
 // `.brand/distribution/`. It needs a browser and no site, which is why it sits here and not in the unit
@@ -63,6 +68,30 @@ test("renders the owner's card with his own QR, and leaves the committed cards u
   const bitmap = new BinaryBitmap(new HybridBinarizer(new RGBLuminanceSource(Uint8ClampedArray.from(grey), width, height)));
   const text = new QRCodeReader().decode(bitmap, new Map([[DecodeHintType.TRY_HARDER, true]])).getText();
   expect(text).toBe(
-    'https://tadeumendonca.io/blog/my-commitment?utm_source=instagram&utm_medium=social&utm_campaign=author-post',
+    'https://tadeumendonca.io/pt/blog/meu-compromisso?utm_source=instagram&utm_medium=social&utm_campaign=author-post',
   );
+});
+
+// #926 — the owner's frame for EVERY published article in both languages, drawn by the browser through the
+// renderer the command uses, and read back at 100%, 50% and 33%. None of these is committed, so this is
+// the one place his real frames are decoded before he asks for one.
+const blogDir = join(app, 'src', 'content', 'blog');
+const keys = articleKeysIn(blogDir);
+
+test("every published article's owner frame decodes at 100%, 50% and 33%, in both languages", async ({ browser }) => {
+  test.setTimeout(180_000);
+  expect(keys.length).toBeGreaterThan(0);
+  const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 });
+  const fonts = storyFonts();
+  for (const key of keys) {
+    for (const locale of ['pt', 'en']) {
+      const { qrPayload, qrEcl } = parseStoryArgs(['--owner', key, locale], keys);
+      const label = `${key}.${locale}`;
+      const title = titleFrom(readFileSync(join(blogDir, `${label}.md`), 'utf8'), label);
+      const { png } = await renderStoryCard(page, { label, title, locale, qrPayload, qrEcl, fonts });
+      const image = PNG.sync.read(png);
+      for (const factor of [1, 2, 3]) expect(decodeScaled(image, factor), `${label} 1/${factor}`).toBe(qrPayload);
+    }
+  }
+  await page.close();
 });

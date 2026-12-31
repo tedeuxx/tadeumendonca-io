@@ -65,7 +65,8 @@ function RootRedirect() {
 // path on this site already lives (`/blog` → `/#artigos`, the in-locale `*`, `RootRedirect`) — the mechanism of ADR-0036's
 // *Client-side routing and the public surfaces* is client-side `<Navigate … replace>`, and a second mechanism inside the page would be a
 // redirect nobody reading the route table could see. `replace` keeps the retired URL out of history, so
-// the back button does not bounce the reader straight back into it.
+// the back button does not bounce the reader straight back into it. The query and the hash travel with it
+// (#926): a shared link carries its campaign tags on the retired address.
 //
 // Only the retired case is intercepted: a live slug and an unknown slug both render `ArticlePage`
 // unchanged, so the in-locale not-found behaviour is untouched.
@@ -83,9 +84,12 @@ function RootRedirect() {
 // `replace`, like its neighbour: a held URL should not sit in history for the back button to bounce into.
 function ArticleRoute({ locale }: { locale: Locale }) {
   const { slug } = useParams<{ slug: string }>();
-  const { search } = useLocation();
+  const { search, hash } = useLocation();
   const current = slug ? supersededSlugTarget(slug, locale) : undefined;
-  if (current) return <Navigate to={localePath(locale, `/blog/${current}`)} replace />;
+  if (current) {
+    const path = localePath(locale, `/blog/${current}`);
+    return <Navigate to={`${path}${search}${hash}`} replace />;
+  }
   const post = slug ? getPostBySlug(slug, locale) : undefined;
   if (post?.draft && !isPreviewRequested(search)) return <Navigate to={localePath(locale, '/')} replace />;
   return <ArticlePage />;
@@ -109,7 +113,7 @@ function ArticleRoute({ locale }: { locale: Locale }) {
 // down. The retired-slug intercept runs FIRST and stays NEUTRAL — `/blog/<retired-en-slug>` →
 // `/blog/<current-en-slug>`, not into a prefixed edition — because the neutral address is now the most
 // shared one an article has, and a rename that dropped a reader out of it would break exactly the link
-// every post carries. `replace`, like every other redirect on this site, so the back button leaves.
+// LinkedIn and X posts carry. `replace`, like every other redirect on this site, so the back button leaves.
 //
 // Everything that is NOT a published English article falls through to `RootRedirect` UNCHANGED: a
 // Portuguese slug, an unknown slug, a held article. That is deliberate rather than incidental — #204's

@@ -12,7 +12,7 @@
 // instead of on the shortlist of it. Until then this file asserted both halves in consecutive
 // sentences — "the landing owns #portfolio" and "/portfolio is a real route" — without noticing they
 // disagreed for that one entry, which is why the wrong link read as designed.
-import { useRef, useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode, useEffect, type RefObject } from 'react';
 import { NavLink, useLocation } from 'react-router';
 import { Menu, X } from 'lucide-react';
 import { useActiveSection } from '../hooks/useActiveSection';
@@ -25,6 +25,7 @@ import { analyticsConfigured, trackNavClick, type NavArea } from '../lib/analyti
 import { navArea } from '../lib/navArea';
 import { ConsentBanner } from './ConsentBanner';
 import { LocaleSuggestion } from './LocaleSuggestion';
+import { isPrerender } from '../lib/localeSuggestion';
 import { LOCALES, useLocale, useLocalePath, type MessageKey } from '../i18n';
 import { SITE_VERSION, releaseUrl } from '../lib/version';
 
@@ -194,6 +195,22 @@ function LocaleToggle() {
   );
 }
 
+// The height the fixed bottom stack takes, so the shell can reserve it at the end of the page (#926):
+// without it, what sits near the end of a page cannot be scrolled clear of the bars — measured on an
+// article at 390px with both up, where the footer share control stayed underneath. It depends on the
+// visitor's viewport, so it stays out of the prerender.
+function useHeight(ref: RefObject<HTMLElement | null>): number {
+  const [height, setHeight] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === 'undefined' || isPrerender()) return;
+    const observer = new ResizeObserver(() => setHeight(el.offsetHeight));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [ref]);
+  return height;
+}
+
 export function AppShell({ children }: { children: ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const { t } = useLocale();
@@ -212,6 +229,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   // Read `useOutboundClicks` for why two listeners rather than one classifier, and for the test that
   // mounts both together and asserts a contact click produces exactly one event.
   useOutboundClicks(shell);
+  const bottomStack = useRef<HTMLDivElement>(null);
+  const bottomStackHeight = useHeight(bottomStack);
   // Only the landing carries the anchored regions — the locale landing `/pt`|`/en` (ADR-0036).
   const onLanding = useLocation().pathname === lp('/');
   const activeSection = useActiveSection(SECTIONS, onLanding);
@@ -251,7 +270,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {t('nav.skipToContent')}
       </a>
 
-      <div className="fixed inset-x-0 bottom-0 z-30" data-print="hide">
+      <div ref={bottomStack} className="fixed inset-x-0 bottom-0 z-30" data-print="hide">
         <LocaleSuggestion />
         <ConsentBanner />
       </div>
@@ -340,6 +359,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           )}
         </div>
       </footer>
+      {/* Room for the bottom stack, which is out of the flow — see `useHeight`. */}
+      <div aria-hidden="true" data-print="hide" data-testid="bottom-stack-room" style={{ height: bottomStackHeight }} />
     </div>
   );
 }

@@ -27,7 +27,9 @@
   tagging of shared links*: `utm_source=instagram` with `utm_campaign=author-post` tags the owner's own
   Story, on its link and on a card rendered apart from the committed set; the delivered bullets of *What
   lags in code* struck, #904) · **amended 2026-12-30** (*Amendment (2026-12-28)*: the article's X thread has 3
-  to 5 posts with the whole opinion, the turn held back, the link in the last post, #904)
+  to 5 posts with the whole opinion, the turn held back, the link in the last post, #904) · **amended 2026-12-31** (*The vertical Story card* and *Campaign tagging
+  of shared links*: a Story's QR and link carry the address of the card's language, and error correction is
+  chosen per payload, #926)
 - **Capability:** `publication-and-distribution`
 - **Date:** 2026-07-22
 - **Deciders:** the owner
@@ -223,23 +225,31 @@ owner's own card, below.)*
 - **The owner's own card is not in that set (2026-12-29, #904).** `npm run gen-owner-story -- <key>
   <pt|en>` draws one card through the same generator and template into the ignored
   `.brand/distribution/`, with his QR (*Campaign tagging of shared links* below), and touches no committed
-  card. **Its error correction is M, not Q, on a measurement:** its payload is one byte longer, and under Q
-  at 12 px it failed the gate's decoder at full size and at 50% for two published articles; under M every
-  published article decoded at 100%, 50% and 33%. An end-to-end spec renders one and decodes it, and the
-  unit suite decodes the frame's QR for every article at the same three sizes. **M is a choice for today's
-  payloads with this decoder, not a better level:** it recovers less damage than Q, other payloads fail
-  under it, and no phone scan was done. If a new article's payload does not decode, the unit suite goes
-  red: measure again and set `OWNER_QR_ECL` to a level that decodes every payload; the committed cards
-  are not affected.
-- **The QR payload is derived:** the neutral article URL from `routes.mjs` (`neutralArticleRouteFor(key)`,
-  [ADR-0036, *A neutral, self-canonical share URL per article*](./0036-per-locale-urls-prerender-hreflang.md#a-neutral-self-canonical-share-url-per-article)), tagged through `utm.ts`'s
-  `withShareUtm` with `STORY_SOURCE` and `STORY_CAMPAIGN` (*Campaign tagging of shared links* below). Both
-  locale cards of one article encode the same URL.
-- **The QR's physical targets:** error correction **Q** (M on the owner's own card, above); **12 px modules**, whole pixels, `crispEdges`, at
+  card. ~~Its error correction is M, not Q, on a measurement: its payload is one byte longer, and under Q
+  it failed the gate's decoder for two published articles. M is a choice for today's payloads, set in
+  `OWNER_QR_ECL`.~~ *(struck 2026-12-31, #926: the level is chosen per payload, below, for his card and the
+  committed ones alike.)* An end-to-end spec draws his card for every published article in both languages
+  and decodes each at 100%, 50% and 33%, and the unit suite decodes the frame's QR at the same three sizes.
+- **The QR payload is derived:** the address of the card's own edition from `routes.mjs`
+  (`localizedArticleRouteFor(key, locale)`, `/pt/blog/<pt-slug>` or `/en/blog/<en-slug>`), tagged through
+  `utm.ts`'s `withShareUtm` with `STORY_SOURCE` and `STORY_CAMPAIGN` (*Campaign tagging of shared links*
+  below). ~~The neutral article URL, the same on both locale cards.~~ *(struck 2026-12-31,
+  [#926](https://github.com/tedeuxx/tadeumendonca-io/issues/926): the card names a language in its title and
+  its QR opened whatever the reader's browser said. The owner: «para mim o link regionalizado deveria estar
+  acima da preferência de dispositivo/usuário quando utilizado». See [ADR-0036, the 2026-12-31
+  amendment](./0036-per-locale-urls-prerender-hreflang.md#amendment-2026-12-31--the-notice-says-when-a-preference-was-set-aside-a-dismissal-lasts-one-visit-and-the-edge-hint-reaches-fewer-addresses-than-recorded).)*
+  A printed QR cannot be edited: cards shared before this keep the neutral address, which still resolves.
+- **Error correction is chosen per payload** (2026-12-31, #926), by one function, `qrEclFor` in
+  `story-cards.mjs`, that the generator and the tests share: the first of **Q, M, H** whose symbol fits the
+  panel and decodes at 100%, 50% and 33%. **Never L**; M comes before H because H fits the panel only up to
+  57 modules. The generator then decodes the card it drew, and stops when no level decodes or the drawn card
+  does not. No single level decodes every current payload, measured with this decoder; a level that fails is
+  a property of one payload and this decoder, not evidence about a phone. The video frames keep `QR_ECL`, Q.
+- **The QR's physical targets:** **12 px modules**, whole pixels, `crispEdges`, at
   integer offsets; a **4-module** quiet zone in the light field; dark `#0A0A0A` modules on `#F5F4EF`, never
   inverted, nothing overlaid. The panel is at most 800 px wide and sits 30 px above the lower safe edge; a
   payload that would need more refuses rather than shrinking its modules.
-- **Q and a fixed 12 px module, on a measurement.** The first build used M and the largest whole module
+- **Q as the first choice and a fixed 12 px module, on a measurement.** The first build used M and the largest whole module
   that fit (13–15 px), and failed one payload at 33%. A probe rendered every current payload at 12–16 px
   under M and Q, with 4- and 6-module quiet zones, and decoded each at 100%, 50% and 33% with the gate's
   decoder: 12 px was the only size that decoded every payload at every scale in all four combinations.
@@ -632,8 +642,10 @@ mirrors.
   (3) the rules apply to the first line of **each** language block; (4) the first line finishes inside the
   fold (about 140 characters, unverified). How much or which content stays advisory. The operative
   wording is `published-voice`'s teaser section in the method; this section holds the decision.
-- **The URL in a social post is the locale-neutral one, on every surface (2026-09-20)**: *«todo post de
-  rede social tem que ser feito com a url nao regionalizada»*. ~~The shared link is always the `/en/`
+- **The URL in a LinkedIn or X post is the locale-neutral one (2026-09-20)**: *«todo post de
+  rede social tem que ser feito com a url nao regionalizada»*. *(It read "a social post … on every
+  surface" until 2026-12-31: an Instagram Story names its language,
+  [#926](https://github.com/tedeuxx/tadeumendonca-io/issues/926), *The vertical Story card*.)* ~~The shared link is always the `/en/`
   URL, on both surfaces~~ — reversed; the owner called that behaviour *«erro»*. **The precondition binds
   with it: the neutral URL is the share target only once it resolves to the ARTICLE.** Neutral routes are
   prerendered per article by [ADR-0036, *A neutral, self-canonical share URL per article*](./0036-per-locale-urls-prerender-hreflang.md#a-neutral-self-canonical-share-url-per-article); a
@@ -742,7 +754,8 @@ clauses above that this amendment reverses are struck in place and point here.
 - **Text posts carry the neutral share URL; the Shorts carry the per-language URLs.** *«We have the
   non-regionalised URI, with a default-language rule, and the specialised ones.»* (section 4). The
   neutral URL is [ADR-0036, *A neutral, self-canonical share URL per article*](./0036-per-locale-urls-prerender-hreflang.md#a-neutral-self-canonical-share-url-per-article),
-  and the locale-neutral bullet above still binds for LinkedIn and X.
+  and the locale-neutral bullet above still binds for LinkedIn and X. *(2026-12-31, #926: the Instagram
+  Story's QR and link carry the per-language address too, *The vertical Story card*.)*
 - **YouTube serves the audience objective only, never traffic to the site.** The spike for #815,
   [`docs/social/youtube-shorts-link-spike.md`](../social/youtube-shorts-link-spike.md), closes on
   *"YouTube serves audience only"*: on the test upload no placement opened the article from the mobile
@@ -1026,9 +1039,10 @@ struck in place.
 - **Language: X is English only.** The languages of LinkedIn posts, Shorts and Stories are **open**, and
   the text in force stands until he rules: LinkedIn bilingual, Portuguese first (the 2026-12-05 amendment
   above); Shorts one render per language; the Story card in the shared link's language.
-  `published-voice` rule 19 follows that order since 2026-12-28. *(2026-12-29, #904: the owner's link is
+  `published-voice` rule 19 follows that order since 2026-12-28. ~~*(2026-12-29, #904: the owner's link is
   the neutral one, so the default for his own Story is `pt` or `en`, his pick per article; open to his
-  change.)*
+  change.)*~~ *(struck 2026-12-31, #926: the kit prints a Story link for each language, each naming it. Which
+  language he posts his Story in stays his pick per article.)*
 - **The voice of the video is the owner's own recording**, not a clone.
 - **Post format:** the LinkedIn post is the digest as `published-voice` defines it (the turn held back),
   and the X thread is an opinion thread ending in the article link. This replaces the 2026-12-05 *video,
@@ -1268,7 +1282,8 @@ two.
 - **`utm_source=instagram` and `utm_campaign=story-card`, printed in a QR (2026-11-21, #662).** The owner
   ruled *«Valor novo»* on 2026-10-31: a new campaign value, with `utm_source=instagram` and
   `utm_medium=social`. The QR on the vertical Story card (*Per-article OG cards*, *The vertical Story
-  card*) encodes the neutral article URL with these three parameters. **The ruling was taken when the
+  card*) encodes ~~the neutral article URL~~ the address of the card's own language *(struck 2026-12-31,
+  #926)* with these three parameters. **The ruling was taken when the
   owner also meant to post Stories himself; on 2026-11-20 he stopped** *(and on 2026-12-28 he took them up
   again, [*Amendment (2026-12-28)*](#amendment-2026-12-28--four-channels-a-language-per-channel-and-a-recorded-voice))*: the communication and channel
   strategy requirements document reaches Instagram only through the reader's share
@@ -1292,10 +1307,14 @@ two.
 - **`utm_source=instagram` with `utm_campaign=author-post`: the owner's own Story (2026-12-29, #904).**
   He posts one Story per article (*Amendment (2026-12-28)*), and with the committed card it would be
   counted as a reader's share. His Story is his post, the meaning `author-post` already has, so it carries
-  that campaign with `utm_medium=social`, on the neutral address: the distribution kit prints the link, and
+  that campaign with `utm_medium=social`, on ~~the neutral address~~ the address of the Story's language
+  *(struck 2026-12-31, #926)*: the distribution kit prints both links, and
   the card rendered for him (*The vertical Story card*) carries it in its QR. **The committed cards keep
   `story-card`**: a printed QR cannot be re-tagged. The post record holds his Stories under the same tags.
-  Their `pt` and `en` posts share one address, so their sessions are one figure.
+  ~~Their `pt` and `en` posts share one address, so their sessions are one figure.~~ *(struck 2026-12-31,
+  #926)* Each language's Story carries its own address, so each is one figure. A session counts for the
+  Story of the edition it landed on, never for the other, and a neutral landing counts for neither; the
+  YouTube Shorts are matched the same way (`docs/funnel-review/declarations.md`).
 - **Canonical, `og:url` and hreflang stay query-free**, built from the route constant (asserted by an E2E
   that requests a tagged URL), and **`iac/` is untouched**: CloudFront's `CachingOptimized` policy ignores
   query strings, so a tagged URL is the same cache object as the clean one

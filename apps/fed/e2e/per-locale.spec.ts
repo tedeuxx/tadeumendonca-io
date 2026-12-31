@@ -519,7 +519,7 @@ test.describe('the neutral share URL', () => {
 
   // #660 scope item 4 — the retired-slug intercept reaches the neutral path, and STAYS neutral. The
   // neutral URL is now the most-shared address an article has, so a slug correction that dropped a reader
-  // out of it would break exactly the link every future post carries.
+  // out of it would break exactly the link future LinkedIn and X posts carry.
   //
   // Observed under the snapshot flag deliberately: without it the reader is resolved onward into an
   // edition and the neutral→neutral hop is invisible in the final URL. The flag freezes the chain at the
@@ -848,7 +848,8 @@ test.describe('the prerendered HTML carries nothing visitor-specific', () => {
   });
 
   test('no locale-suggestion offer is baked into either edition', async ({ request }) => {
-    for (const path of ['/pt/', '/en/', '/pt/me/', '/en/me/']) {
+    // Both editions, and the neutral article address LinkedIn and X posts carry (#926).
+    for (const path of ['/pt/', '/en/', '/pt/me/', '/en/me/', '/blog/my-commitment/']) {
       const html = await (await request.get(path)).text();
       // Both directions: the pt snapshot must not offer English, and the en snapshot must not offer
       // Portuguese. Matching the aria-label catches the region whatever the button copy becomes.

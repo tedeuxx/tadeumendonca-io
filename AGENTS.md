@@ -90,7 +90,7 @@ Public URLs carry a locale prefix (ADR-0036), and **the path decides the languag
 browser, so a shared link keeps its language. Unprefixed sub-paths are client-side redirects only: not
 prerendered, **never** in the sitemap or alternate-language metadata. **Two exceptions** (ADR-0036): the
 bare root, prerendered in English, in the sitemap, the default for a crawler without scripting; and the
-bare article path with the English slug, the neutral share address every social post carries —
+bare article path with the English slug, the neutral share address LinkedIn and X posts carry —
 prerendered in English, self-canonical, in the sitemap, its article's default.
 
 **`apps/fed/scripts/routes.mjs` is the source of truth for the route set; read it before assuming a

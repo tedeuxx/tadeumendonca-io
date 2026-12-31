@@ -17,7 +17,7 @@
 //   | post                 | language                    | shape                          | link                           |
 //   | LinkedIn             | Portuguese, English below   | the digest, both blocks marked | neutral, tagged linkedin       |
 //   | X                    | English only                | opinion, 3-5 posts, link last  | neutral, tagged x              |
-//   | Instagram Story      | `pt` or `en`, his pick      | his Story card and the link    | neutral, tagged instagram      |
+//   | Instagram Story      | `pt` or `en`, his pick      | his Story card and the link    | that edition, tagged instagram |
 //   | YouTube, per Short   | the Short's language        | a description (optional)       | that edition, tagged youtube   |
 //
 // The load-bearing part is still the URL, not the prose. Every address is resolved by LOOKUP in
@@ -79,7 +79,7 @@ export function shareUrlFor(routes, enSlug) {
 /**
  * The URL of ONE edition (`/pt/blog/<pt-slug>` or `/en/blog/<en-slug>`), the address a YouTube Short's
  * description carries in its own language (ADR-0005's 2026-12-05 amendment: "the Shorts carry the
- * per-language URLs").
+ * per-language URLs"), and the address of the owner's Story in each language (#926).
  *
  * `localized` is the output of `localizedRoutes()`, and `path` comes from `localizedArticleRouteFor()`.
  * The path is derived there and CHECKED here, the same refusal discipline as `shareUrlFor()`: a path
@@ -89,7 +89,7 @@ export function editionUrlFor(localized, locale, path) {
   const match = localized.find((r) => r.locale === locale && r.url === path);
   if (!match) {
     throw new Error(
-      `no prerendered ${locale} route "${path}" — refusing to emit a YouTube description link that the ` +
+      `no prerendered ${locale} route "${path}" — refusing to emit a link that the ` +
         `prerender never snapshotted (ADR-0005)`,
     );
   }
@@ -266,8 +266,8 @@ export function youTubeDescription({ locale, url }) {
 }
 
 /**
- * The whole kit for one article. `urls` carries the TAGGED links: `linkedin`, `x`, `instagram`, and
- * `youtube.pt` / `youtube.en`.
+ * The whole kit for one article. `urls` carries the TAGGED links: `linkedin`, `x`,
+ * `instagram.pt` / `instagram.en` and `youtube.pt` / `youtube.en`.
  *
  * This emits a SCAFFOLD, not posts. ADR-0005 (*Distribution to LinkedIn and X*) rejects syndicated
  * identical copy because "automation-shaped presence undercuts the 'written by a peer' claim" — that
@@ -283,8 +283,8 @@ published when the LinkedIn post and the X thread are out. The Story is noted, a
 a piece back. Nothing here is posted.
 
 Every link below is resolved from the prerendered route list and campaign-tagged through utm.ts
-(\`utm_campaign=${AUTHOR_CAMPAIGN}\`) — do not retype it. LinkedIn, X and your Story carry the neutral
-address; each Short carries its own language's edition.
+(\`utm_campaign=${AUTHOR_CAMPAIGN}\`) — do not retype it. LinkedIn and X carry the neutral address;
+your Story and each Short carry the edition of their own language.
 
 ---
 
@@ -304,10 +304,17 @@ ${xThread({ url: urls.x })}
 
 ## Instagram — your Story
 
-Its language, \`pt\` or \`en\`, is your pick. To render your card, with your own QR, into
-\`.brand/distribution/\`: \`npm --prefix apps/fed run gen-owner-story -- ${key} <pt|en>\`
+Its language, \`pt\` or \`en\`, is your pick: the card's QR and the link open the article in that
+language. To render your card, with your own QR, into \`.brand/distribution/\`:
+\`npm --prefix apps/fed run gen-owner-story -- ${key} <pt|en>\`
 
-${urls.instagram}
+Portuguese
+
+${urls.instagram.pt}
+
+English
+
+${urls.instagram.en}
 
 ---
 
@@ -341,7 +348,10 @@ export function kitUrls({ key, enSlug, routes, editions }) {
     neutral,
     linkedin: authorLink(neutral, 'linkedin'),
     x: authorLink(neutral, 'x'),
-    instagram: authorLink(neutral, STORY_SOURCE),
+    instagram: {
+      pt: authorLink(edition('pt'), STORY_SOURCE),
+      en: authorLink(edition('en'), STORY_SOURCE),
+    },
     youtube: {
       pt: authorLink(edition('pt'), YOUTUBE_SOURCE),
       en: authorLink(edition('en'), YOUTUBE_SOURCE),

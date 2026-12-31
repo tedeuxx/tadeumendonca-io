@@ -82,8 +82,9 @@ in `iac/`.
   reciprocal localized pair, and **x-default → the NEUTRAL, unprefixed English-slug URL**
   (`/blog/<en-slug>`, #660,
   [ADR-0036, *A neutral, self-canonical share URL per article*](../../docs/adr/0036-per-locale-urls-prerender-hreflang.md#a-neutral-self-canonical-share-url-per-article)) — the share address
-  every social post carries, prerendered by `neutralArticleRoutes()` and SELF-canonical. The rule is
-  unchanged and is what permits it: **advertise only what the build prerenders** (ADR-0036 amendment).
+  LinkedIn and X posts carry (a Story's link names its language, #926), prerendered by
+  `neutralArticleRoutes()` and SELF-canonical. The rule is unchanged and is what permits it: **advertise
+  only what the build prerenders** (ADR-0036 amendment).
 
   ~~**x-default → the PREFIXED English URL** (`/en/blog/<en-slug>`, #200 — never the bare
   `/blog/<slug>`, which the prerender does not snapshot, so a scraper there reads the HOME page's OG

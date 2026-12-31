@@ -82,9 +82,9 @@ function blogEditions() {
   return editionsCache;
 }
 
-// The same parse, kept addressable by article KEY (#662): the Story card is named after the key and its
-// QR must encode that article's neutral URL, so the generator asks "which neutral route does THIS key
-// have" — a question the slug-pair list above cannot answer, because it dropped the keys. One memo
+// The same parse, kept addressable by article KEY (#662): a card, a video and a kit are named after the
+// key and need that article's address, so their generators ask "which route does THIS key have" — a
+// question the slug-pair list above cannot answer, because it dropped the keys. One memo
 // feeds both, so the directory is still read and parsed once per process.
 function blogEditionsByKey() {
   editionsByKeyCache ??= readBlogEditions();
@@ -253,8 +253,8 @@ export function neutralArticleRoutes() {
 const neutralRouteOf = (pair) => `/blog/${pair.en}`;
 
 /**
- * The neutral route of ONE article, addressed by its KEY (#662) — what the Instagram Story card's QR
- * encodes. The card is named after the key (the orphaning argument in ADR-0005's *Per-article OG cards*) while the URL it prints is
+ * The neutral route of ONE article, addressed by its KEY (#662) — what the closing QR of a LinkedIn or X
+ * video encodes. A generated file is named after the key (the orphaning argument in ADR-0005's *Per-article OG cards*) while the URL it prints is
  * keyed on the current English slug (ADR-0036, *A neutral, self-canonical share URL per article*), and this is the one place the two meet, so the QR can
  * never be typed by hand.
  *
@@ -273,7 +273,8 @@ export function neutralArticleRouteFor(key) {
 /**
  * The locale-prefixed route of ONE article's edition, addressed by its KEY (#818): the address a
  * YouTube Short's description carries, one Short per language (ADR-0005's *Distribution to LinkedIn and
- * X*, 2026-12-05 amendment: text posts carry the neutral URL, the Shorts the per-language ones).
+ * X*, 2026-12-05 amendment: text posts carry the neutral URL, the Shorts the per-language ones; since #926
+ * the Instagram Story carries them too).
  *
  * The sibling of `neutralArticleRouteFor`, for the same reason: the distribution kit reads only the
  * English edition's file (ADR-0024), so the Portuguese slug comes from the one place that already

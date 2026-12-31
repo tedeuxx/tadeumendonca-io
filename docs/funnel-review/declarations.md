@@ -140,15 +140,38 @@ one `figure:` line per post and per reader language, named
 `sessions_post_<platform>[-<language>]:<piece-key>:<locale>`, which the driver adds to the same file.
 The exception: with no usable session row (none, or rows that add up to 0) it prints no `figure:` line,
 only one `#` line saying no post was measured, which the driver adds in their place.
-A Story's language is not in its address, so a piece's Stories are one figure, `sessions_post_instagram`.
+A Story and a Short are one figure per language, such as `sessions_post_instagram-pt` and
+`sessions_post_instagram-en`. The metric names the post's language; the last part names the language the
+reader's session was in.
+
 A row matches a post when its source, medium and campaign equal the tags of the address the post
-carried and its landing page is one of that piece's addresses. Two limits follow from that:
+carried, and its landing page is one that post can have produced:
+
+- **a LinkedIn or X post**, which carries the neutral address: any of the piece's addresses,
+  `/blog/<en-slug>`, `/pt/blog/<pt-slug>` or `/en/blog/<en-slug>`;
+- **a Story or a Short**, which carries one edition's address (#926): the current path of that edition
+  only. The `pt` and `en` posts carry the same tags, so the landing page is what tells them apart.
+
+So, for a Story or a Short:
+
+- **A visit that switches edition** with no page load before the first analytics hit stays with the post
+  of the edition it landed on. The landing page is the address the reader arrived at; the switch changes
+  only `locale`, so the session can count under both `...:pt` and `...:en` of that one post. The switch
+  keeps the query, so the other edition's address then carries the same tags, and it counts under the
+  **other** post when it is the address a page loads: a reload before accepting analytics, a new session
+  on the switched address, or a copy of it sent to someone else.
+- **A visit that arrives at the neutral address with a Story's or a Short's tags**, from a card or a link
+  made before #926, counts under no post. It stays in the session rows, in the sample size, and in the
+  page-path figure `sessions_landing_neutral_blog_<en-slug>`. The committed cards are tagged
+  `story-card`, so they match no post with any address.
+
+Two limits follow from the match:
 
 1. **The match sees only the tagged landing.** A reader who opens the link in an in-app browser that
    drops the query, or who arrives later by another route, is not matched to the post.
-2. **Two posts with the same tags for the same piece cannot be told apart.** The record keeps one post
-   per LinkedIn or X slot, so this does not arise within the post set. It does for a `pt` and an `en`
-   Story of one piece, which is why they are one figure.
+2. **Two posts with the same tags and the same landing pages cannot be told apart.** The record keeps one
+   post per slot (a platform for LinkedIn and X, a platform and language for a Story or a Short), so this
+   does not arise.
 
 The GA-side channel grouping for these tags is the owner's to set in his GA session. It is unverified,
 and nothing in this repository can observe it.

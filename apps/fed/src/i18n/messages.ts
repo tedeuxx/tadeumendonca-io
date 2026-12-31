@@ -871,8 +871,8 @@ const strings = {
     // The question names no language: between them the two buttons already do, and in a ten-word notice
     // each edition was otherwise named twice. The buttons carry the nouns, the question carries the ask.
     message: {
-      pt: 'Esta página está em inglês. Quer trocar?',
-      en: 'This page is in Portuguese. Want to switch?',
+      pt: 'Esta página abriu em inglês, não no idioma da sua preferência. Quer trocar?',
+      en: 'This page opened in Portuguese, not in your preferred language. Want to switch?',
     },
     // Accept states its consequence rather than merely closing the notice — it also PERSISTS the choice,
     // overriding detection from then on, and a control that changes state should say what it changes to.

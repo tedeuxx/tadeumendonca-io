@@ -511,7 +511,7 @@ link sent to the owner at this step** — not the SHARE link in a social post, w
 governed by `published-voice`'s rule 21. **The two are opposite on purpose and neither is a drift.**
 The preview link is locale-prefixed **because he reviews one edition at a time** and because a held
 piece is prerendered in no edition at all, so there is nothing for a neutral form to resolve to here.
-The share link is neutral because its reader's own language should decide. **Do not "reconcile" them:
+The share link in a LinkedIn or X post is neutral because its reader's own language should decide. **Do not "reconcile" them:
 a sweep that made this section neutral would send him a link to a page that does not exist.**
 
 **IS:** every segment is read out of the artifact. The **locale prefix** of the edition you are
@@ -662,7 +662,8 @@ turn the flag on a live piece into an unpublication (read in the consuming produ
 - **The article route** sends a held piece reached without the preview parameter to the locale home, so
   every reader who arrives at the published address lands somewhere else.
 - **The neutral share route** sends a held piece's neutral address to the root redirect, and the neutral
-  address is the one every social post carries, so every shared link breaks.
+  address is the one the LinkedIn and X posts carry, so every link in them breaks. A Story's link names its
+  language, so it meets the article route above.
 
 Without the flag, the merge publishes the correction with no read at all. So the hold either
 unpublishes the article or reads nothing.
@@ -724,8 +725,9 @@ behind them; this step does not draft them.
 
 - **LinkedIn post:** the digest; reactions first, the article link second.
 - **X thread:** an opinion thread, in English only, with the article link at the end.
-- **Instagram:** one Story per article, with the link, on his personal account. It is noted, and the
-  piece does not wait for it.
+- **Instagram:** one Story per article, with the link, on his personal account. Its link and QR name the
+  language of the edition (`/pt/blog/…` or `/en/blog/…`, [#926](https://github.com/tedeuxx/tadeumendonca-io/issues/926)).
+  It is noted, and the piece does not wait for it.
 - **YouTube Shorts:** one audience per video, illustrated, in his own recorded voice. A Short never
   holds a piece back and never counts.
 
@@ -813,7 +815,8 @@ dropping it.** ~~Five~~ ~~**Six since 2026-11-01 (mhw#34)**: the outbound scan b
 last bullet.~~ **Seven since mhw#129**: the native attachment of the illustrations, anticipated by the
 post's prose, is the bullet after the OG-card check; the outbound scan is still the last bullet.
 
-- **The share URL is FORMED locale-neutral, and only then tagged.** This is where
+- **The share URL of the LinkedIn and X posts is FORMED locale-neutral, and only then tagged.** A Story's
+  link is not: it names its edition's language (rule 21). This is where
   `published-voice`'s rule 21 binds — **at formation, textually, before anything is posted**, which is
   the cheapest layer that can hold it and the same move step 7 makes for the preview link. **The two
   formation rules are opposite and both are right**: step 7 is locale-prefixed because the owner
@@ -949,7 +952,7 @@ is hand-voiced after generation, and regenerating over it at this cadence buys n
 | both halves of the pair shipped | **nothing at post time.** Unchanged by any of this. After the fact, the Issue's closing comment carries both post URLs (mhw#238), and that is **an instruction**: nothing refuses a close without it |
 | a piece is reported as published only once both post URLs exist, and the pair is drafted before the release merge | **an instruction** (mhw#238). No check reads a reply, a close line or a worklog event, and nothing reads the order of the acts |
 | a bilingual post carries its two language hints, and sits under the length target | **an instruction** (`published-voice` rules 19–20, 2026-09-19). No test asserts the clauses are written; nothing reads a draft, and no copy hold reaches this lane to refuse a post that dropped them |
-| the share URL is locale-neutral | **an instruction** (rule 21, 2026-09-19), and it is **inert until the neutral form resolves** — so today what holds it is the precondition the rule states first. ~~An MCP call carries the typed URL, which made a detector conceivable on that route; none exists in this method, and the route that has actually published is the browser extension no matcher sees~~ *(2026-12-28, #893)* he posts, so no call of the session carries the URL |
+| the share URL of the LinkedIn and X posts is locale-neutral | **an instruction** (rule 21, 2026-09-19), and it is **inert until the neutral form resolves** — so today what holds it is the precondition the rule states first. ~~An MCP call carries the typed URL, which made a detector conceivable on that route; none exists in this method, and the route that has actually published is the browser extension no matcher sees~~ *(2026-12-28, #893)* he posts, so no call of the session carries the URL |
 | the publish act is accounted for | ~~**an instruction**: `workflow`'s end-of-turn check 9, after the act, gating nothing~~ *(2026-12-28, #893)* **an instruction**: the Issue comment with both URLs that he gives, gating nothing |
 | each post's text is scanned before it is posted, and a finding is rewritten rather than masked | **an instruction** (mhw#34). ~~`mhw scan --file` reports and never blocks~~ since mhw#600 the agent reads the text itself, and the outbound scan script runs only from a checkout of mhw; nothing checks that either ran, or that the posted text is the scanned file |
 
