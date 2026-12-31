@@ -72,6 +72,25 @@ describe('LocaleProvider', () => {
     expect(window.localStorage.getItem(STORAGE_KEY)).toBe('pt');
   });
 
+  // #926: accepting the notice goes through this toggle, so a blocked write must not throw.
+  it('the toggle still navigates when the storage write is blocked', () => {
+    vi.stubGlobal('localStorage', {
+      getItem: () => null,
+      removeItem: () => {},
+      setItem: () => {
+        throw new Error('blocked');
+      },
+    });
+    const errors: unknown[] = [];
+    const onError = (e: ErrorEvent) => errors.push(e.error);
+    window.addEventListener('error', onError);
+    renderAt('/pt/me');
+    fireEvent.click(screen.getByText('to-en'));
+    window.removeEventListener('error', onError);
+    expect(screen.getByTestId('path')).toHaveTextContent('/en/me');
+    expect(errors).toEqual([]);
+  });
+
   it('a consumer without a provider falls back to the en default and its setLocale is a no-op', () => {
     render(
       <MemoryRouter initialEntries={['/en']}>

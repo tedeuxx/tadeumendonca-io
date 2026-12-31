@@ -44,7 +44,12 @@ export function LocaleProvider({ children }: { children: ReactNode }) {
   // (e.g. `/pt/blog/my-commitment`), a soft not-found. Every non-article path passes through unchanged.
   const setLocale = useCallback(
     (next: Locale) => {
-      window.localStorage.setItem(STORAGE_KEY, next);
+      // Blocked storage throws on the write; the reader still gets the edition they asked for (#926).
+      try {
+        window.localStorage.setItem(STORAGE_KEY, next);
+      } catch {
+        // not saved
+      }
       const rest = localizeArticlePath(pathWithoutLocale(location.pathname), locale, next);
       navigate(`${localePath(next, rest === '' ? '/' : rest)}${location.search}${location.hash}`);
     },
