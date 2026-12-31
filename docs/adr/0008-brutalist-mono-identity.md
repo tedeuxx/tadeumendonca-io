@@ -160,6 +160,8 @@ leaves it and the type voice is part of the shipped bundle rather than a CDN dep
 
 - **Font files add weight to the bundle**; subset to the weights actually used.
 - **A font update is a dependency bump**, not automatic from a CDN.
+- **2026-12-31 (#927):** in Space Grotesk 400 the straight `"` has the outline of `”`, so quotation marks
+  are set as `“ ”` at rendering (`apps/fed/src/lib/curlQuotes.ts`) and the source is never edited.
 - The same faces are embedded as `data:` URIs in the diagram harness (*Diagrams compiled from Mermaid at
   build time*, below), because mermaid sizes its boxes from measured text.
 

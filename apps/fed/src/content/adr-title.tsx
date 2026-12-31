@@ -25,6 +25,7 @@
 // property must survive: this returns an array of React elements built from matched spans, so no string
 // is ever interpreted as HTML and the escaping guarantee is unchanged.
 import type { ReactNode } from 'react';
+import { curlRun } from '../lib/curlQuotes';
 
 /**
  * One pattern, alternating, so a single pass keeps the spans in document order and nothing can nest —
@@ -34,19 +35,24 @@ import type { ReactNode } from 'react';
 const INLINE = /(`[^`]+`|\*\*[^*]+\*\*|~~[^~]+~~)/g;
 
 export function renderAdrTitle(title: string): ReactNode[] {
-  return title.split(INLINE).map((part, i) => {
-    const key = `${i}-${part}`;
+  const spans = title.split(INLINE).map((part) => {
     if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
-      return <code key={key}>{part.slice(1, -1)}</code>;
+      return { Tag: 'code' as const, text: part.slice(1, -1) };
     }
     if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
-      return <strong key={key}>{part.slice(2, -2)}</strong>;
+      return { Tag: 'strong' as const, text: part.slice(2, -2) };
     }
     // `<del>`, not a class: the retirement is semantic, and a screen reader announcing "deleted" is the
     // point. Styling it as decoration would reproduce the flat-text defect for a non-sighted reader.
     if (part.startsWith('~~') && part.endsWith('~~') && part.length > 4) {
-      return <del key={key}>{part.slice(2, -2)}</del>;
+      return { Tag: 'del' as const, text: part.slice(2, -2) };
     }
-    return part;
+    return { Tag: null, text: part };
+  });
+  // The same quote setting the markdown bodies get; a code span is left as written.
+  const curled = curlRun(spans.map(({ Tag, text }) => (Tag === 'code' ? null : text)));
+  return spans.map(({ Tag, text }, i) => {
+    const drawn = curled[i] ?? text;
+    return Tag ? <Tag key={`${i}-${text}`}>{drawn}</Tag> : drawn;
   });
 }

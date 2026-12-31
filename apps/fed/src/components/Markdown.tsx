@@ -28,6 +28,7 @@ import { PhotoFigure } from './PhotoFigure';
 import { repoCardFor } from '../data/repoCards';
 import { photoFor } from '../data/photos';
 import { useLocalePath } from '../i18n';
+import { rehypeCurlQuotes } from '../lib/curlQuotes';
 import { isExternalHref, isInternalHref } from '../lib/markdownLinks';
 
 /**
@@ -331,7 +332,7 @@ export function Markdown({
           the one behaviour change to be aware of: see `loneUrl` above. */}
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
-        rehypePlugins={[[rehypeHighlight, { plainText: ['mermaid', 'venn'] }]]}
+        rehypePlugins={[rehypeCurlQuotes, [rehypeHighlight, { plainText: ['mermaid', 'venn'] }]]}
         components={components}
       >
         {children}

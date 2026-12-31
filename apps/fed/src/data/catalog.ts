@@ -132,7 +132,7 @@ export const catalog: CatalogProject[] = [
     name: 'tadeumendonca-io',
     releases: 'this-build',
     tagline: {
-      pt: 'Este site — SPA estático React/Vite, construído agent-first com Claude Code.',
+      pt: 'Este site — SPA estática React/Vite, construída agent-first com Claude Code.',
       // "built agent-first" reads as a bare adverbial in English and is the tell that the copy came from
       // Portuguese; `agent-first` is an adjective, so it needs a noun to attach to.
       en: 'This site — a static React/Vite SPA, built in an agent-first loop with Claude Code.',
@@ -152,7 +152,8 @@ export const catalog: CatalogProject[] = [
       // S3 is not "plan-first".
       pt:
         'Uma SPA estática (sem backend) servida em S3 + CloudFront e provisionada com Terraform. ' +
-        'A entrega é plan-first, com CI de gates e deploy no merge. O repo é a fonte da verdade.',
+        'A entrega é plan-first: o CI bloqueia o merge quando uma checagem obrigatória falha, e o deploy sai no merge. ' +
+        'O repo é a fonte da verdade.',
       // "CI gates", not "gated CI" — the site's own published English already says CI gates
       // (`content/architecture.en.md`), and one presence should not carry two names for one thing.
       en:

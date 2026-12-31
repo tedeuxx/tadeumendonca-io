@@ -93,7 +93,7 @@ const sourceTemplate: ProfileSource = {
       'agentic development, não pesquisa em machine learning: construo com padrões agênticos — tool-calling, ' +
       'RAG, memória, loops de avaliação, MCP — e trago o rigor de SDLC que transforma trabalho de IA em software ' +
       'de produção. Python para IA, agentes e backend; Node.js e TypeScript para a camada full-stack e web; ' +
-      'Spring Boot para microserviços.',
+      'Spring Boot para microsserviços.',
   },
   location: { en: 'São Paulo — Brazil', pt: 'São Paulo — Brasil' },
   experience: [
@@ -114,7 +114,7 @@ const sourceTemplate: ProfileSource = {
           'from application code to infrastructure as code — while moving delivery into an AI-native loop with ' +
           'Claude Code, Kiro, AI-DLC and Context & Harness Engineering practices.',
         pt:
-          'Programas de modernização de aplicações e launch de novas plataformas digitais — microserviços, ' +
+          'Programas de modernização de aplicações e launch de novas plataformas digitais — microsserviços, ' +
           'web full-stack, smart TVs e mobile nativo. Liderando a ' +
           'implementação: arquitetura de solução, infraestrutura AWS e a direção técnica da construção. Os ' +
           'launches: uma substituição custom e cloud-native para uma plataforma de streaming SaaS, nativa ' +
@@ -150,7 +150,7 @@ const sourceTemplate: ProfileSource = {
           'Arquitetei a internalização de uma plataforma de streaming SaaS de terceiro e a modernização desse ' +
             'workload na AWS — apps ' +
             'nativos em cinco plataformas (iOS, Android, Tizen, webOS, Apple TV) mais Web, sobre um backend BFF + ' +
-            'microserviços, desenhado para habilitar B2B no futuro — do envisioning e montagem do time à ' +
+            'microsserviços, desenhado para habilitar B2B no futuro — do envisioning e montagem do time à ' +
             'condução da entrega multi-fornecedor.',
           'Como tech lead, levantei a landing zone AWS de uma operadora de óleo & gás e entreguei seu primeiro ' +
             'workload modernizado — uma plataforma upstream de acompanhamento operacional — sendo dono da ' +
