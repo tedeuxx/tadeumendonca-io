@@ -378,8 +378,7 @@ the default — the MIT side wins only where `NOTICE` names something.
 ## CI (`.github/workflows/`)
 
 The full map, with diagrams, is in [`.github/workflows/README.md`](./.github/workflows/README.md). `app`,
-`iac` and `github` are named after the top-level directory each one gates; the others are named after
-what they do.
+`iac` and `github` are named after the top-level directory each one gates.
 
 - **`app`** (`apps/**`) — `npm-ci` → `npm-audit` · `eslint` · `tsc` · `vitest` → `sonarqube-scan`,
   beside `build-static` → `playwright` (three shards), behind a terminal **`build-test`** aggregator. Its filter also carries

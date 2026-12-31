@@ -95,7 +95,7 @@ flowchart TD
 ## The workflows
 
 **`app`, `iac` and `github` are named after the top-level directory each one gates**, so the name says
-what it guards rather than what it does to it. The others are named after what they do.
+what it guards rather than what it does to it.
 
 | workflow | gates | required check |
 |---|---|---|
