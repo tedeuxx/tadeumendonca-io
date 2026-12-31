@@ -138,6 +138,8 @@ inert to it and stay as the committed evidence. A value with a space, such as `(
 with hyphens. `node apps/fed/scripts/funnel-posts.mjs <period>` reads `collected/<period>.tsv` and prints
 one `figure:` line per post and per reader language, named
 `sessions_post_<platform>[-<language>]:<piece-key>:<locale>`, which the driver adds to the same file.
+The exception: with no usable session row (none, or rows that add up to 0) it prints no `figure:` line,
+only one `#` line saying no post was measured, which the driver adds in their place.
 A Story's language is not in its address, so a piece's Stories are one figure, `sessions_post_instagram`.
 A row matches a post when its source, medium and campaign equal the tags of the address the post
 carried and its landing page is one of that piece's addresses. Two limits follow from that:

@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { resolve } from 'node:path';
 import { readFileSync } from 'node:fs';
-import { matchSessions, parseSessionRows } from './funnel-posts.mjs';
+import { matchSessions, parsePostRecord, parseSessionRows, postFigures } from './funnel-posts.mjs';
 import {
   channelOf,
   declaredEvents,
@@ -154,6 +154,20 @@ describe('a collected period', () => {
       address: `https://tadeumendonca.io/blog/${PIECE}?utm_source=linkedin&utm_medium=social&utm_campaign=author-post`,
     };
     expect(matchSessions(post, rows, { en: PIECE, pt: 'crie-seu-primeiro-ai-app' })).toEqual([rows[0]]);
+  });
+
+  it('leaves only marked_internal figures when all traffic is marked and a post is recorded (#925)', async () => {
+    const fetchImpl = property({ all: [[[], [3, 9]]], marked: [[[], [3, 9]]] });
+    const { out, text } = await run(PERIOD, { fetchImpl });
+    const { posts } = parsePostRecord(
+      `post: ${PIECE} linkedin pt-en 2026-12-01 https://tadeumendonca.io/blog/${PIECE}?utm_source=linkedin&utm_medium=social&utm_campaign=author-post https://www.linkedin.com/posts/a1 F1`,
+    );
+    const editions = new Map([[PIECE, { en: PIECE, pt: 'crie-seu-primeiro-ai-app' }]]);
+    const collection = [...out, ...postFigures(posts, parseSessionRows(text).rows, editions)];
+    expect(collection.filter((l) => l.startsWith('figure:'))).toEqual([
+      'figure: ga4 marked_internal_sessions 3 3',
+      'figure: ga4 marked_internal_events 9 9',
+    ]);
   });
 
   it('writes every figure in the four-field shape with a digits-only sample size', async () => {

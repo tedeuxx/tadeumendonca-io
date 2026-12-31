@@ -18,7 +18,8 @@
 //   1. validates it against the site (the piece exists, the address is the route the strategy says that
 //      platform carries, the address is tagged);
 //   2. matches each post to the sessions that carry its tags, from `session-row:` lines the rite writes
-//      into a period's collection file, and prints the `figure:` lines for them;
+//      into a period's collection file, and prints the `figure:` lines for them, or a `#` line when there is
+//      no usable session row;
 //   3. counts the pieces whose posts are all recorded, against the baseline declared in
 //      `docs/funnel-review/declarations.md`: no numeric target until that many pieces have shipped.
 //
@@ -308,6 +309,8 @@ const figureName = (post) => (post.platform === 'instagram' ? post.platform : sl
  * The `figure:` lines for every recorded post, split by the SESSION's language: the metric names the
  * post (its slot), the qualifier names the piece and the language the reader landed in, which is a
  * different field from the post's own language. The sample size is every session row in the collection.
+ * When those add up to 0, nothing was measured: a `#` line takes the place of the figures (#925), so an
+ * empty period stays one with no audience figure.
  */
 export function postFigures(posts, rows, editions) {
   const total = rows.reduce((n, r) => n + r.sessions, 0);
@@ -324,6 +327,7 @@ export function postFigures(posts, rows, editions) {
       lines.push(`figure: ga4 ${metric}:${post.piece}:${locale} ${byLocale.get(locale) ?? 0} ${total}`);
     }
   }
+  if (total === 0 && lines.length > 0) return ['# post sessions: no post measured, there is no usable session row'];
   return lines;
 }
 
