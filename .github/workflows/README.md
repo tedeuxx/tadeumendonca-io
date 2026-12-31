@@ -10,7 +10,9 @@ original claims are left standing there rather than edited out.
 protection on 2026-10-31 listed `terraform-plan`, not `plan`, and `main` is now governed by a
 repository ruleset instead. See *[Rules the design has to obey](#rules-the-design-has-to-obey)*.
 
-Four workflows. Three gate the merge, one publishes. **Jobs are named after the command they run**,
+`app`, `iac` and `github` gate the merge with required checks, and `brief` checks `AGENTS.md` without
+being required. `deploy` publishes. `claude` answers mentions and `video` is dispatched by hand.
+**Jobs are named after the command they run**,
 in kebab-case; a job that runs a pipeline of several commands is named after the script instead.
 
 ```mermaid
@@ -90,10 +92,10 @@ flowchart TD
 
 ---
 
-## The four workflows
+## The workflows
 
-**Named after the top-level directory each one gates**, so the name says what it guards rather than
-what it does to it.
+**`app`, `iac` and `github` are named after the top-level directory each one gates**, so the name says
+what it guards rather than what it does to it.
 
 | workflow | gates | required check |
 |---|---|---|
@@ -101,6 +103,9 @@ what it does to it.
 | `iac` | `iac/**` | `terraform-plan` |
 | `github` | `.github/**` | `actionlint` |
 | `deploy` | — publishes | none — it *is* the change |
+| `brief` | `AGENTS.md`, the other root brief names and `scripts/**` | none — not a required check |
+| `claude` | — answers a `@claude` mention in an issue or pull request | none |
+| `video` | — dispatched by hand | none |
 
 `github` also covers `dependabot.yml`, which nothing validated before — but only as far as it honestly
 can. Its filter is `.github/**` rather than `.github/workflows/**`, so a dependabot.yml edit now
@@ -109,7 +114,7 @@ schema, so a wrong `package-ecosystem` still gets through. The job's `::notice::
 not schema-validated" for that reason — a check that overstates its reach is the defect this whole
 notice convention exists to remove.
 
-### Beside the four: `video`, dispatched by hand (#821)
+### Beside the gates: `video`, dispatched by hand (#821)
 
 **`video` gates nothing and runs on no event but `workflow_dispatch`.** It renders one piece's six short
 videos with narration in a clone of the owner's voice and uploads them as a run artifact (7 days); it
