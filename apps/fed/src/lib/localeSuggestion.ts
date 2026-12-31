@@ -73,14 +73,21 @@ export function localeToOffer({ pathLocale, visitorLocale, storedChoice, dismiss
 }
 
 /**
+ * A choice made on this page that storage refused to take. It lasts as long as the page does, so the
+ * notice never contradicts a reader who has just chosen (#926). Null whenever the last write was saved:
+ * with storage working, the saved value alone is read.
+ */
+let unsavedChoice: Locale | null = null;
+
+/**
  * Read the persisted state. Each store is read on its own and wrapped: a browser with storage disabled
  * must not break the page, and one blocked store must not hide what the other holds.
  */
 export function readSuggestionState(): { storedChoice: string | null; dismissed: boolean } {
-  let storedChoice: string | null = null;
+  let storedChoice: string | null = unsavedChoice;
   let dismissed = false;
   try {
-    storedChoice = window.localStorage.getItem(STORAGE_KEY);
+    storedChoice ??= window.localStorage.getItem(STORAGE_KEY);
   } catch {
     // Storage unavailable (private mode, blocked cookies): no saved choice.
   }
@@ -102,10 +109,10 @@ export function storeDismissal(): void {
 }
 
 /**
- * Persist a locale CHOICE without navigating — the same store and key the PT/EN toggle writes, so it
- * outranks detection from here on (`detectLocale`: path → stored → edge hint → navigator).
+ * Persist a locale CHOICE without navigating. Both the PT/EN toggle and the notice write through here, so a
+ * saved choice outranks detection from here on (`detectLocale`: path → stored → edge hint → navigator).
  *
- * Separate from the toggle's `setLocale` on purpose: that one persists AND navigates, which is right
+ * Separate from the toggle's `setLocale` on purpose: that one also navigates, which is right
  * when the reader is changing edition and wrong when they are staying put. Calling it with the locale
  * already on screen would push a history entry for a navigation to the page you are on.
  *
@@ -119,8 +126,10 @@ export function storeDismissal(): void {
 export function storeChoice(locale: Locale): void {
   try {
     window.localStorage.setItem(STORAGE_KEY, locale);
+    unsavedChoice = null;
   } catch {
     // Same posture as `storeDismissal`: a browser with storage disabled must not break a click. The
-    // cost is that the preference does not survive the session, which is the failure that costs least.
+    // cost is that the preference does not survive the page, which is the failure that costs least.
+    unsavedChoice = locale;
   }
 }

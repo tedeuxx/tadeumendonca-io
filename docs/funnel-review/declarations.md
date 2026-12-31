@@ -149,14 +149,17 @@ carried, and its landing page is one that post can have produced:
 
 - **a LinkedIn or X post**, which carries the neutral address: any of the piece's addresses,
   `/blog/<en-slug>`, `/pt/blog/<pt-slug>` or `/en/blog/<en-slug>`;
-- **a Story or a Short**, which carries one edition's address (#926): that address's path only. The `pt`
-  and `en` posts carry the same tags, so the landing page is what tells them apart.
+- **a Story or a Short**, which carries one edition's address (#926): the current path of that edition
+  only. The `pt` and `en` posts carry the same tags, so the landing page is what tells them apart.
 
 So, for a Story or a Short:
 
-- **A visit that switches edition** stays with the post of the edition it landed on. The landing page is
-  the address the reader arrived at; a later switch changes only `locale`, so the session can count under
-  both `...:pt` and `...:en` of that one post, and never under the other post.
+- **A visit that switches edition** with no page load before the first analytics hit stays with the post
+  of the edition it landed on. The landing page is the address the reader arrived at; the switch changes
+  only `locale`, so the session can count under both `...:pt` and `...:en` of that one post. The switch
+  keeps the query, so the other edition's address then carries the same tags, and it counts under the
+  **other** post when it is the address a page loads: a reload before accepting analytics, a new session
+  on the switched address, or a copy of it sent to someone else.
 - **A visit that arrives at the neutral address with a Story's or a Short's tags**, from a card or a link
   made before #926, counts under no post. It stays in the session rows, in the sample size, and in the
   page-path figure `sessions_landing_neutral_blog_<en-slug>`. The committed cards are tagged

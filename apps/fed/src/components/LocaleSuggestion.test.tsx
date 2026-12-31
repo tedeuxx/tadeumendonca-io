@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi, afterEach } from 'vitest';
 import { screen, fireEvent } from '@testing-library/react';
 import { LocaleSuggestion } from './LocaleSuggestion';
-import { SUGGESTION_DISMISSED_KEY } from '../lib/localeSuggestion';
+import { SUGGESTION_DISMISSED_KEY, storeChoice } from '../lib/localeSuggestion';
+import { useLocale } from '../i18n';
 import { STORAGE_KEY } from '../i18n/config';
 import { renderWithLocale } from '../test-utils';
 
@@ -18,6 +19,8 @@ const withBrowserLanguage = (...languages: string[]) => {
 };
 
 beforeEach(() => {
+  // A saved write forgets the choice a blocked one left in memory, so no test inherits another's.
+  storeChoice('en');
   window.localStorage.clear();
   window.sessionStorage.clear();
 });
@@ -120,6 +123,38 @@ describe('LocaleSuggestion', () => {
     vi.spyOn(window, 'sessionStorage', 'get').mockImplementation(blocked);
     renderWithLocale(<LocaleSuggestion />, { locale: 'en' });
     fireEvent.click(screen.getByRole('button', { name: 'Continuar em inglês' }));
+    expect(screen.queryByRole('region')).toBeNull();
+  });
+
+  // #926: the toggle's choice cannot be saved here, and the notice must not contradict it.
+  it.each([
+    ['pt-BR', 'pt', 'en'],
+    ['en-US', 'en', 'pt'],
+  ] as const)('stays silent for a %s reader who switches from /%s to %s with storage blocked', (browser, from, to) => {
+    withBrowserLanguage(browser);
+    const blocked = () => {
+      throw new DOMException('denied', 'SecurityError');
+    };
+    vi.spyOn(window, 'localStorage', 'get').mockImplementation(blocked);
+    vi.spyOn(window, 'sessionStorage', 'get').mockImplementation(blocked);
+    const Toggle = () => {
+      const { locale, setLocale } = useLocale();
+      return (
+        <button type="button" onClick={() => setLocale(to)}>
+          on {locale}
+        </button>
+      );
+    };
+    renderWithLocale(
+      <>
+        <Toggle />
+        <LocaleSuggestion />
+      </>,
+      { locale: from },
+    );
+    expect(screen.queryByRole('region')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: `on ${from}` }));
+    expect(screen.getByRole('button', { name: `on ${to}` })).toBeInTheDocument();
     expect(screen.queryByRole('region')).toBeNull();
   });
 

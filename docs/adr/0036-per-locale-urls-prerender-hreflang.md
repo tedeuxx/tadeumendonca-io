@@ -712,7 +712,9 @@ dismissed the notice: **«Uma vez por visita»**
 **What the notice compares.** The page's language against the reader's **preference**: the valid saved
 choice (`locale`), or else the browser's language. It offers the preference, in the preferred language,
 and says the preference was set aside. It is silent when the page matches the saved choice, whatever the
-browser says, and when nothing is saved and the page matches the browser.
+browser says, and when nothing is saved and the page matches the browser. A choice made on the page (the
+toggle, or an answer to the notice) that storage refuses to save counts as the saved choice until the page
+is unloaded, so the notice does not contradict it.
 
 This supersedes the comparison in the 2026-07-28 amendment, which looked at the browser first and so
 stayed silent when a link set a saved choice aside in favour of the browser's own language.

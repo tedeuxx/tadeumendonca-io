@@ -144,3 +144,34 @@ test.describe('with both bars up, the article footer share control is reachable'
     });
   }
 });
+
+// Storage blocked, as some privacy settings do it: reading either store throws. The choice cannot be saved,
+// and the notice must still not contradict it.
+test.describe('with both stores blocked, a choice made on the page stands', () => {
+  const ROWS = [
+    { browser: 'pt-BR', start: '/pt/me', press: 'EN', end: /\/en\/me\/?$/ },
+    { browser: 'en-US', start: '/en/me', press: 'PT', end: /\/pt\/me\/?$/ },
+  ];
+
+  for (const row of ROWS) {
+    test.describe(`${row.browser} browser`, () => {
+      test.use({ locale: row.browser });
+      test(`pressing ${row.press} on ${row.start} brings no notice`, async ({ page }) => {
+        await page.addInitScript(() => {
+          for (const store of ['localStorage', 'sessionStorage']) {
+            Object.defineProperty(window, store, {
+              get() {
+                throw new DOMException('denied', 'SecurityError');
+              },
+            });
+          }
+        });
+        await page.goto(row.start);
+        await page.getByRole('button', { name: row.press, exact: true }).first().click();
+        await expect(page).toHaveURL(row.end);
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+        await expect(anyOffer(page)).toHaveCount(0);
+      });
+    });
+  }
+});

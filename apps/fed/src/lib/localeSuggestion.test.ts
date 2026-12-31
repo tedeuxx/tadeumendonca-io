@@ -83,6 +83,23 @@ describe('suggestion storage', () => {
     expect(() => storeChoice('pt')).not.toThrow();
   });
 
+  // #926: a choice storage refused still counts while the page lives, over whatever was saved before.
+  it('keeps a choice it could not save, until a later one is saved', () => {
+    window.localStorage.setItem('locale', 'pt');
+    const set = vi.spyOn(window.localStorage, 'setItem').mockImplementation(() => {
+      throw new Error('quota');
+    });
+    storeChoice('en');
+    expect(readSuggestionState().storedChoice).toBe('en');
+    set.mockRestore();
+
+    storeChoice('pt');
+    expect(readSuggestionState().storedChoice).toBe('pt');
+    // With storage working, the saved value alone is read: another tab's choice is seen.
+    window.localStorage.setItem('locale', 'en');
+    expect(readSuggestionState().storedChoice).toBe('en');
+  });
+
   it('keeps the saved choice when only sessionStorage is blocked', () => {
     window.localStorage.setItem(STORAGE_KEY, 'pt');
     vi.spyOn(window.sessionStorage, 'getItem').mockImplementation(() => {
