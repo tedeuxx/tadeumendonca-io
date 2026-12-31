@@ -453,6 +453,33 @@ describe('matching a post to its sessions', () => {
   });
 });
 
+describe('a period with no usable session row (#925)', () => {
+  const posts = parsePostRecord(alphaPosts.join('\n')).posts;
+  const unmeasured = ['# post sessions: no post measured, there is no usable session row'];
+  const row = (sessions, landing = '/blog/alpha-en') =>
+    parseSessionRows(`session-row: linkedin social author-post ${landing} pt ${sessions}`).rows;
+
+  it('prints no figure and one # line when the session rows are absent or add up to 0', () => {
+    expect(postFigures(posts, [], editions)).toEqual(unmeasured);
+    expect(postFigures(posts, [...row(0), ...row(0, '/')], editions)).toEqual(unmeasured);
+  });
+
+  it('still prints 0 over the total for a post that matched none of the sessions', () => {
+    expect(postFigures(posts.slice(0, 1), row(7, '/'), editions)).toEqual([
+      'figure: ga4 sessions_post_linkedin:alpha:pt 0 7',
+      'figure: ga4 sessions_post_linkedin:alpha:en 0 7',
+    ]);
+  });
+
+  it('prints nothing when no linked post of a published piece is recorded', () => {
+    const [rotationPost] = parsePostRecord(rotation('F2')).posts;
+    for (const recorded of [[], [rotationPost], [{ ...posts[0], piece: 'gamma' }]]) {
+      expect(postFigures(recorded, [], editions)).toEqual([]);
+      expect(postFigures(recorded, row(7), editions)).toEqual([]);
+    }
+  });
+});
+
 describe('declarations and vocabulary readers', () => {
   it('reads the post set and the threshold, and refuses a file without them', () => {
     expect(readBaselineDeclarations('post-set: linkedin x\n\nbaseline-pieces: 3\n')).toEqual({
@@ -517,6 +544,22 @@ describe('the CLI', () => {
     expect(err).toContain('malformed session-row line: session-row: bad');
     expect(out).toContain('figure: ga4 sessions_post_linkedin:my-commitment:en 3 3');
     expect(out[0]).toBe('baseline: 1 of 3 pieces fully posted; no numeric target yet');
+  });
+
+  it('reports every malformed session row, exits 1, and prints the # line and no figure (#925)', async () => {
+    const collection = join(store, 'collected', '2000-02.tsv');
+    const { code, out, err } = await run(
+      { period: '2000-02' },
+      {
+        [join(store, 'posts.md')]:
+          `post: my-commitment linkedin pt-en 2026-12-01 ${SITE}/blog/my-commitment?${tag('linkedin')} https://www.linkedin.com/posts/m1 F1\nreach: https://www.linkedin.com/posts/m1 unread\n`,
+        [collection]: 'session-row: bad\nsession-row: worse\n',
+      },
+    );
+    expect(code).toBe(1);
+    expect(err).toEqual(['malformed session-row line: session-row: bad', 'malformed session-row line: session-row: worse']);
+    expect(out.filter((l) => l.startsWith('figure:'))).toEqual([]);
+    expect(out.at(-1)).toBe('# post sessions: no post measured, there is no usable session row');
   });
 
   it('says a target may be set once the declared threshold is met', async () => {
