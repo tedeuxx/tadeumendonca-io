@@ -108,7 +108,7 @@ test.describe('the portfolio body is per-locale', () => {
     expect(body).toContain('provisioned with Terraform'); // description
     expect(body).toContain('where to start reading the repo, and what to reuse'); // proof
     expect(body).toContain('The bar for getting listed here'); // the bar (#246)
-    expect(body).not.toContain('Este site — SPA estático');
+    expect(body).not.toContain('Este site — SPA estática');
     expect(body).not.toContain('provisionada com Terraform');
     expect(body).not.toContain('onde começar a ler o repo, e o que levar');
     expect(body).not.toContain('A régua pra entrar aqui');
@@ -116,7 +116,7 @@ test.describe('the portfolio body is per-locale', () => {
 
   test('/pt/portfolio serves Portuguese copy and no English', async ({ request }) => {
     const body = await (await request.get('/pt/portfolio/')).text();
-    expect(body).toContain('Este site — SPA estático'); // tagline
+    expect(body).toContain('Este site — SPA estática'); // tagline
     expect(body).toContain('provisionada com Terraform'); // description
     expect(body).toContain('onde começar a ler o repo, e o que levar'); // proof
     expect(body).toContain('A régua pra entrar aqui'); // the bar (#246)

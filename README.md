@@ -377,8 +377,8 @@ the default — the MIT side wins only where `NOTICE` names something.
 
 ## CI (`.github/workflows/`)
 
-**Four workflows, named after the top-level directory each one gates** — full map, with diagrams, in
-[`.github/workflows/README.md`](./.github/workflows/README.md).
+The full map, with diagrams, is in [`.github/workflows/README.md`](./.github/workflows/README.md). `app`,
+`iac` and `github` are named after the top-level directory each one gates.
 
 - **`app`** (`apps/**`) — `npm-ci` → `npm-audit` · `eslint` · `tsc` · `vitest` → `sonarqube-scan`,
   beside `build-static` → `playwright` (three shards), behind a terminal **`build-test`** aggregator. Its filter also carries
@@ -390,6 +390,12 @@ the default — the MIT side wins only where `NOTICE` names something.
 - **`github`** (`.github/**`) — **`actionlint`** + shellcheck.
 - **`deploy`** (push to `main`) — `release` → `gate` → `terraform-apply` / `deploy-app` → `e2e` against
   the live apex (three shards), beside the `spike` job for #669's go/no-go.
+- **`brief`** (`AGENTS.md`, `scripts/**` and the other root brief names) — checks the mechanical
+  properties of `AGENTS.md`. It is not a required check.
+- **`claude`** (a `@claude` mention in an issue or pull request) — runs Claude Code on that request. It
+  gates nothing.
+- **`video`** (dispatched by hand) — renders one article's narrated short videos as a run artifact. It
+  gates nothing.
 
 Each PR workflow runs on **every** PR and applies its path filter inside the job, then reports whether it
 skipped, failed part-way, or ran in full — a check that matched nothing must not read like one that passed.
