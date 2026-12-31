@@ -124,7 +124,7 @@ hydrated page. The exemption is *identical for every visitor*, not *does not ren
   local execution, one environment at the apex; the web firewall was retired. **`iac/cloudfront-functions/`
   is application logic**, gated by both `app` (behaviour) and `iac` (the edge running it): a gate
   follows what a file is, not its directory (ADR-0003).
-- **`docs/adr/`** — the decision library and **the architecture documentation**. Its README is the
+- **`docs/adr/`** — the decision library; the architecture is drawn in `README.md`. Its README is the
   index and the count; write no count elsewhere. **Read the relevant record before changing anything
   it decides.** Also `docs/catalog-ready.md`, `docs/iac-deploy-policy.md` and
   `docs/iac-plan-role.md`.

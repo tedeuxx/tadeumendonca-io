@@ -1,8 +1,8 @@
 # Product ADRs — tadeumendonca.io
 
 Architecture Decision Records for the **product** — the current stack and architectural vision of the
-site. Taken together, these ADRs *are* the architecture documentation: every load-bearing decision, and
-the reversed ones recorded under **History**.
+site: every load-bearing decision, and the reversed ones recorded under **History**. This library records
+decisions; the architecture is drawn in the [root README](../../README.md#architecture).
 
 **What belongs here, and the rule a new decision passes to get in:**
 [0053](./0053-this-library-records-presence-and-site-architecture-one-document-per-capability.md) — the
@@ -176,7 +176,7 @@ decision lives now. How a record gets here is the dispositions list at the foot 
 New ADRs: first apply the entry rule in
 [0053](./0053-this-library-records-presence-and-site-architecture-one-document-per-capability.md) — most
 decisions become a section of an existing capability document, or a comment beside the mechanism that
-already refuses the alternative. Only then copy the method's `template.md` → `NNNN-kebab-title.md`, next
+already refuses the alternative. Only then copy [`template.md`](./template.md) → `NNNN-kebab-title.md`, next
 number in sequence, add a `- **Capability:**` line naming its row in the table above, and add the
 record to that row. A new capability is a new row whose anchor is the new record. ~~A reversed decision becomes `superseded by ADR-XXXX` and links forward — never
 deleted.~~ **Struck 2026-11-01 (#456)**, on the owner's ruling of 2026-08-25 (option B on #456). A record
