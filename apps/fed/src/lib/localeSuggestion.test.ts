@@ -15,12 +15,12 @@ import { detectLocale, STORAGE_KEY } from '../i18n/config';
 describe('localeToOffer', () => {
   const base = { pathLocale: 'en', visitorLocale: 'pt', storedChoice: null, dismissed: false } as const;
 
-  it('offers the visitor language when the URL pins the other one', () => {
+  it('offers the browser language when nothing is saved and the URL pins the other one', () => {
     expect(localeToOffer({ ...base })).toBe('pt');
     expect(localeToOffer({ ...base, pathLocale: 'pt', visitorLocale: 'en' })).toBe('en');
   });
 
-  it('stays silent when the page is already in the visitor language', () => {
+  it('stays silent when nothing is saved and the page matches the browser', () => {
     expect(localeToOffer({ ...base, visitorLocale: 'en' })).toBeNull();
   });
 
@@ -28,58 +28,73 @@ describe('localeToOffer', () => {
     expect(localeToOffer({ ...base, dismissed: true })).toBeNull();
   });
 
-  // The branch the plan-review called out as most likely to regress silently: a pt-BR speaker reading
-  // the English edition ON PURPOSE. Suggesting Portuguese there second-guesses a choice they made.
-  it('stays silent when the reader explicitly chose the locale the URL pins', () => {
-    expect(localeToOffer({ ...base, storedChoice: 'en' })).toBeNull();
+  // Whatever the browser says: the saved choice is the preference, and the page matches it.
+  it('stays silent when the page matches the saved choice, whatever the browser says', () => {
+    expect(localeToOffer({ ...base, storedChoice: 'en', visitorLocale: 'pt' })).toBeNull();
+    expect(localeToOffer({ ...base, pathLocale: 'pt', storedChoice: 'pt', visitorLocale: 'en' })).toBeNull();
   });
 
-  // The inverse is NOT a suppression, and it is the case the feature exists for: the reader once chose
-  // pt, then opened a shared /en link. The path still wins (ADR-0036), and the offer stands.
-  it('still offers when the stored choice is the OTHER locale (a shared link overrode it)', () => {
-    expect(localeToOffer({ ...base, storedChoice: 'pt' })).toBe('pt');
+  // #926: a link set the saved choice aside, and the browser agreeing with the page does not hide it.
+  it('offers the SAVED choice when the page does not match it, even if the page matches the browser', () => {
+    expect(localeToOffer({ ...base, storedChoice: 'pt', visitorLocale: 'en' })).toBe('pt');
+    expect(localeToOffer({ ...base, pathLocale: 'pt', storedChoice: 'en', visitorLocale: 'pt' })).toBe('en');
   });
 
   it('ignores a stored value that is not a locale', () => {
     expect(localeToOffer({ ...base, storedChoice: 'garbage' })).toBe('pt');
+    expect(localeToOffer({ ...base, storedChoice: 'garbage', visitorLocale: 'en' })).toBeNull();
   });
 });
 
 describe('suggestion storage', () => {
-  beforeEach(() => window.localStorage.clear());
+  beforeEach(() => {
+    window.localStorage.clear();
+    window.sessionStorage.clear();
+  });
   afterEach(() => vi.restoreAllMocks());
 
-  it('round-trips the dismissal and reads the stored locale choice', () => {
+  it('records the dismissal for the tab only, and reads the saved choice', () => {
     window.localStorage.setItem(STORAGE_KEY, 'pt');
     expect(readSuggestionState()).toEqual({ storedChoice: 'pt', dismissed: false });
     storeDismissal();
-    expect(window.localStorage.getItem(SUGGESTION_DISMISSED_KEY)).toBe('1');
+    expect(window.sessionStorage.getItem(SUGGESTION_DISMISSED_KEY)).toBe('1');
+    expect(window.localStorage.getItem(SUGGESTION_DISMISSED_KEY)).toBeNull();
     expect(readSuggestionState().dismissed).toBe(true);
   });
 
-  // Private mode and blocked cookies make localStorage THROW rather than return null. A notice about
-  // language must not be able to break the page it is offered on.
-  // Spied on `window.localStorage` ITSELF, not on `Storage.prototype`. The prototype form was here
-  // first and did not take: coverage showed both `catch` blocks unexecuted, so the assertions were
-  // running against a store that never threw — `not.toThrow()` on a call that cannot throw passes for
-  // the wrong reason and reads as a hardened path. Verified the fix by the only means that settles it:
-  // the catch lines are now covered, and inverting either assertion fails.
+  it('ignores the retired permanent dismissal in localStorage', () => {
+    window.localStorage.setItem(SUGGESTION_DISMISSED_KEY, '1');
+    expect(readSuggestionState().dismissed).toBe(false);
+  });
+
+  // Private mode and blocked cookies make storage THROW rather than return null. A notice about language
+  // must not be able to break the page it is offered on. Spied on the two instances themselves, not on
+  // `Storage.prototype`, which the test setup's in-memory storage does not inherit from.
   it('survives storage being unavailable, in both directions', () => {
-    vi.spyOn(window.localStorage, 'getItem').mockImplementation(() => {
+    const deny = () => {
       throw new Error('denied');
-    });
-    vi.spyOn(window.localStorage, 'setItem').mockImplementation(() => {
-      throw new Error('denied');
-    });
+    };
+    for (const store of [window.localStorage, window.sessionStorage]) {
+      vi.spyOn(store, 'getItem').mockImplementation(deny);
+      vi.spyOn(store, 'setItem').mockImplementation(deny);
+    }
     expect(readSuggestionState()).toEqual({ storedChoice: null, dismissed: false });
     expect(() => storeDismissal()).not.toThrow();
     expect(() => storeChoice('pt')).not.toThrow();
   });
 
-  it('persists a choice without touching the dismissal key', () => {
+  it('keeps the saved choice when only sessionStorage is blocked', () => {
+    window.localStorage.setItem(STORAGE_KEY, 'pt');
+    vi.spyOn(window.sessionStorage, 'getItem').mockImplementation(() => {
+      throw new Error('denied');
+    });
+    expect(readSuggestionState()).toEqual({ storedChoice: 'pt', dismissed: false });
+  });
+
+  it('persists a choice without recording a dismissal', () => {
     storeChoice('pt');
     expect(window.localStorage.getItem(STORAGE_KEY)).toBe('pt');
-    expect(window.localStorage.getItem(SUGGESTION_DISMISSED_KEY)).toBeNull();
+    expect(window.sessionStorage.getItem(SUGGESTION_DISMISSED_KEY)).toBeNull();
   });
 });
 
@@ -93,7 +108,10 @@ describe('suggestion storage', () => {
 // stays green. The wiring is pinned by a CLICK, in `components/LocaleSuggestion.test.tsx`; these pin
 // the consequence. Both are needed and neither substitutes for the other.
 describe('the seam: answering the offer, then re-resolving in a later session', () => {
-  beforeEach(() => window.localStorage.clear());
+  beforeEach(() => {
+    window.localStorage.clear();
+    window.sessionStorage.clear();
+  });
 
   // The reported case. OS is English, the reader is on /pt and answers "Continue in Portuguese" —
   // an affirmative statement of preference. Before the fix this wrote only the dismissal key, so the
@@ -110,27 +128,16 @@ describe('the seam: answering the offer, then re-resolving in a later session', 
     vi.restoreAllMocks();
   });
 
-  // The inverse, asserted so the fix cannot trade one defect for another: after dismissing on /pt, a later
-  // shared /en link must not re-ask a reader who already declined English.
+  // After dismissing, a later shared /en link in the same visit must not re-ask.
   //
-  // THE INPUTS ARE CHOSEN SO THE DISMISSAL IS THE ONLY THING THAT CAN SUPPRESS, and the first version of
-  // this test got that wrong — caught by the reviewer, mutation in hand. It asserted `pathLocale:'pt'`
-  // (short-circuited at line 63, storedChoice === pathLocale) and `pathLocale:'en', visitorLocale:'en'`
-  // (short-circuited at line 61, languages agree). Neither call ever reached the dismissal check, so
-  // removing `if (dismissed) return null;` left this green while two OLDER tests went red. An assertion
-  // named for a rule it cannot exercise is worse than none: it reads as coverage.
-  //
-  // `pathLocale:'en'` with `visitorLocale:'pt'` and `storedChoice:'pt'` clears both earlier guards —
-  // languages differ, and the stored choice is the OTHER locale, which line 57-58 documents as the case
-  // the feature exists FOR. Only `dismissed` can silence it.
-  it('still does not re-offer after a dismissal, on a link pinning the declined locale', () => {
+  // THE INPUTS ARE CHOSEN SO THE DISMISSAL IS THE ONLY THING THAT CAN SUPPRESS: the saved choice is the
+  // other locale, so without the dismissal there IS an offer, which the last line proves.
+  it('does not re-offer after a dismissal, on a link pinning the other locale', () => {
     storeChoice('pt');
     storeDismissal();
     const { storedChoice, dismissed } = readSuggestionState();
 
     expect(localeToOffer({ pathLocale: 'en', visitorLocale: 'pt', storedChoice, dismissed })).toBeNull();
-    // The control: identical inputs without the dismissal DO produce an offer. Without this line the
-    // assertion above could pass for any reason at all.
     expect(localeToOffer({ pathLocale: 'en', visitorLocale: 'pt', storedChoice, dismissed: false })).toBe('pt');
   });
 

@@ -848,7 +848,8 @@ test.describe('the prerendered HTML carries nothing visitor-specific', () => {
   });
 
   test('no locale-suggestion offer is baked into either edition', async ({ request }) => {
-    for (const path of ['/pt/', '/en/', '/pt/me/', '/en/me/']) {
+    // Both editions, and the neutral article address every social post carries (#926).
+    for (const path of ['/pt/', '/en/', '/pt/me/', '/en/me/', '/blog/my-commitment/']) {
       const html = await (await request.get(path)).text();
       // Both directions: the pt snapshot must not offer English, and the en snapshot must not offer
       // Portuguese. Matching the aria-label catches the region whatever the button copy becomes.
