@@ -280,7 +280,7 @@ a rite installed from the method cannot read. The main session collects it, comm
 dispatches the driver**, so that the section can link it at that commit. The commit refers to an open
 `ready` Issue (`Refs #N`): phw's push hook refuses a push that names none. The store is the consuming
 repository's; a store kept in another repository before #181 stays there, as history, and the
-baseline restarts in the consumer's.
+baseline restarts in the consumer's. **The one exception is *A run with no audience figure*, below.**
 
 **Read the consumer's declarations first.** Beside its store, the consuming repository declares what
 this rite must not name: the analytics dimensions that carry the **piece** and the **language** of a
@@ -371,10 +371,31 @@ figure: <surface> <metric> <value> <sample-size>
   figure, or `<metric>.<format>.<post>` for a post figure. No part carries a space or a `:` beyond
   these separators. A post figure carries no language, so it gets no language caveat.
 - **`<sample-size>` is mandatory and is digits only.** A line without one is not a figure.
-- **The period name is any string that sorts.** The prior period is the greatest collected name
-  lexically below this one; lexical on purpose, so mix no two naming conventions in one store.
-- **The collection file is the only file of a period.** It is the only record that a surface was read,
-  and what the next period compares against. The analysis is derived from it and is not committed.
+- **The period name is any string that sorts.** ~~The prior period is the greatest collected name
+  lexically below this one~~ *(Struck 2026-12-30, #921: a file with no audience figure is no
+  baseline.)* **The prior period, which is the baseline, is the newest earlier collection file with a
+  figure other than `marked_internal_*`:** the greatest such name lexically below this one; lexical on
+  purpose, so mix no two naming conventions in one store.
+- **The collection file is the only file of a period.** ~~It is the only record that a surface was read,
+  and what the next period compares against.~~ *(Struck 2026-12-30, #921: a run with no audience figure
+  commits no file, and the closing report records it.)* The analysis is derived from it and is not
+  committed.
+
+#### A run with no audience figure commits no file (#921)
+
+**The case is: `collected: yes`, and no figure other than `marked_internal_*`, social figures
+included.** Decide it on the finished collection: the script's output, the post lines and the owner's
+figures. Then:
+
+- **no collection file is committed:** remove the uncommitted `collected/<period>.tsv`, and open no
+  pull request for it;
+- **the closing report carries the script's output word for word**, with every line added to it since;
+- **there is no file to analyse:** the main session fills the section, and `product-lead` is not
+  dispatched.
+
+An unusable `figure:` line is not a figure, so it does not take a run out of this case; the section
+still quotes it under `### Unusable collection lines`. A `collected: no` file is not this case and is
+committed: it records a period nobody read, which nothing else in the store shows.
 
 ~~**Write `collected: no <reason>` and stop when the browser is not authenticated.**~~ *(Struck
 2026-11-01, #131: it let the not-collected file be written without asking him.)* **When the script
@@ -390,12 +411,16 @@ omit the file. *(The note on whether a dispatched agent can drive the owner's br
 accepted the trade on 2026-11-23, «Aceito, com fonte»: the driver computes the figures, each citing its
 source, and the report is no longer byte-for-byte repeatable.)* **No network call, no credential, no
 browser:** read `docs/funnel-review/collected/<period>.tsv` and the prior period's file, both committed,
-and nothing else.
+and nothing else. A run with no file has nothing to read there: its section is filled from the output
+the report carries.
 
 **1. Decide the state from the `collected:` line, and nothing else.**
 
-- No collection file at that path, a file with no column-0 `collected:` line, or one that says neither
-  `yes` nor `no` → **NOT-COLLECTED**, with that reason.
+- *A run with no audience figure* (step 1) → **RAN**, although no file is committed: "None" under
+  figures and under findings, and the section says that zero rows do not prove zero audience. Its
+  `marked_internal_*` lines stay in the carried output, not under figures.
+- Otherwise: no collection file at that path, a file with no column-0 `collected:` line, or one that
+  says neither `yes` nor `no` → **NOT-COLLECTED**, with that reason.
 - `collected: no …` → **NOT-COLLECTED**, quoting the line as the reason. No figure below it is used.
 - `collected: yes …` → **RAN**.
 
@@ -441,7 +466,7 @@ citation is what makes each one checkable.
 
 It is a section of the closing report, never a file in the repository. `<link>` is
 `https://github.com/<owner>/<repo>/blob/<commit>/docs/funnel-review/collected/<period>.tsv`, with the
-commit that holds the file read.
+commit that holds the file read. A run with no file has no `<link>`.
 
 **NOT-COLLECTED** (no findings section at all):
 
@@ -465,7 +490,7 @@ section makes no claim about the funnel at all.
 ```
 ## Funnel review — <period>
 
-collection: <link>
+<"collection: <link>", or for a run with no file: "collection: none committed, no audience figure. The script's output, word for word:" and that output in a fenced block>
 cap: 2 findings, the ceiling and not a quota
 <the internal-traffic line, or UNDECLARED>
 
@@ -473,7 +498,7 @@ FUNNEL-REVIEW-RAN
 
 ### Figures
 
-<one line per figure, as above; or "None. The surfaces were read and returned no usable figure.">
+<one line per figure, as above; or "None. The surfaces were read and returned no usable figure.", followed on a run with no file by "Zero rows do not prove zero audience.">
 
 ### Unusable collection lines
 
@@ -499,7 +524,7 @@ brief gives it the market side: since mhw#578 its method brief carries none, and
 that runs this rite carries that half as a rule in its own brief (this rite leaves the method with the
 content lane, mhw#577). **In a project with no such rule, do not dispatch it for this rite: say so.**
 The owner named that view for exactly this work. It is dispatched for step 2, with the commit that holds
-the collection file.
+the collection file. A run with no file dispatches no one (step 1).
 Where no closing rites run, the section is delivered alone, as the closing report would be.
 
 **When the analysis compares posts, it groups them BY NETWORK AND FORMAT CODE (mhw#564, #910).** The
@@ -660,7 +685,9 @@ refuses to print a figure that arrived without one.
   `collected: yes` with invented numbers produces a byte-identical run to one the script printed.
   Nothing in this harness can tell them apart.
 - **Nothing pairs a closing report with its collection.** A section with no committed collection file
-  behind it passes every check in this repository.
+  behind it passes every check in this repository. That is legitimate only for *A run with no audience
+  figure* (step 1), and nothing checks that a run was one, or that the output it carries is what the
+  script printed.
 - **Nothing recomputes a figure (mhw#599).** The driver reads each figure off the collection file and
   cites its line; no command re-derives it, so a misread value or a wrong baseline line passes every
   check here. The `source:` citation is what lets the owner check one against its line. The owner
