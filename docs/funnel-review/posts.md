@@ -31,8 +31,8 @@ fields are each `-`.
   comes from the session, in the figures the script prints.
 - **`<posted-date>`** is the day the post went out, `YYYY-MM-DD`.
 - **`<address>`** is the link the post carried, **verbatim, with its campaign tags**. A LinkedIn or X
-  post and an Instagram Story carry the neutral address `/blog/<en-slug>` (ADR-0036, *A neutral, self-canonical share URL per article*); a YouTube Short carries the edition in
-  its own language. Every address carries `utm_campaign=author-post` (owner ruling on #819, ADR-0005, *Campaign tagging of shared links*);
+  post carries the neutral address `/blog/<en-slug>` (ADR-0036, *A neutral, self-canonical share URL per article*); an Instagram Story and a YouTube Short carry the
+  edition in their own language, `/pt/blog/<pt-slug>` or `/en/blog/<en-slug>` (#926). Every address carries `utm_campaign=author-post` (owner ruling on #819, ADR-0005, *Campaign tagging of shared links*);
   a LinkedIn, X or Instagram address carries `utm_source=<platform>` and `utm_medium=social`.
 - **`<post-url>`** is the post's own address on the platform. An X thread is recorded by its first
   post's address.

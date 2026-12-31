@@ -86,7 +86,10 @@ function ArticleRoute({ locale }: { locale: Locale }) {
   const { slug } = useParams<{ slug: string }>();
   const { search, hash } = useLocation();
   const current = slug ? supersededSlugTarget(slug, locale) : undefined;
-  if (current) return <Navigate to={`${localePath(locale, `/blog/${current}`)}${search}${hash}`} replace />;
+  if (current) {
+    const path = localePath(locale, `/blog/${current}`);
+    return <Navigate to={`${path}${search}${hash}`} replace />;
+  }
   const post = slug ? getPostBySlug(slug, locale) : undefined;
   if (post?.draft && !isPreviewRequested(search)) return <Navigate to={localePath(locale, '/')} replace />;
   return <ArticlePage />;

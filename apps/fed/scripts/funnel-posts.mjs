@@ -43,8 +43,13 @@ export const PLATFORM_LANGUAGES = {
 };
 /** The platforms whose post fills one slot per piece and takes a format code. */
 const TEXT_PLATFORMS = new Set(['linkedin', 'x']);
-/** The platforms whose post carries the neutral address; YouTube carries the edition in its language. */
-const NEUTRAL_PLATFORMS = new Set(['linkedin', 'x', 'instagram']);
+/**
+ * The platforms whose post carries the neutral address. An Instagram Story (#926) and a YouTube Short carry
+ * the address of the edition in their own language.
+ */
+const NEUTRAL_PLATFORMS = new Set(['linkedin', 'x']);
+/** The platforms whose `utm_source` and `utm_medium` the owner fixed. YouTube's come from #817. */
+const FIXED_TAG_PLATFORMS = new Set(['linkedin', 'x', 'instagram']);
 const POST_HOSTS = {
   linkedin: ['linkedin.com', 'www.linkedin.com'],
   x: ['x.com', 'twitter.com'],
@@ -100,7 +105,7 @@ export function piecePaths(pair) {
   return new Set([`/blog/${pair.en}`, ...VIDEO_LANGUAGES.map((l) => `/${l}/blog/${pair[l]}`)]);
 }
 
-/** The route the strategy says a post on this platform carries (neutral for text and the Story, per ADR-0036's *A neutral, self-canonical share URL per article*; per language for video). */
+/** The route the strategy says a post on this platform carries (neutral for text, per ADR-0036's *A neutral, self-canonical share URL per article*; the post's own language for a Story and a Short). */
 function expectedPath(post, pair) {
   return NEUTRAL_PLATFORMS.has(post.platform) ? `/blog/${pair.en}` : `/${post.language}/blog/${pair[post.language]}`;
 }
@@ -139,7 +144,7 @@ function checkAddress(post, pair, { siteUrl, authorCampaign, shareMedium }) {
   if (!tag('utm_medium')) problems.push('utm_medium is missing');
   // The owner's ruling on #819 fixes LinkedIn's and X's values, and #904 the Story's. YouTube's come from
   // #817, so only their presence is checked here.
-  if (NEUTRAL_PLATFORMS.has(post.platform)) {
+  if (FIXED_TAG_PLATFORMS.has(post.platform)) {
     if (tag('utm_source') !== post.platform) problems.push(`utm_source is not ${post.platform}`);
     if (tag('utm_medium') !== shareMedium) problems.push(`utm_medium is not ${shareMedium}`);
   }
@@ -284,12 +289,16 @@ export function parseSessionRows(text) {
 
 /**
  * The session rows a post produced: the rows carrying the three tags of the address the post carried,
- * whose landing page is one of that post's piece's paths. The piece is what separates two posts on one
+ * whose landing page is one that post can have produced. The piece is what separates two posts on one
  * platform for different pieces; the source is what separates LinkedIn from X for one piece.
+ *
+ * A LinkedIn or X post carries the neutral address, so any of the piece's paths is its own. A Story and a
+ * Short carry one edition's address, and the landing page alone separates the `pt` post from the `en` one
+ * (their tags are equal): only that path counts (#926). The neutral path is nobody's Story or Short.
  */
 export function matchSessions(post, rows, pair) {
   const tags = new URL(post.address).searchParams;
-  const paths = piecePaths(pair);
+  const paths = NEUTRAL_PLATFORMS.has(post.platform) ? piecePaths(pair) : new Set([expectedPath(post, pair)]);
   return rows.filter(
     (r) =>
       r.source === tags.get('utm_source') &&
@@ -298,12 +307,6 @@ export function matchSessions(post, rows, pair) {
       paths.has(r.landing.split('?')[0]),
   );
 }
-
-/**
- * The name of a post in a figure. A Story's language is not in its address, so its `pt` and `en` posts
- * match the same sessions and are one figure, named by the platform alone.
- */
-const figureName = (post) => (post.platform === 'instagram' ? post.platform : slotOf(post).replace(':', '-'));
 
 /**
  * The `figure:` lines for every recorded post, split by the SESSION's language: the metric names the
@@ -318,7 +321,7 @@ export function postFigures(posts, rows, editions) {
   const printed = new Set();
   for (const post of posts.filter(isLinked)) {
     const pair = editions.get(post.piece);
-    const metric = `sessions_post_${figureName(post)}`;
+    const metric = `sessions_post_${slotOf(post).replace(':', '-')}`;
     if (!pair || printed.has(`${metric}:${post.piece}`)) continue;
     printed.add(`${metric}:${post.piece}`);
     const byLocale = new Map();

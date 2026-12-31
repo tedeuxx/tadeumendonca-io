@@ -1311,7 +1311,10 @@ two.
   *(struck 2026-12-31, #926)*: the distribution kit prints both links, and
   the card rendered for him (*The vertical Story card*) carries it in its QR. **The committed cards keep
   `story-card`**: a printed QR cannot be re-tagged. The post record holds his Stories under the same tags.
-  Their `pt` and `en` posts share one address, so their sessions are one figure.
+  ~~Their `pt` and `en` posts share one address, so their sessions are one figure.~~ *(struck 2026-12-31,
+  #926)* Each language's Story carries its own address, so each is one figure. A session counts for the
+  Story of the edition it landed on, never for the other, and a neutral landing counts for neither; the
+  YouTube Shorts are matched the same way (`docs/funnel-review/declarations.md`).
 - **Canonical, `og:url` and hreflang stay query-free**, built from the route constant (asserted by an E2E
   that requests a tagged URL), and **`iac/` is untouched**: CloudFront's `CachingOptimized` policy ignores
   query strings, so a tagged URL is the same cache object as the clean one

@@ -151,6 +151,7 @@ describe('a collected period', () => {
     expect(rows).toHaveLength(2);
     expect(rows[1]).toMatchObject({ source: '(direct)', landing: '(not-set)', locale: '(not-set)', sessions: 3 });
     const post = {
+      platform: 'linkedin',
       address: `https://tadeumendonca.io/blog/${PIECE}?utm_source=linkedin&utm_medium=social&utm_campaign=author-post`,
     };
     expect(matchSessions(post, rows, { en: PIECE, pt: 'crie-seu-primeiro-ai-app' })).toEqual([rows[0]]);
@@ -160,7 +161,17 @@ describe('a collected period', () => {
     const fetchImpl = property({ all: [[[], [3, 9]]], marked: [[[], [3, 9]]] });
     const { out, text } = await run(PERIOD, { fetchImpl });
     const { posts } = parsePostRecord(
-      `post: ${PIECE} linkedin pt-en 2026-12-01 https://tadeumendonca.io/blog/${PIECE}?utm_source=linkedin&utm_medium=social&utm_campaign=author-post https://www.linkedin.com/posts/a1 F1`,
+      [
+        `post: ${PIECE} linkedin pt-en 2026-12-01 https://tadeumendonca.io/blog/${PIECE}?utm_source=linkedin&utm_medium=social&utm_campaign=author-post https://www.linkedin.com/posts/a1 F1`,
+        // A Story in each language (#926): an empty period prints no figure for either.
+        ...[
+          ['pt', 'crie-seu-primeiro-ai-app'],
+          ['en', PIECE],
+        ].map(
+          ([l, slug]) =>
+            `post: ${PIECE} instagram ${l} 2026-12-01 https://tadeumendonca.io/${l}/blog/${slug}?utm_source=instagram&utm_medium=social&utm_campaign=author-post https://www.instagram.com/stories/u/${l} unlabelled`,
+        ),
+      ].join('\n'),
     );
     const editions = new Map([[PIECE, { en: PIECE, pt: 'crie-seu-primeiro-ai-app' }]]);
     const collection = [...out, ...postFigures(posts, parseSessionRows(text).rows, editions)];

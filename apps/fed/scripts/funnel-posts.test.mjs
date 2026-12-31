@@ -44,7 +44,8 @@ const recordOf = (lines) => parsePostRecord([...lines, ...lines.map(reachFor)].j
 const problemsOf = (lines) => validatePostRecord(recordOf(lines), editions, options);
 const POST_SET = ['linkedin', 'x'];
 const stories = ['pt', 'en'].map(
-  (l) => `post: alpha instagram ${l} 2026-12-03 ${SITE}/blog/alpha-en?${tag('instagram')} https://www.instagram.com/stories/u/${l} unlabelled`,
+  (l) =>
+    `post: alpha instagram ${l} 2026-12-03 ${SITE}/${l}/blog/${editions.get('alpha')[l]}?${tag('instagram')} https://www.instagram.com/stories/u/${l} unlabelled`,
 );
 
 describe('parsePostRecord', () => {
@@ -315,9 +316,14 @@ describe('the Instagram Story (#904)', () => {
     ]);
   });
 
-  it('refuses an address that is not the neutral one, or not tagged instagram / social / author-post', () => {
-    expect(problemsOf([stories[0].replace('/blog/alpha-en', '/pt/blog/alfa-pt')])).toEqual([
-      `${url}: address path /pt/blog/alfa-pt is not /blog/alpha-en`,
+  it('refuses any address but the one of its own language, or one not tagged instagram / social / author-post', () => {
+    for (const path of ['/blog/alpha-en', '/en/blog/alpha-en', '/pt/blog/alpha-en']) {
+      expect(problemsOf([stories[0].replace('/pt/blog/alfa-pt', path)]), path).toEqual([
+        `${url}: address path ${path} is not /pt/blog/alfa-pt`,
+      ]);
+    }
+    expect(problemsOf([stories[1].replace('/en/blog/alpha-en', '/pt/blog/alfa-pt')])).toEqual([
+      'https://www.instagram.com/stories/u/en: address path /pt/blog/alfa-pt is not /en/blog/alpha-en',
     ]);
     expect(problemsOf([stories[0].replace(tag('instagram'), tag('x', 'story'))])).toEqual([
       `${url}: utm_source is not instagram`,
@@ -343,12 +349,45 @@ describe('the Instagram Story (#904)', () => {
     ]);
   });
 
-  it("prints a piece's Stories as one figure, since the address does not tell their language", () => {
-    const rows = parseSessionRows('session-row: instagram social author-post /blog/alpha-en pt 4').rows;
-    expect(postFigures(parsePostRecord(stories.join('\n')).posts, rows, editions)).toEqual([
-      'figure: ga4 sessions_post_instagram:alpha:pt 4 4',
-      'figure: ga4 sessions_post_instagram:alpha:en 0 4',
+  // The two posts of a language pair carry the same tags, so only the landing page can separate them. One
+  // row per landing, with distinct counts, so a row counted on the wrong side shows in the sum.
+  const landings = (source, medium) =>
+    parseSessionRows(
+      [
+        ['/pt/blog/alfa-pt', 'pt', 4],
+        // Landed on the pt edition and switched: still the pt post's session, read in en.
+        ['/pt/blog/alfa-pt', 'en', 1],
+        ['/en/blog/alpha-en', 'en', 20],
+        // A card or link from before #926.
+        ['/blog/alpha-en', 'pt', 300],
+      ]
+        .map(([landing, locale, n]) => `session-row: ${source} ${medium} author-post ${landing} ${locale} ${n}`)
+        .join('\n'),
+    ).rows;
+
+  it.each([
+    ['Story', 'instagram', 'social', stories],
+    ['Short', 'youtube', 'video', alphaPosts.slice(2)],
+  ])('prints one figure per language of a %s, each counting only its own edition', (_kind, platform, medium, lines) => {
+    expect(postFigures(parsePostRecord(lines.join('\n')).posts, landings(platform, medium), editions)).toEqual([
+      `figure: ga4 sessions_post_${platform}-pt:alpha:pt 4 325`,
+      `figure: ga4 sessions_post_${platform}-pt:alpha:en 1 325`,
+      `figure: ga4 sessions_post_${platform}-en:alpha:pt 0 325`,
+      `figure: ga4 sessions_post_${platform}-en:alpha:en 20 325`,
     ]);
+  });
+
+  it('counts every address of the piece for a LinkedIn or X post, which carries the neutral one', () => {
+    const [linkedin] = parsePostRecord(alphaPosts[0]).posts;
+    expect(postFigures([linkedin], landings('linkedin', 'social'), editions)).toEqual([
+      'figure: ga4 sessions_post_linkedin:alpha:pt 304 325',
+      'figure: ga4 sessions_post_linkedin:alpha:en 21 325',
+    ]);
+  });
+
+  it('prints a slot recorded twice once', () => {
+    const posts = parsePostRecord([stories[0], stories[0]].join('\n')).posts;
+    expect(postFigures(posts, landings('instagram', 'social'), editions)).toHaveLength(2);
   });
 });
 
@@ -468,6 +507,22 @@ describe('a period with no usable session row (#925)', () => {
     expect(postFigures(posts.slice(0, 1), row(7, '/'), editions)).toEqual([
       'figure: ga4 sessions_post_linkedin:alpha:pt 0 7',
       'figure: ga4 sessions_post_linkedin:alpha:en 0 7',
+    ]);
+  });
+
+  it('holds for a Story in each language, and for a Short', () => {
+    const perLanguage = parsePostRecord([...stories, ...alphaPosts.slice(2)].join('\n')).posts;
+    expect(postFigures(perLanguage, [], editions)).toEqual(unmeasured);
+    expect(postFigures(perLanguage, [...row(0, '/pt/blog/alfa-pt'), ...row(0, '/')], editions)).toEqual(unmeasured);
+  });
+
+  it('prints 0 over the total for the Story of the edition nobody landed on', () => {
+    const rows = parseSessionRows('session-row: instagram social author-post /en/blog/alpha-en en 7').rows;
+    expect(postFigures(parsePostRecord(stories.join('\n')).posts, rows, editions)).toEqual([
+      'figure: ga4 sessions_post_instagram-pt:alpha:pt 0 7',
+      'figure: ga4 sessions_post_instagram-pt:alpha:en 0 7',
+      'figure: ga4 sessions_post_instagram-en:alpha:pt 0 7',
+      'figure: ga4 sessions_post_instagram-en:alpha:en 7 7',
     ]);
   });
 
