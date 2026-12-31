@@ -642,8 +642,10 @@ mirrors.
   (3) the rules apply to the first line of **each** language block; (4) the first line finishes inside the
   fold (about 140 characters, unverified). How much or which content stays advisory. The operative
   wording is `published-voice`'s teaser section in the method; this section holds the decision.
-- **The URL in a social post is the locale-neutral one, on every surface (2026-09-20)**: *«todo post de
-  rede social tem que ser feito com a url nao regionalizada»*. ~~The shared link is always the `/en/`
+- **The URL in a LinkedIn or X post is the locale-neutral one (2026-09-20)**: *«todo post de
+  rede social tem que ser feito com a url nao regionalizada»*. *(It read "a social post … on every
+  surface" until 2026-12-31: an Instagram Story names its language,
+  [#926](https://github.com/tedeuxx/tadeumendonca-io/issues/926), *The vertical Story card*.)* ~~The shared link is always the `/en/`
   URL, on both surfaces~~ — reversed; the owner called that behaviour *«erro»*. **The precondition binds
   with it: the neutral URL is the share target only once it resolves to the ARTICLE.** Neutral routes are
   prerendered per article by [ADR-0036, *A neutral, self-canonical share URL per article*](./0036-per-locale-urls-prerender-hreflang.md#a-neutral-self-canonical-share-url-per-article); a
