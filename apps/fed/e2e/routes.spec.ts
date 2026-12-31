@@ -509,6 +509,19 @@ test.describe('routes', () => {
     });
   }
 
+  // The retired address is what a shared link carries, campaign tags and anchor included (#926): the
+  // redirect has to hand both to the current one. `?utm_*` is read from the address of the first hit.
+  for (const { locale, from, to } of SUPERSEDED_ARTICLE_SLUGS) {
+    test(`keeps the query and the hash on the renamed ${locale} slug`, async ({ page }) => {
+      const tail = '?utm_source=instagram&utm_medium=social&utm_campaign=story-card#top';
+      await page.goto(`/${locale}/blog/${from}${tail}`);
+      await expect(page.locator('article h1')).toBeVisible();
+      await expect(page).toHaveURL((url) => url.pathname === `/${locale}/blog/${to}`);
+      const { search, hash } = new URL(page.url());
+      expect(`${search}${hash}`).toBe(tail);
+    });
+  }
+
   // An in-locale unknown path falls to the locale landing (/pt), NOT bare / — avoiding a redirect loop.
   test('sends an in-locale unknown path to the locale landing instead of a dead end', async ({ page }) => {
     await page.goto('/pt/rota-que-nao-existe');

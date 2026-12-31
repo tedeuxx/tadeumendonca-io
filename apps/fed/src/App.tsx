@@ -65,7 +65,8 @@ function RootRedirect() {
 // path on this site already lives (`/blog` → `/#artigos`, the in-locale `*`, `RootRedirect`) — the mechanism of ADR-0036's
 // *Client-side routing and the public surfaces* is client-side `<Navigate … replace>`, and a second mechanism inside the page would be a
 // redirect nobody reading the route table could see. `replace` keeps the retired URL out of history, so
-// the back button does not bounce the reader straight back into it.
+// the back button does not bounce the reader straight back into it. The query and the hash travel with it
+// (#926): a shared link carries its campaign tags on the retired address.
 //
 // Only the retired case is intercepted: a live slug and an unknown slug both render `ArticlePage`
 // unchanged, so the in-locale not-found behaviour is untouched.
@@ -83,9 +84,9 @@ function RootRedirect() {
 // `replace`, like its neighbour: a held URL should not sit in history for the back button to bounce into.
 function ArticleRoute({ locale }: { locale: Locale }) {
   const { slug } = useParams<{ slug: string }>();
-  const { search } = useLocation();
+  const { search, hash } = useLocation();
   const current = slug ? supersededSlugTarget(slug, locale) : undefined;
-  if (current) return <Navigate to={localePath(locale, `/blog/${current}`)} replace />;
+  if (current) return <Navigate to={`${localePath(locale, `/blog/${current}`)}${search}${hash}`} replace />;
   const post = slug ? getPostBySlug(slug, locale) : undefined;
   if (post?.draft && !isPreviewRequested(search)) return <Navigate to={localePath(locale, '/')} replace />;
   return <ArticlePage />;
