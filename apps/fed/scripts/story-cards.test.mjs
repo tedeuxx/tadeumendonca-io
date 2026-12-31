@@ -4,9 +4,10 @@ import { resolve, join } from 'node:path';
 import { URL } from 'node:url';
 import { PNG } from 'pngjs';
 import { BinaryBitmap, DecodeHintType, HybridBinarizer, QRCodeReader, RGBLuminanceSource } from '@zxing/library';
+import { decodeScaled as decode, decodesAtEveryScale } from './story-decode.mjs';
 
 import { articleKeysIn, diffCards } from './og-cards.mjs';
-import { SITE_URL, neutralArticleRoutes, neutralArticleRouteFor } from './routes.mjs';
+import { SITE_URL, localizedArticleRouteFor, localizedRoutes, neutralArticleRouteFor } from './routes.mjs';
 import {
   LAYOUT,
   LOCALES,
@@ -33,7 +34,8 @@ import {
   storyPayload,
   titleFrom,
   ownerStoryPayload,
-  OWNER_QR_ECL,
+  QR_ECL_PREFERENCE,
+  qrEclFor,
   parseStoryArgs,
 } from './story-cards.mjs';
 import { withShareUtm, STORY_CAMPAIGN } from '../src/lib/utm';
@@ -64,44 +66,6 @@ const rgbAt = (png, x, y) => {
   return [png.data[i], png.data[i + 1], png.data[i + 2]];
 };
 const hex = ([r, g, b]) => `#${[r, g, b].map((v) => v.toString(16).padStart(2, '0').toUpperCase()).join('')}`;
-
-/** Full-resolution luminance of a card, computed once per file. */
-const lumCache = new Map();
-function fullLuminance(png) {
-  if (!lumCache.has(png)) {
-    const out = new Float32Array(png.width * png.height);
-    for (let p = 0, i = 0; p < out.length; p += 1, i += 4) {
-      out[p] = 0.299 * png.data[i] + 0.587 * png.data[i + 1] + 0.114 * png.data[i + 2];
-    }
-    lumCache.set(png, out);
-  }
-  return lumCache.get(png);
-}
-
-/** Luminance of the whole card, box-averaged down by an integer `factor` (1 = full size). */
-function luminance(png, factor) {
-  const full = fullLuminance(png);
-  const w = Math.floor(png.width / factor);
-  const h = Math.floor(png.height / factor);
-  const out = new Uint8ClampedArray(w * h);
-  for (let y = 0; y < h; y += 1) {
-    for (let x = 0; x < w; x += 1) {
-      let sum = 0;
-      for (let dy = 0; dy < factor; dy += 1) {
-        const row = (y * factor + dy) * png.width + x * factor;
-        for (let dx = 0; dx < factor; dx += 1) sum += full[row + dx];
-      }
-      out[y * w + x] = sum / (factor * factor);
-    }
-  }
-  return { lum: out, w, h };
-}
-
-function decode(png, factor) {
-  const { lum, w, h } = luminance(png, factor);
-  const bitmap = new BinaryBitmap(new HybridBinarizer(new RGBLuminanceSource(lum, w, h)));
-  return new QRCodeReader().decode(bitmap, new Map([[DecodeHintType.TRY_HARDER, true]])).getText();
-}
 
 describe('the Story card set matches the article set (criterion 1)', () => {
   it('has a card for every published article in both locales, and no card without one', () => {
@@ -155,66 +119,60 @@ describe('card naming — the path helper #789 consumes', () => {
 });
 
 describe('the QR payload is derived, never typed (criterion 4)', () => {
-  // The value, pinned as a literal: everything below compares the generator against derivations, and a
-  // derivation that drifted would agree with itself. This is the one place a wrong string goes red.
-  it('is the neutral English-slug URL with the three Story parameters', () => {
-    expect(storyPayload('my-commitment')).toBe(
-      'https://tadeumendonca.io/blog/my-commitment?utm_source=instagram&utm_medium=social&utm_campaign=story-card',
-    );
-    expect(storyPayload('the-problem-stopped-changing')).toBe(
-      'https://tadeumendonca.io/blog/from-cloud-to-ai-same-badge?utm_source=instagram&utm_medium=social&utm_campaign=story-card',
+  // The values, pinned as literals, one per language: everything below compares the generator against
+  // derivations, and a derivation that drifted would agree with itself. This is where a wrong string goes red.
+  it('is the address of the card\'s own language with the three Story parameters', () => {
+    const tail = '?utm_source=instagram&utm_medium=social&utm_campaign=story-card';
+    expect(storyPayload('my-commitment', 'pt')).toBe(`https://tadeumendonca.io/pt/blog/meu-compromisso${tail}`);
+    expect(storyPayload('my-commitment', 'en')).toBe(`https://tadeumendonca.io/en/blog/my-commitment${tail}`);
+    expect(storyPayload('the-problem-stopped-changing', 'en')).toBe(
+      `https://tadeumendonca.io/en/blog/from-cloud-to-ai-same-badge${tail}`,
     );
   });
 
-  // The coupling, for every article: each payload is one of the routes the prerender snapshots and the
-  // sitemap advertises (ADR-0036, *A neutral, self-canonical share URL per article*), tagged through utm.ts — never a locale-prefixed URL.
-  it('is, for every article, a prerendered neutral route tagged through withShareUtm', () => {
-    const neutral = new Set(neutralArticleRoutes().map((r) => `${SITE_URL}${r.url}`));
-    for (const key of keys) {
-      const payload = storyPayload(key);
+  // The coupling, for every article and language: each payload is one of the routes the prerender
+  // snapshots, in the card's own locale, tagged through utm.ts — never the neutral address.
+  it('is, for every article, a prerendered route of the card\'s locale tagged through withShareUtm', () => {
+    const routes = localizedRoutes();
+    for (const { key, locale } of cards) {
+      const payload = storyPayload(key, locale);
       const u = new URL(payload);
-      const bare = `${u.origin}${u.pathname}`;
-      expect(neutral.has(bare), `${key}: ${bare}`).toBe(true);
-      expect(payload).toBe(withShareUtm(bare, 'instagram', STORY_CAMPAIGN));
-      expect(u.pathname).not.toMatch(/^\/(pt|en)\//);
+      expect(routes.some((r) => r.locale === locale && r.url === u.pathname), `${key} ${locale}: ${u.pathname}`).toBe(true);
+      expect(payload).toBe(withShareUtm(`${u.origin}${u.pathname}`, 'instagram', STORY_CAMPAIGN));
+      expect(u.pathname.startsWith(`/${locale}/blog/`)).toBe(true);
     }
   });
 
   it('refuses a held or unknown key rather than printing /blog/undefined', () => {
-    expect(() => storyPayload(HELD_KEY)).toThrow(/held/);
-    expect(() => storyPayload('no-such-article')).toThrow(/no-such-article/);
+    expect(() => storyPayload(HELD_KEY, 'pt')).toThrow(/held/);
+    expect(() => storyPayload('no-such-article', 'en')).toThrow(/no-such-article/);
   });
 });
 
 describe("the owner's own card (#904)", () => {
-  it('tags the neutral address instagram / social / author-post, never story-card', () => {
-    expect(ownerStoryPayload('my-commitment')).toBe(
-      'https://tadeumendonca.io/blog/my-commitment?utm_source=instagram&utm_medium=social&utm_campaign=author-post',
-    );
-    expect(ownerStoryPayload('my-commitment')).not.toBe(storyPayload('my-commitment'));
-    expect(() => ownerStoryPayload(HELD_KEY)).toThrow(/held/);
+  it('tags the address of its language instagram / social / author-post, never story-card', () => {
+    const tail = '?utm_source=instagram&utm_medium=social&utm_campaign=author-post';
+    expect(ownerStoryPayload('my-commitment', 'pt')).toBe(`https://tadeumendonca.io/pt/blog/meu-compromisso${tail}`);
+    expect(ownerStoryPayload('my-commitment', 'en')).toBe(`https://tadeumendonca.io/en/blog/my-commitment${tail}`);
+    expect(() => ownerStoryPayload(HELD_KEY, 'en')).toThrow(/held/);
   });
 
-  it('is the same link the distribution kit gives him', () => {
-    for (const key of keys) {
-      const neutral = `${SITE_URL}${neutralArticleRouteFor(key)}`;
-      expect(ownerStoryPayload(key)).toBe(authorLink(neutral, 'instagram'));
+  it('is the same link the distribution kit gives him, in each language', () => {
+    for (const { key, locale } of cards) {
+      const edition = `${SITE_URL}${localizedArticleRouteFor(key, locale)}`;
+      expect(ownerStoryPayload(key, locale)).toBe(authorLink(edition, 'instagram'));
     }
   });
 
-  // The frame the command draws, for every article: it fits the 12px floor and decodes to his link.
-  it('draws a frame whose QR fits the 12px module and decodes at 100%, 50% and 33%, for every article', () => {
-    for (const key of keys) {
-      const { qrPayload, qrEcl } = parseStoryArgs(['--owner', key, 'en'], keys);
+  // The frame the command draws, for every article and language: it fits the 12px floor and decodes to
+  // his link. The same frames drawn by the browser are decoded in e2e/owner-story.spec.mjs.
+  it('draws a frame whose QR fits the 12px module and decodes at 100%, 50% and 33%, for every article', { timeout: 60_000 }, () => {
+    for (const { key, locale } of cards) {
+      const { qrPayload, qrEcl } = parseStoryArgs(['--owner', key, locale], keys);
       expect(() => storyLayout(qrGeometry(qrMatrix(qrPayload, qrEcl).length)), key).not.toThrow();
-      const html = storyFrameHtml({ title: 'x', locale: 'en', qrPayload, qrEcl, fonts: FONTS });
-      for (const factor of [1, 2, 3]) expect(decodeFrameQr(html, factor), `${key} 1/${factor}`).toBe(qrPayload);
+      const html = storyFrameHtml({ title: 'x', locale, qrPayload, qrEcl, fonts: FONTS });
+      for (const factor of [1, 2, 3]) expect(decodeFrameQr(html, factor), `${key} ${locale} 1/${factor}`).toBe(qrPayload);
     }
-  });
-
-  it('uses error correction M or higher, and leaves the committed cards on theirs', () => {
-    expect(['M', 'Q', 'H']).toContain(OWNER_QR_ECL);
-    expect(QR_ECL).toBe('Q');
   });
 
   it('parses no argument as the committed set, and --owner as one card', () => {
@@ -223,8 +181,8 @@ describe("the owner's own card (#904)", () => {
       expect(parseStoryArgs(['--owner', 'my-commitment', locale], keys)).toEqual({
         key: 'my-commitment',
         locale,
-        qrPayload: ownerStoryPayload('my-commitment'),
-        qrEcl: OWNER_QR_ECL,
+        qrPayload: ownerStoryPayload('my-commitment', locale),
+        qrEcl: qrEclFor(ownerStoryPayload('my-commitment', locale)),
         fileName: `my-commitment.story.${locale}.png`,
       });
     }
@@ -255,13 +213,46 @@ describe("the owner's own card (#904)", () => {
   });
 });
 
+describe('the error-correction level is chosen per payload (#926)', () => {
+  it('never goes below M', () => {
+    expect([...QR_ECL_PREFERENCE]).toEqual(['Q', 'M', 'H']);
+  });
+
+  // One payload per level that the preference actually reaches, so a function that always answers one
+  // level goes red. Which level each needs was measured with this decoder, not chosen.
+  it('answers Q where Q decodes, M where only M does, and H where neither does', () => {
+    expect(qrEclFor(storyPayload('my-commitment', 'en'))).toBe('Q');
+    expect(qrEclFor(storyPayload('ai-answers-in-seconds-you-dont-have-to', 'pt'))).toBe('M');
+    expect(qrEclFor(ownerStoryPayload('my-commitment', 'en'))).toBe('H');
+  });
+
+  it('gives a level under which the panel decodes, and keeps giving it', () => {
+    for (const { key, locale } of cards) {
+      for (const payload of [storyPayload(key, locale), ownerStoryPayload(key, locale)]) {
+        const ecl = qrEclFor(payload);
+        expect(QR_ECL_PREFERENCE).toContain(ecl);
+        expect(qrEclFor(payload)).toBe(ecl);
+      }
+    }
+  });
+
+  it('throws, naming the payload, when no level decodes', () => {
+    const tooLong = `https://tadeumendonca.io/en/blog/${'a'.repeat(200)}`;
+    expect(() => qrEclFor(tooLong)).toThrow(/no error-correction level .* for https:\/\/tadeumendonca\.io/);
+  });
+
+  it('reads an image with no QR as not decoding, rather than throwing', () => {
+    expect(decodesAtEveryScale({ width: 30, height: 30, data: new Uint8Array(3600) }, 'x')).toBe(false);
+  });
+});
+
 describe('the committed QR decodes to the derived payload (criteria 2 and 3)', () => {
   // THE DETERMINISM GATE. Decoded from the committed PNG with an independent decoder, so a card left
   // stale by a slug rename or a campaign change is red here even though the file still exists.
   for (const { key, locale, path } of cards) {
     it(`${path} decodes at 100%, 50% and 33%`, { timeout: 30_000 }, () => {
       const png = readCard(path);
-      const expected = storyPayload(key);
+      const expected = storyPayload(key, locale);
       expect(decode(png, 1), `${key}.${locale} at 100%`).toBe(expected);
       expect(decode(png, 2), `${key}.${locale} at 50%`).toBe(expected);
       expect(decode(png, 3), `${key}.${locale} at 33%`).toBe(expected);
@@ -271,10 +262,10 @@ describe('the committed QR decodes to the derived payload (criteria 2 and 3)', (
 
 describe('the QR matrix is deterministic (criterion 4)', () => {
   it('encodes one payload to equal matrices, and different payloads to different ones', () => {
-    const p = storyPayload('my-commitment');
+    const p = storyPayload('my-commitment', 'en');
     expect(qrMatrix(p)).toEqual(qrMatrix(p));
     // The control: without it, a function returning a constant matrix would satisfy the line above.
-    expect(qrMatrix(p)).not.toEqual(qrMatrix(storyPayload('blast-radius-supernova')));
+    expect(qrMatrix(p)).not.toEqual(qrMatrix(storyPayload('blast-radius-supernova', 'en')));
   });
 
   it('uses error correction M or higher (criterion 6)', () => {
@@ -283,11 +274,12 @@ describe('the QR matrix is deterministic (criterion 4)', () => {
 });
 
 describe('the QR physical targets, read off the committed PNG (criteria 6 to 9)', () => {
-  for (const { key, path } of cards) {
+  for (const { key, locale, path } of cards) {
     it(`${path}: whole-pixel modules ≥ ${QR_MODULE_PX}px, a ≥4-module quiet zone, two colours, the matrix drawn exactly`, () => {
       const png = readCard(path);
       expect([png.width, png.height]).toEqual([STORY_WIDTH, STORY_HEIGHT]);
-      const matrix = qrMatrix(storyPayload(key));
+      const payload = storyPayload(key, locale);
+      const matrix = qrMatrix(payload, qrEclFor(payload));
       const g = qrGeometry(matrix.length);
       expect(g.moduleSize).toBeGreaterThanOrEqual(QR_MODULE_PX);
       expect(QR_QUIET_MODULES).toBeGreaterThanOrEqual(4);
@@ -447,7 +439,7 @@ describe('storyFrameHtml — the one frame template, QR optional', () => {
     const payload = 'https://tadeumendonca.io/blog/my-commitment?utm_source=youtube&utm_medium=video&utm_campaign=short';
     const html = storyFrameHtml({ title: 'A title', locale: 'pt', qrPayload: payload, fonts: FONTS });
     expect(decodeFrameQr(html)).toBe(payload);
-    const story = storyPayload('my-commitment');
+    const story = storyPayload('my-commitment', 'en');
     expect(decodeFrameQr(storyFrameHtml({ title: 'A title', locale: 'pt', qrPayload: story, fonts: FONTS }))).toBe(story);
   });
 
@@ -487,8 +479,10 @@ describe('storyFrameHtml — the one frame template, QR optional', () => {
 
   it('is the template the Story card generator draws through — no second copy of the layout', () => {
     const gen = readFileSync(join(root, 'scripts', 'gen-story-cards.mjs'), 'utf8');
-    expect(gen).toMatch(/storyFrameHtml\(\{ title, locale, qrPayload, qrEcl, fonts \}\)/);
-    expect(gen).not.toMatch(/<html|<style|position:absolute/);
+    const render = readFileSync(join(root, 'scripts', 'story-render.mjs'), 'utf8');
+    expect(gen).toMatch(/renderStoryCard\(page, \{/);
+    expect(render).toMatch(/storyFrameHtml\(\{ title, locale, qrPayload, qrEcl, fonts \}\)/);
+    expect(`${gen}${render}`).not.toMatch(/<html|<style|position:absolute/);
   });
 });
 
@@ -506,9 +500,10 @@ describe('the safe zones are shared constants, and every box sits inside them', 
     expect(box.left + box.width, `${label} right`).toBeLessThanOrEqual(STORY_WIDTH);
   };
 
-  for (const key of keys) {
-    it(`${key}: the wordmark, title, rule and QR boxes sit inside the safe zone`, () => {
-      const layout = storyLayout(qrGeometry(qrMatrix(storyPayload(key)).length));
+  for (const { key, locale, path } of cards) {
+    it(`${path}: the wordmark, title, rule and QR boxes sit inside the safe zone`, () => {
+      const payload = storyPayload(key, locale);
+      const layout = storyLayout(qrGeometry(qrMatrix(payload, qrEclFor(payload)).length));
       expect(LAYOUT.wordmarkTop).toBeGreaterThanOrEqual(SAFE_ZONE.top);
       inside(layout.title, 'title');
       inside(layout.rule, 'rule');
