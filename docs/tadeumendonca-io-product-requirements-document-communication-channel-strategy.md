@@ -89,7 +89,7 @@ the text in force below stands until he rules.
 | --- | --- | --- |
 | LinkedIn | open. In force here: one bilingual post, Portuguese first, English below | neutral |
 | X | English | neutral, at the end of the thread |
-| Instagram | open. The Story card carries the title in the shared link's language | neutral |
+| Instagram | open. The Story card carries the title in the shared link's language | that language's address, as link and QR |
 | YouTube | open. In force: one render per language | per language, as text |
 
 The LinkedIn order is his ruling of 2026-11-20, *«Portuguese wins»*
@@ -100,7 +100,9 @@ The LinkedIn order is his ruling of 2026-11-20, *«Portuguese wins»*
   self-canonical share URL per article*), and so does the X thread. The site resolves the language by its
   rule: path, then stored choice, then the edge hint (#669, #788), then the browser, then English.
 - **The per-language URIs** (`/pt/…`, `/en/…`) serve the specialised cases: the per-language YouTube
-  Shorts.
+  Shorts, and the Instagram Story, whose link and QR name the language of its card (2026-12-31,
+  [#926](https://github.com/tedeuxx/tadeumendonca-io/issues/926): a link that names a language opens in
+  it, whatever the reader's stored choice or browser say).
 
 ~~Text is one bilingual post per platform, X included, opening in English.~~ *(Struck 2026-12-28 for X.)*
 The 2026-11-20 quotes, translated: *"Portuguese and English on every platform, organised as single posts

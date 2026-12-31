@@ -84,7 +84,7 @@ export interface DocumentHead {
    * English text is now reachable at two self-canonical addresses, which is duplicate content by
    * construction and is disambiguated only by hreflang reciprocity. The owner accepted that against the
    * alternative — an x-default page canonicalising elsewhere, a self-contradicting signal whose losing
-   * resolution drops the one URL every future post carries.
+   * resolution drops the one URL future LinkedIn and X posts carry.
    */
   unprefixedCanonical?: boolean;
   /**

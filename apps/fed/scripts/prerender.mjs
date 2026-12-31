@@ -104,7 +104,7 @@ try {
   }
 
   // The NEUTRAL article snapshots → dist/blog/<en-slug>/index.html (#660, ADR-0036, *A neutral, self-canonical share URL per article*). This is the URL
-  // every social post carries, so it must serve a document of its own: English head, English OG card,
+  // LinkedIn and X posts carry, so it must serve a document of its own: English head, English OG card,
   // and a canonical naming the address that was requested.
   //
   // THE OPT-OUT IS WHAT MAKES THIS WORK, and "add the path to the list" on its own does not. At the

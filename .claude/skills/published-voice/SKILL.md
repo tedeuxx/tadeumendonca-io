@@ -2224,13 +2224,21 @@ the same nothing rule 19 is: no layer observes a draft.
 
 ### Rule 21 — the shared link is the LOCALE-NEUTRAL URL, and today it does not resolve
 
-> **21. The URL in a social post is the locale-neutral one, on EVERY surface. The reader's own
+> **21. The URL in a LinkedIn or X post is the locale-neutral one. The reader's own
 > language decides what they land on — the post's language does not, and neither does the network's.**
+> **An Instagram Story is the exception: its link and its QR name the language of their edition
+> (`/pt/blog/<pt-slug>`, `/en/blog/<en-slug>`).**
 >
 > **PRECONDITION, stated first because the rule is unusable without it: that URL must resolve to the ARTICLE.**
 > **Where it does not, the localized URL stays and the post ships with the friction.** A link that
 > lands nobody on the piece is strictly worse than a link that lands the wrong half of the audience on
 > it in the wrong language.
+
+**Amended 2026-12-31 ([#926](https://github.com/tedeuxx/tadeumendonca-io/issues/926)): the Story left this
+rule.** It read *"on EVERY surface"*. The owner, testing a Story card whose Portuguese and English copies
+both opened the Portuguese article: *«somente link não regionalizado deveria estar sujeito a carregar
+dinamicamente no idioma»*. A Story card names a language in its title, so its address names the same one.
+LinkedIn and X did not change. The ruling of 2026-09-19 below is kept as it was given.
 
 **Scoped by rule 26 (2026-11-23): rule 21 binds wherever a post carries a link, which in the catalog is
 `F1` only.** `F2` and `F3` carry no link in the body, so the rule has no subject on them.

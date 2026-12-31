@@ -18,7 +18,7 @@ itself: a URL is an edition, every route exists under a `/pt` and an `/en` prefi
 and the head says so. Its amendments and its section on the edge locale hint follow. The four sections
 after them are the decisions the addressing rests on or refines: how the SPA routes and which public
 surfaces exist, the locale layer that resolves and renders a language, the per-locale slug an article
-carries, and the neutral share address every social post links. Each of those was a record of its own
+carries, and the neutral share address LinkedIn and X posts link. Each of those was a record of its own
 until #456 folded it here; each says where it came from. Inside this document, *the anchor* means the
 first half and its amendments.
 
@@ -241,7 +241,8 @@ are not prerendered, and must never be advertised in `hreflang` or the sitemap.
 **Trade-off (accepted), paid by the non-article routes.** Their x-default names the English edition
 explicitly and advertises no locale-neutral entry point. That is standard hreflang practice and what
 [ADR-0024](./0024-profile-canonical-cv-cross-surface.md)'s English-canonical decision implies. An article
-does advertise a locale-neutral entry point, and it is the address every social post carries; the neutral
+does advertise a locale-neutral entry point, and it is the address LinkedIn and X posts carry *(it read "every social post" until 2026-12-31: a
+Story's link now names its language, [#926](https://github.com/tedeuxx/tadeumendonca-io/issues/926))*; the neutral
 article snapshot is served in English, so the English-canonical implication holds there too.
 
 **What this costs a reader, stated rather than glossed.** The redirect clause is untouched, so a bare path
@@ -741,6 +742,15 @@ The edge-locale-hint section above, where it says *every HTML response*, and the
 say the same, are wrong by this much. The correction is in the text of `/analytics` and `/architecture`,
 not at the edge: a change there would touch `iac/` for addresses that are never advertised.
 
+**Which posts carry the neutral address.** LinkedIn and X posts, as before. An Instagram Story does not:
+the QR of each card, committed or the owner's, and the kit's two Story links carry
+`/<locale>/blog/<slug of that edition>`, so the language a card's title is in is the language it opens in,
+by the first rule above (a path that names a language wins). The per-language YouTube Shorts already did.
+This narrows *A neutral, self-canonical share URL per article* below, where *a post* now means a LinkedIn or
+X post, and its `shareUrlFor()` clause covers those two channels. Cards shared before this change keep the
+neutral address, which still resolves. A renamed slug redirects under `/pt/` and `/en/` with the query and
+the hash kept, so a printed address keeps its campaign.
+
 **Renewal.** Only a full page load renews the cookie; a route change inside the SPA makes no HTML request.
 The HTML is published `no-store`; a conditional request that answers `304` carried no cookie in the same
 measurement.
@@ -1098,6 +1108,10 @@ His acceptance case: *«eu entraria pelo link nao regionalizado que li o preview
 link e espero ler em portugues.»* Nothing in the request distinguishes the two consumers.
 
 ### The decision, as it binds
+
+*(2026-12-31, [#926](https://github.com/tedeuxx/tadeumendonca-io/issues/926): where this section says a
+post or a social post carries the neutral address, read LinkedIn and X. A Story's address names its
+language, in the 2026-12-31 amendment above.)*
 
 **Every published article has one locale-neutral share URL, `/blog/<en-slug>`. It is prerendered, it is
 SELF-canonical, and it is that article's advertised `x-default`.** `/blog/<en-slug>` is a real entry in the

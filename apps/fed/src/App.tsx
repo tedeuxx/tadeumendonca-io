@@ -110,7 +110,7 @@ function ArticleRoute({ locale }: { locale: Locale }) {
 // down. The retired-slug intercept runs FIRST and stays NEUTRAL — `/blog/<retired-en-slug>` →
 // `/blog/<current-en-slug>`, not into a prefixed edition — because the neutral address is now the most
 // shared one an article has, and a rename that dropped a reader out of it would break exactly the link
-// every post carries. `replace`, like every other redirect on this site, so the back button leaves.
+// LinkedIn and X posts carry. `replace`, like every other redirect on this site, so the back button leaves.
 //
 // Everything that is NOT a published English article falls through to `RootRedirect` UNCHANGED: a
 // Portuguese slug, an unknown slug, a held article. That is deliberate rather than incidental — #204's
