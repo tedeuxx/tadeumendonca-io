@@ -98,4 +98,30 @@ test.describe('analytics consent banner', () => {
     await expect(banner(page).getByRole('button', { name: 'Accept' })).toBeVisible();
     await expect(banner(page).getByRole('button', { name: 'Decline' })).toBeVisible();
   });
+
+  // The bar's last clause (#935): consent holds back analytics, and YouTube answers to the click alone.
+  // Each state the bar can be in is driven, then the network is read on both sides of the click.
+  for (const choice of [null, 'Accept', 'Decline'] as const) {
+    test(`YouTube is requested only on a click, with the banner ${choice ?? 'unanswered'}`, async ({ page, context }) => {
+      const requested: string[] = [];
+      page.on('request', (req) => requested.push(new URL(req.url()).hostname));
+      const youtube = () => requested.filter((host) => /youtube|ytimg|googlevideo/.test(host));
+      // No real network to YouTube either: the request is recorded, then refused.
+      await context.route(/youtube|ytimg|googlevideo/, (route) => route.abort());
+
+      await page.goto('/en/ramp-up');
+      await expect(banner(page)).toContainText('YouTube videos, only on a click.');
+      if (choice) await banner(page).getByRole('button', { name: choice }).click();
+
+      // A poster is lazy: bring the first video into view so an eager request would have fired.
+      const watch = page.getByRole('button', { name: /^Watch: / }).first();
+      await watch.scrollIntoViewIfNeeded();
+      await page.waitForLoadState('networkidle');
+      expect(requested.length, 'nothing recorded means this assertion cannot fail').toBeGreaterThan(0);
+      expect(youtube(), 'YouTube contacted before the click').toEqual([]);
+
+      await watch.click();
+      await expect.poll(youtube).toContain('www.youtube-nocookie.com');
+    });
+  }
 });
