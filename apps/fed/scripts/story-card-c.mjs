@@ -194,6 +194,21 @@ export function missingStoryFields(entry) {
   return missing;
 }
 
+// One locale of one entry: its panel exists and every teaser is copied from that locale's edition.
+function assertStoryLocale(key, entry, locale, { readEdition, hasAsset }) {
+  const src = entry.illustration.src[locale];
+  if (!hasAsset(src)) throw new Error(`story cards: "${key}" (${locale}) has no image at ${src}`);
+  const body = bodyOf(readEdition(key, locale));
+  for (const teaser of entry.teasers) {
+    if (!isWholeSentences(body, teaser[locale])) {
+      throw new Error(
+        `story cards: "${key}" (${locale}) has a teaser that is not whole sentences copied exactly from ` +
+          `the edition: "${teaser[locale]}"`,
+      );
+    }
+  }
+}
+
 /**
  * Throws on the first entry the generator must not draw: a key that is no published article, a missing
  * field, an image that is not there, or a teaser that is not verbatim in its edition. The generator calls
@@ -207,18 +222,6 @@ export function assertStoryCards(entries, { articleKeys, readEdition, hasAsset }
     if (!articleKeys.includes(key)) throw new Error(`story cards: "${key}" is not a published article`);
     const missing = missingStoryFields(entry);
     if (missing.length > 0) throw new Error(`story cards: "${key}" is partial, missing ${missing.join(', ')}`);
-    for (const locale of LOCALES) {
-      const src = entry.illustration.src[locale];
-      if (!hasAsset(src)) throw new Error(`story cards: "${key}" (${locale}) has no image at ${src}`);
-      const body = bodyOf(readEdition(key, locale));
-      for (const teaser of entry.teasers) {
-        if (!isWholeSentences(body, teaser[locale])) {
-          throw new Error(
-            `story cards: "${key}" (${locale}) has a teaser that is not whole sentences copied exactly from ` +
-              `the edition: "${teaser[locale]}"`,
-          );
-        }
-      }
-    }
+    for (const locale of LOCALES) assertStoryLocale(key, entry, locale, { readEdition, hasAsset });
   }
 }
