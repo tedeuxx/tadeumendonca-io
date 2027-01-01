@@ -5,14 +5,14 @@
 //
 // Split from `gen-story-cards.mjs` on the same terms as `og-cards.mjs` is split from `gen-og-articles.mjs`
 // (ADR-0005, *Per-article OG cards*): the generator drives a browser and has no unit-testable surface, while every DECISION
-// about the card — the set, the path, the payload, the QR geometry, the title fit — is here, where a
-// test reaches it without one.
+// about the card — the set, the path, the payload, and the title-only card's QR geometry and title fit —
+// is here, where a test reaches it without one. Layout C's (#933) are in `story-card-c.mjs`.
 //
 // THE PROPERTY THAT SHAPES THIS FILE, stronger than the OG card's: a QR is PRINTED. The OG card is pinned
 // by a scraper; the Story card is photographed, screenshotted and re-shared, and its QR keeps resolving
 // long after the 24-hour Story expired. So the payload is derived (never typed), the geometry is computed
-// and then asserted against the committed PNG, and a QR that cannot honour its physical floor throws
-// instead of shrinking.
+// and then asserted against the committed PNG, and on the title-only card a QR that cannot honour its
+// physical floor throws instead of shrinking.
 import { load } from 'js-yaml';
 import { readdirSync } from 'node:fs';
 import qrcode from 'qrcode-generator';
@@ -22,6 +22,7 @@ import { SITE_URL, localizedArticleRouteFor } from './routes.mjs';
 import { decodesAtEveryScale } from './story-decode.mjs';
 import { withShareUtm, AUTHOR_CAMPAIGN, STORY_SOURCE, STORY_CAMPAIGN } from '../src/lib/utm.ts';
 import { STORY_DIR, storyCardPath } from '../src/lib/storyCard.ts';
+import { STORY_CARDS } from '../src/data/storyCards.ts';
 
 export { LOCALES };
 
@@ -43,20 +44,21 @@ export const QR_LIGHT = '#F5F4EF';
 
 /**
  * The default error correction of a frame: Q, 25% recoverable. It is what `storyFrameHtml` draws when a
- * caller names none, which the short-video generator (#820) does for its own payloads. The two Story
- * cards name theirs per payload, through `qrEclFor`.
+ * caller names none, which the short-video generator (#820) does for its own payloads. The title-only
+ * Story cards name theirs per payload, through `qrEclFor`; layout C (#933) has its own levels.
  */
 export const QR_ECL = 'Q';
 /**
- * The levels a Story card may use, in order of preference, and never below M. No single level decodes
- * every card payload (#926): each one fails some article at 12 px, so the level is chosen per payload.
+ * The levels a title-only Story card may use, in order of preference, and never below M. No single level
+ * decodes every card payload (#926): each one fails some article at 12 px, so the level is chosen per payload.
  * Q first for its redundancy; H last, because its larger symbol stops fitting the panel soonest.
  */
 export const QR_ECL_PREFERENCE = Object.freeze(['Q', 'M', 'H']);
 /** The quiet zone, in modules, on every side — the QR specification's minimum, painted in the light field. */
 export const QR_QUIET_MODULES = 4;
 /**
- * The module size, in whole pixels at 1080 px width — FIXED at the issue's 12 px floor, not the largest
+ * The module size of the title-only card and the video frames, in whole pixels at 1080 px width — FIXED at
+ * #662's 12 px floor, not the largest
  * size that fits, and the reason is measured rather than preferred. Rendering every current payload at
  * 12–16 px and decoding each downscaled to 50% and 33% (the issue's distance proxy) with the gate's own
  * decoder, 12 px decoded every payload at every scale under both M and Q; 13, 14 and 16 px each failed at
@@ -127,8 +129,8 @@ const STORY_USAGE =
 
 /**
  * What one run of the generator was asked for: `null` for no argument (the committed cards), or the
- * owner's one card. Anything else throws: the default run deletes every committed card before it draws,
- * so a mistyped argument must not fall through to it.
+ * owner's one card. Anything else throws: the default run replaces the whole committed set, so a mistyped
+ * argument must not fall through to it.
  */
 export function parseStoryArgs(argv, articleKeys, env = {}) {
   // `npm run gen-story-cards --owner`, without the `--`: npm keeps the flag to itself and leaves only this
@@ -139,8 +141,14 @@ export function parseStoryArgs(argv, articleKeys, env = {}) {
   if (flag !== '--owner' || rest.length > 0 || !LOCALES.includes(locale)) throw new Error(STORY_USAGE);
   if (!articleKeys.includes(key)) throw new Error(`no published article "${key}". ${STORY_USAGE}`);
   const qrPayload = ownerStoryPayload(key, locale);
-  return { key, locale, qrPayload, qrEcl: qrEclFor(qrPayload), fileName: `${key}.story.${locale}.png` };
+  return { key, locale, qrPayload, qrEcl: titleCardEcl(key, qrPayload), fileName: `${key}.story.${locale}.png` };
 }
+
+/**
+ * The level of a title-only card. A layout C article (#933) has none here: its level is read off the drawn
+ * card (`renderLayoutCCard` in story-render.mjs), at its own module size.
+ */
+export const titleCardEcl = (key, qrPayload) => (Object.hasOwn(STORY_CARDS, key) ? null : qrEclFor(qrPayload));
 
 /**
  * The QR's module matrix for a payload: `matrix[row][col] === true` is a dark module.
@@ -159,7 +167,8 @@ export function qrMatrix(payload, ecl = QR_ECL) {
 }
 
 /**
- * Where the QR panel sits on the canvas, in WHOLE pixels, for a matrix of `moduleCount` modules.
+ * Where the QR panel of a `storyFrameHtml` frame sits, in WHOLE pixels, for a matrix of `moduleCount`
+ * modules.
  *
  * Integer everywhere, on purpose: a module edge that lands on a half pixel is anti-aliased into a grey
  * the decoder has to guess at, which is exactly the margin a second phone reading a first phone's
@@ -216,7 +225,7 @@ export function qrSvg(matrix, moduleSize) {
 }
 
 /**
- * The canvas as a card with this QR has it, as RGBA pixels: the background, and the panel where
+ * The canvas as a title-only card with this QR has it, as RGBA pixels: the background, and the panel where
  * `qrGeometry` puts it. The title and the wordmark are left out, so the answer depends on the payload and
  * the level alone; the generator still decodes the real PNG it draws.
  */
@@ -239,7 +248,7 @@ function panelImage(matrix) {
 const chosenEcl = new Map();
 
 /**
- * The error-correction level of the card that carries `payload`: the first of `QR_ECL_PREFERENCE` whose
+ * The error-correction level of the title-only card that carries `payload`: the first of `QR_ECL_PREFERENCE` whose
  * symbol fits the panel at `QR_MODULE_PX` and reads back as the payload at 100%, 50% and 33%. THE function
  * the generator and the tests share. It throws when no level does, which stops the generator: the module
  * size, the decoder and the scales are not what gives way.
@@ -261,7 +270,7 @@ export function qrEclFor(payload) {
   );
 }
 
-/** The type ladder for the title, largest first, and the line limit it must fit within (criterion 5). */
+/** The title ladder of the title-only card and the video frames, largest first, and its line limit. */
 export const TITLE_SIZES = [112, 100, 88, 76, 64, 56];
 export const TITLE_MAX_LINES = 6;
 
@@ -284,7 +293,7 @@ export function fitTitle(measure, sizes = TITLE_SIZES, maxLines = TITLE_MAX_LINE
 
 /**
  * The article's title in one locale, read from its own frontmatter — never re-typed (`«Título no
- * idioma»`: the card carries the shared link's title, and no copy is written for the format). Parsed
+ * idioma»`: the card carries the shared link's title, and no title is written for the format). Parsed
  * with the same YAML parser `routes.mjs` uses, over the anchored frontmatter only.
  */
 export function titleFrom(raw, label) {
@@ -299,10 +308,11 @@ export function titleFrom(raw, label) {
 // ---------------------------------------------------------------------------------------------------
 // THE VISUAL BASE — one template, two consumers (#662 re-scoped, 2026-11-20 intake).
 //
-// The Story card generator (this item) and the short-video generator (#820) both draw a 1080×1920
-// frame in this layout. The template lives HERE, not in either generator, so neither copies CSS or
-// constants: `gen-story-cards.mjs` draws every committed card through `storyFrameHtml`, and #820
-// imports the same function. The QR is a PARAMETER, never hard-wired to the Instagram tag: a caller
+// The title-only Story card and the short-video generator (#820) both draw a 1080×1920 frame in this
+// layout. The template lives HERE, not in either generator, so neither copies CSS or constants:
+// `gen-story-cards.mjs` draws every title-only card through `storyFrameHtml`, and #820 imports the same
+// function. An article with an entry in `src/data/storyCards.ts` has its own template instead
+// (`layoutCHtml` in story-card-c.mjs, #933). The QR is a PARAMETER, never hard-wired to the Instagram tag: a caller
 // that publishes the frame somewhere other than a reader's Story passes its own payload, or none, so
 // its scans are not counted as Instagram's.
 // ---------------------------------------------------------------------------------------------------
@@ -332,7 +342,7 @@ const TITLE_TOP = LAYOUT.wordmarkTop + LAYOUT.wordmarkHeight + 48;
  * The optional FIGURE band (#820): a landscape image under the wordmark, full content width at 16:9, with
  * one line of caption below it. Only the short-video generator's first frame draws one (the article's
  * cover, ADR-0005's *Per-article OG cards* and #710), and the caption is where the AI-generated mark sits.
- * The Story card never passes a figure, so its layout is unchanged by this band.
+ * The title-only Story card never passes a figure, so its layout is unchanged by this band.
  */
 export const FIGURE = Object.freeze({
   top: LAYOUT.wordmarkTop + LAYOUT.wordmarkHeight + 40,
@@ -384,10 +394,10 @@ const escapeHtml = (s) => s.replaceAll(/[&<>"']/g, (c) => `&#${c.codePointAt(0)}
 /**
  * The frame, as a self-contained HTML document a headless browser screenshots at 1080×1920.
  *
- * - `title` — the text to set, in `locale`; the caller reads it (the Story card from the article's
+ * - `title` — the text to set, in `locale`; the caller reads it (the title-only card from the article's
  *   frontmatter). The element carrying it is `#t`, which the caller measures to pick a size.
  * - `qrPayload` — the URL the QR encodes, or `null`/omitted for a frame with no QR layer at all.
- * - `qrEcl` — the QR's error-correction level; `QR_ECL` unless the caller says otherwise (the Story cards).
+ * - `qrEcl` — the QR's error-correction level; `QR_ECL` unless the caller says otherwise (the title-only cards).
  * - `background` — an optional image URL drawn under everything, covering the canvas; the QR keeps its
  *   own light panel, so a background never touches its contrast.
  * - `fonts` — `{ display, mono }` font URLs (the generator passes the self-hosted faces as data URLs).
