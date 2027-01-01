@@ -10,8 +10,8 @@
 //
 // `.github/workflows/deploy.yml` is in `app.yml`'s `test` filter so that this guard runs on its own
 // trigger — see the note beside that entry.
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join, relative, resolve } from 'node:path';
 
 import yaml from 'js-yaml';
 import { describe, expect, it } from 'vitest';
@@ -303,5 +303,102 @@ describe('deploy.yml — the post-deploy smoke is sharded and still runs every s
     const run = report.steps.find((s) => s.env?.R_SPIKE);
     expect(run.env.R_SPIKE).toBe('${{ needs.spike.outputs.spike }}');
     expect(run.env.R_E2E).toBe('${{ needs.e2e.result }}');
+  });
+});
+
+// The publish step's cache headers (#943). Two passes over dist/ that share a file fail in silence: the
+// later sync skips a file just uploaded, and its header stays wrong. So the filter flags are read from
+// the committed step and evaluated as the AWS CLI does: everything is included to start with, the LAST
+// matching filter wins, `*` crosses `/`, patterns are rooted at the sync's own source, and `--delete`
+// applies the same filters to the bucket's keys.
+describe('deploy.yml — the S3 publish gives each file exactly one cache header (#943)', () => {
+  const IMMUTABLE = 'public,max-age=31536000,immutable';
+  const REVALIDATE = 'no-cache';
+  const NO_STORE = 'no-cache,no-store,must-revalidate';
+  const IMAGE = /\.(jpe?g|png|svg|webp)$/i;
+
+  const globToRegExp = (glob) => {
+    expect(glob, 'this model does not implement fnmatch bracket expressions').not.toMatch(/[[\]]/);
+    const body = glob.replace(/[.+^${}()|\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.');
+    return new RegExp(`^${body}$`, 's');
+  };
+
+  const parseSync = (command) => {
+    const words = [...command.matchAll(/"([^"]*)"|(\S+)/g)].map((m) => m[1] ?? m[2]);
+    expect(words.slice(0, 3), `not an s3 sync: ${command}`).toEqual(['aws', 's3', 'sync']);
+    const [src, dst, ...flags] = words.slice(3);
+    const sync = { src, dst, prefix: src.replace(/^dist\//, ''), filters: [], delete: false };
+    for (let i = 0; i < flags.length; i += 1) {
+      if (flags[i] === '--delete') sync.delete = true;
+      else if (flags[i] === '--cache-control') sync.cacheControl = flags[(i += 1)];
+      else if (flags[i] === '--include' || flags[i] === '--exclude') {
+        const include = flags[i] === '--include';
+        sync.filters.push({ include, pattern: globToRegExp(flags[(i += 1)]) });
+      } else throw new Error(`a flag this model does not know, so it cannot vouch for the step: ${flags[i]}`);
+    }
+    return sync;
+  };
+
+  const syncs = step(workflow.jobs['deploy-app'], 'Publish to S3')
+    .run.replace(/\\\n\s*/g, ' ')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line && !line.startsWith('#'))
+    .map(parseSync);
+
+  const covers = (sync, key) => {
+    if (!key.startsWith(sync.prefix)) return false;
+    const rel = key.slice(sync.prefix.length);
+    return sync.filters.reduce((kept, f) => (f.pattern.test(rel) ? f.include : kept), true);
+  };
+  const headersFor = (key) => syncs.filter((s) => covers(s, key)).map((s) => s.cacheControl);
+
+  const publicDir = resolve(import.meta.dirname, '../public');
+  const publicFiles = readdirSync(publicDir, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => relative(publicDir, join(entry.parentPath, entry.name)));
+  // What the build adds to dist/, one extension the image pass names but public/ lacks today, and keys
+  // that exist only in the bucket, which `--delete` has to prune.
+  const builtAndStale = [
+    'assets/x.png',
+    'assets/index-abc123.js',
+    'index.html',
+    'pt/me/index.html',
+    'cv.pdf',
+    'robots.txt',
+    'sitemap.xml',
+    'photos/x.jpeg',
+    'photos/x.webp',
+    'favicon.svg',
+    'removed/old.png',
+    'assets/old-abc123.svg',
+    'removed/index.html',
+  ];
+
+  const expected = (key) => {
+    if (key.startsWith('assets/')) return IMMUTABLE;
+    return IMAGE.test(key) ? REVALIDATE : NO_STORE;
+  };
+
+  it('has real images to check, so the table below is not empty', () => {
+    const images = publicFiles.filter((f) => IMAGE.test(f));
+    expect(images.filter((f) => f.endsWith('.jpg')).length).toBeGreaterThan(0);
+    expect(images.filter((f) => f.endsWith('.png')).length).toBeGreaterThan(0);
+  });
+
+  it('puts every file in exactly one pass, with the header of its group', () => {
+    const wrong = [...new Set([...publicFiles, ...builtAndStale])]
+      .filter((key) => JSON.stringify(headersFor(key)) !== JSON.stringify([expected(key)]))
+      .map((key) => `${key}: ${JSON.stringify(headersFor(key))}, expected ["${expected(key)}"]`);
+    expect(wrong).toEqual([]);
+  });
+
+  it('prunes in every pass, each into the same tree it reads, so its filters bound the delete too', () => {
+    expect(syncs).toHaveLength(3);
+    for (const sync of syncs) {
+      expect(sync.delete, `${sync.src} does not prune`).toBe(true);
+      expect(sync.dst).toBe(`s3://$BUCKET/${sync.prefix}`);
+      expect(sync.src).toBe(`dist/${sync.prefix}`);
+    }
   });
 });

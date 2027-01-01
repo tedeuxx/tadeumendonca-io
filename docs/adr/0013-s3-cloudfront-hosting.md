@@ -9,7 +9,8 @@
   own, each of the two trusts one subject, and each job has a Terraform Cloud token of its own, *Pipeline
   credentials by OIDC*; #875) · **amended 2026-12-30** (the site deploy role's trust accepts one subject too,
   `environment:production`, so none of the three pipeline roles has a
-  repository-wide trust, *Pipeline credentials by OIDC*; #888)
+  repository-wide trust, *Pipeline credentials by OIDC*; #888) · **amended 2027-01-01** (the cache split
+  has three groups, and images outside `/assets/` are revalidated, *Consequences*; #943)
 - **Capability:** `hosting-and-trust`
 - **Date:** 2026-07-22
 - **Deciders:** the owner
@@ -60,7 +61,14 @@ this replaces.
 
 **Bad / accepted costs**
 - More to provision and operate than a managed host: the distribution, the function, split cache headers
-  (immutable hashed assets vs no-cache `index.html`), and a **CloudFront invalidation on every deploy**.
+  ~~(immutable hashed assets vs no-cache `index.html`)~~, and a **CloudFront invalidation on every deploy**.
+  **Amended 2027-01-01 (#943):** the split has three groups. The struck pair named neither the images nor
+  `no-store`, which every file outside `/assets/` carried, so a reader downloaded an unchanged image again
+  on each visit. Files under `/assets/` carry the build's hash and are cached for a year, `immutable`.
+  Images outside it (jpg, jpeg, png, svg, webp) keep stable names and are `no-cache`: the browser stores
+  them and revalidates, so an unchanged one answers `304`. Everything else stays
+  `no-cache,no-store,must-revalidate`, the HTML because a `304` carries no `locale_hint` cookie
+  (ADR-0036). No `max-age` outside `/assets/`: those names carry no hash.
 - CloudFront config changes propagate slowly.
 
 ## Pipeline-only apply
