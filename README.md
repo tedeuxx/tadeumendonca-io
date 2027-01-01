@@ -370,35 +370,50 @@ the default — the MIT side wins only where `NOTICE` names something.
 
 ## Workflow (trunk-based)
 
-- **`main`** is the only branch. Feature/fix branches cut from `main` → PR → merge → **automatic deploy** to the
-  single environment; the site serves at the apex `tadeumendonca.io`.
+- **`main`** is the only branch. Feature/fix branches cut from `main` → PR → checks and review → **the owner's go**
+  → merge → **automatic deploy** to the single environment; the site serves at the apex `tadeumendonca.io`.
 - Single version (root `VERSION`, tags `vX.Y.Z`); the deploy's `release` job auto-bumps the patch on every
-  push to `main`.
+  merge into `main`.
 
 ## CI (`.github/workflows/`)
 
-The full map, with diagrams, is in [`.github/workflows/README.md`](./.github/workflows/README.md). `app`,
-`iac` and `github` are named after the top-level directory each one gates.
+A change reaches the live site in three steps. A pull request runs the checks, and three of them must be green.
+Then the owner gives his go: **every merge into `main` waits for it** ([`AGENTS.md`](./AGENTS.md), *Merge
+classes*). That is a rule the agents follow; GitHub does not enforce it, since the ruleset asks for no approval.
+The merge then deploys by itself.
 
-- **`app`** (`apps/**`) — `npm-ci` → `npm-audit` · `eslint` · `tsc` · `vitest` → `sonarqube-scan`,
-  beside `build-static` → `playwright` (three shards), behind a terminal **`build-test`** aggregator. Its filter also carries
-  **`iac/cloudfront-functions/**`**, which is load-bearing rather than a stray: the CloudFront rewrite
-  function is JS with behaviour, so it is unit-gated here. It stays in `iac`'s filter too — that file is
-  also a Terraform diff, and the two gates prove different things.
-- **`iac`** (`iac/**`) — credential-free `checkov` and `terraform-fmt`, then **`terraform-plan`**
-  (init + validate + plan), the only job holding an AWS token.
-- **`github`** (`.github/**`) — **`actionlint`** + shellcheck.
-- **`deploy`** (push to `main`) — `release` → `gate` → `terraform-apply` / `deploy-app` → `e2e` against
-  the live apex (three shards), beside the `spike` job for #669's go/no-go.
-- **`brief`** (`AGENTS.md`, `scripts/**` and the other root brief names) — checks the mechanical
-  properties of `AGENTS.md`. It is not a required check.
-- **`claude`** (a `@claude` mention in an issue or pull request) — runs Claude Code on that request. It
-  gates nothing.
-- **`video`** (dispatched by hand) — renders one article's narrated short videos as a run artifact. It
-  gates nothing.
+```mermaid
+flowchart LR
+  PR["Pull request"] --> C["Required checks:<br/>build-test, actionlint,<br/>terraform-plan"]
+  C --> GO["The owner's go"]
+  GO --> M["Merge into main"]
+  M --> D["deploy"]
+  D --> L["Test of the live site,<br/>if something was published"]
+```
 
-Each PR workflow runs on **every** PR and applies its path filter inside the job, then reports whether it
-skipped, failed part-way, or ran in full — a check that matched nothing must not read like one that passed.
+**A merge always cuts a new version.** The site is published only when the application (or `deploy.yml`) changed,
+and Terraform applies only when `iac/` (or `deploy.yml`) changed. The live-site test runs after the fact: a
+failure there undoes nothing.
+
+| workflow | starts on | what it does | stops a merge |
+|---|---|---|---|
+| [`app.yml`](./.github/workflows/app.yml) | every pull request; push to `main`, by path | dependency audit, lint, types, unit tests with coverage, build, end-to-end tests, SonarCloud, and a check of the published harness inventory | yes: `build-test` |
+| [`iac.yml`](./.github/workflows/iac.yml) | every pull request | Checkov, Terraform format and plan | yes: `terraform-plan` |
+| [`github.yml`](./.github/workflows/github.yml) | every pull request; push to `main`, by path | actionlint and shellcheck on the workflows | yes: `actionlint` |
+| [`brief.yml`](./.github/workflows/brief.yml) | every pull request; push to `main`, by path | mechanical checks on `AGENTS.md` | no: not required |
+| [`deploy.yml`](./.github/workflows/deploy.yml) | push to `main`; by hand | version, Terraform apply, publish, test of the live site | no: it runs after the merge |
+| [`claude.yml`](./.github/workflows/claude.yml) | an `@claude` mention | Claude Code answers the request | no |
+| [`video.yml`](./.github/workflows/video.yml) | by hand | renders an article's narrated videos | no |
+
+**A green check can mean that nothing was checked.** The checks that run on every pull request filter by path inside
+the job, and the run's notice says what ran. A Dependabot pull request gets no Terraform plan and no SonarCloud
+scan.
+
+**The owner acts** in two places: the go before each merge, and the two runs started by hand. A manual `deploy`
+republishes the site or cuts a chosen version, and never applies Terraform; `video` spends on a paid voice service.
+
+The details (jobs, path filters and the reasons for them) are in the
+[pipeline map](./.github/workflows/README.md).
 
 ## Related repos
 

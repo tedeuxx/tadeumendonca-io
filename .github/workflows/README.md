@@ -31,7 +31,6 @@ flowchart TD
         BS["build-static<br/><i>tsc · vite · sitemap · prerender</i>"]
         BS --> PW["playwright × 3 shards<br/><i>vs a preview, on the runner</i>"]
         VI --> SQ["sonarqube-scan"]
-        BS --> SQ
         HD["harness-drift<br/><i>2nd checkout: the plugin repo · tokenless</i>"]
         NA --> GATE["<b>build-test</b><br/><i>aggregator</i>"]
         ES --> GATE
@@ -53,21 +52,22 @@ flowchart TD
         AL["<b>actionlint</b> + shellcheck"]
     end
 
-    CH -->|"apps/**"| NC
-    CH -->|"apps/** · VERSION — does not wait for npm-ci"| BS
-    CH -->|"apps/** — but its real trigger is a merge in the plugin repo"| HD
-    CH -->|"iac/**"| CK
-    CH -->|"iac/**"| TF
+    CH -->|"test · version · citations filters"| NC
+    CH -->|"code · version filters — does not wait for npm-ci"| BS
+    CH -->|"harness filter — but its real trigger is a merge in the plugin repo"| HD
+    CH -->|"iac filter"| CK
+    CH -->|"iac filter"| TF
     CH -->|".github/**"| AL
 
-    GATE --> M["merge to main"]
-    TP --> M
-    AL --> M
+    GATE --> GO["the owner's go<br/><i>an instruction · no ruleset holds it</i>"]
+    TP --> GO
+    AL --> GO
+    GO --> M["merge to main"]
 
     subgraph deploywf["deploy — push to main, skips its own bump: commit"]
         RE["release<br/><i>bump-my-version · tag · GitHub Release</i>"]
         RE --> DG["gate<br/><i>no credentials</i>"]
-        DG -->|"iac/**"| TA["terraform-apply<br/><i>+ verify every live function</i>"]
+        DG -->|"iac/** · deploy.yml"| TA["terraform-apply<br/><i>+ verify every live function</i>"]
         DG -->|"app surface"| DA["deploy-app<br/><i>build-static · s3 sync · invalidation</i>"]
         TA -.->|"blocks only if it RAN and failed"| DA
         TA --> E2["e2e × 3 shards vs the live apex<br/><i>site smoke</i>"]
@@ -85,10 +85,19 @@ flowchart TD
     style GATE stroke-width:3px
     style TP stroke-width:3px
     style AL stroke-width:3px
+    style GO stroke-width:3px
     style M stroke-width:3px
     style LIVE stroke-width:3px
     style E2 stroke-width:3px
 ```
+
+**Every merge into `main` waits for the owner's go, whatever it changes** ([`AGENTS.md`](../../AGENTS.md), *Merge
+classes*). It is an instruction: the ruleset asks for the three checks and no approval.
+
+**Diagram corrected (#941).** It drew `build-static` → `sonarqube-scan`, but the scan needs `vitest` only. It
+labelled `npm-ci` and `harness-drift` with `apps/**`, but each has its own filters (the table under *Per-job path
+filters*). And it went from the checks to the merge without the owner's go. The filter names on the edges are the
+ones in `app.yml` and `iac.yml`.
 
 ---
 
@@ -106,6 +115,9 @@ what it guards rather than what it does to it.
 | `brief` | `AGENTS.md`, the other root brief names and `scripts/**` | none — not a required check |
 | `claude` | — answers a `@claude` mention in an issue or pull request | none |
 | `video` | — dispatched by hand | none |
+
+`app`, `iac`, `github` and `brief` start on every pull request and apply their path filters inside the job,
+because a workflow-level path filter cannot be a required check.
 
 `github` also covers `dependabot.yml`, which nothing validated before — but only as far as it honestly
 can. Its filter is `.github/**` rather than `.github/workflows/**`, so a dependabot.yml edit now
@@ -184,6 +196,7 @@ points.
 **`validate` stays inside `terraform-plan`.** Splitting it would run `init` twice — two provider
 downloads, two Terraform Cloud round-trips — and put a credential in a second job, undoing the gain
 above. `plan` already validates; a separate job buys a clearer error message and pays for it twice.
+`terraform-plan` is therefore the only job in `iac` that holds an AWS token.
 
 ---
 
@@ -195,7 +208,8 @@ not prove that.
 
 | job | runs when these change |
 |---|---|
-| `eslint`, `tsc` | `apps/**` (**including `e2e/**`**), `packages/shared/**`, root TS + lint config |
+| `npm-ci`, `npm-audit` | any of the `test`, `version` and `citations` filters, that is, every path in the `eslint`, `vitest` and `build-static` rows |
+| `eslint`, `tsc` | `apps/**` (**including `e2e/**`**), `packages/shared/**`, `iac/cloudfront-functions/**`, `tsconfig.base.json`, `package.json`, `app.yml` |
 | `vitest`, `sonarqube-scan` | the above + `vitest.config.ts`, `sonar-project.properties`, **`docs/adr/**`**, and the files a script test reads: `deploy.yml`, `iac.yml`, `video.yml`, `iac/env/**`, `docs/iac-plan-*.json`, `docs/iac-deploy-trust.json` |
 | `vitest` only (the `citations` filter, for the ADR citation gate) | `docs/**`, `iac/**`, `.github/**`, **`.claude/**`**, root `*.md` |
 | `build-static` | the `eslint` row + **`VERSION`** |
@@ -204,6 +218,9 @@ not prove that.
 | `checkov`, `terraform-fmt`, `terraform-plan` | `iac/**` — **all of it, `cloudfront-functions/` included** — plus `iac.yml` and `deploy.yml` |
 | `terraform-apply` | `iac/**` and `deploy.yml`, on a push to `main` |
 | `actionlint` | `.github/**` |
+
+*Corrected (#941): the table had no row for `npm-ci` and `npm-audit`, and the `eslint` row left out
+`iac/cloudfront-functions/**` and `app.yml`, both in the `code` filter.*
 
 **Four entries carry the whole rule, and they are the same rule four times: a gate belongs to what a
 file IS, not to the directory it sits in** (ADR-0003, *CI gates on the pull request*). *It said three until 2026-08-05;
@@ -294,7 +311,8 @@ ways, `missing` · `orphaned` · `changed` (ADR-0043).
 plugin is a **public** repository, so the checkout carries **no token, no secret and no `id-token`**. This
 job widens no credential surface — and nothing about it goes near `deploy`'s gate filter, whose outputs
 decide whether an OIDC-credentialed job runs. The manifest lives under `apps/fed/`, which the `code`
-filter already matches, so a regeneration is gated by the ordinary path and needs no new entry anywhere.
+filter already matches, so a regeneration is gated by the ordinary path ~~and needs no new entry anywhere~~
+**(struck, #941: the manifest is also an entry of the job's own `harness` filter)**.
 
 ~~**and that is the property that makes a cross-repo read acceptable here at all.**~~ **Struck 2026-08-04
 (#345).** There are now **two** jobs that read the plugin repo, and the second one — `deploy`'s
@@ -348,7 +366,9 @@ markers. A routing sentence in prose elsewhere in `CLAUDE.md` is invisible to it
 The fence is what makes the check exact rather than reddening on the file's deliberate history; the price
 is that it guards a shape, and the shape has to be adopted for the guard to see the claim.
 
-The filter is `code` rather than "always", deliberately: an unrelated PR going red is a cost already
+~~The filter is `code`~~ **Struck (#941): the job's filter is `harness`, a list of named files under `apps/fed/`:
+the manifest, the checker and the module it imports, both editions of the architecture page and
+`plugin-release.json`.** It is that list rather than "always", deliberately: an unrelated PR going red is a cost already
 accepted once, and running this on *every* PR in the repo would spread that cost over authors with no
 `apps/**` change at all, for a red they can do even less about.
 
