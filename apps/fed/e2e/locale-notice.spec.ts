@@ -175,3 +175,54 @@ test.describe('with both stores blocked, a choice made on the page stands', () =
     });
   }
 });
+
+// The same block on an address that names no language (#934): the language is resolved before React
+// starts, so an unguarded read there leaves the reader with the English snapshot and no application.
+test.describe('with both stores blocked, an address that names no language starts the site', () => {
+  test.use({ locale: 'pt-BR' });
+
+  let pageErrors: Error[];
+  test.beforeEach(async ({ page }) => {
+    pageErrors = [];
+    page.on('pageerror', (error) => pageErrors.push(error));
+    await page.addInitScript(() => {
+      for (const store of ['localStorage', 'sessionStorage']) {
+        Object.defineProperty(window, store, {
+          get() {
+            throw new DOMException('denied', 'SecurityError');
+          },
+        });
+      }
+    });
+  });
+
+  const ROWS = [
+    { from: '/', to: /\/pt\/?$/ },
+    { from: '/me', to: /\/pt\/me\/?$/ },
+    { from: '/portfolio', to: /\/pt\/portfolio\/?$/ },
+    // The in-locale /blog redirects on to the landing's article list.
+    { from: '/blog', to: /\/pt\/?#artigos$/ },
+    { from: '/blog/my-commitment', to: /\/pt\/blog\/meu-compromisso\/?$/ },
+  ];
+
+  for (const row of ROWS) {
+    test(`${row.from} reaches its Portuguese page`, async ({ page }) => {
+      await page.goto(row.from);
+      await expect(page).toHaveURL(row.to);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      expect(pageErrors).toEqual([]);
+    });
+  }
+
+  test('from /, Decline closes the bar and the toggle changes the edition', async ({ page }) => {
+    await page.goto('/');
+    await expect(page).toHaveURL(/\/pt\/?$/);
+    const decline = page.getByRole('button', { name: 'Recusar', exact: true });
+    await decline.click();
+    await expect(decline).toHaveCount(0);
+    await page.getByRole('button', { name: 'EN', exact: true }).first().click();
+    await expect(page).toHaveURL(/\/en\/?$/);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    expect(pageErrors).toEqual([]);
+  });
+});

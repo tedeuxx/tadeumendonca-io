@@ -155,7 +155,14 @@ export function localeFromHint(cookieHeader: string): Locale | null {
 export function detectLocale(pathname?: string): Locale {
   const fromPath = pathname ? localeFromPath(pathname) : null;
   if (fromPath) return fromPath;
-  const stored = window.localStorage.getItem(STORAGE_KEY);
+  // Only this read is guarded (#934): a browser that blocks storage throws on access, and that means "no
+  // saved choice". Wider, the guard would hide other faults and skip the hint below.
+  let stored: string | null = null;
+  try {
+    stored = window.localStorage.getItem(STORAGE_KEY);
+  } catch {
+    // Storage unavailable: no saved choice.
+  }
   if (isLocale(stored)) return stored;
   if (window.__PRERENDER__ !== true) {
     const hinted = localeFromHint(document.cookie);
