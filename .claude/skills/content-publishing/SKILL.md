@@ -820,8 +820,8 @@ post's prose, is the bullet after the OG-card check; the outbound scan is still 
   `published-voice`'s rule 21 binds — **at formation, textually, before anything is posted**, which is
   the cheapest layer that can hold it and the same move step 7 makes for the preview link. **The two
   formation rules are opposite and both are right**: step 7 is locale-prefixed because the owner
-  reviews one edition, this one is neutral because the reader's own language should decide. **Until
-  the neutral form resolves to the ARTICLE the localized URL stays** — rule 21 states that precondition
+  reviews one edition, this one is neutral because the reader's own language should decide. **The
+  neutral form is `/blog/<en-slug>`, and it must resolve to the ARTICLE** — rule 21 states that precondition
   first, and a drafter checks it by comparing the SERVED CANONICAL against the REQUESTED PATH, never by
   a status code, because the catch-all rewrite answers `200` for a path that was never a page. *Held
   by: an instruction, at the moment the string is composed.*
@@ -952,7 +952,7 @@ is hand-voiced after generation, and regenerating over it at this cadence buys n
 | both halves of the pair shipped | **nothing at post time.** Unchanged by any of this. After the fact, the Issue's closing comment carries both post URLs (mhw#238), and that is **an instruction**: nothing refuses a close without it |
 | a piece is reported as published only once both post URLs exist, and the pair is drafted before the release merge | **an instruction** (mhw#238). No check reads a reply, a close line or a worklog event, and nothing reads the order of the acts |
 | a bilingual post carries its two language hints, and sits under the length target | **an instruction** (`published-voice` rules 19–20, 2026-09-19). No test asserts the clauses are written; nothing reads a draft, and no copy hold reaches this lane to refuse a post that dropped them |
-| the share URL of the LinkedIn and X posts is locale-neutral | **an instruction** (rule 21, 2026-09-19), and it is **inert until the neutral form resolves** — so today what holds it is the precondition the rule states first. ~~An MCP call carries the typed URL, which made a detector conceivable on that route; none exists in this method, and the route that has actually published is the browser extension no matcher sees~~ *(2026-12-28, #893)* he posts, so no call of the session carries the URL |
+| the share URL of the LinkedIn and X posts is locale-neutral | **an instruction** (rule 21, 2026-09-19), with the precondition the rule states first. ~~An MCP call carries the typed URL, which made a detector conceivable on that route; none exists in this method, and the route that has actually published is the browser extension no matcher sees~~ *(2026-12-28, #893)* he posts, so no call of the session carries the URL |
 | the publish act is accounted for | ~~**an instruction**: `workflow`'s end-of-turn check 9, after the act, gating nothing~~ *(2026-12-28, #893)* **an instruction**: the Issue comment with both URLs that he gives, gating nothing |
 | each post's text is scanned before it is posted, and a finding is rewritten rather than masked | **an instruction** (mhw#34). ~~`mhw scan --file` reports and never blocks~~ since mhw#600 the agent reads the text itself, and the outbound scan script runs only from a checkout of mhw; nothing checks that either ran, or that the posted text is the scanned file |
 
