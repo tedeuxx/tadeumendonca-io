@@ -4,9 +4,9 @@
 // test reaches it without either (the split `story-cards.mjs` / `gen-story-cards.mjs` already uses).
 //
 // What a video carries, and nothing else (the owner's rulings and the leads' intake on #820):
-// - the visual base is the vertical Story card's frame (#662), drawn through `storyFrameHtml`;
+// - the visual base is the title-only Story card's frame (#662), drawn through `storyFrameHtml`;
 // - the first frame is the article's cover with its AI-generated mark (#710), or, for an article without
-//   a cover, the Story card's title frame;
+//   a cover, the title-only Story card's frame;
 // - every on-screen word is already published in THAT locale's article: its title and its `## ` section
 //   headings, read from the locale's own file. No copy is written for the format;
 // - the closing frame carries a QR per platform, tagged with that platform's source and the

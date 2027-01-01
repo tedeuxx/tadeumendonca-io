@@ -40,8 +40,9 @@ export const C_LAYOUT = Object.freeze({
   figureHeight: 360,
   captionGap: 16,
   captionHeight: 32,
-  /** Caption to title, and title to the first teaser. */
+  /** Caption to title. */
   titleGap: 24,
+  /** Title to the first teaser. */
   teasersGap: 40,
   teaserGap: 32,
   /** Last teaser to the top of the QR, at least. */

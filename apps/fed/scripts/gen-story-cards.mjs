@@ -3,10 +3,10 @@
 //
 // The second card class beside gen-og-articles.mjs (ADR-0005, *Per-article OG cards*, amended in #662), in the same shape:
 // rendered in the Playwright Chromium the build already installs, committed, never rendered at runtime
-// or in CI. Every decision — the set, the path, the QR payload, its geometry, the title fit, and the
-// frame template itself — lives in story-cards.mjs and is unit-tested there; this file only drives the
-// browser. The cards are consumed by the reader's share-to-Story (#789); the template is also the
-// visual base of the short-video generator (#820).
+// or in CI. The decisions live in story-cards.mjs (the set, the path, the QR payload, and the title-only
+// card's geometry and template) and story-card-c.mjs (layout C), and are unit-tested there; story-render.mjs
+// fits the text in the page; this file drives the run. The cards are consumed by the reader's
+// share-to-Story (#789); the title-only template is also the visual base of the short-video generator (#820).
 //
 // An article with an entry in `src/data/storyCards.ts` gets layout C (#933: illustration, title, two
 // teasers, a call and a small QR in the corner); every other article gets the title-only card.

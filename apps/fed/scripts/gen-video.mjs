@@ -16,7 +16,7 @@
 // Not wired into `build`, `build:static` or any merge-request gate; it posts nothing. Its only workflow
 // is `.github/workflows/video.yml`, dispatched by hand. Every decision lives in video.mjs and
 // narration.mjs and is unit-tested there; this file drives the Playwright Chromium the build already
-// installs (each scene is one still, drawn through the Story card's frame template, `storyFrameHtml`)
+// installs (each scene is one still, drawn through the title-only card's template, `storyFrameHtml`)
 // and the system ffmpeg and ffprobe, which it checks for first.
 import { chromium } from '@playwright/test';
 import { spawnSync } from 'node:child_process';

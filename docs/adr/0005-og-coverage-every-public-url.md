@@ -212,7 +212,8 @@ title-only card; the "same layout" the video frames render from is the title-onl
 - **`npm run gen-story-cards` (`apps/fed/scripts/gen-story-cards.mjs`) renders one 1080×1920 PNG per
   published article per locale into `apps/fed/public/story/<key>.<locale>.png`, committed**, in the same
   Playwright Chromium as the OG cards; never rendered at runtime or in CI. The decisions sit in the pure
-  half, `apps/fed/scripts/story-cards.mjs`, and are unit-tested there.
+  half, `apps/fed/scripts/story-cards.mjs`, and are unit-tested there. *(2027-01-01, #933: layout C's sit in
+  `apps/fed/scripts/story-card-c.mjs`.)*
 - **One template, exported.** The frame is `storyFrameHtml({ title, locale, qrPayload, background,
   fonts })`. ~~The generator draws every card through it, and #820 imports it.~~ *(struck 2027-01-01, #933:
   the generator draws every **title-only** card through it and every layout C card through `layoutCHtml`,
@@ -238,6 +239,8 @@ title-only card; the "same layout" the video frames render from is the title-onl
   `OWNER_QR_ECL`.~~ *(struck 2026-12-31, #926: the level is chosen per payload, below, for his card and the
   committed ones alike.)* An end-to-end spec draws his card for every published article in both languages
   and decodes each at 100%, 50% and 33%, and the unit suite decodes the frame's QR at the same three sizes.
+  *(2027-01-01, #933: the unit suite's part covers the title-only articles; his layout C cards are decoded
+  by the end-to-end spec.)*
 - **The QR payload is derived:** the address of the card's own edition from `routes.mjs`
   (`localizedArticleRouteFor(key, locale)`, `/pt/blog/<pt-slug>` or `/en/blog/<en-slug>`), tagged through
   `utm.ts`'s `withShareUtm` with `STORY_SOURCE` and `STORY_CAMPAIGN` (*Campaign tagging of shared links*

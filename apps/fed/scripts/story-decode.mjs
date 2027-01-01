@@ -1,7 +1,8 @@
 // The decoder every Story QR is judged by (#662, #926): `@zxing/library`, on the image box-averaged down
 // by an integer factor. The three factors are the issue's distance proxy: 100%, 50% and 33%. It is here,
 // outside the tests, because the error-correction level of a card is CHOSEN by what this reads
-// (`qrEclFor` in story-cards.mjs) and the generator checks its own output with it.
+// (`qrEclFor` in story-cards.mjs for the title-only card, `renderLayoutCCard` in story-render.mjs for layout
+// C) and the generator checks its own output with it.
 import zxing from '@zxing/library';
 
 // A CommonJS module: Node gives it as a default export, not as named ones.

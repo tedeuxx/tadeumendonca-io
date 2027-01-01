@@ -168,9 +168,10 @@ describe("the owner's own card (#904)", () => {
     }
   });
 
-  // The frame the command draws, for every article and language: it fits the 12px floor and decodes to
-  // his link. The same frames drawn by the browser are decoded in e2e/owner-story.spec.mjs.
-  it('draws a frame whose QR fits the 12px module and decodes at 100%, 50% and 33%, for every article', { timeout: 60_000 }, () => {
+  // The frame the command draws, for every title-only article and language: it fits the 12px floor and
+  // decodes to his link. The same frames drawn by the browser, and his layout C cards, are decoded in
+  // e2e/owner-story.spec.mjs.
+  it('draws a frame whose QR fits the 12px module and decodes at 100%, 50% and 33%, for every title-only article', { timeout: 60_000 }, () => {
     for (const { key, locale } of titleCards) {
       const { qrPayload, qrEcl } = parseStoryArgs(['--owner', key, locale], keys);
       expect(() => storyLayout(qrGeometry(qrMatrix(qrPayload, qrEcl).length)), key).not.toThrow();
@@ -192,7 +193,7 @@ describe("the owner's own card (#904)", () => {
     }
   });
 
-  // The default run deletes every committed card first, so nothing unknown may fall through to it.
+  // The default run replaces the whole committed set, so nothing unknown may fall through to it.
   it('refuses anything else', () => {
     // npm swallows a flag given without `--` and sets npm_config_<flag>: what is left must not run.
     for (const argv of [[], ['my-commitment', 'pt']]) {
@@ -430,7 +431,7 @@ function decodeFrameQr(html, factor = 1) {
   return new QRCodeReader().decode(bitmap, new Map([[DecodeHintType.TRY_HARDER, true]])).getText();
 }
 
-describe('storyFrameHtml — the one frame template, QR optional', () => {
+describe('storyFrameHtml — the title-only and video frame template, QR optional', () => {
   it('draws no QR layer at all when no payload is given', () => {
     const html = storyFrameHtml({ title: 'A title', locale: 'en', fonts: FONTS });
     expect(html).not.toContain('class="qr"');
