@@ -72,6 +72,8 @@ export default defineConfig({
         // stubbed. On this list for the reason the entries above spell out.
         'scripts/story-decode.mjs',
         'scripts/story-render.mjs',
+        // #944. The palette encoding of a layout C card and the checks of the encoded bytes.
+        'scripts/story-encode.mjs',
         // #820. The decision half of the short-video generator: the on-screen text per locale, the scene
         // timeline and its 30–45 s bounds, the QR payload per platform and the ffmpeg arguments. On the
         // allowlist for the reason the entries above spell out. gen-video.mjs is deliberately NOT here: it

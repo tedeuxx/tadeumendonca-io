@@ -31,7 +31,8 @@
   of shared links*: a Story's QR and link carry the address of the card's language, and error correction is
   chosen per payload, #926) · **amended 2027-01-01** (*The vertical Story card* gains a second layout, C, for
   an article with approved teasers: illustration, title, two teasers, a call and a small QR in the corner,
-  #933)
+  #933) · **amended 2027-01-01** (*The vertical Story card*: a committed layout C card is a palette PNG of at
+  most 256 colours, encoded by `sharp`, a development dependency, #944)
 - **Capability:** `publication-and-distribution`
 - **Date:** 2026-07-22
 - **Deciders:** the owner
@@ -286,7 +287,8 @@ title-only card; the "same layout" the video frames render from is the title-onl
 - **Three development dependencies, nothing in the browser:** `qrcode-generator` 2.0.4 (MIT, the encoder),
   `pngjs` 7.0.0 (MIT, reads the committed PNG in the gate) and `@zxing/library` 0.21.3 (Apache-2.0, the
   decoder, a different codebase from the encoder; held below 0.22 because later versions declare
-  `engines.node >= 24` and CI runs Node 22). All pinned exactly, none with an install script.
+  `engines.node >= 24` and CI runs Node 22). All pinned exactly, none with an install script. *(2027-01-01,
+  #944: a fourth, `sharp`, for layout C only, below.)*
 
 #### Layout C, for an article with approved teasers (2027-01-01, #933)
 
@@ -322,7 +324,26 @@ rules and the criteria are on [#933](https://github.com/tedeuxx/tadeumendonca-io
   and a phone able to share files downloads it **on every article visit**, shared or not (*The share-target
   contract*, below). Measured with `ls -l apps/fed/public/story/*.png` on 2027-01-01: the four cards that
   now have layout C went from 56,579–66,256 bytes (at `aff3919`) to **194,919–675,813 bytes**; the other ten
-  stay at 30,512–60,267 bytes.
+  stay at 30,512–60,267 bytes. *(2027-01-01, #944: the four are now **81,297–194,555 bytes**, so the two `build`
+  cards are under twice the heaviest title-only one, not several times it; below.)*
+- **Palette PNG (2027-01-01, #944).** A committed layout C card is written as a PNG with a palette of at most
+  256 colours, dithered, under the same path, name and type. The generator encodes the screenshot and then
+  checks the **encoded** bytes, in `apps/fed/scripts/story-encode.mjs`: the QR decodes at 100%, 50% and 33%;
+  every `#FF5A00` pixel is unchanged, and there is one; and outside the rows of the illustration and its
+  caption, every `#0A0A0A` and `#F5F4EF` pixel is unchanged. A failure stops the run before any committed
+  card is deleted. The dithering is one constant there, `STORY_PALETTE_DITHER`.
+  - **Measured** with `ls -l apps/fed/public/story/*.png` on 2027-01-01, in bytes, before and after:
+    `ai-answers` pt 675,813 and 194,555, en 659,999 and 189,262; `build` pt 194,919 and 81,297, en 198,117
+    and 82,543. A test holds each of the four at 270,000 or less and no larger than it was.
+  - **The cost:** the illustration loses colours. Before the encoding, a re-render reproduced all fourteen
+    committed files byte for byte, so the encoding is the only difference in the four.
+  - **The title-only card and the owner's card are not encoded.** The first is already small. The second is
+    never downloaded by a reader: the owner uploads it himself, so it keeps every colour.
+  - **`sharp` 0.35.6, Apache-2.0, a development dependency only**, pinned exactly, with no install script
+    (`npm ci --ignore-scripts` is enough). Its prebuilt `@img/sharp-libvips-*` binaries are
+    LGPL-3.0-or-later; they run on the machine that draws the cards and are not shipped with the site.
+    `pngjs` writes no palette PNG, so it stays the reader only.
+  - **Rejected:** JPEG, which changes the QR's pixels and the file name and type the share code expects.
 
 ### Rejected options that are still live
 
@@ -1235,7 +1256,8 @@ browsers.
 - **A capable phone downloads the card on every article visit**, shared or not; both entry points share
   one request per page load. At #789 the cards ranged from 29,914 to 65,312 bytes, read with
   `ls -l apps/fed/public/story/*.png`. *(2027-01-01, #933: the same command now reads 30,512 to 675,813
-  bytes; the four layout C cards are 194,919 to 675,813.)*
+  bytes; the four layout C cards are 194,919 to 675,813.)* *(2027-01-01, #944: with the four written as
+  palette PNGs it reads 30,512 to 194,555 bytes; the four are 81,297 to 194,555.)*
 - **Nothing in CI can open a share sheet.** The unit and end-to-end suites stub `canShare` and `share`; the
   prerender's Chromium cannot share files, so the served-HTML check holds there even without the
   exemption, and the exemption is held by the unit suite instead. Whether Instagram is offered, and opens

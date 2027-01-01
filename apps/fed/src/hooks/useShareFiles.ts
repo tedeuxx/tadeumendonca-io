@@ -25,9 +25,10 @@
 // dropped from the cache, so a later mount can try again.
 //
 // WHAT IT COSTS: a reader on a capable phone downloads the card on every article visit, whether or not
-// they share: 30,512 to 675,813 bytes (2027-01-01, from `ls -l apps/fed/public/story/*.png`), the
-// upper part being the cards with an illustration (#933). That is the price of keeping the activation; the alternative order
-// (fetch on click) is the one the issue rules out.
+// they share: 30,512 to 194,555 bytes (2027-01-01, from `ls -l apps/fed/public/story/*.png`), the
+// upper part being the cards with an illustration (#933), written as palette PNGs to weigh less (#944).
+// That is the price of keeping the activation; the alternative order (fetch on click) is the one the issue
+// rules out.
 import { useEffect, useState } from 'react';
 import type { Locale } from '../i18n/config';
 import { isPrerender } from '../lib/localeSuggestion';
