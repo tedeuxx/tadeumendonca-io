@@ -203,16 +203,20 @@ reader's share~~ *(struck 2026-12-29, #904: the owner also posts one Story per a
 reader's share-to-Story ([#789](https://github.com/tedeuxx/tadeumendonca-io/issues/789)), which fetches
 the committed card through `storyCardPath`, and the short-video generator
 ([#820](https://github.com/tedeuxx/tadeumendonca-io/issues/820)), which renders its frames from the same
-layout through `storyFrameHtml` and never copies it. The cover-derived card above is unchanged; the Story
-card is title-only and does not carry its signature. *(2026-12-29, #904: the same template also draws the
-owner's own card, below.)*
+layout through `storyFrameHtml` and never copies it. The cover-derived card above is unchanged; ~~the Story
+card is title-only and does not carry its signature~~ *(struck 2027-01-01, #933: only the title-only Story
+card is; an article with a store entry gets layout C, below, and neither carries the signature)*. *(2026-12-29,
+#904: the same template also draws the owner's own card, below. Since 2027-01-01 that holds for the
+title-only card; the "same layout" the video frames render from is the title-only one.)*
 
 - **`npm run gen-story-cards` (`apps/fed/scripts/gen-story-cards.mjs`) renders one 1080×1920 PNG per
   published article per locale into `apps/fed/public/story/<key>.<locale>.png`, committed**, in the same
   Playwright Chromium as the OG cards; never rendered at runtime or in CI. The decisions sit in the pure
   half, `apps/fed/scripts/story-cards.mjs`, and are unit-tested there.
 - **One template, exported.** The frame is `storyFrameHtml({ title, locale, qrPayload, background,
-  fonts })`. The generator draws every card through it, and #820 imports it. **The QR is a parameter**:
+  fonts })`. ~~The generator draws every card through it, and #820 imports it.~~ *(struck 2027-01-01, #933:
+  the generator draws every **title-only** card through it and every layout C card through `layoutCHtml`,
+  below; #820 still imports `storyFrameHtml`.)* **The QR is a parameter**:
   `qrPayload` is the URL to encode, or none for a frame with no QR layer, so a frame published elsewhere
   does not count its scans as Instagram's. `background` is an optional image under everything; the QR
   keeps its own light panel. `SAFE_ZONE`, `LAYOUT`, the palette constants and the title ladder are
@@ -226,7 +230,8 @@ owner's own card, below.)*
   and title fit describe the **title-only card**. An article with a store entry gets layout C, below.)* The palette is [ADR-0008](./0008-brutalist-mono-identity.md)'s; zero radius, no shadow,
   no gradient. ADR-0008 is not amended.
 - **The owner's own card is not in that set (2026-12-29, #904).** `npm run gen-owner-story -- <key>
-  <pt|en>` draws one card through the same generator and template into the ignored
+  <pt|en>` draws one card through the same generator and ~~template~~ *(struck 2027-01-01, #933: the layout
+  that article's committed card has, title-only or C)* into the ignored
   `.brand/distribution/`, with his QR (*Campaign tagging of shared links* below), and touches no committed
   card. ~~Its error correction is M, not Q, on a measurement: its payload is one byte longer, and under Q
   it failed the gate's decoder for two published articles. M is a choice for today's payloads, set in
@@ -272,7 +277,9 @@ owner's own card, below.)*
   reason above); the physical floor read off the PNG; and the template: a frame with no payload carries
   no QR layer, a frame with a payload carries a QR that decodes to it, every box sits inside `SAFE_ZONE`,
   and the generator draws through `storyFrameHtml`. `apps/fed/e2e/story-card.spec.ts` checks the build
-  serves a published card as a 1080×1920 PNG and no card for the held article.
+  serves a published card as a 1080×1920 PNG and no card for the held article. *(2027-01-01, #933: the
+  physical floor, the template and the `SAFE_ZONE` box checks are the title-only card's. Layout C has its
+  own, in `apps/fed/scripts/story-card-c.test.mjs`.)*
 - **Three development dependencies, nothing in the browser:** `qrcode-generator` 2.0.4 (MIT, the encoder),
   `pngjs` 7.0.0 (MIT, reads the committed PNG in the gate) and `@zxing/library` 0.21.3 (Apache-2.0, the
   decoder, a different codebase from the encoder; held below 0.22 because later versions declare
@@ -309,7 +316,10 @@ rules and the criteria are on [#933](https://github.com/tedeuxx/tadeumendonca-io
 - **Not checked by any gate:** that the teasers carry neither the article's turn nor its closing, that the
   crop keeps what matters in an illustration, and what a Story preview covers. A person reads them.
 - **Cost:** a committed layout C card carries an illustration, so it weighs several times a title-only one,
-  and the reader's share-to-Story downloads it.
+  and a phone able to share files downloads it **on every article visit**, shared or not (*The share-target
+  contract*, below). Measured with `ls -l apps/fed/public/story/*.png` on 2027-01-01: the four cards that
+  now have layout C went from 56,579–66,256 bytes (at `aff3919`) to **194,919–675,813 bytes**; the other ten
+  stay at 30,512–60,267 bytes.
 
 ### Rejected options that are still live
 
@@ -374,7 +384,8 @@ rules and the criteria are on [#933](https://github.com/tedeuxx/tadeumendonca-io
   locales), regenerated with every new article; its title can be stale like the OG card's, while its QR,
   the part that cannot be taken back, is gated; the safe zone and the scan distance are unmeasured here;
   and one template couples the Story card and #820's frames, so a change to it changes both, which is the
-  point of having one and is what the card's gates notice.
+  point of having one and is what the card's gates notice. *(2027-01-01, #933: the coupled one is the
+  title-only card. Layout C has its own template, and a change to it does not reach the video frames.)*
 
 ## A held article is isolated, not private
 
@@ -910,6 +921,8 @@ is `npm ci --ignore-scripts`.
   AI-generated mark as the first frame (#710), or the Story card's title frame for an article without a
   cover. The owner ruled both on 2026-11-20 (the same comment as the length, and
   [the #710 contract](https://github.com/tedeuxx/tadeumendonca-io/issues/820#issuecomment-7050751859)).
+  *(2027-01-01, #933: the template is the **title-only** card's, `storyFrameHtml`. Layout C is not used by
+  the video.)*
   Every on-screen word is already published in that locale's article; no copy is written for the
   format.
 - **The scenes between the first and closing frames are the article's `##` section headings, in order.
@@ -953,7 +966,8 @@ is `npm ci --ignore-scripts`.
 - **The scenes rest on a decision the owner did not take.** If he rules title-only, the scene list goes
   and the length rule has to find another way to fill 30 seconds.
 - **One template couples the Story card and the video frames** (*Per-article OG cards*), so a change to
-  the card changes every future render.
+  the card changes every future render. *(2027-01-01, #933: true of the title-only card only; a change to
+  layout C changes no video render.)*
 
 ### Narration in a clone of the owner's voice (2026-12-05, #821)
 
@@ -1217,7 +1231,8 @@ browsers.
 
 - **A capable phone downloads the card on every article visit**, shared or not; both entry points share
   one request per page load. At #789 the cards ranged from 29,914 to 65,312 bytes, read with
-  `ls -l apps/fed/public/story/*.png`.
+  `ls -l apps/fed/public/story/*.png`. *(2027-01-01, #933: the same command now reads 30,512 to 675,813
+  bytes; the four layout C cards are 194,919 to 675,813.)*
 - **Nothing in CI can open a share sheet.** The unit and end-to-end suites stub `canShare` and `share`; the
   prerender's Chromium cannot share files, so the served-HTML check holds there even without the
   exemption, and the exemption is held by the unit suite instead. Whether Instagram is offered, and opens

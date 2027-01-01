@@ -483,7 +483,7 @@ describe('storyFrameHtml — the one frame template, QR optional', () => {
     expect(html).toContain('Tom &#38; &#34;Jerry&#34; &#60;b&#62;');
   });
 
-  it('is the template the Story card generator draws through — no second copy of the layout', () => {
+  it('is the template the title-only card is drawn through — no second copy of the layout', () => {
     const gen = readFileSync(join(root, 'scripts', 'gen-story-cards.mjs'), 'utf8');
     const render = readFileSync(join(root, 'scripts', 'story-render.mjs'), 'utf8');
     expect(gen).toMatch(/drawStoryCard\(page, \{/);

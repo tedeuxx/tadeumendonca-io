@@ -44,13 +44,13 @@ export const QR_LIGHT = '#F5F4EF';
 
 /**
  * The default error correction of a frame: Q, 25% recoverable. It is what `storyFrameHtml` draws when a
- * caller names none, which the short-video generator (#820) does for its own payloads. The two Story
- * cards name theirs per payload, through `qrEclFor`.
+ * caller names none, which the short-video generator (#820) does for its own payloads. The title-only
+ * Story cards name theirs per payload, through `qrEclFor`; layout C (#933) has its own levels.
  */
 export const QR_ECL = 'Q';
 /**
- * The levels a Story card may use, in order of preference, and never below M. No single level decodes
- * every card payload (#926): each one fails some article at 12 px, so the level is chosen per payload.
+ * The levels a title-only Story card may use, in order of preference, and never below M. No single level
+ * decodes every card payload (#926): each one fails some article at 12 px, so the level is chosen per payload.
  * Q first for its redundancy; H last, because its larger symbol stops fitting the panel soonest.
  */
 export const QR_ECL_PREFERENCE = Object.freeze(['Q', 'M', 'H']);
@@ -306,10 +306,11 @@ export function titleFrom(raw, label) {
 // ---------------------------------------------------------------------------------------------------
 // THE VISUAL BASE — one template, two consumers (#662 re-scoped, 2026-11-20 intake).
 //
-// The Story card generator (this item) and the short-video generator (#820) both draw a 1080×1920
-// frame in this layout. The template lives HERE, not in either generator, so neither copies CSS or
-// constants: `gen-story-cards.mjs` draws every committed card through `storyFrameHtml`, and #820
-// imports the same function. The QR is a PARAMETER, never hard-wired to the Instagram tag: a caller
+// The title-only Story card and the short-video generator (#820) both draw a 1080×1920 frame in this
+// layout. The template lives HERE, not in either generator, so neither copies CSS or constants:
+// `gen-story-cards.mjs` draws every title-only card through `storyFrameHtml`, and #820 imports the same
+// function. An article with an entry in `src/data/storyCards.ts` has its own template instead
+// (`layoutCHtml` in story-card-c.mjs, #933). The QR is a PARAMETER, never hard-wired to the Instagram tag: a caller
 // that publishes the frame somewhere other than a reader's Story passes its own payload, or none, so
 // its scans are not counted as Instagram's.
 // ---------------------------------------------------------------------------------------------------
