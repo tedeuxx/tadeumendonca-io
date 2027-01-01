@@ -353,3 +353,37 @@ describe('detectLocale — the edge hint (#788)', () => {
     expect(document.cookie).toBe(before);
   });
 });
+
+// #934 — a browser that blocks storage throws on ACCESS to the store, not only on the read. `detectLocale`
+// runs before `createRoot`, so a throw here means the application never starts on an unprefixed address.
+describe('detectLocale — with storage blocked (#934)', () => {
+  const clearHint = () => {
+    document.cookie = 'locale_hint=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT';
+  };
+
+  beforeEach(() => {
+    clearHint();
+    delete window.__PRERENDER__;
+    const blocked = () => {
+      throw new DOMException('denied', 'SecurityError');
+    };
+    vi.spyOn(window, 'localStorage', 'get').mockImplementation(blocked);
+    vi.spyOn(window, 'sessionStorage', 'get').mockImplementation(blocked);
+  });
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+    clearHint();
+  });
+
+  it('falls through to the hint cookie, above an English browser', () => {
+    vi.stubGlobal('navigator', { language: 'en-US', languages: ['en-US', 'en'] });
+    document.cookie = 'locale_hint=pt; path=/';
+    expect(detectLocale('/')).toBe('pt');
+  });
+
+  it('falls through to the browser languages when there is no cookie', () => {
+    vi.stubGlobal('navigator', { language: 'pt-BR', languages: ['pt-BR'] });
+    expect(detectLocale('/')).toBe('pt');
+  });
+});
