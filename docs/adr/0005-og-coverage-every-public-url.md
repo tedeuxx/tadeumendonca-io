@@ -29,7 +29,9 @@
   lags in code* struck, #904) · **amended 2026-12-30** (*Amendment (2026-12-28)*: the article's X thread has 3
   to 5 posts with the whole opinion, the turn held back, the link in the last post, #904) · **amended 2026-12-31** (*The vertical Story card* and *Campaign tagging
   of shared links*: a Story's QR and link carry the address of the card's language, and error correction is
-  chosen per payload, #926)
+  chosen per payload, #926) · **amended 2027-01-01** (*The vertical Story card* gains a second layout, C, for
+  an article with approved teasers: illustration, title, two teasers, a call and a small QR in the corner,
+  #933)
 - **Capability:** `publication-and-distribution`
 - **Date:** 2026-07-22
 - **Deciders:** the owner
@@ -220,7 +222,8 @@ owner's own card, below.)*
   `storyCardPath(key, locale)` is the one helper #789 fetches.
 - **Content, and nothing else:** the `tadeumendonca.io` wordmark with the mark and the accent, as on the
   OG card; the article title in the card's locale, read from its frontmatter; and a QR. No meta line, no
-  call to action. The palette is [ADR-0008](./0008-brutalist-mono-identity.md)'s; zero radius, no shadow,
+  call to action. *(2027-01-01, #933: this and the bullets on error correction, the QR's physical targets
+  and title fit describe the **title-only card**. An article with a store entry gets layout C, below.)* The palette is [ADR-0008](./0008-brutalist-mono-identity.md)'s; zero radius, no shadow,
   no gradient. ADR-0008 is not amended.
 - **The owner's own card is not in that set (2026-12-29, #904).** `npm run gen-owner-story -- <key>
   <pt|en>` draws one card through the same generator and template into the ignored
@@ -274,6 +277,39 @@ owner's own card, below.)*
   `pngjs` 7.0.0 (MIT, reads the committed PNG in the gate) and `@zxing/library` 0.21.3 (Apache-2.0, the
   decoder, a different codebase from the encoder; held below 0.22 because later versions declare
   `engines.node >= 24` and CI runs Node 22). All pinned exactly, none with an install script.
+
+#### Layout C, for an article with approved teasers (2027-01-01, #933)
+
+The owner on the finished title-only card: «para mim esse formato não cola para engajamento», «o qr code
+deveria vir num canto de tela apenas menor», «o corpo do story precisa ter alguns teasers», «o qr code
+deveria induzir a pessoa a ver mais escaneando o qr code». He then picked «C: ilustração e texto» on a
+decision card, over text only and over a full-bleed illustration with one large quotation. The words, the
+rules and the criteria are on [#933](https://github.com/tedeuxx/tadeumendonca-io/issues/933).
+
+- **There are two cards.** An article with an entry in `apps/fed/src/data/storyCards.ts` gets layout C;
+  every other article keeps the title-only card. No entry is the default, not an error.
+- **Top to bottom:** wordmark, illustration, its caption, title, two quoted teasers, then the scan line and
+  a call at the left and the QR at the right. The area under the call, left of the QR, is empty and at least
+  160 px high, for Instagram's link sticker. Nothing else moved: same canvas, palette, safe zone and QR
+  payload.
+- **The store's contract.** Per article: two teasers and a call in each language, and the illustration (path
+  per language, crop position, caption). A teaser is whole consecutive sentences copied exactly from that
+  edition's body. A partial entry, a teaser that is not verbatim, an unknown key or a missing image stops the
+  generator before it draws or deletes any card.
+- **Its own template**, `layoutCHtml` in `apps/fed/scripts/story-card-c.mjs`. `storyFrameHtml`,
+  `qrGeometry`, the 12 px module and `QR_ECL` are unchanged, so the video frames (#820) are too.
+- **QR:** **6 px** modules, 4-module quiet zone, against the right margin with its bottom on the lower safe
+  edge. The level is the first of **M, Q, H** whose **drawn card** decodes at 100%, 50% and 33%; never L.
+  The owner scanned a sample at 6 px with a phone camera and it opened (one card, from the image, not from a
+  published Story).
+- **Title fit:** 64, 56 or 48 px, the largest that leaves the teasers clear of the QR's row and stays within
+  six lines. The generator refuses a card in which a text overflows.
+- **The owner's card** of these articles is layout C too, with his QR.
+- **Every card is drawn before any committed card is deleted**, so a refusal leaves the set as it was.
+- **Not checked by any gate:** that the teasers carry neither the article's turn nor its closing, that the
+  crop keeps what matters in an illustration, and what a Story preview covers. A person reads them.
+- **Cost:** a committed layout C card carries an illustration, so it weighs several times a title-only one,
+  and the reader's share-to-Story downloads it.
 
 ### Rejected options that are still live
 

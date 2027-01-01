@@ -22,6 +22,7 @@ import { SITE_URL, localizedArticleRouteFor } from './routes.mjs';
 import { decodesAtEveryScale } from './story-decode.mjs';
 import { withShareUtm, AUTHOR_CAMPAIGN, STORY_SOURCE, STORY_CAMPAIGN } from '../src/lib/utm.ts';
 import { STORY_DIR, storyCardPath } from '../src/lib/storyCard.ts';
+import { STORY_CARDS } from '../src/data/storyCards.ts';
 
 export { LOCALES };
 
@@ -139,8 +140,14 @@ export function parseStoryArgs(argv, articleKeys, env = {}) {
   if (flag !== '--owner' || rest.length > 0 || !LOCALES.includes(locale)) throw new Error(STORY_USAGE);
   if (!articleKeys.includes(key)) throw new Error(`no published article "${key}". ${STORY_USAGE}`);
   const qrPayload = ownerStoryPayload(key, locale);
-  return { key, locale, qrPayload, qrEcl: qrEclFor(qrPayload), fileName: `${key}.story.${locale}.png` };
+  return { key, locale, qrPayload, qrEcl: titleCardEcl(key, qrPayload), fileName: `${key}.story.${locale}.png` };
 }
+
+/**
+ * The level of a title-only card. A layout C article (#933) has none here: its level is read off the drawn
+ * card (`renderLayoutCCard` in story-render.mjs), at its own module size.
+ */
+export const titleCardEcl = (key, qrPayload) => (Object.hasOwn(STORY_CARDS, key) ? null : qrEclFor(qrPayload));
 
 /**
  * The QR's module matrix for a payload: `matrix[row][col] === true` is a dark module.

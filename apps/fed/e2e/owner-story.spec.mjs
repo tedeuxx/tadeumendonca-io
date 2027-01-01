@@ -7,7 +7,7 @@ import { PNG } from 'pngjs';
 import { articleKeysIn } from '../scripts/og-cards.mjs';
 import { parseStoryArgs, titleFrom } from '../scripts/story-cards.mjs';
 import { decodeScaled } from '../scripts/story-decode.mjs';
-import { renderStoryCard, storyFonts } from '../scripts/story-render.mjs';
+import { drawStoryCard, storyFonts } from '../scripts/story-render.mjs';
 
 // #904 — the owner's own Story card, through the command that renders it, into the ignored
 // `.brand/distribution/`. It needs a browser and no site, which is why it sits here and not in the unit
@@ -88,10 +88,36 @@ test("every published article's owner frame decodes at 100%, 50% and 33%, in bot
       const { qrPayload, qrEcl } = parseStoryArgs(['--owner', key, locale], keys);
       const label = `${key}.${locale}`;
       const title = titleFrom(readFileSync(join(blogDir, `${label}.md`), 'utf8'), label);
-      const { png } = await renderStoryCard(page, { label, title, locale, qrPayload, qrEcl, fonts });
+      // An article with a layout C entry (#933) is drawn in layout C, as the command draws it.
+      const { png } = await drawStoryCard(page, { key, locale, title, qrPayload, qrEcl, fonts });
       const image = PNG.sync.read(png);
       for (const factor of [1, 2, 3]) expect(decodeScaled(image, factor), `${label} 1/${factor}`).toBe(qrPayload);
     }
   }
   await page.close();
+});
+
+// #933 — the same command for an article with a layout C entry: one card, 1080×1920, with his QR small in
+// the corner, and no committed card touched.
+test("renders the owner's layout C card for an article with an entry", async () => {
+  test.setTimeout(90_000);
+  const key = 'build-your-first-ai-app';
+  const file = join(outputDir, `${key}.story.en.png`);
+  const had = existsSync(file) ? readFileSync(file) : null;
+  const before = committed();
+  try {
+    const out = String(execFileSync(process.execPath, ['scripts/gen-story-cards.mjs', '--owner', key, 'en'], { cwd: app }));
+    expect(out).toMatch(/QR [MQH], \d+ modules/);
+    expect(committed()).toEqual(before);
+    const image = PNG.sync.read(readFileSync(file));
+    expect([image.width, image.height]).toEqual([1080, 1920]);
+    for (const factor of [1, 2, 3]) {
+      expect(decodeScaled(image, factor)).toBe(
+        'https://tadeumendonca.io/en/blog/build-your-first-ai-app?utm_source=instagram&utm_medium=social&utm_campaign=author-post',
+      );
+    }
+  } finally {
+    if (had) writeFileSync(file, had);
+    else if (existsSync(file)) unlinkSync(file);
+  }
 });

@@ -42,6 +42,7 @@ import { withShareUtm, STORY_CAMPAIGN } from '../src/lib/utm';
 import { storyCardPath as runtimeStoryCardPath, storyCardFileName } from '../src/lib/storyCard';
 import { HELD_KEY } from '../src/content/heldFixture';
 import { authorLink } from './gen-distribution.mjs';
+import { STORY_CARDS } from '../src/data/storyCards.ts';
 
 const root = resolve(import.meta.dirname, '..');
 const blogDir = join(root, 'src', 'content', 'blog');
@@ -49,6 +50,9 @@ const storyDir = join(root, 'public', 'story');
 
 const keys = articleKeysIn(blogDir);
 const cards = requiredStoryCards(keys);
+// The title-only cards: an article with a `STORY_CARDS` entry has layout C (#933), asserted in
+// story-card-c.test.mjs.
+const titleCards = cards.filter(({ key }) => !Object.hasOwn(STORY_CARDS, key));
 
 // ---------------------------------------------------------------------------------------------------
 // Reading the committed PNG. Every assertion below is about the FILE that ships, not about what the
@@ -167,7 +171,7 @@ describe("the owner's own card (#904)", () => {
   // The frame the command draws, for every article and language: it fits the 12px floor and decodes to
   // his link. The same frames drawn by the browser are decoded in e2e/owner-story.spec.mjs.
   it('draws a frame whose QR fits the 12px module and decodes at 100%, 50% and 33%, for every article', { timeout: 60_000 }, () => {
-    for (const { key, locale } of cards) {
+    for (const { key, locale } of titleCards) {
       const { qrPayload, qrEcl } = parseStoryArgs(['--owner', key, locale], keys);
       expect(() => storyLayout(qrGeometry(qrMatrix(qrPayload, qrEcl).length)), key).not.toThrow();
       const html = storyFrameHtml({ title: 'x', locale, qrPayload, qrEcl, fonts: FONTS });
@@ -274,7 +278,7 @@ describe('the QR matrix is deterministic (criterion 4)', () => {
 });
 
 describe('the QR physical targets, read off the committed PNG (criteria 6 to 9)', () => {
-  for (const { key, locale, path } of cards) {
+  for (const { key, locale, path } of titleCards) {
     it(`${path}: whole-pixel modules ≥ ${QR_MODULE_PX}px, a ≥4-module quiet zone, two colours, the matrix drawn exactly`, () => {
       const png = readCard(path);
       expect([png.width, png.height]).toEqual([STORY_WIDTH, STORY_HEIGHT]);
@@ -307,8 +311,10 @@ describe('the QR physical targets, read off the committed PNG (criteria 6 to 9)'
         }
       }
     });
+  }
 
-    // Criterion 9 (and the wordmark with it): nothing is drawn where Instagram overlays its interface.
+  // Criterion 9 (and the wordmark with it): nothing is drawn where Instagram overlays its interface.
+  for (const { path } of cards) {
     it(`${path}: the top and bottom ${OVERLAY_INSET}px are empty background`, () => {
       const png = readCard(path);
       const bands = [
@@ -480,7 +486,8 @@ describe('storyFrameHtml — the one frame template, QR optional', () => {
   it('is the template the Story card generator draws through — no second copy of the layout', () => {
     const gen = readFileSync(join(root, 'scripts', 'gen-story-cards.mjs'), 'utf8');
     const render = readFileSync(join(root, 'scripts', 'story-render.mjs'), 'utf8');
-    expect(gen).toMatch(/renderStoryCard\(page, \{/);
+    expect(gen).toMatch(/drawStoryCard\(page, \{/);
+    expect(render).toMatch(/renderStoryCard\(page, \{/);
     expect(render).toMatch(/storyFrameHtml\(\{ title, locale, qrPayload, qrEcl, fonts \}\)/);
     expect(`${gen}${render}`).not.toMatch(/<html|<style|position:absolute/);
   });
@@ -500,7 +507,7 @@ describe('the safe zones are shared constants, and every box sits inside them', 
     expect(box.left + box.width, `${label} right`).toBeLessThanOrEqual(STORY_WIDTH);
   };
 
-  for (const { key, locale, path } of cards) {
+  for (const { key, locale, path } of titleCards) {
     it(`${path}: the wordmark, title, rule and QR boxes sit inside the safe zone`, () => {
       const payload = storyPayload(key, locale);
       const layout = storyLayout(qrGeometry(qrMatrix(payload, qrEclFor(payload)).length));

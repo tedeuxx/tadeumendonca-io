@@ -65,6 +65,8 @@ export default defineConfig({
         // the QR payload, its geometry and the title fit. gen-story-cards.mjs is excluded from the Sonar
         // metric on the same terms as gen-og-articles.mjs: it drives a browser and has nothing left to test.
         'scripts/story-cards.mjs',
+        // #933. Layout C of the same card: its store's contract, its template and when a page fits.
+        'scripts/story-card-c.mjs',
         // #926. The two files the Story card's level choice and drawing were factored into: the decoder
         // that judges a QR, and the step that fits the title and takes the PNG, tested with the browser
         // stubbed. On this list for the reason the entries above spell out.

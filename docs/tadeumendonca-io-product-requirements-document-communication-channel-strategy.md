@@ -89,7 +89,7 @@ the text in force below stands until he rules.
 | --- | --- | --- |
 | LinkedIn | open. In force here: one bilingual post, Portuguese first, English below | neutral |
 | X | English | neutral, at the end of the thread |
-| Instagram | open. The Story card carries the title in the shared link's language | that language's address, as link and QR |
+| Instagram | open. The Story card is in the shared link's language. It carries the title; an article with approved teasers also carries its illustration, two teasers and a call to scan, with a small QR in the corner ([#933](https://github.com/tedeuxx/tadeumendonca-io/issues/933)) | that language's address, as link and QR |
 | YouTube | open. In force: one render per language | per language, as text |
 
 The LinkedIn order is his ruling of 2026-11-20, *«Portuguese wins»*
