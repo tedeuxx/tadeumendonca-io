@@ -285,9 +285,12 @@ title-only card; the "same layout" the video frames render from is the title-onl
   physical floor, the template and the `SAFE_ZONE` box checks are the title-only card's. Layout C has its
   own, in `apps/fed/scripts/story-card-c.test.mjs`.)*
 - **Three development dependencies, nothing in the browser:** `qrcode-generator` 2.0.4 (MIT, the encoder),
-  `pngjs` 7.0.0 (MIT, reads the committed PNG in the gate) and `@zxing/library` 0.21.3 (Apache-2.0, the
-  decoder, a different codebase from the encoder; held below 0.22 because later versions declare
-  `engines.node >= 24` and CI runs Node 22). All pinned exactly, none with an install script. *(2027-01-01,
+  `pngjs` 7.0.0 (MIT, reads the committed PNG in the gate) and `@zxing/library` ~~0.21.3~~ 0.23.0
+  (Apache-2.0, the decoder, a different codebase from the encoder~~; held below 0.22 because later versions
+  declare `engines.node >= 24` and CI runs Node 22~~). All pinned exactly, none with an install script.
+  *(2027-01-01, #944: struck, the hold is no longer in force. Pull request 874 moved the pin to 0.23.0 on
+  2026-12-27. That version declares `engines.node >= 24.0.0` while CI runs Node 22; the repository sets no
+  `engine-strict`, so npm does not refuse it, and the decode tests passed on Node 22.24.0.)* *(2027-01-01,
   #944: a fourth, `sharp`, for layout C only, below.)*
 
 #### Layout C, for an article with approved teasers (2027-01-01, #933)
@@ -335,8 +338,11 @@ rules and the criteria are on [#933](https://github.com/tedeuxx/tadeumendonca-io
   - **Measured** with `ls -l apps/fed/public/story/*.png` on 2027-01-01, in bytes, before and after:
     `ai-answers` pt 675,813 and 194,555, en 659,999 and 189,262; `build` pt 194,919 and 81,297, en 198,117
     and 82,543. A test holds each of the four at 270,000 or less and no larger than it was.
-  - **The cost:** the illustration loses colours. Before the encoding, a re-render reproduced all fourteen
-    committed files byte for byte, so the encoding is the only difference in the four.
+  - **The cost:** the illustration loses colours, and the anti-aliased edges outside it shift slightly too
+    (15,960 to 26,770 pixels a card outside the illustration and caption rows, by at most 24 of 255 on a
+    channel, comparing the decoded pixels with the files at `631536f`). Before the encoding, a re-render
+    reproduced all fourteen committed files byte for byte, so the encoding is the only difference in the
+    four.
   - **The title-only card and the owner's card are not encoded.** The first is already small. The second is
     never downloaded by a reader: the owner uploads it himself, so it keeps every colour.
   - **`sharp` 0.35.6, Apache-2.0, a development dependency only**, pinned exactly, with no install script
