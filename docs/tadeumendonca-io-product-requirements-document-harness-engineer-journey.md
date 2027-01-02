@@ -259,12 +259,15 @@ He set no number, so there is no target here.
 | `README.md` and the description in the root `package.json` | they carry the current mission. The first also describes the book, the surfaces and the articles list, which section 1 replaces |
 | `funnel-review` | its reading marks are for each article, and a short record may be too short to have them |
 | ADR-0005 and ADR-0036 | their social card, tagging and share-address rules are written for articles. The implementation amends them |
+| [ADR-0053](./adr/0053-this-library-records-presence-and-site-architecture-one-document-per-capability.md), *Lean by design*, and the repository's description on GitHub | both state the current mission. The record also calls the code the public workshop of the writing, and asks for a revisit when the mission or the surfaces shift |
 | `/analytics` page | it lists the events that the site sends, and changes only if the record pages add or change one |
 
 ## Out of scope
 
 - An MCP server, hosted or local, a search service or any backend.
-- Rewriting the seven articles as records.
+- Rewriting the seven articles as records, or changing their text. One of them,
+  `ai-answers-in-seconds-you-dont-have-to`, closes with the current mission and keeps it, as dated writing (proposed).
+  The note of `my-commitment` is the exception.
 - Changing the channels or their jobs, the CV or the LinkedIn profile.
 - The open Issues for long articles. The next backlog grooming takes each one (proposed).
 - New guards for third-party data in the catalog. The rules that already bind every public text stay in force.
