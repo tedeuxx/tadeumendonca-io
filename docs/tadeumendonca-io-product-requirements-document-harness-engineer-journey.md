@@ -34,11 +34,13 @@ use it.
 the feature that answers it. The line that holds them together is personal: *"my journey as a Harness Engineer"*.
 
 **Ruled, the aim:** *"I want the site to become the place that someone who runs into a problem, while learning to use
-harness tools, starts to visit for ideas on how to solve it."* A record is therefore a starting point, and not a recipe.
+harness tools, starts to visit for ideas on how to solve it."* What follows from it (*proposed*): a record is a starting
+point, and not a recipe.
 
-**Ruled, the name:** the section is called **Solution Log**, the same in both languages, at `/solution-log`. The name
-has to make clear what a reader finds there. **Proposed**, the line under it, whose published words are his to approve:
-*"What got in my way as a Harness Engineer, how I solved it, and the proof that it worked."*
+**Ruled, the name:** the section is called **Solution Log**. The name has to make clear what a reader finds there.
+**Proposed:** the name is the same in both languages, at `/pt/solution-log` and `/en/solution-log`. Also proposed is the
+line under it, whose published words are his to approve: *"What got in my way as a Harness Engineer, how I solved it,
+and the proof that it worked."*
 
 It has two jobs:
 
@@ -55,7 +57,8 @@ Today `AGENTS.md` says that the harness is *"the workshop, not the mission"*, an
 `my-commitment`, in both languages, tells readers that it is *"my workshop, not my subject"*. Both sentences go. The
 words that replace them are open decision 1.
 
-**Ruled:** the CV and the LinkedIn profile do not change. He sees them as already in line with this message.
+**Ruled:** the CV and the LinkedIn profile do not change. He sees them as already in line with this message. The CV
+headline therefore keeps its words about learning in public, on purpose.
 
 ### 2. Readers
 
@@ -71,7 +74,9 @@ of what the owner reviews here.
 **Ruled:** the people who use AI at work outside software, and the ones who use it in their personal life, *"stay in the
 plan"*. **Proposed:** their records show harness features in everyday situations. None of the sampled cases is about
 either, and both source repositories are about software work, so these records come from interviews with him and not
-from the sweep of section 8.
+from the sweep of section 8. The fields stay the same: the source is the interview, named as such, and "Where it is
+applied" may link to the public documentation of the feature when no file of his exists. A public proof is still
+required.
 
 ### 3. The record
 
@@ -98,6 +103,8 @@ feature, *"with the rationale for its use that we acquired by learning, and evid
   feature lives in this repository and not in `phw`, the link points here.
 - **The link names a release tag, never `main`** (proposed). The file that a record explains then stays the one it
   explained.
+- **A record has no closing reflection, no signature, and no cover and footer pair** (proposed). The sample had none of
+  them. Its preview card is generated, as the other pages have.
 - **The title follows `published-voice`**: its subject is the reader's situation. The personal line names the series,
   not each record.
 
@@ -144,9 +151,10 @@ flowchart LR
 **Proposed:**
 
 - **The landing page** (ruled) is *"a feed"*: what was published in every section, in a single place. Today it shows the
-  list of articles and four portfolio entries, and no feed. The order is newest first, each item names its section, and
-  the same feed is also served as RSS (proposed). A shortcut to the Solution Log at the top serves a reader who arrives
-  with a problem (proposed). Which sections have a publication date for the feed is checked when it is built.
+  list of articles and two portfolio entries, and no feed. The order is newest first, each item names its section, and
+  the same feed is also served as RSS, one for each language (proposed). A shortcut to the Solution Log at the top
+  serves a reader who arrives with a problem (proposed). Which sections have a publication date for the feed is checked
+  when it is built.
 - **The Solution Log** lists the records, newest first, with a filter by type of mechanism.
 - **One page for each record**, in Portuguese and English as the rest of the site. As an article does, it has a slug for
   each language and a share address with no language. Addresses are permanent, so this is settled before the first
@@ -173,7 +181,7 @@ What makes it work, each one testable:
 
 - **The page, the Markdown and the index come from the same source**, so they cannot disagree.
 - **Every published record is in the index, in both languages.** A held record or a pending revision is in none of the
-  Markdown, the index or `/llms.txt`.
+  Markdown, the index, `/llms.txt`, the landing feed or its RSS.
 - **Given a problem in plain words, the skill returns the matching record**: its address, its file and the version.
 - **The skill never takes status 200 as proof.** Any missing file still answers 200 with the landing page, so the skill
   and the test after a deploy check the content type, and that the JSON parses.
@@ -193,7 +201,7 @@ retroactively."* He also offered interviews: *"If you need to, interview me for 
 
 **Ruled:** the records come out one at a time, from the first one. *"We can treat it as a queue of Issues and do one at
 a time, publishing as we go. All at once is not a good strategy for digital."* The initial load fills that queue; it is
-never published as a batch, on the site or on the channels. There is no fixed pace.
+never published as a batch, on the site or on the channels. He set no pace.
 
 On 2027-01-01 there were 451 closed Issues in `phw` and 296 here, by `gh api -X GET search/issues -f
 q='repo:<owner>/<name> is:issue is:closed' --jq .total_count`.
@@ -213,8 +221,8 @@ when needed"*. The text is always there. A video never holds a record back, as t
 
 **Ruled:** every new record goes to every target channel. *"Every new record in the log should generate an Issue, so
 that we produce the content and publish it on all the target channels."* The channels and the format of each one stay as
-the channel strategy sets them. What follows from it: the pace of new records is also the pace of the channels, and the
-strategy's one piece for each sprint no longer sets it.
+the channel strategy sets them. **Proposed**, as what follows from it and from the queue of section 8: the pace of new
+records is also the pace of the channels, and it replaces the strategy's one piece for each sprint.
 
 **Ruled:** the next publication comes out in this format. There is no date: the current focus is the product, not
 publishing.
@@ -228,8 +236,9 @@ He set no number, so there is no target here.
 
 - **The three months start** with the first published record.
 - **Traffic** is compared with October 2026, which had 41 sessions, 17 of them engaged, by `node
-  apps/fed/scripts/funnel-ga4.mjs 2026-10-01 2026-10-31`. Two limits: only readers who accepted analytics are counted,
-  and two articles were launched that month, so it is not a quiet month.
+  apps/fed/scripts/funnel-ga4.mjs 2026-10-01 2026-10-31`. Three limits: only readers who accepted analytics are counted;
+  two articles were launched that month, so it is not a quiet month; and the owner's own visits were not marked before
+  2026-10-15, so some of the 22 sessions up to 14 October may be his.
 - **Reactions** are written down for each record, on the Issue that produced it.
 - **Supporting signs:** a visit that lands directly on a record, and a reader who comes back.
 - **Agents are not measured.** One that reads the files does not appear in Google Analytics, and the site keeps no
@@ -240,10 +249,10 @@ He set no number, so there is no target here.
 | Surface | What has to change |
 | --- | --- |
 | `AGENTS.md`, the mission, and the note in `my-commitment.pt.md` and `my-commitment.en.md` | they say that the harness is the workshop and not the subject, which section 1 reverses |
-| `published-voice` | it describes articles of 900 to 1,300 words and has no short record. Rules 27, 28 and 30 (the ongoing book, the closing reflection, the cover and footer pair) are written for every article, and nothing says which of them bind a record. Rule 29 says that harness engineering is never mandatory subject matter, and rule 27 that the site is an ongoing book: section 1 reverses the first and replaces the second |
+| `published-voice` | it describes articles of 900 to 1,300 words and has no short record. Rules 27, 28 and 30 (the ongoing book, the closing reflection, the cover and footer pair) are written for every article, and section 3 proposes that the last two do not bind a record. Rule 29 says that harness engineering is never mandatory subject matter, and rule 27 that the site is an ongoing book: section 1 reverses the first and replaces the second |
 | The landing texts, the site description for search and previews, and the default social card with its alternative text (`messages.ts`, `site.ts`, `index.html`, `og-copy.mjs`), with the tests that pin them | they carry the current mission (open decision 1) |
 | `content-publishing` and the content agents | the steps assume an article with a cover and a footer image |
-| Channel strategy | it counts one article for each sprint, and its posts link to an article. Section 9 makes the record the unit, with no count for each sprint |
+| Channel strategy | it counts one article for each sprint, and its posts link to an article. Section 9 proposes the record as the unit, with no count for each sprint |
 | `AGENTS.md`, *What this repository is* and *The routes* | they list the site's surfaces without the catalog |
 | Landing page | it has no feed across the sections |
 | `README.md` and the description in the root `package.json` | they carry the current mission. The first also describes the book, the surfaces and the articles list, which section 1 replaces |
