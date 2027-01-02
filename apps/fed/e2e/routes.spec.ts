@@ -179,8 +179,8 @@ test.describe('routes', () => {
       expect(res.headers()['content-type'], src).toContain('image/png');
     }
 
-    // THE CLAIM ITSELF, on the served build. Four published sentences on /architecture say the only
-    // third party at runtime is analytics, and analytics has not been consented to here — so before
+    // THE CLAIM ITSELF, on the served build. /architecture publishes that YouTube is reached only on a
+    // click and analytics only on consent, and neither has happened here — so before
     // the click this list must be empty. It was not: the facade fetched i.ytimg.com/vi/<id>/… on
     // render, and every check above passed anyway, because none of them was looking at the network.
     expect(requested.length, 'nothing recorded means this assertion cannot fail').toBeGreaterThan(0);

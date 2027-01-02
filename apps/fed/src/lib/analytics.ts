@@ -1,8 +1,9 @@
 // Google Analytics 4, loaded ONLY after explicit consent — the same "nothing third-party until the
 // reader asks" property the VideoEmbed facade preserves (ADR-0002). This is deliberately NOT Google
 // Consent Mode v2: that loads gtag.js immediately and pings Google with a denied signal before the
-// reader has chosen. Here nothing reaches Google until Accept. On Reject (or before a choice) the
-// script is never injected, no cookie is ever set, and no request is ever made.
+// reader has chosen. Here nothing reaches Google Analytics until Accept. On Reject (or before a choice)
+// the script is never injected, so analytics sets no cookie and makes no request. The gate holds
+// analytics only: a click on a video reaches YouTube whatever the choice (components/VideoEmbed.tsx).
 //
 // Inert when VITE_GA_MEASUREMENT_ID is unset: loadAnalytics() no-ops, so `vite preview`, the build-time
 // prerender and the E2E run never emit a hit. Production sets the id in the deploy workflow.
