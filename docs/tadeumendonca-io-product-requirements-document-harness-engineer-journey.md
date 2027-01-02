@@ -7,8 +7,8 @@
   site, no backend), [ADR-0005](./adr/0005-og-coverage-every-public-url.md) (social metadata on every public page) and
   [ADR-0036](./adr/0036-per-locale-urls-prerender-hreflang.md) (one address per language). The channels and their jobs
   stay as the [communication and channel
-  strategy](./tadeumendonca-io-product-requirements-document-communication-channel-strategy.md) sets them; its audiences
-  are in question (section 2 and open decision 7)
+  strategy](./tadeumendonca-io-product-requirements-document-communication-channel-strategy.md) sets them, and so do its
+  three audiences
 - **Next step:** `prd-to-issues`, when the owner asks for it
 
 Quotes are the owner's words from that interview, translated from Portuguese. **Ruled** means that he said it, chose it
@@ -33,6 +33,13 @@ use it.
 **Ruled.** The site is a catalog and log of agent harness features: short records, each one a problem that he met and
 the feature that answers it. The line that holds them together is personal: *"my journey as a Harness Engineer"*.
 
+**Ruled, the aim:** *"I want the site to become the place that someone who runs into a problem, while learning to use
+harness tools, starts to visit for ideas on how to solve it."* A record is therefore a starting point, and not a recipe.
+
+**Ruled, the name:** the section is called **Solution Log**, the same in both languages, at `/solution-log`. The name
+has to make clear what a reader finds there. **Proposed**, the line under it, whose published words are his to approve:
+*"What got in my way as a Harness Engineer, how I solved it, and the proof that it worked."*
+
 It has two jobs:
 
 - **Support others on the same path.** *"The site should be an easy-access repository that supports other people on the
@@ -48,16 +55,23 @@ Today `AGENTS.md` says that the harness is *"the workshop, not the mission"*, an
 `my-commitment`, in both languages, tells readers that it is *"my workshop, not my subject"*. Both sentences go. The
 words that replace them are open decision 1.
 
+**Ruled:** the CV and the LinkedIn profile do not change. He sees them as already in line with this message.
+
 ### 2. Readers
 
 | Reader | What they take away | Status |
 | --- | --- | --- |
 | A professional with a background similar to his | the mindset: how to decide, and not only what to configure | ruled as a reader; as the main one, *proposed* |
-| The three audiences of the channel strategy | a problem they recognise and a test they can run | two of the three are open: decision 7 |
+| The three audiences of the channel strategy | a problem they recognise and a test they can run | ruled: all three stay |
 | An agent harness session | the same record, in a form that it can search and read | ruled |
 
 The channel strategy ranks none of its three audiences above the others. A main reader would change that, so it is part
 of what the owner reviews here.
+
+**Ruled:** the people who use AI at work outside software, and the ones who use it in their personal life, *"stay in the
+plan"*. **Proposed:** their records show harness features in everyday situations. None of the sampled cases is about
+either, and both source repositories are about software work, so these records come from interviews with him and not
+from the sweep of section 8.
 
 ### 3. The record
 
@@ -129,8 +143,14 @@ flowchart LR
 
 **Proposed:**
 
-- **A list of records**, newest first, with a filter by type of mechanism.
-- **One page for each record**, at its own address in each language, in Portuguese and English as the rest of the site.
+- **The landing page** (ruled) is *"a feed"*: what was published in every section, in a single place. Today it shows the
+  list of articles and four portfolio entries, and no feed. The order is newest first, each item names its section, and
+  the same feed is also served as RSS (proposed). A shortcut to the Solution Log at the top serves a reader who arrives
+  with a problem (proposed). Which sections have a publication date for the feed is checked when it is built.
+- **The Solution Log** lists the records, newest first, with a filter by type of mechanism.
+- **One page for each record**, in Portuguese and English as the rest of the site. As an article does, it has a slug for
+  each language and a share address with no language. Addresses are permanent, so this is settled before the first
+  record.
 - **The articles remain where they are**, and their addresses do not change.
 
 ### 7. What an agent reads
@@ -171,6 +191,10 @@ install and gives nothing that the skill does not. It can be reconsidered if the
 **Ruled:** *"We should sweep the Issues and the git repositories of each project to generate the initial load
 retroactively."* He also offered interviews: *"If you need to, interview me for the reconstruction."*
 
+**Ruled:** the records come out one at a time, from the first one. *"We can treat it as a queue of Issues and do one at
+a time, publishing as we go. All at once is not a good strategy for digital."* The initial load fills that queue; it is
+never published as a batch, on the site or on the channels. There is no fixed pace.
+
 On 2027-01-01 there were 451 closed Issues in `phw` and 296 here, by `gh api -X GET search/issues -f
 q='repo:<owner>/<name> is:issue is:closed' --jq .total_count`.
 
@@ -178,7 +202,7 @@ q='repo:<owner>/<name> is:issue is:closed' --jq .total_count`.
 
 1. The sweep reads both repositories and writes candidates to Notion. It publishes nothing.
 2. It drops a candidate with no harness feature in it, and marks each other one as with or without public proof.
-3. He selects from the ones with proof.
+3. He selects from the ones with proof, and each one he selects becomes an Issue in the queue.
 4. Where the Issue does not hold his reasoning, he is interviewed, one question at a time.
 5. Each selected record follows the normal content route: written, reviewed and approved by him before it is published.
 
@@ -187,8 +211,29 @@ q='repo:<owner>/<name> is:issue is:closed' --jq .total_count`.
 **Ruled:** a record *"can have a text version and a short-video version, used according to the strategy of each channel
 when needed"*. The text is always there. A video never holds a record back, as the channel strategy already says.
 
+**Ruled:** every new record goes to every target channel. *"Every new record in the log should generate an Issue, so
+that we produce the content and publish it on all the target channels."* The channels and the format of each one stay as
+the channel strategy sets them. What follows from it: the pace of new records is also the pace of the channels, and the
+strategy's one piece for each sprint no longer sets it.
+
 **Ruled:** the next publication comes out in this format. There is no date: the current focus is the product, not
 publishing.
+
+### 10. How we know that it works
+
+**Ruled:** asked what success looks like in three months, he answered *"more traffic, and reactions on the channels"*.
+He set no number, so there is no target here.
+
+**Proposed**, as how to read it:
+
+- **The three months start** with the first published record.
+- **Traffic** is compared with October 2026, which had 41 sessions, 17 of them engaged, by `node
+  apps/fed/scripts/funnel-ga4.mjs 2026-10-01 2026-10-31`. Two limits: only readers who accepted analytics are counted,
+  and two articles were launched that month, so it is not a quiet month.
+- **Reactions** are written down for each record, on the Issue that produced it.
+- **Supporting signs:** a visit that lands directly on a record, and a reader who comes back.
+- **Agents are not measured.** One that reads the files does not appear in Google Analytics, and the site keeps no
+  access log.
 
 ## What this makes stale
 
@@ -196,10 +241,11 @@ publishing.
 | --- | --- |
 | `AGENTS.md`, the mission, and the note in `my-commitment.pt.md` and `my-commitment.en.md` | they say that the harness is the workshop and not the subject, which section 1 reverses |
 | `published-voice` | it describes articles of 900 to 1,300 words and has no short record. Rules 27, 28 and 30 (the ongoing book, the closing reflection, the cover and footer pair) are written for every article, and nothing says which of them bind a record. Rule 29 says that harness engineering is never mandatory subject matter, and rule 27 that the site is an ongoing book: section 1 reverses the first and replaces the second |
-| The landing texts, the site description for search and previews, the alternative text of the default social card and the headline of the CV (`messages.ts`, `site.ts`, `index.html`, `profile.ts`), with the tests that pin them | they carry the current mission (open decision 1) |
+| The landing texts, the site description for search and previews, and the default social card with its alternative text (`messages.ts`, `site.ts`, `index.html`, `og-copy.mjs`), with the tests that pin them | they carry the current mission (open decision 1) |
 | `content-publishing` and the content agents | the steps assume an article with a cover and a footer image |
-| Channel strategy | it counts one article for each sprint, and its posts link to an article. Two of its three audiences are in question (open decision 7) |
+| Channel strategy | it counts one article for each sprint, and its posts link to an article. Section 9 makes the record the unit, with no count for each sprint |
 | `AGENTS.md`, *What this repository is* and *The routes* | they list the site's surfaces without the catalog |
+| Landing page | it has no feed across the sections |
 | `README.md` and the description in the root `package.json` | they carry the current mission. The first also describes the book, the surfaces and the articles list, which section 1 replaces |
 | `funnel-review` | its reading marks are for each article, and a short record may be too short to have them |
 | ADR-0005 and ADR-0036 | their social card, tagging and share-address rules are written for articles. The implementation amends them |
@@ -209,28 +255,13 @@ publishing.
 
 - An MCP server, hosted or local, a search service or any backend.
 - Rewriting the seven articles as records.
-- Changing the channels or their jobs.
+- Changing the channels or their jobs, the CV or the LinkedIn profile.
+- The open Issues for long articles. The next backlog grooming takes each one (proposed).
 - New guards for third-party data in the catalog. The rules that already bind every public text stay in force.
 
 ## Open decisions
 
-Each is written as open, not guessed.
+One is left, written as open and not guessed.
 
-1. **The words of the new mission**, on every surface that the table above names. The direction is ruled (section 1);
-   the text that readers see is his to approve.
-2. **What one record triggers on the channels**: a LinkedIn post, a thread and a Story for each one, or only for
-   selected ones, and whether it counts as the piece of the sprint. The first load cannot be cut into Issues before
-   this.
-3. **How we know that it works.** An agent that reads the files does not appear in Google Analytics, and the site keeps
-   no access log. The measure for people and the one for agents are both undecided.
-4. **Where "Harness Engineer" appears** beyond the name of the series. Positioning is his to decide, and it would also
-   touch the CV, the landing page and the profiles.
-5. **The name and the address of the catalog**, and whether it takes the place of the articles list on the landing page.
-   In this repository "catalog" already means the portfolio. Addresses are permanent, so this also settles, before the
-   first record, whether a record has a share address with no language and a slug for each language, as an article does.
-6. **How many records the first load publishes**, and whether they come out together or one at a time.
-7. **What the site gives the readers outside software work**, and the ones who use AI in their personal life. The
-   channel strategy counts both as audiences, and the site now speaks only of the journey as a Harness Engineer. Either
-   records are written for them about harness features, or the strategy drops them. None of the sampled cases is about
-   either.
-8. **The open Issues for long articles**: whether each one becomes a record, stays as it is or is closed.
+1. **The words of the new mission**, on every surface that the table above names. The direction and the aim are ruled
+   (section 1); the text that readers see is his to approve.
