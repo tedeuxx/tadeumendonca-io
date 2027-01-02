@@ -111,6 +111,8 @@ test("renders the owner's layout C card for an article with an entry", async () 
     expect(committed()).toEqual(before);
     const image = PNG.sync.read(readFileSync(file));
     expect([image.width, image.height]).toEqual([1080, 1920]);
+    // #944: the owner's card is not palette-encoded; byte 25 of a PNG is its colour type, 3 being a palette.
+    expect(readFileSync(file)[25]).not.toBe(3);
     for (const factor of [1, 2, 3]) {
       expect(decodeScaled(image, factor)).toBe(
         'https://tadeumendonca.io/en/blog/build-your-first-ai-app?utm_source=instagram&utm_medium=social&utm_campaign=author-post',

@@ -24,10 +24,12 @@
 // the modal when opened), and a module-level cache makes them share one request. A failed load is
 // dropped from the cache, so a later mount can try again.
 //
-// WHAT IT COSTS: a reader on a capable phone downloads the card on every article visit, whether or not
-// they share: 30,512 to 675,813 bytes (2027-01-01, from `ls -l apps/fed/public/story/*.png`), the
-// upper part being the cards with an illustration (#933). That is the price of keeping the activation; the alternative order
-// (fetch on click) is the one the issue rules out.
+// WHAT IT COSTS: a reader on a capable phone requests the card on every article visit, whether or not
+// they share. The card is published `no-cache` (#943), so the full body, 30,512 to 194,555 bytes
+// (2027-01-01, from `ls -l apps/fed/public/story/*.png`), comes down the first time, when the card changed,
+// or when the browser no longer holds it; otherwise the answer is a 304 with no body. The upper sizes are
+// the cards with an illustration (#933), written as palette PNGs to weigh less (#944). That is the price of
+// keeping the activation; the alternative order (fetch on click) is the one the issue rules out.
 import { useEffect, useState } from 'react';
 import type { Locale } from '../i18n/config';
 import { isPrerender } from '../lib/localeSuggestion';

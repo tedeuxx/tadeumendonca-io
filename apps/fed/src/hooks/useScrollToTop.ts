@@ -10,8 +10,8 @@
 //
 // THREE BRANCHES, and the order between them is the whole design:
 //
-// 1. POP (back / forward) — DO NOTHING. A reader who opens an article and presses back expects to
-//    return to the row they were looking at, not to the top of a list they already scrolled once.
+// 1. POP (back / forward) — DO NOTHING, except on the FIRST run (1b). A reader who opens an article
+//    and presses back expects to return to the row they were looking at, not to the top of a list they already scrolled once.
 //    `history.scrollRestoration` defaults to 'auto', so the browser restores that offset itself;
 //    the only thing this hook has to do is stay out of its way. This is the branch a naive
 //    scroll-to-top-on-every-navigation gets wrong, and it is invisible in a forward-only test.
@@ -21,6 +21,19 @@
 //    tick rather than after a round trip. "Every page renders synchronously" would be false: that
 //    page paints an `Empty` first. A page that genuinely FETCHED its body would need its own
 //    restore, and that is a different fix than this one.)
+//
+// 1b. The first run, on a URL with a fragment — SCROLL TO IT, if nobody else has placed the reader.
+//    The first entry is always a POP, and the browser's own scroll to the fragment can be LOST:
+//    `createRoot` (main.tsx) replaces every prerendered node, the target included, and when that
+//    swap comes before `load`, with no frame rendered since parsing ended, Chromium never starts the
+//    scroll (#952). So a link to `/en/#contato` from another page left the reader at the top.
+//    INSTANTLY, as in branch 3: this is an arrival, and an animation would aim at a layout the web
+//    fonts still move. The repair stays out of the way in two cases: an offset other than 0 (the
+//    reader, or the browser, already moved), and a `reload` or `back_forward` document, where the
+//    browser restores the reader's own offset, possibly after this effect has run.
+//
+//    "First" is the ref below being unset, so StrictMode's second effect run in development does not
+//    count: refs survive it.
 //
 // 2. A hash target — SCROLL TO IT, never to the top. `/blog` → `/#artigos` is a live redirect
 //    (App.tsx) and `RootRedirect` preserves the hash when it re-prefixes an unprefixed URL, so a
@@ -41,9 +54,10 @@
 //    is `smooth` here, so omitting it makes every route change animate the whole page upward before
 //    settling. A route change is not an anchor jump; it should be already-there on first paint.
 //
-// HYDRATION. The prerendered pages hydrate at navigation type POP (the initial entry always is), so
-// branch 1 returns early and this hook performs no scroll during hydration — a reader arriving
-// straight at an article URL sees no jump on first paint. The redirects that DO run at load
+// AT LOAD. The app renders over the prerendered page at navigation type POP (the initial entry
+// always is). Without a fragment this hook performs no scroll then — a reader arriving straight at
+// an article URL sees no jump on first paint. With a fragment, 1b applies. The prerender itself
+// visits no URL with a fragment (scripts/routes.mjs). The redirects that DO run at load
 // (`RootRedirect`, the superseded-slug `<Navigate>`) are REPLACEs onto a document already at the
 // top, so their scroll-to-top is a no-op in practice.
 import { useEffect, useRef } from 'react';
@@ -86,6 +100,18 @@ function decodeHash(raw: string): string {
   }
 }
 
+// A reload or a history traversal: the browser restores the offset the reader left, so the first run
+// must not move them. Read from the DOCUMENT's navigation entry, because the router calls every
+// first entry a POP.
+function restoresReaderOffset(): boolean {
+  const [entry] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
+  return entry?.type === 'reload' || entry?.type === 'back_forward';
+}
+
+function hashTarget(hash: string): HTMLElement | null {
+  return hash ? document.getElementById(decodeHash(hash.slice(1))) : null;
+}
+
 export function useScrollToTop(): void {
   const { pathname, hash } = useLocation();
   const navigationType = useNavigationType();
@@ -100,7 +126,12 @@ export function useScrollToTop(): void {
     const from = previousPathname.current;
     previousPathname.current = pathname;
 
-    if (navigationType === NavigationType.Pop) return;
+    if (navigationType === NavigationType.Pop) {
+      if (from === null && window.scrollY === 0 && !restoresReaderOffset()) {
+        hashTarget(hash)?.scrollIntoView({ behavior: 'instant' });
+      }
+      return;
+    }
 
     // The PT/EN toggle (`i18n/context.tsx:49`) calls `navigate()` with no `replace`, so it arrives
     // here as a PUSH carrying the current hash — indistinguishable, without this check, from opening
@@ -108,15 +139,13 @@ export function useScrollToTop(): void {
     // purely for changing language, which is a worse defect than the one this hook was written for.
     if (from !== null && isSameDocumentInAnotherLanguage(from, pathname)) return;
 
-    if (hash) {
-      const target = document.getElementById(decodeHash(hash.slice(1)));
-      if (target) {
-        target.scrollIntoView();
-        return;
-      }
-      // A hash naming nothing on the page falls through to the top: the reader is being shown the
-      // page from its start, which is where it is rendering anyway.
+    const target = hashTarget(hash);
+    if (target) {
+      target.scrollIntoView();
+      return;
     }
+    // A hash naming nothing on the page falls through to the top: the reader is being shown the
+    // page from its start, which is where it is rendering anyway.
 
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
   }, [pathname, hash, navigationType]);

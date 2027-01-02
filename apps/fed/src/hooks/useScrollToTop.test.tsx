@@ -1,4 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { StrictMode } from 'react';
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import { MemoryRouter, useNavigate } from 'react-router';
 import { useScrollToTop } from './useScrollToTop';
@@ -74,8 +75,8 @@ function mount(initialEntries: string[] = ['/pt/'], onRender?: () => void) {
 describe('useScrollToTop', () => {
   it('scrolls to the top on a PUSH navigation — the reported defect', () => {
     mount();
-    // The initial entry is a POP, so mounting must not scroll: this is the hydration case, where a
-    // reader arriving straight at an article URL would otherwise see a jump on first paint.
+    // The initial entry is a POP and carries no fragment, so mounting must not scroll: a reader
+    // arriving straight at an article URL would otherwise see a jump on first paint.
     expect(scrollTo).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole('button', { name: 'push' }));
@@ -157,6 +158,72 @@ describe('useScrollToTop', () => {
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, left: 0, behavior: 'instant' });
   });
 
+  // The browser's own scroll to a fragment can be lost when the app renders over the prerendered page
+  // (#952). The first run repairs it, and only when nobody else has placed the reader.
+  describe('the first run, on a URL with a fragment', () => {
+    let section: HTMLElement;
+
+    beforeEach(() => {
+      section = document.createElement('section');
+      section.id = 'artigos';
+      document.body.appendChild(section);
+    });
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+      Reflect.deleteProperty(window, 'scrollY');
+      Object.defineProperty(window, 'scrollY', { configurable: true, writable: true, value: 0 });
+    });
+
+    const documentNavigation = (type: string) =>
+      vi.spyOn(performance, 'getEntriesByType').mockReturnValue([{ type } as unknown as PerformanceEntry]);
+
+    it('scrolls to the fragment when the offset is 0', () => {
+      documentNavigation('navigate');
+      mount(['/pt/#artigos']);
+      expect(scrollIntoView).toHaveBeenCalledTimes(1);
+      expect(scrollIntoView.mock.instances[0]).toBe(section);
+      expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'instant' });
+      expect(scrollTo).not.toHaveBeenCalled();
+    });
+
+    it('scrolls once under StrictMode, which runs the effect twice', () => {
+      render(
+        <StrictMode>
+          <MemoryRouter initialEntries={['/pt/#artigos']}>
+            <Harness />
+          </MemoryRouter>
+        </StrictMode>,
+      );
+      expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not scroll when the reader is already away from the top', () => {
+      Object.defineProperty(window, 'scrollY', { configurable: true, writable: true, value: 400 });
+      mount(['/pt/#artigos']);
+      expect(scrollIntoView).not.toHaveBeenCalled();
+      expect(scrollTo).not.toHaveBeenCalled();
+    });
+
+    it.each(['reload', 'back_forward'])('does not scroll on a %s document', (type) => {
+      documentNavigation(type);
+      mount(['/pt/#artigos']);
+      expect(scrollIntoView).not.toHaveBeenCalled();
+      expect(scrollTo).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['no hash', '/pt/'],
+      ['an unknown hash', '/pt/#nothing-here'],
+      ['a malformed hash', '/pt/#%zz'],
+    ])('does not scroll with %s', (_name, entry) => {
+      documentNavigation('navigate');
+      mount([entry]);
+      expect(scrollIntoView).not.toHaveBeenCalled();
+      expect(scrollTo).not.toHaveBeenCalled();
+    });
+  });
+
   // The PT/EN toggle is a PUSH, so without an explicit exemption it reads as "opened a new page" and
   // throws the reader to the top for changing language. Same content, re-rendered — position is kept.
   describe('the PT/EN locale switch', () => {
@@ -180,6 +247,7 @@ describe('useScrollToTop', () => {
       document.body.appendChild(section);
 
       mount(['/pt/architecture#artigos']);
+      scrollIntoView.mockClear(); // the first run scrolls to the fragment; this is about the toggle
       fireEvent.click(screen.getByRole('button', { name: 'toggle-en' }));
       expect(scrollTo).not.toHaveBeenCalled();
       expect(scrollIntoView).not.toHaveBeenCalled();
