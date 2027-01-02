@@ -32,7 +32,9 @@
   chosen per payload, #926) · **amended 2027-01-01** (*The vertical Story card* gains a second layout, C, for
   an article with approved teasers: illustration, title, two teasers, a call and a small QR in the corner,
   #933) · **amended 2027-01-01** (*The vertical Story card*: a committed layout C card is a palette PNG of at
-  most 256 colours, encoded by `sharp`, a development dependency, #944)
+  most 256 colours, encoded by `sharp`, a development dependency, #944) · **amended 2027-01-01** (*Amendment (2026-12-28)*: the
+  languages of LinkedIn posts, Shorts and Stories are no longer open; all three are in both, LinkedIn one
+  post with Portuguese first, Shorts and Stories one version per language, X English only, #954)
 - **Capability:** `publication-and-distribution`
 - **Date:** 2026-07-22
 - **Deciders:** the owner
@@ -1116,9 +1118,11 @@ struck in place.
 
 - **A piece is published when the LinkedIn post and the X thread are out.** The Story is noted. A Short
   never holds a piece back and never counts, so no post waits for a video. *(A default he may change.)*
-- **Language: X is English only.** The languages of LinkedIn posts, Shorts and Stories are **open**, and
-  the text in force stands until he rules: LinkedIn bilingual, Portuguese first (the 2026-12-05 amendment
-  above); Shorts one render per language; the Story card in the shared link's language.
+- **Language: X is English only.** ~~The languages of LinkedIn posts, Shorts and Stories are **open**, and
+  the text in force stands until he rules:~~ *(struck 2027-01-01,
+  [#954](https://github.com/tedeuxx/tadeumendonca-io/issues/954): he ruled that all three are in both
+  languages; a Short and a Story have one version per language.)* LinkedIn bilingual, Portuguese first (the
+  2026-12-05 amendment above); Shorts one render per language; the Story card in the shared link's language.
   `published-voice` rule 19 follows that order since 2026-12-28. ~~*(2026-12-29, #904: the owner's link is
   the neutral one, so the default for his own Story is `pt` or `en`, his pick per article; open to his
   change.)*~~ *(struck 2026-12-31, #926: the kit prints a Story link for each language, each naming it. Which

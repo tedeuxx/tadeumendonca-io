@@ -82,15 +82,17 @@ publication is incomplete until it exists on all three in the same batch.~~ *(St
 
 ### 4. Language
 
-**X is in English only** (2026-12-28). **The languages of LinkedIn posts, Shorts and Stories are open**;
-the text in force below stands until he rules.
+**X is in English only** (2026-12-28). ~~**The languages of LinkedIn posts, Shorts and Stories are open**;
+the text in force below stands until he rules.~~ *(Struck 2027-01-01,
+[#954](https://github.com/tedeuxx/tadeumendonca-io/issues/954): all three are in both languages. LinkedIn is
+one post, Portuguese first and English below; Shorts and Stories have one version per language.)*
 
 | Channel | Language | Link |
 | --- | --- | --- |
-| LinkedIn | open. In force here: one bilingual post, Portuguese first, English below | neutral |
+| LinkedIn | ~~open. In force here:~~ *(2027-01-01, #954)* one bilingual post, Portuguese first, English below | neutral |
 | X | English | neutral, at the end of the thread |
-| Instagram | open. The Story card is in the shared link's language. It carries the title; an article with approved teasers also carries its illustration, two teasers and a call to scan, with a small QR in the corner ([#933](https://github.com/tedeuxx/tadeumendonca-io/issues/933)) | that language's address, as link and QR |
-| YouTube | open. In force: one render per language | per language, as text |
+| Instagram | ~~open.~~ *(2027-01-01, #954)* One version per language. The Story card is in the shared link's language. It carries the title; an article with approved teasers also carries its illustration, two teasers and a call to scan, with a small QR in the corner ([#933](https://github.com/tedeuxx/tadeumendonca-io/issues/933)) | that language's address, as link and QR |
+| YouTube | ~~open. In force:~~ *(2027-01-01, #954)* one render per language | per language, as text |
 
 The LinkedIn order is his ruling of 2026-11-20, *«Portuguese wins»*
 ([on #816](https://github.com/tedeuxx/tadeumendonca-io/issues/816#issuecomment-7050424802)), and
@@ -186,6 +188,7 @@ Each is written as open, not guessed.
    2026-12-28: he posts one Story per article. What happens to #662 itself is still his call.)*
 6. ~~**The record.** ADR-0005 needs an amendment or a successor.~~ *(Done: amended 2026-12-05 and
    2026-12-28.)*
-7. **The languages of LinkedIn posts, Shorts and Stories** (section 4).
+7. ~~**The languages of LinkedIn posts, Shorts and Stories** (section 4).~~ *(Struck 2027-01-01, #954: all
+   three are in both languages.)*
 8. **Whether a video goes with a LinkedIn post or an X thread** (section 5), and how many Shorts a piece
    has, given one audience per video.

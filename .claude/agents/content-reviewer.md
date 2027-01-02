@@ -392,8 +392,11 @@ last line, then ask whether the title names it. **What
    the byproduct*): people in the IT industry, the general workforce, and people who use AI in their
    personal life. LinkedIn: reactions first, the article link second. X: opinion threads, English only,
    article link at the end. Instagram: his personal account, one Story per article, with the link.
-   YouTube: Shorts first, one audience per video, illustrated, in his own recorded voice. The languages of
-   LinkedIn posts, Shorts and Stories are open, and the text in force stands. A Short never holds a
+   YouTube: Shorts first, one audience per video, illustrated, in his own recorded voice. ~~The languages of
+   LinkedIn posts, Shorts and Stories are open, and the text in force stands.~~ *(Struck 2027-01-01, #954:
+   all three are in both languages. LinkedIn is one post, Portuguese first; Shorts and Stories have one
+   version per language.)* For the employer's name in a social post, read `published-voice` rule 36.
+   A Short never holds a
    piece back (ruled). A default he may change: a piece is published when the LinkedIn post and the X
    thread are out; the Story is noted and a Short does not count.
 4a. **Check every verbatim quotation against `published-voice` rule 18a's four conditions (mhw#140)**,
