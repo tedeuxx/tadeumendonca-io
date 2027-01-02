@@ -72,9 +72,11 @@ personal, and a pleasure to read.
 - **Instagram:** his personal account, one Story per article, with the link.
 - **YouTube:** Shorts first, one audience per video, illustrated, in his own recorded voice.
 
-The languages of LinkedIn posts, Shorts and Stories are **open**; the text in force stands until he
-rules. A Short never holds a piece back (ruled). A default he may change: a piece is published when the
-LinkedIn post and the X thread are out; the Story is noted and a Short does not count.
+~~The languages of LinkedIn posts, Shorts and Stories are **open**; the text in force stands until he
+rules.~~ *(Struck 2027-01-01, #954: all three are in both languages. LinkedIn is one post, Portuguese first;
+Shorts and Stories have one version per language.)* For the employer's name in a social post, read
+`published-voice` rule 36. A Short never holds a piece back (ruled). A default he may change: a piece is
+published when the LinkedIn post and the X thread are out; the Story is noted and a Short does not count.
 
 **No audience is a demographic:** all three are **plural in gender and in age** (`published-voice`
 rule 23, not restated here).

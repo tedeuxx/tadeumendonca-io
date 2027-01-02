@@ -64,7 +64,10 @@ life.
   youtube o shorts eh meu primeiro formato alvo»* · *«sim, os short videos precisam já começar com
   minha voz»* · *«para esse formato, provavelmente cada vídeo fica em uma persona»*
 
-**Open:** the languages of LinkedIn posts, Shorts and Stories. The text in force stands until he rules.
+~~**Open:** the languages of LinkedIn posts, Shorts and Stories. The text in force stands until he rules.~~
+*(Struck 2027-01-01, #954: all three are in both languages. LinkedIn is one post, Portuguese first and
+English below; Shorts and Stories have one version per language, and of a Story he posts one,
+in the language he picks; X stays English only.)*
 **Ruled:** a Short never holds a piece back. **A default he may change:** a piece is published when the
 LinkedIn post and the X thread are out; the Story is noted and a Short does not count.
 
@@ -419,7 +422,7 @@ Medium blog"* is not one thing and must not be read as one. What not to carry fo
 - **Employer and client identification** — *[a corpus line identifying a former employer, withheld]*: the
   standing no-client-references rule, and the corpus is simply where it was broken. **The model to copy
   is in the same corpus** — *Sugestões* tells the bank, the sofa and the streaming plan without naming
-  any of them.
+  any of them. *(In force: `published-voice` rule 36 for social posts, `AGENTS.md` rule 8 for clients.)*
 
 **The counter-finding:** the two things this calibration most needs — the authority refusal and the
 confessional-practical register — live in the **strong** pieces, not the drifted ones. Take the register
@@ -1071,7 +1074,8 @@ the one thing that does not satisfy it. **Held by the pair and by review.**
 **Struck and reconciled (mhw#129).** Three of its clauses stopped being true together: the EN wording
 is no longer open, the rule is no longer scoped to *themed* articles, and the signature no longer stands
 alone after the sign-off. **The current rule is rule 28**, which fixes the English mark
-`THIS IS WHAT I THOUGHT · tadeumendonca.io` and the terminal sequence for every article. ~~**What survives
+`THIS IS WHAT I THOUGHT · tadeumendonca.io` and the terminal sequence ~~for every article~~ *(struck 2027-01-01, #954)* for
+articles first published after 2027-01-01. ~~**What survives
 of rule 17: the Portuguese line «Isso é o que eu penso.», ratified 2026-07-30, is untouched** — rule 28
 deliberately makes no Portuguese ruling.~~ *(Struck 2026-12-05, the owner's decision on mhw#129, «Igual
 nas duas»: the Portuguese line leaves rule 17 too. The English mark is invariant in both editions, and
@@ -1130,8 +1134,9 @@ and that makes it the most repairable clause in this file, since adding a missin
 in place rather than authorship. ~~**It cannot decide the EN wording**, which is his. **It cannot decide
 what counts as a *themed* article** — the record says *themed*, nothing here defines the set, and a
 reviewer meeting a piece it is unsure about should raise the question rather than assume either way.~~
-*(Struck (mhw#129): he decided the EN wording, and rule 28 applies to every article, so there is no
-*themed* set left to define.)*
+*(Struck (mhw#129): he decided the EN wording, and rule 28 applies to ~~every article~~, so there is no
+*themed* set left to define.)* *(2027-01-01, #954: rule 28 binds articles first published after
+2027-01-01.)*
 **And nothing fires it:** no layer reads a draft, and the one published counter-measurement above is a
 `grep` a human ran, not a gate.
 
@@ -1534,6 +1539,18 @@ followed, or that a review stayed off the idea's merit. Whether a format works i
 network's own reaction and comment counts, by the actor holding a credential there, and the counts are
 small. **By this loop's own test, rule 26 is an instruction.**
 
+### Rule 36 — no social post names the owner's employer (2027-01-01, #954)
+
+> **36. A social post never names the owner's employer, current or past.** A sector or a role replaces the
+> name. The CV and the articles may name it.
+
+- It covers LinkedIn posts, X threads, Stories and Shorts, including text in images, alt text, hashtags
+  and narration.
+- **Stop and ask the owner** where the employer's name is also the name of a product, or where an
+  article's title would put the name on a Story card. As a subagent, leave that passage unchanged, name it in
+  your return, and do not call the post ready.
+- Posts already published stay, and are not models.
+
 ## The social post — a DIGEST of the content, and the turn is what the click buys
 
 **Scoped by rule 26 (mhw#564, 2026-11-23): this section is format `F1` on LinkedIn, the article
@@ -1861,8 +1878,9 @@ because it is a real scoping gap in this section and it should not be discovered
 
 **The order is his later ruling**, *«Portuguese wins; #562 loses ready»*
 ([on #816](https://github.com/tedeuxx/tadeumendonca-io/issues/816#issuecomment-7050424802)), which this
-file had not taken up. **2026-12-28: X is English only, so this rule has no subject there. The languages
-of the LinkedIn post are open**, and this text stands until he rules.
+file had not taken up. **2026-12-28: X is English only, so this rule has no subject there.** ~~The languages
+of the LinkedIn post are open, and this text stands until he rules.~~ *(Struck 2027-01-01, #954: the
+LinkedIn post is bilingual, Portuguese first and English below, so this text stands.)*
 
 The owner's ruling, 2026-09-19, made while reading a post this loop had published minutes earlier:
 
@@ -2631,10 +2649,13 @@ portfolio frame).
 
 ### Rule 28 — `THIS IS WHAT I THOUGHT`, and the terminal sequence
 
-> **28. Every article ends with one article-specific open reflection set as a quotation, followed
-> immediately by the fixed signature `THIS IS WHAT I THOUGHT · tadeumendonca.io`. The quotation changes
+> **28. Every article first published after 2027-01-01 (#954) ends with one article-specific open
+> reflection set as a quotation, followed immediately by the fixed signature `THIS IS WHAT I THOUGHT · tadeumendonca.io`. The quotation changes
 > with the chapter; the signature does not.**
 
+- **It binds articles first published after 2027-01-01** (ruled 2027-01-01, #954). The 6 articles
+  published without the signature and the image pair stay as they are, and a correction or an addendum to
+  one of them does not add them. The one earlier article that carries both keeps them.
 - **`THIS IS WHAT I THOUGHT` is the exact English editorial mark, and its past tense is
   load-bearing:** it marks the thought reached at that point in the journey and leaves later revision
   intellectually honest. It means *"the thought I reached then"*, never *"the final truth"*.
@@ -2679,13 +2700,18 @@ editorial discipline.
 - **Boundary 2 — it is never mandatory subject matter.** No article is required to discuss harness
   engineering, and a reviewer never raises its absence as a finding.
 
-### Rule 30 — the visual pair: a cover below the title and a reflective footer, on every article
+### Rule 30 — the visual pair: a cover below the title and a reflective footer
 
-> **30. Every article publication carries a recurring two-image composition: a cover directly below the
-> title, and a reflective footer after the final substantive act.** The cover opens the chapter through
+> **30. Every article publication first published after 2027-01-01 (#954) carries a recurring two-image
+> composition: a cover directly below the title, and a reflective footer after the final substantive act.** The cover opens the chapter through
 > an AI-generated interpretation of its sourced memory, metaphor or central argument; the footer
 > returns the article's live question to the owner and the reader as a reflective mirror. **Both are
 > required; only an argument bridge in the body is optional.**
+
+**It binds articles first published after 2027-01-01** (ruled 2027-01-01, #954). The 6 articles published
+without the signature and the image pair stay as they are, and a correction or an addendum to one of them
+does not add them. The one earlier article that carries both keeps them. A social post attaches and
+introduces the illustrations only where the article has the pair.
 
 *(This supersedes the 2026-09-30 addendum's wording that made the opening and closing functions
 optional; that addendum's editorial functions, its visual brief and its per-surface evidence still

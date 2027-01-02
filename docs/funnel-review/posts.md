@@ -27,7 +27,8 @@ fields are each `-`.
 - **`<post-language>`** is the language of the post, not of the reader. A LinkedIn post is one bilingual
   post, written as its opening language first: `pt-en` or `en-pt`. An X thread is English only since
   2026-12-28 (#605): `en`. An Instagram Story and a YouTube Short are one language each: `pt` or `en`,
-  with one post per language for a piece. The language the reader landed in is a different field: it
+  ~~with one post per language for a piece~~ *(struck 2027-01-01, #954: a piece has one Story, in the
+  language the owner picks)*. A Short has one post per language for a piece. The language the reader landed in is a different field: it
   comes from the session, in the figures the script prints.
 - **`<posted-date>`** is the day the post went out, `YYYY-MM-DD`.
 - **`<address>`** is the link the post carried, **verbatim, with its campaign tags**. A LinkedIn or X

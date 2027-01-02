@@ -216,7 +216,8 @@ instruction in its brief; the plugin's persona-scoped guard rule that made it me
 
 ### 4a · The visual pair — brief, generation, committed assets · **AFK, HITL only where the source does not settle the direction**
 
-**Every article carries the two images of `published-voice` rule 30** — a cover directly below the
+**Every article carries the two images of `published-voice` rule 30** (rule 30 binds only articles first
+published after 2027-01-01, #954) — a cover directly below the
 title and a reflective footer after the final substantive act — and this is the path that gets them to
 the page and to the card. The editorial meaning (what the images must do, how they are labelled, what
 they must never imply) is the ruler's; **this step is the sequence and the artifacts, and restates none
@@ -408,6 +409,8 @@ read-throughs. **Three of them — 3, 4 and 5 — are clauses the ruler did not 
    ~~the Portuguese edition keeps rule 17's line, and how the two sit together there is the owner's.~~
    *(Struck 2026-12-05, the owner's decision on mhw#129:)* **the same English mark closes both
    editions; there is no translated mark and no Portuguese closing line.**
+   *(2027-01-01, #954: only for articles first published after 2027-01-01. On an older one published
+   without the signature, a correction or an addendum raises no finding here, as rule 28 says.)*
 
 5. **Does every VERBATIM external quotation carry the author's name ON the block?** The ruler's rule
    18, on his ruling — *«bota nas citacoes o nome do autor tbm»*. **Attribution in the prose lead-in
@@ -426,6 +429,8 @@ read-throughs. **Three of them — 3, 4 and 5 — are clauses the ruler did not 
    argument-carrying video inline with its title still a link (rule 34); and a pull quote only where the
    prose already earned the sentence (rule 35). **Presence and form only** — whether an image carries
    the argument is the owner's read at the held preview.
+   *(2027-01-01, #954: the cover and the footer are checked only on articles first published after
+   2027-01-01, as rule 30 says.)*
 
 **What none of these checks can do.** All ~~five~~ six are reader-side judgements about **presence**, so a
 reviewer can
@@ -734,8 +739,10 @@ behind them; this step does not draft them.
 A Short never holds a piece back (ruled). That a piece is published once the LinkedIn post and the X
 thread are out, with the Story noted and the Short not counted, is **a default he may change**.
 
-The languages of the LinkedIn post, the Shorts and the Story are **open**; the text in force stands until
-he rules (on LinkedIn, Portuguese leads: `published-voice` rule 19).
+~~The languages of the LinkedIn post, the Shorts and the Story are **open**; the text in force stands until
+he rules~~ *(struck 2027-01-01, #954: all three are in both languages; a Short and a Story have one version
+per language, and of a Story he posts one, in the language he picks; X stays English only)*
+(on LinkedIn, Portuguese leads: `published-voice` rule 19).
 
 **What *published* means on this lane, stated once and pointed at from everywhere else (mhw#238).**
 The owner's words: *«o fluxo de publicacao nao esta completo sem a publicacao em redes sociais.»*
@@ -846,6 +853,8 @@ post's prose, is the bullet after the OG-card check; the outbound scan is still 
   *Amended (mhw#129):* the per-article card's source identity is the article's **cover** (`published-voice`
   rule 30), not a title over shared art; check that the card served for the article URL is that one.
   Whether the consuming product generates it is that product's evidence, not this method's claim.
+  *(2027-01-01, #954: an article published without the pair, under rule 30's cut-off, has no cover to
+  compare; check its declared card.)*
 
   **The strike is narrow and the conclusion above it is UNCHANGED**, which is the point of correcting
   it rather than deleting it. The OG card genuinely is page state — what a scraper fetched, what the
@@ -863,7 +872,8 @@ post's prose, is the bullet after the OG-card check; the outbound scan is still 
   slice.** What *is* checkable from this tree corroborates it rather than proving it:
   the header of the plugin mirror's `mcp-guard.sh`, a hook that does not run in this method, said only that an MCP call has no `.tool_input.command` —
   **it never claimed `tool_input` itself was absent**.
-- **The illustrations are attached natively, and the prose anticipates them (mhw#129).** Each post
+- **The illustrations are attached natively, and the prose anticipates them (mhw#129).** *(Only where the
+  article has the pair: rule 30's cut-off, 2027-01-01, #954.)* Each post
   attaches the article's selected illustrations, or a platform crop derived from the same master, as
   the visual brief's attachment plan says; an unrelated social image does not satisfy it. **Each post's
   prose is revised to introduce the cover and the footer illustrations, tie their two functions to the
@@ -926,7 +936,7 @@ post's prose, is the bullet after the OG-card check; the outbound scan is still 
   identifier) and scan again until it reports nothing. **A `[REDACTED:…]` marker never appears in a
   public post**: a marker is itself visible, and odd, to every reader. **Tell the owner the category
   only**, never the text that was found. This follows his ruling on the outbound response, *"limpar
-  sozinho e publicar"* (mhw#34): clean, then publish, with no hold. **What it does not reach, said
+  sozinho e publicar"* (mhw#34): clean, then publish, with no hold, except where `published-voice` rule 36 says to stop and ask. **What it does not reach, said
   here so the scan is not read as covering the publication:** an e-mail or any other cloud connector,
   and any text typed straight into a desktop or web application rather than written to a file first.
   The scan reads only the file; if the typed post differs from it, the difference was never scanned.

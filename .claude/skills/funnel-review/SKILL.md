@@ -313,8 +313,10 @@ Read, for the period:
     language midway leaves 25 in one and 50 in the other. A short article can also lack a mark;
   - **never add the three figures:** the same reader is in each;
 - **then the post matching:** `node apps/fed/scripts/funnel-posts.mjs <period>` reads the session rows
-  and prints one `figure:` line per post and reader language; add those lines to the file. A Story and a
-  Short are one post per language (`sessions_post_instagram-pt`, `sessions_post_instagram-en`), and each
+  and prints one `figure:` line per post and reader language; add those lines to the file. ~~A Story and a
+  Short are one post per language~~ *(struck 2027-01-01, #954: a piece has one Story, in the language the
+  owner picks)*. A Short is one post per language. Their figures are named by language
+  (`sessions_post_instagram-pt`, `sessions_post_instagram-en`), and each
   counts only the sessions that landed on its own edition; `declarations.md` says where the rest counts.
   With a linked post
   recorded and no usable session row (none, or rows that add up to 0), it prints one `#` line saying no post

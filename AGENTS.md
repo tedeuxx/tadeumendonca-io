@@ -52,7 +52,8 @@ work.
 7. **Never publish anything private** (*The private layer*). This repository is public and the mistake
    is not reversible.
 8. **Never name a client in public writing.** A client or other third-party organisation is described
-   by its sector or industry; the owner's own employer may be named. Public means everything published
+   by its sector or industry; the owner's own employer may be named,
+   never in a social post (`published-voice` rule 36). Public means everything published
    — prose, commit and merge-request text, issues, decision records, examples. Abstract every war story
    to a generic principle.
 9. **Scratch files go in your harness's session scratchpad, never in a repository path.** Merge-request,
