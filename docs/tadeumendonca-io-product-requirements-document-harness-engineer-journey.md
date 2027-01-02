@@ -106,6 +106,8 @@ feature, *"with the rationale for its use that we acquired by learning, and evid
   explained.
 - **A record has no closing reflection, no signature, and no cover and footer pair** (proposed). The sample had none of
   them. Whether it gets a preview card of its own is settled when the record pages are cut into Issues.
+- **"Harness Engineer" names the role, and the practice keeps its name** (proposed): *Context & Harness Engineering*,
+  which `vocabulary.test.ts` pins on the CV data, on `/architecture` and on the profile banner.
 - **The title follows `published-voice`**: its subject is the reader's situation. The personal line names the series,
   not each record.
 
