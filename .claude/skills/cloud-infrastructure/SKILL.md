@@ -1682,7 +1682,7 @@ module "cloudfront" {
 Prefer AWS **managed** CloudFront policies — no custom policy to maintain. What we use, by managed id:
 | Type | Policy | Managed id | Where |
 |---|---|---|---|
-| Cache | `CachingOptimized` | `658327ea-f89d-4fab-a63d-7e88639e58f6` | default + `/og/*` — honors origin `Cache-Control` (immutable hashed assets vs `no-cache` index.html, set by `/github-actions`) |
+| Cache | `CachingOptimized` | `658327ea-f89d-4fab-a63d-7e88639e58f6` | default + `/og/*` — honors origin `Cache-Control` (three groups, see *Conventions* below; set by the fed deploy) |
 | Response headers | `SecurityHeadersPolicy` | `67f7725c-6f97-4210-82d7-5512b31e9d03` | default — adds HSTS, X-Content-Type-Options, X-Frame-Options, Referrer-Policy |
 | Origin request | none | — | S3 + OAC needs none; add `CORS-S3Origin` only if cross-origin reads appear |
 
@@ -1696,7 +1696,7 @@ Prefer AWS **managed** CloudFront policies — no custom policy to maintain. Wha
 - TLS ≥ `TLSv1.2_2021`, HTTPS redirect, compression on; encryption stance the KMS section.
 - **Lambda@Edge (og-edge)** at Viewer Request via `lambda_function_qualified_arn` — bot UA detection for OG/SEO, no SSR (`/og-edge-handler`). CloudFront Functions only for trivial header/redirect logic.
 - **`/og/*` behavior** routes to the `og-images` bucket so OG PNGs serve from the same distribution.
-- **Cache-header split** (immutable hashed assets vs `no-cache` index.html) is set by the **fed deploy**, not here (`/github-actions`).
+- **Cache-header split** is set by the **fed deploy**, not here (`/github-actions`), in three groups: hashed `assets/` are `public,max-age=31536000,immutable`; images outside them (stable names) are `no-cache`, revalidated to a `304`; everything else, the HTML included, is `no-cache,no-store,must-revalidate`. The syncs share no file: a later one skips what an earlier one just uploaded.
 - CLOUDFRONT-scope WAF requires the us-east-1 alias (the WAF section); cert via the ACM section; distribution id to SSM `/{env}/frontend/cloudfront-distribution-id` (the SSM section).
 ### Custom domain (standard)
 The distribution serves the **custom domain** — `aliases = [var.domain_name]` (`<apex-domain>` / `staging.<apex-domain>`). The generated `*.cloudfront.net` host is **never** the public URL. Cert via the ACM section (us-east-1, `sni-only`); the Route53 A-alias to the distribution is in the Route53 section.

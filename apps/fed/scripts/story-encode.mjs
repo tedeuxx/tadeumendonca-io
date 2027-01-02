@@ -1,6 +1,6 @@
 // Encodes a drawn layout C card as a palette PNG (#944): an illustrated card as the browser screenshots it
-// weighs several times what it needs to, and a phone able to share files downloads it on every article visit
-// (ADR-0005, *The share-target contract*). `sharp` is the encoder, because `pngjs` writes no palette PNG.
+// weighs several times what it needs to, and a phone able to share files requests it on every article visit,
+// downloading it whenever the browser holds no current copy (ADR-0005, *The share-target contract*). `sharp` is the encoder, because `pngjs` writes no palette PNG.
 // The checks here read the ENCODED bytes, the ones that are committed, never the screenshot alone.
 import { PNG } from 'pngjs';
 import sharp from 'sharp';
