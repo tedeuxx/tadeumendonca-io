@@ -66,7 +66,8 @@ life.
 
 ~~**Open:** the languages of LinkedIn posts, Shorts and Stories. The text in force stands until he rules.~~
 *(Struck 2027-01-01, #954: all three are in both languages. LinkedIn is one post, Portuguese first and
-English below; Shorts and Stories have one version per language; X stays English only.)*
+English below; Shorts and Stories have one version per language, and of a Story he posts one,
+in the language he picks; X stays English only.)*
 **Ruled:** a Short never holds a piece back. **A default he may change:** a piece is published when the
 LinkedIn post and the X thread are out; the Story is noted and a Short does not count.
 
@@ -421,7 +422,7 @@ Medium blog"* is not one thing and must not be read as one. What not to carry fo
 - **Employer and client identification** — *[a corpus line identifying a former employer, withheld]*: the
   standing no-client-references rule, and the corpus is simply where it was broken. **The model to copy
   is in the same corpus** — *Sugestões* tells the bank, the sofa and the streaming plan without naming
-  any of them.
+  any of them. *(In force: `published-voice` rule 36 for social posts, `AGENTS.md` rule 8 for clients.)*
 
 **The counter-finding:** the two things this calibration most needs — the authority refusal and the
 confessional-practical register — live in the **strong** pieces, not the drifted ones. Take the register
@@ -2647,8 +2648,8 @@ portfolio frame).
 
 ### Rule 28 — `THIS IS WHAT I THOUGHT`, and the terminal sequence
 
-> **28. Every article ends with one article-specific open reflection set as a quotation, followed
-> immediately by the fixed signature `THIS IS WHAT I THOUGHT · tadeumendonca.io`. The quotation changes
+> **28. Every article first published after 2027-01-01 (#954) ends with one article-specific open
+> reflection set as a quotation, followed immediately by the fixed signature `THIS IS WHAT I THOUGHT · tadeumendonca.io`. The quotation changes
 > with the chapter; the signature does not.**
 
 - **It binds articles first published after 2027-01-01** (ruled 2027-01-01, #954). The 6 articles
@@ -2700,8 +2701,8 @@ editorial discipline.
 
 ### Rule 30 — the visual pair: a cover below the title and a reflective footer, on every article
 
-> **30. Every article publication carries a recurring two-image composition: a cover directly below the
-> title, and a reflective footer after the final substantive act.** The cover opens the chapter through
+> **30. Every article publication first published after 2027-01-01 (#954) carries a recurring two-image
+> composition: a cover directly below the title, and a reflective footer after the final substantive act.** The cover opens the chapter through
 > an AI-generated interpretation of its sourced memory, metaphor or central argument; the footer
 > returns the article's live question to the owner and the reader as a reflective mirror. **Both are
 > required; only an argument bridge in the body is optional.**

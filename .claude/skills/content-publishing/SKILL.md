@@ -741,7 +741,8 @@ thread are out, with the Story noted and the Short not counted, is **a default h
 
 ~~The languages of the LinkedIn post, the Shorts and the Story are **open**; the text in force stands until
 he rules~~ *(struck 2027-01-01, #954: all three are in both languages; a Short and a Story have one version
-per language, and X stays English only)* (on LinkedIn, Portuguese leads: `published-voice` rule 19).
+per language, and of a Story he posts one, in the language he picks; X stays English only)*
+(on LinkedIn, Portuguese leads: `published-voice` rule 19).
 
 **What *published* means on this lane, stated once and pointed at from everywhere else (mhw#238).**
 The owner's words: *«o fluxo de publicacao nao esta completo sem a publicacao em redes sociais.»*
