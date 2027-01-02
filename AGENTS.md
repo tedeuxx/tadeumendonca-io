@@ -138,18 +138,18 @@ hydrated page. The exemption is *identical for every visitor*, not *does not ren
 This repository is **the one place the owner's professional presence is maintained from**; the site is
 one surface of several. The positioning and the list of public surfaces have their source in
 **Notion**. A session works on a copy in a **private, version-control-ignored directory at the root**,
-named in the ignore file, made as `docs/private-layer.md` says. Absolute rules:
+made as `docs/private-layer.md` says. Branding decisions: .brand/decisions.md, as *The decisions table*
+there says. Absolute rules:
 
 - **Read its positioning file before writing any public copy** — site, READMEs, profile, CV — and read
   a surface's current copy live, never from a stored copy. Never write positioning from memory.
-- **When the source is empty, unreadable or fails the check, say so**, and write no positioning from
-  memory.
+- **When the source is empty, unreadable or fails the check, say so.**
 - **Never commit, quote, paraphrase or move anything from it into a public surface** — repository,
   issue, merge request or comment.
 - **A positioning change reaches every surface in one batch**; the project's `positioning-sync` skill
   is the procedure. No record of what shipped is kept: the live surfaces are the source of truth.
 - **Writes to external public surfaces are ask-first.**
-- **This repository registers no tool server** (#790, reversing #726): each session brings its own,
+- **This repository registers no tool server** (#790): each session brings its own,
   so a repository copy cannot shadow them. Any server file added here is public: never put a
   credential, a private path or anything from this directory in it.
 

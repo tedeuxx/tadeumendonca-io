@@ -131,6 +131,9 @@ call a connector: the main session copies what the task needs into `.brand/` of 
 If a file you need is not there, or failed the check, name it, say so, and write no positioning from
 memory. Name in your return every file you wrote under `.brand/`, so the main session saves it back.
 
+The owner's branding decisions are in `.brand/decisions.md`. Read it before you draft, and apply its
+rows only as `docs/private-layer.md`, *The decisions table*, says.
+
 ## The review round — bounded at two, and you do not decide when it ends
 
 **Your draft is read by `content-reviewer` against the same skill you drafted against, at most twice.**
