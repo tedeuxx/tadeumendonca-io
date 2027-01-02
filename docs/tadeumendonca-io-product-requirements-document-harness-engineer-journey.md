@@ -1,7 +1,8 @@
 # tadeumendonca-io — Product Requirements Document: the Harness Engineer journey
 
 - **Status:** interview of 2027-01-01; the record format is agreed. What the owner has not ruled on is marked *proposed*
-  or listed under *Open decisions*
+  or listed under *Open decisions*. On 2027-01-01 he read a summary of the rulings and the proposals and answered
+  *"agreed"*; the one named to him in that message, the pace of section 9, is marked as ruled
 - **Subject:** `harness-engineer-journey`
 - **Changes:** what the site publishes from now on. Keeps [ADR-0002](./adr/0002-fully-static-spa-no-backend.md) (static
   site, no backend), [ADR-0005](./adr/0005-og-coverage-every-public-url.md) (social metadata on every public page) and
@@ -104,7 +105,7 @@ feature, *"with the rationale for its use that we acquired by learning, and evid
 - **The link names a release tag, never `main`** (proposed). The file that a record explains then stays the one it
   explained.
 - **A record has no closing reflection, no signature, and no cover and footer pair** (proposed). The sample had none of
-  them. Its preview card is generated, as the other pages have.
+  them. Whether it gets a preview card of its own is settled when the record pages are cut into Issues.
 - **The title follows `published-voice`**: its subject is the reader's situation. The personal line names the series,
   not each record.
 
@@ -221,8 +222,8 @@ when needed"*. The text is always there. A video never holds a record back, as t
 
 **Ruled:** every new record goes to every target channel. *"Every new record in the log should generate an Issue, so
 that we produce the content and publish it on all the target channels."* The channels and the format of each one stay as
-the channel strategy sets them. **Proposed**, as what follows from it and from the queue of section 8: the pace of new
-records is also the pace of the channels, and it replaces the strategy's one piece for each sprint.
+the channel strategy sets them. **Ruled**, accepted from a proposal: the pace of new records is also the pace of the
+channels, and it replaces the strategy's one piece for each sprint.
 
 **Ruled:** the next publication comes out in this format. There is no date: the current focus is the product, not
 publishing.
@@ -252,7 +253,7 @@ He set no number, so there is no target here.
 | `published-voice` | it describes articles of 900 to 1,300 words and has no short record. Rules 27, 28 and 30 (the ongoing book, the closing reflection, the cover and footer pair) are written for every article, and section 3 proposes that the last two do not bind a record. Rule 29 says that harness engineering is never mandatory subject matter, and rule 27 that the site is an ongoing book: section 1 reverses the first and replaces the second |
 | The landing texts, the site description for search and previews, and the default social card with its alternative text (`messages.ts`, `site.ts`, `index.html`, `og-copy.mjs`), with the tests that pin them | they carry the current mission (open decision 1) |
 | `content-publishing` and the content agents | the steps assume an article with a cover and a footer image |
-| Channel strategy | it counts one article for each sprint, and its posts link to an article. Section 9 proposes the record as the unit, with no count for each sprint |
+| Channel strategy | it counts one article for each sprint, and its posts link to an article. Section 9 makes the record the unit, with no count for each sprint |
 | `AGENTS.md`, *What this repository is* and *The routes* | they list the site's surfaces without the catalog |
 | Landing page | it has no feed across the sections |
 | `README.md` and the description in the root `package.json` | they carry the current mission. The first also describes the book, the surfaces and the articles list, which section 1 replaces |
