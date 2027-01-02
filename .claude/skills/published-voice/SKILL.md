@@ -2222,9 +2222,9 @@ target. **That is a real limit and not a phrasing choice** — it is what *«um 
 also a character count, which measures nothing about whether the post is any good, and it is checked by
 the same nothing rule 19 is: no layer observes a draft.
 
-### Rule 21 — the shared link is the LOCALE-NEUTRAL URL, and today it does not resolve
+### Rule 21 — the shared link is the LOCALE-NEUTRAL URL
 
-> **21. The URL in a LinkedIn or X post is the locale-neutral one. The reader's own
+> **21. The URL in a LinkedIn or X post is the locale-neutral one, `/blog/<en-slug>`. The reader's own
 > language decides what they land on — the post's language does not, and neither does the network's.**
 > **An Instagram Story is the exception: its link and its QR name the language of their edition
 > (`/pt/blog/<pt-slug>`, `/en/blog/<en-slug>`).**
@@ -2233,6 +2233,10 @@ the same nothing rule 19 is: no layer observes a draft.
 > **Where it does not, the localized URL stays and the post ships with the friction.** A link that
 > lands nobody on the piece is strictly worse than a link that lands the wrong half of the audience on
 > it in the wrong language.
+
+**`/blog/<en-slug>` has met the precondition since [#660](https://github.com/tedeuxx/tadeumendonca-io/issues/660):
+for each published article it serves its own canonical. An unprefixed Portuguese slug is not a share address:
+its served HTML is the landing page's, although the application takes a person to the article.**
 
 **Amended 2026-12-31 ([#926](https://github.com/tedeuxx/tadeumendonca-io/issues/926)): the Story left this
 rule.** It read *"on EVERY surface"*. The owner, testing a Story card whose Portuguese and English copies
@@ -2260,9 +2264,9 @@ and he has ruled its effect an error.**
 English link look correct; it is not. That audience is not English-only, and the reader who follows a
 link is entitled to the same resolution whichever network they came from.
 
-#### The precondition is live, and status codes cannot see it
+#### Status codes cannot see the precondition
 
-**Measured against production, 2026-09-19, and re-derived rather than inherited:**
+**History: measured against production on 2026-09-19, before #660.**
 
 ```
 curl -s -o /dev/null -w '%{http_code}\n' https://<apex>/blog/<en-slug>       # -> 200
@@ -2272,49 +2276,34 @@ curl -s https://<apex>/blog/<en-slug>      | grep -oE 'rel="canonical" href="[^"
 curl -s https://<apex>/blog/zzz-not-a-page | grep -oE 'rel="canonical" href="[^"]*"'
 # -> rel="canonical" href="https://<apex>/en"          IDENTICAL — a soft-404
 curl -s https://<apex>/en/blog/<en-slug>   | grep -oE 'rel="canonical" href="[^"]*"'
-# -> rel="canonical" href="https://<apex>/en/blog/<en-slug>"   the article, only under the locale
+# -> rel="canonical" href="https://<apex>/en/blog/<en-slug>"   then the article only under the locale
 ```
 
-**The neutral URL and a URL that was never a page are byte-identical in both instruments.** The second
-line is the calibration and it is the whole of why this paragraph exists: a status check here has a
+**On that date the neutral URL and a URL that was never a page were byte-identical in both instruments.** The
+second line is the calibration and it is the whole of why this paragraph exists: a status check here has a
 positive result that is **unconditional**, so *"I fetched it and it worked"* is true of an address
-nobody can open. **The discrimination that works is comparing the SERVED CANONICAL against the
-REQUESTED PATH** — see *Before you trust a green, break it on purpose* in `/engineering-standards`,
+nobody can open. **The discrimination that works, on any new neutral address, is comparing the SERVED
+CANONICAL against the REQUESTED PATH** — see *Before you trust a green, break it on purpose* in `/engineering-standards`,
 which names this exact shape.
 
-**One objection is closed before it is raised: the article measured is PUBLISHED, in both editions.**
-Re-run 2026-09-19 against a piece that is live rather than held — the neutral form of BOTH its slugs
-serves the landing page while both localized forms serve the article — so the precondition is a
-property of the routing and not an artifact of a draft that was never prerendered. **That matters
-because the cheapest wrong reading here is *"it only fails for held pieces"*, which would make the
-rule look immediately usable and send a drafter to a dead link.**
+**The article measured was PUBLISHED, in both editions.** Re-run 2026-09-19 against a piece that was
+live rather than held, the neutral form of BOTH its slugs served the landing page while both localized
+forms served the article, so the failure was the routing's and not a held draft's.
 
-#### Why the fix is bigger than dropping a segment — the two editions have DIFFERENT SLUGS
+#### The two editions have DIFFERENT SLUGS
 
-**There is no one slug for the locale segment to be dropped from.** Article slugs are localized by a
-ratified decision in the consuming product, so the two editions of one piece are different strings, and
-the Portuguese slug is a soft-404 in neutral form exactly as the English one is:
+Article slugs are localized, so the neutral form is keyed on the current English one (ADR-0036, *A
+neutral, self-canonical share URL per article*). History, 2026-09-19:
 
 ```
 curl -s https://<apex>/pt/blog/<pt-slug> | grep -oE 'rel="canonical" href="[^"]*"'   # -> the article
 curl -s https://<apex>/blog/<pt-slug>    | grep -oE 'rel="canonical" href="[^"]*"'   # -> /en, soft-404
 ```
 
-**So the neutral form has to be keyed on something the two editions share, and choosing what is a
-design decision rather than a repair.** It is tracked in the consuming product's own queue, which
-records the same tension and explicitly leaves it open.
+#### What a drafter does
 
-#### What a drafter does TODAY — forced by the measurement, not chosen here
-
-**Ship the localized URL, as before.** That is not a preference and it is not a softening of his
-ruling: the measurement above leaves no third option, because the neutral URL currently resolves to
-the landing page. **The rule takes effect the moment the neutral form resolves**, and a drafter does
-not assume that day has come — **run the canonical comparison above, not a status check.**
-
-**The interim is genuinely OPEN, and it is not mine.** Whether the neutral form is a prerendered route
-or an edge redirect, what it is keyed on, and whether the share convention's record is amended are all
-the owner's, in the consuming product. **This clause carries the obligation and the precondition; it
-does not decide the mechanism.**
+**Ship `/blog/<en-slug>`, once its served canonical names that same path.** Run the canonical comparison
+above, not a status check.
 
 **One ordering constraint worth carrying, because it is irreversible:** changing what a URL *serves* is
 safe; changing the URL in a post that is *already live* is a different act — a scraper has pinned that

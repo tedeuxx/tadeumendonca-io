@@ -7,9 +7,8 @@
 // WHY THIS EXISTS AT ALL. The facade used to render `https://i.ytimg.com/vi/<id>/hqdefault.jpg` in its
 // not-playing branch — a GET to a Google host on render, before any click. `loading="lazy"` defers that
 // request to the viewport; it does not condition it on intent. So a page carrying a video contacted a
-// third party for every reader who scrolled to it, which made four published sentences on /architecture
-// false ("the only third party at runtime is analytics, and it is consent-gated") and the facade's own
-// header comment false on the word `requests`. The fix is a LOCAL asset: neither runtime nor build
+// third party for every reader who scrolled to it, which made what /architecture then published about
+// third parties false, and the facade's own header comment false on the word `requests`. The fix is a LOCAL asset: neither runtime nor build
 // touches a third-party host.
 //
 // WHY THE ART IS OURS AND NOT YOUTUBE'S. The obvious version of this fix downloads `hqdefault.jpg` once

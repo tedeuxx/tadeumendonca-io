@@ -3,7 +3,9 @@
 // consent model meant to hold in every geography, not only where a banner is legally forced.
 //
 // The gate is hard: analytics loads ONLY on an explicit grant (see lib/analytics). A returning reader
-// who already granted has gtag loaded on mount; anyone else has nothing third-party until they Accept.
+// who already granted has gtag loaded on mount; anyone else has no analytics until they Accept.
+// The gate covers analytics only: the YouTube player loads on the reader's click on a video, whatever
+// the choice here (components/VideoEmbed.tsx).
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { loadAnalytics, readConsent, storeConsent, clearConsent, type ConsentChoice } from './analytics';
 
