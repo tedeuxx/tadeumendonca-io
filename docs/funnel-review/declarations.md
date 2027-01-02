@@ -138,8 +138,9 @@ inert to it and stay as the committed evidence. A value with a space, such as `(
 with hyphens. `node apps/fed/scripts/funnel-posts.mjs <period>` reads `collected/<period>.tsv` and prints
 one `figure:` line per post and per reader language, named
 `sessions_post_<platform>[-<language>]:<piece-key>:<locale>`, which the driver adds to the same file.
-The exception: with no usable session row (none, or rows that add up to 0) it prints no `figure:` line,
-only one `#` line saying no post was measured, which the driver adds in their place.
+The exception: with a linked post recorded and no usable session row (none, or rows that add up to 0), it
+prints no `figure:` line, only one `#` line saying no post was measured, which the driver adds in their
+place. With no linked post recorded, it prints no `#` line, only the `baseline:` line.
 A Story and a Short are one figure per language, such as `sessions_post_instagram-pt` and
 `sessions_post_instagram-en`. The metric names the post's language; the last part names the language the
 reader's session was in.

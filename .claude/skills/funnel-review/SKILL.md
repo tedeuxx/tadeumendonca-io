@@ -316,9 +316,10 @@ Read, for the period:
   and prints one `figure:` line per post and reader language; add those lines to the file. A Story and a
   Short are one post per language (`sessions_post_instagram-pt`, `sessions_post_instagram-en`), and each
   counts only the sessions that landed on its own edition; `declarations.md` says where the rest counts.
-  With no usable
-  session row (none, or rows that add up to 0) it prints one `#` line saying no post was measured, and no
-  post figure; add that line instead;
+  With a linked post
+  recorded and no usable session row (none, or rows that add up to 0), it prints one `#` line saying no post
+  was measured, and no post figure; add that line instead. With no linked post recorded, it prints no `#`
+  line, only the `baseline:` line;
 - **never add values across `locale`.** `locale` is an event parameter, so one session can count under
   two values: the `sessions_locale_*` lines and the session rows can add up to more than `sessions`.
   Take a total from the line that has no `locale`. Two limits of the post figures follow: their sample
