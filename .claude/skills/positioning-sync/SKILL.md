@@ -16,7 +16,8 @@ enters this skill, the Issue, a pull request, a commit or a comment**, quoted or
 
 **In this repository the source of `<private-dir>` is Notion.** Before reading it, and after writing the
 drafts, follow `docs/private-layer.md`: copy, check, and save back. When the source is empty, unreadable
-or fails the check, say so and write no positioning from memory.
+or fails the check, say so and write no positioning from memory. The owner's branding decisions are in
+`.brand/decisions.md`: export it and apply it as `docs/private-layer.md`, *The decisions table*, says.
 
 **It runs only in a project whose root brief gives `product-lead` the market side (mhw#578).** Since
 that split the method's `product-lead` brief carries no market side; a consuming project carries it as

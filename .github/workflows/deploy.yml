@@ -788,12 +788,26 @@ jobs:
         env:
           BUCKET: ${{ steps.cfg.outputs.bucket }}
         run: |
-          # Immutable hashed assets first; then the revalidating root (index.html, prerendered routes,
-          # icons) with --delete to prune stale files (assets/ excluded — the first pass owns it).
+          # Three groups, by what the browser may keep (ADR-0013):
+          #  1. assets/ — hashed names: a year, immutable.
+          #  2. images outside assets/ — stable names: `no-cache`, so the browser keeps them and asks
+          #     again on each use. An unchanged one answers 304 with no body; a replaced one downloads.
+          #  3. everything else — `no-store`, unchanged. The HTML needs it: a 304 carries no
+          #     locale_hint cookie (ADR-0036).
+          # The two dist/ passes must share NO file: a later sync skips a file the earlier one just
+          # uploaded, so its header stays wrong and nothing fails. --delete honours the same filters on
+          # the bucket side, so each pass prunes only its own files. Filters: a later one wins. Images
+          # go up before the HTML that names them. deploy-workflow.test.mjs evaluates these flags.
           aws s3 sync dist/assets/ "s3://$BUCKET/assets/" \
             --delete --cache-control "public,max-age=31536000,immutable"
           aws s3 sync dist/ "s3://$BUCKET/" \
+            --delete --exclude "*" \
+            --include "*.jpg" --include "*.jpeg" --include "*.png" --include "*.svg" --include "*.webp" \
+            --exclude "assets/*" \
+            --cache-control "no-cache"
+          aws s3 sync dist/ "s3://$BUCKET/" \
             --delete --exclude "assets/*" \
+            --exclude "*.jpg" --exclude "*.jpeg" --exclude "*.png" --exclude "*.svg" --exclude "*.webp" \
             --cache-control "no-cache,no-store,must-revalidate"
 
       - name: CloudFront invalidation

@@ -34,7 +34,9 @@
   #933) · **amended 2027-01-01** (*The vertical Story card*: a committed layout C card is a palette PNG of at
   most 256 colours, encoded by `sharp`, a development dependency, #944) · **amended 2027-01-01** (*Amendment (2026-12-28)*: the
   languages of LinkedIn posts, Shorts and Stories are no longer open; all three are in both, LinkedIn one
-  post with Portuguese first, Shorts and Stories one version per language, X English only, #954)
+  post with Portuguese first, Shorts and Stories one version per language, X English only, #954) · **amended 2027-01-02** (*The
+  vertical Story card* and *The share-target contract*: a capable phone requests the card on every article
+  visit and no longer downloads it each time, because the card is published `no-cache`, #943)
 - **Capability:** `publication-and-distribution`
 - **Date:** 2026-07-22
 - **Deciders:** the owner
@@ -326,8 +328,10 @@ rules and the criteria are on [#933](https://github.com/tedeuxx/tadeumendonca-io
 - **Not checked by any gate:** that the teasers carry neither the article's turn nor its closing, that the
   crop keeps what matters in an illustration, and what a Story preview covers. A person reads them.
 - **Cost:** a committed layout C card carries an illustration, so it weighs several times a title-only one,
-  and a phone able to share files downloads it **on every article visit**, shared or not (*The share-target
-  contract*, below). Measured with `ls -l apps/fed/public/story/*.png` on 2027-01-01: the four cards that
+  and a phone able to share files ~~downloads~~ requests it **on every article visit**, shared or not (*The
+  share-target contract*, below). *(2027-01-02, #943: the card is published `no-cache`, so the full body comes
+  down the first time, when the card changed, or when the browser no longer holds it; otherwise the answer is a
+  `304` with no body.)* Measured with `ls -l apps/fed/public/story/*.png` on 2027-01-01: the four cards that
   now have layout C went from 56,579–66,256 bytes (at `aff3919`) to **194,919–675,813 bytes**; the other ten
   stay at 30,512–60,267 bytes. *(2027-01-01, #944: the four are now **81,297–194,555 bytes**, so the two `build`
   cards are under twice the heaviest title-only one, not several times it; below.)*
@@ -1263,8 +1267,11 @@ browsers.
 
 ### Consequences still being paid
 
-- **A capable phone downloads the card on every article visit**, shared or not; both entry points share
-  one request per page load. At #789 the cards ranged from 29,914 to 65,312 bytes, read with
+- ~~**A capable phone downloads the card on every article visit**~~ **A capable phone requests the card on
+  every article visit**, shared or not; both entry points share
+  one request per page load. *(2027-01-02, #943: struck because the card is now published `no-cache`
+  (ADR-0013, *Consequences*). The full body comes down the first time, when the card changed, or when the
+  browser no longer holds it; otherwise the answer is a `304` with no body.)* At #789 the cards ranged from 29,914 to 65,312 bytes, read with
   `ls -l apps/fed/public/story/*.png`. *(2027-01-01, #933: the same command now reads 30,512 to 675,813
   bytes; the four layout C cards are 194,919 to 675,813.)* *(2027-01-01, #944: with the four written as
   palette PNGs it reads 30,512 to 194,555 bytes; the four are 81,297 to 194,555.)*
@@ -1601,7 +1608,10 @@ custom dimension in the GA4 console, which **does not backfill**.
   behaviour from slice A's merge (2026-09-04T17:52:07-03:00, PR #601) to slice B's
   (2026-09-04T19:35:11-03:00, PR #602). **Any reading of `article_progress` or `article_end_reached` that
   spans 2026-09-04 is not comparable**: compare whole days before against whole days after, discard the
-  seam day, and say so in the chart's caption. `contact_reach` has no seam.
+  seam day, and say so in the chart's caption. ~~`contact_reach` has no seam.~~
+- **The seam of `contact_reach` (#952).** Before the release that carries #952, a link to `#contato` could
+  leave the reader at the top of the landing, so the event undercounts by an unknown amount. Do not compare
+  `contact_reach` figures across that release.
 - **The registration obligation, non-retroactive, owed at merge.** Mark `share_complete` and
   `contact_click` as key events; register event-scoped custom dimensions `locale`, `slug`, `percent`,
   `target`, `href`, `from` and `to` before they collect. `source_section` is emitted by nothing and
