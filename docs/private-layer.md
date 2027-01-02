@@ -135,7 +135,9 @@ No value is stored in the source for this file, so an edit by the owner never ma
    count and the SHA-256 must be equal.
 
 **Both pass:** use `.brand/decisions.md`. **Anything else:** export once more, both files. If it still
-fails, delete `.brand/decisions.md` and say so. Delete the scratchpad export in either case.
+fails with rows missing, try [the saved view](#when-the-query-is-refused-or-returns-fewer-rows) first.
+When nothing passes, delete `.brand/decisions.md` and say so. Delete the scratchpad export in either
+case.
 
 **What it does not catch:** what [the check](#the-check) does not catch, a change in punctuation only
 and a lost or added strikethrough included; and the same mistake made inside a field in both exports.
@@ -145,8 +147,8 @@ and a lost or added strikethrough included; and the same mistake made inside a f
 Read every row through the table's saved view, to its last page, and run the same check, each export
 from a fresh read of the view. A view that does not return every field of the schema fails. When the
 count query is refused too, take the counts from one more read of the view, and tell the owner that they
-are not independent: a row that the view hides would pass. If this fails too, say so and write nothing
-from memory.
+are not independent: a row that the view hides, or that every read skips, would pass. If this fails too,
+say so and write nothing from memory.
 
 ### Applying a row
 
@@ -156,8 +158,9 @@ from memory.
   your return.
 - A discrepancy between a row and a skill, a brief, a decision record or the positioning text is
   reconciled with the owner, never settled by an agent. No source wins by default. Until it is
-  reconciled, apply neither version and mark the row open in the source (derived from his ruling, not
-  ruled). After it, correct every place that states the rule.
+  reconciled, apply neither version: leave that part of the text unwritten, and keep respecting a
+  prohibition that either states. Mark the row open in the source (derived from his ruling, not ruled).
+  After it, correct every place that states the rule.
 - **Editing the source is ask-first.** No agent edits a row without his yes, the open mark included.
 - The owner's own edits need no confirmation and no stored value: the next export picks them up. Nothing
   flows from `.brand/decisions.md` back to the table.
