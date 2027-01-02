@@ -1,18 +1,19 @@
 # tadeumendonca-io — Product Requirements Document: the Harness Engineer journey
 
-- **Status:** interview of 2027-01-01; the record format is agreed. What the owner has not ruled on is
-  marked *proposed* or listed under *Open decisions*
+- **Status:** interview of 2027-01-01; the record format is agreed. What the owner has not ruled on is marked *proposed*
+  or listed under *Open decisions*
 - **Subject:** `harness-engineer-journey`
 - **Changes:** what the site publishes from now on. Keeps [ADR-0002](./adr/0002-fully-static-spa-no-backend.md) (static
   site, no backend), [ADR-0005](./adr/0005-og-coverage-every-public-url.md) (social metadata on every public page) and
   [ADR-0036](./adr/0036-per-locale-urls-prerender-hreflang.md) (one address per language). The channels and their jobs
   stay as the [communication and channel
-  strategy](./tadeumendonca-io-product-requirements-document-communication-channel-strategy.md) sets them; section 2
-  adds to its audiences
+  strategy](./tadeumendonca-io-product-requirements-document-communication-channel-strategy.md) sets them; its audiences
+  are in question (section 2 and open decision 7)
 - **Next step:** `prd-to-issues`, when the owner asks for it
 
-Quotes are the owner's words from that interview, translated from Portuguese. **Ruled** means that he said it, or that
-it was in the sample he accepted. **Proposed** means that an agent chose it, and that he can change it in review.
+Quotes are the owner's words from that interview, translated from Portuguese. **Ruled** means that he said it, chose it
+on a decision card, or that it was in the sample he accepted. **Proposed** means that an agent chose it, and that he can
+change it in review.
 
 ## Why
 
@@ -137,8 +138,8 @@ flowchart LR
 **Ruled:** *"The site should allow reading and querying by harness sessions, and be indexed for that."*
 
 **Today the site has nothing made for this.** A session can read the HTML pages, the sitemap and the Markdown sources on
-GitHub. The site itself has no Markdown version, no searchable index and no feed. A request for `/llms.txt` returns
-status 200 with the landing page, so a session that looks for it is misled.
+GitHub. The share menu copies a page as Markdown, but the site has no Markdown at an address, no searchable index and no
+feed. A request for `/llms.txt` returns status 200 with the landing page, so a session that looks for it is misled.
 
 **Proposed:** files on the site, and a skill in `phw` that uses them.
 
@@ -195,10 +196,11 @@ publishing.
 | --- | --- |
 | `AGENTS.md`, the mission, and the note in `my-commitment.pt.md` and `my-commitment.en.md` | they say that the harness is the workshop and not the subject, which section 1 reverses |
 | `published-voice` | it describes articles of 900 to 1,300 words and has no short record. Rules 27, 28 and 30 (the ongoing book, the closing reflection, the cover and footer pair) are written for every article, and nothing says which of them bind a record. Rule 29 says that harness engineering is never mandatory subject matter, and rule 27 that the site is an ongoing book: section 1 reverses the first and replaces the second |
+| The landing texts, the site description for search and previews, the alternative text of the default social card and the headline of the CV (`messages.ts`, `site.ts`, `index.html`, `profile.ts`), with the tests that pin them | they carry the current mission (open decision 1) |
 | `content-publishing` and the content agents | the steps assume an article with a cover and a footer image |
-| Channel strategy | it counts one article for each sprint, and its posts link to an article |
+| Channel strategy | it counts one article for each sprint, and its posts link to an article. Two of its three audiences are in question (open decision 7) |
 | `AGENTS.md`, *What this repository is* and *The routes* | they list the site's surfaces without the catalog |
-| `README.md` | it describes the book, the surfaces and the articles list, which section 1 replaces |
+| `README.md` and the description in the root `package.json` | they carry the current mission. The first also describes the book, the surfaces and the articles list, which section 1 replaces |
 | `funnel-review` | its reading marks are for each article, and a short record may be too short to have them |
 | ADR-0005 and ADR-0036 | their social card, tagging and share-address rules are written for articles. The implementation amends them |
 | `/analytics` page | it lists the events that the site sends, and changes only if the record pages add or change one |
@@ -214,8 +216,8 @@ publishing.
 
 Each is written as open, not guessed.
 
-1. **The words of the new mission**, in `AGENTS.md` and in the note of `my-commitment`. The direction is ruled (section
-   1); the text that readers see is his to approve.
+1. **The words of the new mission**, on every surface that the table above names. The direction is ruled (section 1);
+   the text that readers see is his to approve.
 2. **What one record triggers on the channels**: a LinkedIn post, a thread and a Story for each one, or only for
    selected ones, and whether it counts as the piece of the sprint. The first load cannot be cut into Issues before
    this.
