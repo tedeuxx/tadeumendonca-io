@@ -1597,7 +1597,10 @@ custom dimension in the GA4 console, which **does not backfill**.
   behaviour from slice A's merge (2026-09-04T17:52:07-03:00, PR #601) to slice B's
   (2026-09-04T19:35:11-03:00, PR #602). **Any reading of `article_progress` or `article_end_reached` that
   spans 2026-09-04 is not comparable**: compare whole days before against whole days after, discard the
-  seam day, and say so in the chart's caption. `contact_reach` has no seam.
+  seam day, and say so in the chart's caption. ~~`contact_reach` has no seam.~~
+- **The seam of `contact_reach` (#952).** Before the release that carries #952, a link to `#contato` could
+  leave the reader at the top of the landing, so the event undercounts by an unknown amount. Do not compare
+  `contact_reach` figures across that release.
 - **The registration obligation, non-retroactive, owed at merge.** Mark `share_complete` and
   `contact_click` as key events; register event-scoped custom dimensions `locale`, `slug`, `percent`,
   `target`, `href`, `from` and `to` before they collect. `source_section` is emitted by nothing and
