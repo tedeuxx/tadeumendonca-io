@@ -26,3 +26,6 @@ draft: `apps/fed/src/content/blog/ai-answers-in-seconds-you-dont-have-to.en.md`,
 - The editions now measure 2,080 English words and 2,067 Portuguese words including front matter. The Round 1 reason for exceeding the target still applies; rule 10 does not turn the target into a hard limit.
 
 CONTENT-REVIEW-CLEAR
+
+## Correction 1 — 2027-01-02
+ordered: replace the retired name `Agent Harness Engineering` with `Context & Harness Engineering` in both editions — Issue #953, the owner's ruling of 2027-01-01 («Trocar agora»)
