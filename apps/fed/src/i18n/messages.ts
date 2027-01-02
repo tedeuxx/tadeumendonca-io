@@ -1140,10 +1140,15 @@ const strings = {
     // `content.spec.ts`'s `/en` case. Verified in both directions: the long form fails that test on a
     // built site, the original passes, and this form passes. THE BOTTOM STACK HAS NO HEADROOM at 1280px
     // with both notices up; treat that as a constraint on this string, not as slack to spend.
+    //
+    // THE LAST CLAUSE SPEAKS OF TWO THIRD PARTIES, each with what starts it (#935). The accept gate is
+    // analytics' alone. YouTube answers to the click on a video (components/VideoEmbed.tsx), whether
+    // this bar is unanswered, accepted or declined, so no wording here may promise that consent holds
+    // back everything from outside the site.
 
     message: {
-      pt: 'Uso o Google Analytics pra entender o que é lido, compartilhado e clicado por aqui. Ele só carrega se você aceitar — nada de terceiros roda antes disso.',
-      en: 'I use Google Analytics to understand what gets read, shared and clicked here. It only loads if you accept — nothing third-party runs before that.',
+      pt: 'Uso o Google Analytics pra entender o que é lido, compartilhado e clicado por aqui. Ele só carrega se você aceitar; vídeo do YouTube, só no clique.',
+      en: 'I use Google Analytics to understand what gets read, shared and clicked here. It only loads if you accept; YouTube videos, only on a click.',
     },
     accept: { pt: 'Aceitar', en: 'Accept' },
     reject: { pt: 'Recusar', en: 'Decline' },

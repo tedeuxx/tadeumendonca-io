@@ -53,6 +53,9 @@ export const C_LAYOUT = Object.freeze({
 const CAPTION_TOP = C_LAYOUT.figureTop + C_LAYOUT.figureHeight + C_LAYOUT.captionGap;
 const FLOW_TOP = CAPTION_TOP + C_LAYOUT.captionHeight + C_LAYOUT.titleGap;
 
+/** The rows of the illustration and its caption: the only ones a photographic picture is drawn in. */
+export const C_ART_ROWS = Object.freeze({ top: C_LAYOUT.figureTop, bottom: CAPTION_TOP + C_LAYOUT.captionHeight });
+
 /**
  * Where the QR panel of layout C sits, for a matrix of `moduleCount` modules: against the right margin,
  * its bottom on the lower safe edge.

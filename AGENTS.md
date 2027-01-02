@@ -341,7 +341,7 @@ Each is true on a harness with no hooks. Mode values are in `docs/loop-mode.md`.
 
 ## The pipelines
 
-Workflows are named after the directory they gate; the map is `.github/workflows/README.md`.
+The map of the workflows is `.github/workflows/README.md`.
 
 - **`app`** — dependency audit (blocks high and critical production advisories, ADR-0003), lint,
   types, unit tests with coverage, build, end-to-end, SonarCloud, harness drift, behind one aggregator

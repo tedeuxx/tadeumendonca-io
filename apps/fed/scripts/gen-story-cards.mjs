@@ -10,6 +10,8 @@
 //
 // An article with an entry in `src/data/storyCards.ts` gets layout C (#933: illustration, title, two
 // teasers, a call and a small QR in the corner); every other article gets the title-only card.
+// A committed layout C card is written as a palette PNG, encoded and checked by story-encode.mjs (#944).
+// A title-only card and the owner's card are written as the browser drew them.
 //
 // With `--owner <key> <pt|en>` (`npm run gen-owner-story`, #904) it draws ONE card, with the owner's own
 // QR (`instagram` / `author-post`), into the ignored `.brand/distribution/`, and touches no committed card.
@@ -35,6 +37,7 @@ import {
   titleFrom,
 } from './story-cards.mjs';
 import { assertStoryCards } from './story-card-c.mjs';
+import { encodeStoryCard } from './story-encode.mjs';
 import { drawStoryCard, storyFonts } from './story-render.mjs';
 import { STORY_CARDS } from '../src/data/storyCards.ts';
 
@@ -81,7 +84,9 @@ for (const { key, locale, qrPayload, qrEcl, fileName } of cards) {
   const label = `${key}.${locale}`;
   const title = titleFrom(readFileSync(join(blogDir, `${label}.md`), 'utf8'), `${label}.md`);
   const card = await drawStoryCard(page, { key, locale, title, qrPayload, qrEcl, fonts });
-  drawn.push({ fileName, png: card.png });
+  // Only the file a reader downloads is made lighter: the owner uploads his own card, which keeps every colour.
+  const png = !owner && STORY_CARDS[key] ? await encodeStoryCard(card.png, { label, payload: qrPayload }) : card.png;
+  drawn.push({ fileName, png });
   console.log(`${label}: ${card.size}px title; QR ${card.qrEcl}, ${card.modules} modules`);
 }
 await browser.close();

@@ -107,7 +107,7 @@ export function browserLocale(languages: readonly string[] = declaredLanguages()
   return BASELINE_LOCALE;
 }
 
-/** The cookie the CDN's viewer-response function sets on every HTML response (ADR-0036, #669). */
+/** The cookie the CDN's viewer-response function sets on HTML served from a file, not on a fallback (ADR-0036, #669). */
 export const LOCALE_HINT_COOKIE = 'locale_hint';
 
 /**
