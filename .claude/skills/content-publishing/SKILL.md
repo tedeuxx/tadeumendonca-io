@@ -936,7 +936,7 @@ post's prose, is the bullet after the OG-card check; the outbound scan is still 
   identifier) and scan again until it reports nothing. **A `[REDACTED:…]` marker never appears in a
   public post**: a marker is itself visible, and odd, to every reader. **Tell the owner the category
   only**, never the text that was found. This follows his ruling on the outbound response, *"limpar
-  sozinho e publicar"* (mhw#34): clean, then publish, with no hold. **What it does not reach, said
+  sozinho e publicar"* (mhw#34): clean, then publish, with no hold, except where `published-voice` rule 36 says to stop and ask. **What it does not reach, said
   here so the scan is not read as covering the publication:** an e-mail or any other cloud connector,
   and any text typed straight into a desktop or web application rather than written to a file first.
   The scan reads only the file; if the typed post differs from it, the difference was never scanned.

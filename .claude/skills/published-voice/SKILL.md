@@ -1134,7 +1134,7 @@ and that makes it the most repairable clause in this file, since adding a missin
 in place rather than authorship. ~~**It cannot decide the EN wording**, which is his. **It cannot decide
 what counts as a *themed* article** — the record says *themed*, nothing here defines the set, and a
 reviewer meeting a piece it is unsure about should raise the question rather than assume either way.~~
-*(Struck (mhw#129): he decided the EN wording, and rule 28 applies to every article, so there is no
+*(Struck (mhw#129): he decided the EN wording, and rule 28 applies to ~~every article~~, so there is no
 *themed* set left to define.)* *(2027-01-01, #954: rule 28 binds articles first published after
 2027-01-01.)*
 **And nothing fires it:** no layer reads a draft, and the one published counter-measurement above is a
@@ -1547,7 +1547,8 @@ small. **By this loop's own test, rule 26 is an instruction.**
 - It covers LinkedIn posts, X threads, Stories and Shorts, including text in images, alt text, hashtags
   and narration.
 - **Stop and ask the owner** where the employer's name is also the name of a product, or where an
-  article's title would put the name on a Story card.
+  article's title would put the name on a Story card. As a subagent, leave that passage unchanged, name it in
+  your return, and do not call the post ready.
 - Posts already published stay, and are not models.
 
 ## The social post — a DIGEST of the content, and the turn is what the click buys
@@ -2654,7 +2655,7 @@ portfolio frame).
 
 - **It binds articles first published after 2027-01-01** (ruled 2027-01-01, #954). The 6 articles
   published without the signature and the image pair stay as they are, and a correction or an addendum to
-  one of them does not add them.
+  one of them does not add them. The one earlier article that carries both keeps them.
 - **`THIS IS WHAT I THOUGHT` is the exact English editorial mark, and its past tense is
   load-bearing:** it marks the thought reached at that point in the journey and leaves later revision
   intellectually honest. It means *"the thought I reached then"*, never *"the final truth"*.
@@ -2699,7 +2700,7 @@ editorial discipline.
 - **Boundary 2 — it is never mandatory subject matter.** No article is required to discuss harness
   engineering, and a reviewer never raises its absence as a finding.
 
-### Rule 30 — the visual pair: a cover below the title and a reflective footer, on every article
+### Rule 30 — the visual pair: a cover below the title and a reflective footer
 
 > **30. Every article publication first published after 2027-01-01 (#954) carries a recurring two-image
 > composition: a cover directly below the title, and a reflective footer after the final substantive act.** The cover opens the chapter through
@@ -2709,8 +2710,8 @@ editorial discipline.
 
 **It binds articles first published after 2027-01-01** (ruled 2027-01-01, #954). The 6 articles published
 without the signature and the image pair stay as they are, and a correction or an addendum to one of them
-does not add them. A social post attaches and introduces the illustrations only where the article has the
-pair.
+does not add them. The one earlier article that carries both keeps them. A social post attaches and
+introduces the illustrations only where the article has the pair.
 
 *(This supersedes the 2026-09-30 addendum's wording that made the opening and closing functions
 optional; that addendum's editorial functions, its visual brief and its per-surface evidence still
