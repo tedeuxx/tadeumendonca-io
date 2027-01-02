@@ -32,7 +32,9 @@
   chosen per payload, #926) · **amended 2027-01-01** (*The vertical Story card* gains a second layout, C, for
   an article with approved teasers: illustration, title, two teasers, a call and a small QR in the corner,
   #933) · **amended 2027-01-01** (*The vertical Story card*: a committed layout C card is a palette PNG of at
-  most 256 colours, encoded by `sharp`, a development dependency, #944)
+  most 256 colours, encoded by `sharp`, a development dependency, #944) · **amended 2027-01-02** (*The
+  vertical Story card* and *The share-target contract*: a capable phone requests the card on every article
+  visit and no longer downloads it each time, because the card is published `no-cache`, #943)
 - **Capability:** `publication-and-distribution`
 - **Date:** 2026-07-22
 - **Deciders:** the owner
@@ -324,8 +326,10 @@ rules and the criteria are on [#933](https://github.com/tedeuxx/tadeumendonca-io
 - **Not checked by any gate:** that the teasers carry neither the article's turn nor its closing, that the
   crop keeps what matters in an illustration, and what a Story preview covers. A person reads them.
 - **Cost:** a committed layout C card carries an illustration, so it weighs several times a title-only one,
-  and a phone able to share files downloads it **on every article visit**, shared or not (*The share-target
-  contract*, below). Measured with `ls -l apps/fed/public/story/*.png` on 2027-01-01: the four cards that
+  and a phone able to share files ~~downloads~~ requests it **on every article visit**, shared or not (*The
+  share-target contract*, below). *(2027-01-02, #943: the card is published `no-cache`, so the full body comes
+  down the first time, when the card changed, or when the browser no longer holds it; otherwise the answer is a
+  `304` with no body.)* Measured with `ls -l apps/fed/public/story/*.png` on 2027-01-01: the four cards that
   now have layout C went from 56,579–66,256 bytes (at `aff3919`) to **194,919–675,813 bytes**; the other ten
   stay at 30,512–60,267 bytes. *(2027-01-01, #944: the four are now **81,297–194,555 bytes**, so the two `build`
   cards are under twice the heaviest title-only one, not several times it; below.)*
@@ -1259,8 +1263,11 @@ browsers.
 
 ### Consequences still being paid
 
-- **A capable phone downloads the card on every article visit**, shared or not; both entry points share
-  one request per page load. At #789 the cards ranged from 29,914 to 65,312 bytes, read with
+- ~~**A capable phone downloads the card on every article visit**~~ **A capable phone requests the card on
+  every article visit**, shared or not; both entry points share
+  one request per page load. *(2027-01-02, #943: struck because the card is now published `no-cache`
+  (ADR-0013, *Consequences*). The full body comes down the first time, when the card changed, or when the
+  browser no longer holds it; otherwise the answer is a `304` with no body.)* At #789 the cards ranged from 29,914 to 65,312 bytes, read with
   `ls -l apps/fed/public/story/*.png`. *(2027-01-01, #933: the same command now reads 30,512 to 675,813
   bytes; the four layout C cards are 194,919 to 675,813.)* *(2027-01-01, #944: with the four written as
   palette PNGs it reads 30,512 to 194,555 bytes; the four are 81,297 to 194,555.)*

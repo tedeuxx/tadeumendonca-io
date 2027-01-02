@@ -95,8 +95,9 @@ block-beta
   holds. `/assets/*` runs neither. A path the bucket does not have gets `/index.html` with status 200, without
   the cookie.
 - **Storage.** The bucket answers only to CloudFront, through origin access control. The files under
-  `/assets/` carry the build's hash in their names and are cached for a year; everything else is published
-  with `no-cache`.
+  `/assets/` carry the build's hash in their names and are cached for a year. Images outside it are
+  published with `no-cache`, so the browser keeps them and asks again before use. Everything else, the HTML
+  included, is `no-store`.
 - **By hand.** Terraform reads the hosted zone and the certificate and does not create them. The trust root
   is in [fork step 4](#fork-to-live).
 - **Browser.** React renders over the prerendered HTML and replaces it. Google Analytics loads only after
